@@ -2,7 +2,7 @@
 // Run `npm run build` first. Usage: node e2e/serve-out.mjs [port]
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { extname, join, normalize } from "node:path";
+import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../out", import.meta.url));
@@ -22,7 +22,7 @@ const types = {
 function resolveFile(urlPath) {
   const safe = normalize(decodeURIComponent(urlPath)).replace(/^([/\\])+/, "");
   const base = join(root, safe);
-  if (!base.startsWith(root)) return null;
+  if (base !== root && !base.startsWith(root + sep)) return null;
   for (const candidate of [base, `${base}.html`, join(base, "index.html")]) {
     if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
   }
