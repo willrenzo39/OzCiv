@@ -25,7 +25,7 @@ Session 1.1 (Scaffold) of the OzCiv build: repo, project `CLAUDE.md`, a Next.js 
 
 - [x] Renzo approved the scaffold-implied npm packages (2026-11-28); they are recorded in PLAN §4.4.
 - [x] `fable-plan-prompt.md` moved to `docs/` and committed.
-- [ ] Renzo: `npx playwright install chromium` so `npm run test:e2e` runs without the Chrome-channel workaround.
+- [x] Playwright Chromium v1255 installed; `npm run test:e2e` passes 2/2 as configured.
 - [ ] Session 1.2.
 
 ---

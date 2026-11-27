@@ -17,7 +17,6 @@ None yet. First freeze is `data/frozen/grid.v1.json` at session 2.2.
 - **Opus-ready:** session 1.2. Add `pandas` (approved) to `scripts/pyproject.toml` with the first parser. Register each source in `SOURCES`. 4.1 (Fable) can still run in parallel.
 - **Still-needs-Fable:** nothing.
 - **Renzo-only:**
-  - Run `npx playwright install chromium` once, so `npm run test:e2e` runs as configured.
   - Create the GitHub repo, then push and merge.
 
 ## Gate status
@@ -28,7 +27,7 @@ Session 1.1 acceptance, all run from the fresh clone on 2026-11-28:
 - pytest: **pass**, 15/15 (CLI, fetch, manual downloads and the manifest, with a mock HTTP transport and no network).
 - No dependency outside PLAN §4.4: **pass**. Renzo approved the scaffold-implied packages on 2026-11-28, and they are now listed in PLAN §4.4.
 - A commit on `p1/1.1-scaffold`: **pass**.
-- Extra: Playwright e2e passed 2/2 (desktop and phone) against the served `out/`, using installed Chrome. That needed a scratch-config workaround, because the pinned Chromium build is not installed yet.
+- Extra: Playwright e2e passed 2/2 (desktop and phone) against the served `out/`, using `npm run test:e2e` with the project config (Playwright Chromium v1255, installed 2026-11-28).
 Phase 1 gate: not run (1.2 pending).
 
 ## Dependency audit (renzo-security, 2026-11-28)
