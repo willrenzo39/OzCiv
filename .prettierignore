@@ -1,0 +1,13 @@
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+node_modules/
+package-lock.json
+scripts/
+data/
+public/data/
+docs/
+HANDOFF.md
+fable-plan-prompt.md

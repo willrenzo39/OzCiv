@@ -15,6 +15,12 @@ PLAN.md and the frozen artifacts are the spec. If the spec is wrong or silent, s
 - **Words**: `docs/GLOSSARY.md` is the vocabulary for code, tests, commits and docs. Seat hex (not capital hex); facility (not site); bare "territory" means a region's hexes.
 - **Decisions**: `docs/decisions/`. **Data quirks**: `docs/DATA_AUDIT.md` field notes.
 
+## Site gotchas
+
+- Next.js is 16.x, newer than your training data: read the guide in `node_modules/next/dist/docs/` before writing Next code (`AGENTS.md` says the same; `next dev` rewrites that file, so leave it committed).
+- The build must make no network calls (Vercel runs it offline from our data): system fonts, no `next/font/google`.
+- `npm run test:e2e` serves the built `out/`, so run `npm run build` first.
+
 ## One-way doors (wait for Renzo)
 
 A dependency outside PLAN §4.4; creating the GitHub repo; any push, merge to `main`, deploy or public post; changing a frozen artifact in `data/frozen/`. Pushing derived data waits until session 1.2 confirms the licences flagged in PLAN §6.

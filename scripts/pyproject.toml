@@ -1,0 +1,26 @@
+[project]
+name = "ozciv"
+version = "0.1.0"
+description = "OzCiv data pipeline: fetch public sources, build the hex grid, score and export site data."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "httpx>=0.28",
+]
+
+[project.scripts]
+ozciv = "ozciv.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[build-system]
+requires = ["uv_build>=0.9.8,<0.10"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,7 @@
+# LF everywhere so Prettier and the pipeline's checksums agree across Windows and CI.
+* text=auto eol=lf
+*.ico binary
+*.png binary
+*.xlsx binary
+*.zip binary
+*.parquet binary
