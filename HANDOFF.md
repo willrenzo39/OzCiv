@@ -17,7 +17,6 @@ None yet. First freeze is `data/frozen/grid.v1.json` at session 2.2.
 - **Opus-ready:** session 1.2. Add `pandas` (approved) to `scripts/pyproject.toml` with the first parser. Register each source in `SOURCES`. 4.1 (Fable) can still run in parallel.
 - **Still-needs-Fable:** nothing.
 - **Renzo-only:**
-  - Decide on `fable-plan-prompt.md`, which sits untracked at the root: commit it to `docs/` or delete it. `sa3.xlsx` is gitignored as raw data.
   - Run `npx playwright install chromium` once, so `npm run test:e2e` runs as configured.
   - Create the GitHub repo, then push and merge.
 
