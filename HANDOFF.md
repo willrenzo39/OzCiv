@@ -17,7 +17,6 @@ None yet. First freeze is `data/frozen/grid.v1.json` at session 2.2.
 - **Opus-ready:** session 1.2. Add `pandas` (approved) to `scripts/pyproject.toml` with the first parser. Register each source in `SOURCES`. 4.1 (Fable) can still run in parallel.
 - **Still-needs-Fable:** nothing.
 - **Renzo-only:**
-  - Approve or reject the three scaffold-implied npm packages (see the dependency audit below).
   - Decide on `fable-plan-prompt.md`, which sits untracked at the root: commit it to `docs/` or delete it. `sa3.xlsx` is gitignored as raw data.
   - Run `npx playwright install chromium` once, so `npm run test:e2e` runs as configured.
   - Create the GitHub repo, then push and merge.
@@ -28,7 +27,7 @@ Session 1.1 acceptance, all run from the fresh clone on 2026-11-28:
 - `uv run --project scripts ozciv --help` lists fetch, grid, build and audit: **pass**.
 - Lint, typecheck, test and build: **pass**. ESLint is clean. `next typegen && tsc` passes. Vitest 1/1 (it asserts `output: "export"`). Prettier `format:check` is clean.
 - pytest: **pass**, 15/15 (CLI, fetch, manual downloads and the manifest, with a mock HTTP transport and no network).
-- No dependency outside PLAN §4.4: **pass, with one item for Renzo's nod** (see below).
+- No dependency outside PLAN §4.4: **pass**. Renzo approved the scaffold-implied packages on 2026-11-28, and they are now listed in PLAN §4.4.
 - A commit on `p1/1.1-scaffold`: **pass**.
 - Extra: Playwright e2e passed 2/2 (desktop and phone) against the served `out/`, using installed Chrome. That needed a scratch-config workaround, because the pinned Chromium build is not installed yet.
 Phase 1 gate: not run (1.2 pending).
@@ -37,7 +36,7 @@ Phase 1 gate: not run (1.2 pending).
 - **npm** (`package-lock.json`, 490 packages): `npm audit` found 0 vulnerabilities. Every package resolves from registry.npmjs.org. The only install script is `fsevents`, which is optional and macOS-only, so it does not run on Windows or Vercel's Linux.
 - **uv** (`scripts/uv.lock`, 13 packages plus ozciv): `pip-audit` (run once through `uvx`, not a project dependency) found no known vulnerabilities. Every package resolves from pypi.org. The direct dependencies are `httpx` and `pytest`; the rest are their transitive dependencies. The build backend is `uv_build`, which counts as uv tooling.
 - **On-list direct dependencies:** next, react, react-dom, typescript, tailwindcss, eslint, prettier, vitest, @playwright/test; httpx, pytest. `zod` is approved but not installed until it is needed.
-- **Implied by approved items, not on the list by name. These need Renzo's yes or no:**
+- **Implied by approved items. Renzo approved them on 2026-11-28, and they are now in PLAN §4.4:**
   - `eslint-config-next`: Next's own ESLint preset.
   - `@tailwindcss/turbopack`: Tailwind's own integration, which Next 16's template uses to run Tailwind 4.
   - `@types/node`, `@types/react` and `@types/react-dom`: type definitions for TypeScript.

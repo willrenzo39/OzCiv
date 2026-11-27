@@ -128,7 +128,7 @@ Every route is static. Start with Next.js static export; if a needed feature fig
 
 ### 4.4 Dependencies (approved 2026-11-28, session 1.0; anything else is a new ask)
 
-- **Site:** `next`, `react`, `react-dom`, `typescript`, `tailwindcss`, `zod`, `vitest`, `@playwright/test`, ESLint and Prettier.
+- **Site:** `next`, `react`, `react-dom`, `typescript`, `tailwindcss`, `zod`, `vitest`, `@playwright/test`, ESLint and Prettier. Added 2026-11-28 (session 1.1, approved by Renzo): `eslint-config-next`, `@tailwindcss/turbopack`, and the type packages `@types/node`, `@types/react`, `@types/react-dom`.
 - **Pipeline:** `geopandas`, `shapely`, `pyproj`, `pandas`, `pyarrow`, `openpyxl`, `httpx`, `ortools`, `rasterio`, `jsonschema`, `matplotlib`, `pytest`; `xarray` and `netCDF4` only if the drought layer is kept.
 
 - **Tooling:** `uv` manages the Python environment and lockfile (approved with the list).

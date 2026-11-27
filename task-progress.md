@@ -23,7 +23,7 @@ Session 1.1 (Scaffold) of the OzCiv build: repo, project `CLAUDE.md`, a Next.js 
 
 ## What's Left To Do
 
-- [ ] Renzo: approve or reject the three scaffold-implied npm packages (`HANDOFF.md`, dependency audit).
+- [x] Renzo approved the scaffold-implied npm packages (2026-11-28); they are recorded in PLAN §4.4.
 - [ ] Renzo: decide what to do with the untracked `fable-plan-prompt.md` at the root.
 - [ ] Renzo: `npx playwright install chromium` so `npm run test:e2e` runs without the Chrome-channel workaround.
 - [ ] Session 1.2.
