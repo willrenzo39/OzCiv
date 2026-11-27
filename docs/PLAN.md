@@ -1,0 +1,647 @@
+# OzCiv — Plan and Architecture
+
+An interactive strategy-board map of Australia on a hex grid, where every statistical region is a clickable territory carrying real public data, and every number shows its source.
+
+Written 2026-11-28 by the Fable planning session. The build roadmap is in [PHASES.md](PHASES.md). Dataset facts marked ✔ were fetched and tested on 2026-11-28 by research agents; anything marked "to confirm" is checked in session 1.2 before the design depends on it.
+
+---
+
+## 1. Decisions (ratified 2026-11-28)
+
+These are the calls that shape everything else. Each was a recommendation; all ten were accepted unchanged in session 1.0 on 2026-11-28.
+
+| # | Decision | Recommendation | Main alternative, and why not | Status |
+|---|---|---|---|---|
+| D1 | Region unit | **ABS SA3, 2021 boundaries** (340 regions) | LGAs: Brisbane is one LGA and Sydney about thirty, populations run from under 200 to over a million, boundaries change every year. §5.1 | **Accepted** 2026-11-28 (session 1.0) |
+| D2 | Hex strategy | **A real-geography hex grid.** A region is a *territory* of one or more hexes. Every region is guaranteed at least one hex by an optimal seating step, which draws the capital cities larger than life | One hex per region: 340 equal hexes cannot be both a tessellation and the shape of Australia, because roughly half the regions sit inside eight cities (an estimate, measured in session 2.1). §5.7 | **Accepted** 2026-11-28 (session 1.0), see [ADR-0001](decisions/0001-real-geography-hex-grid.md) |
+| D3 | Hex size | **About 40 km across** (roughly 5,500 land hexes), chosen from a 32/40/48 km sweep at the Fable gate | Smaller hexes shrink the city distortion but stop reading as hexes at national zoom | **Accepted** 2026-11-28 (session 1.0); final width chosen from the sweep at session 2.2 |
+| D4 | Web stack | **Next.js static site, TypeScript, Tailwind, and a Canvas 2D renderer with no map library** | deck.gl or MapLibre: unneeded at this scale. Karpathy's map runs the same hex count on plain Canvas 2D. §11.2 | **Accepted** 2026-11-28 (session 1.0) |
+| D5 | Pipeline | **Python in `scripts/`, outputs committed to the repo.** Vercel builds the site only | TypeScript pipeline: the geometry, raster and network-flow tooling is far stronger in Python | **Accepted** 2026-11-28 (session 1.0) |
+| D6 | Data vintage | **2021 Census on 2021 boundaries, plus the latest annual series (to 2025)** | Waiting for the 2026 Census: first results are due June 2027, on new boundaries, without DataPacks. §6.5 | **Accepted** 2026-11-28 (session 1.0) |
+| D7 | Off-map territories | Christmas Island, Cocos (Keeling) Islands and Norfolk Island as three labelled inset hexes; Jervis Bay seated on the mainland | Dropping them: they are populated and part of Australia | **Accepted** 2026-11-28 (session 1.0) |
+| D8 | Scoring | **Yields are 1–10 decile scores with the raw value always beside them. Badges come from a frozen rule file; the panel shows the rule, the threshold and the tile's own numbers** | Weighted "power scores": unexplainable, and the first thing a critic attacks | **Accepted** 2026-11-28 (session 1.0) |
+| D9 | Build or fork | **Build our own; read the open-source EarthCiv fork of Karpathy's code for rendering technique; credit Karpathy by name** | Forking usaciv: about 45,000 lines generated in seven hours around US county data. Auditing it costs more than writing the 15% we need | **Accepted** 2026-11-28 (session 1.0) |
+| D10 | Tone | Guardrails in §2.3: no badge keyed to Indigenous population share, an Acknowledgement of Country, dual place names, no "frontier" language, original artwork only | — | **Accepted** 2026-11-28 (session 1.0) |
+
+---
+
+## 2. Product
+
+### 2.1 What it is for
+
+A visitor arrives from X or LinkedIn, usually on a phone. Within ten seconds they should recognise Australia, find their own region, and learn one true thing about it they did not know. Three jobs:
+
+1. **Explore** — pan and zoom a map that feels like a strategy game and switch between data layers.
+2. **Compare** — open any region, see how it sits against the national median, and put a second region beside it.
+3. **Trust** — see where every number came from, how every badge was decided, and where the map bends the truth.
+
+### 2.2 Out of scope for version 1
+
+Turns, units or any game mechanic; accounts; a server, database or API; any LLM at runtime; live data; suburb-level detail below SA3; time sliders.
+
+**Longer-term intent (Renzo, 2026-11-28):** grow OzCiv into a playable game, as Karpathy suggested, once version 1 has shipped. Version 1 stays a map with no game mechanics. Its data model (hexes, territories, yields) is the base a game would build on. A game design needs its own Fable planning session.
+
+### 2.3 Guardrails
+
+- **Nothing invented.** A missing value is shown as missing with its reason. No modelled or interpolated number appears without the word "estimate" next to it.
+- **The map admits its own distortion.** Enlarged cities carry a visible note with the enlargement factor (§5.5).
+- **Country.** The About page opens with an Acknowledgement of Country. Places with restored or dual names use them (Uluru, K'gari, Kati Thanda–Lake Eyre, Purnululu). The Indigenous population share is shown as a plain statistic and never drives a badge. Badge and layer names avoid "frontier", "unclaimed" and similar colonial framing.
+- **Original look.** Hex tiles and yields are a genre convention. Artwork, icons, typefaces and interface layout are our own; nothing is copied from the Civilization games.
+
+---
+
+## 3. Glossary
+
+Moved to [GLOSSARY.md](GLOSSARY.md) in session 1.0 (2026-11-28). That file is the single source for project terms. Renamed there: *capital hex* is now **seat hex**, and the point feature *site* is now **facility**.
+
+---
+
+## 4. Architecture
+
+### 4.1 Shape
+
+```
+public sources ──fetch──▶ data/raw/            cache, not committed; manifest.json is committed
+                 parse──▶ data/interim/        one tidy table per source, keyed by region or hex
+boundaries ──────grid───▶ data/frozen/grid.v1.json
+                 join, score, export ─▶ public/data/*.json      committed
+                 audit ──▶ docs/DATA_AUDIT.md                   generated section
+
+Next.js build reads public/data/ for pages and share images; the browser reads it for the map.
+Vercel runs the Next.js build only: no Python, no network calls, no secrets.
+```
+
+The pipeline runs on Renzo's machine. A data refresh is a commit.
+
+### 4.2 Repository layout
+
+```
+OzCiv/
+  docs/            PLAN.md  PHASES.md  DATA_AUDIT.md  GLOSSARY.md  DESIGN.md  retro.md  decisions/
+  scripts/         Python pipeline (uv project)
+    ozciv/
+      fetch.py         download, checksum, manifest
+      sources/         one module per source, all implementing the same interface
+      bridge.py        mesh-block lookup: LGA or postcode → region
+      grid/            landmask.py  seating.py  overrides.json
+      hexmath.py
+      score.py         yields and badges from the frozen configs
+      export.py        writes and validates public/data
+      audit.py         writes the generated part of DATA_AUDIT.md
+    tests/
+  data/
+    raw/             downloads (ignored)       manifest.json (committed)
+    interim/         parsed tables (ignored)
+    curated/         hand-built CSVs with a source per row (committed)
+    frozen/          grid.v1.json  badges.config.json  yields.config.json
+  public/data/     site artifacts (committed)
+  src/             Next.js app
+    lib/             data loading, hex geometry and hit-testing, scales, URL state
+    components/      map/  panel/  sources/
+    app/             /  /r/[slug]  /regions  /about
+  design/          static mock and share card from session 4.1
+  reports/         grid contact sheets, distribution report
+  HANDOFF.md
+```
+
+Four modules carry the complexity, each behind one small interface:
+
+| Module | Interface | Hides |
+|---|---|---|
+| `sources/*` | `fetch()` → raw files; `parse()` → one tidy table keyed by region, hex or point | Every publisher's formats and quirks |
+| `bridge` | `to_regions(table, from="lga" or "postcode", weight="population")` | Mesh-block arithmetic |
+| `grid` | `build(config)` → `grid.v1.json` | Projection, land mask, seating, repair |
+| `score` | `evaluate(region_metrics, config)` → yields, badge, traits, with the checks that produced them | Rule evaluation and tie-breaking |
+
+Each `data/raw/manifest.json` entry records: source id, URL, bytes, sha256, licence, publisher, reference period, date retrieved, and whether the file was fetched by script or downloaded by hand. The Receipts drawer is generated from this file, so the site cannot cite a source the pipeline did not use.
+
+### 4.3 Site routes
+
+| Route | Content |
+|---|---|
+| `/` | The map. All state lives in the URL: `?layer=gold&r=11703&vs=20604` |
+| `/r/[slug]` | One static page per region with its stats and a share image. This is what gets pasted into X and LinkedIn |
+| `/regions` | A plain sortable table of every region and metric: the accessible view of the map |
+| `/about` | Method, caveats, acknowledgement, credit to Karpathy, licence notices |
+
+Every route is static. Start with Next.js static export; if a needed feature fights it, fall back to ordinary static generation on Vercel. Either way there is no server code.
+
+### 4.4 Dependencies (approved 2026-11-28, session 1.0; anything else is a new ask)
+
+- **Site:** `next`, `react`, `react-dom`, `typescript`, `tailwindcss`, `zod`, `vitest`, `@playwright/test`, ESLint and Prettier.
+- **Pipeline:** `geopandas`, `shapely`, `pyproj`, `pandas`, `pyarrow`, `openpyxl`, `httpx`, `ortools`, `rasterio`, `jsonschema`, `matplotlib`, `pytest`; `xarray` and `netCDF4` only if the drought layer is kept.
+
+- **Tooling:** `uv` manages the Python environment and lockfile (approved with the list).
+
+No map library, no chart library, no state library, no analytics.
+
+---
+
+## 5. Hex grid generation
+
+### 5.1 Why SA3
+
+| | SA3 (recommended) | LGA |
+|---|---|---|
+| Count | 340 with geometry ✔ (359 codes including 19 non-spatial) | About 547, varying by year |
+| Population balance | Designed to be comparable, mostly 30,000–130,000 people | From under 200 to over 1.2 million |
+| Capital cities | Each city splits into many regions of similar size | Brisbane and Canberra are one tile each; Sydney is about thirty |
+| Stability | Fixed for the life of the 2021 Census | New edition every year; amalgamations |
+| Data joins | A first-class level in the Census packs, Data by Region, income and population releases | Also published, but small shires are heavily affected by ABS cell adjustment |
+| Recognisability | Weaker: "Richmond Valley – Coastal" means Byron and Ballina | Stronger: people know their council |
+
+SA3 wins on data reliability and comparability, which is what the badges stand on. The recognisability gap is closed in the interface: every region lists the three best-known places inside it (`aka`, taken from its largest SA2 names), and search matches those names.
+
+Of the 340, **337 are seated on the map** and three external territories are inset tiles (D7).
+
+### 5.2 Projection and lattice
+
+- Project everything to **GDA2020 / Australian Albers (EPSG:9473)**. It is equal-area, so every hex covers the same ground, and it is the projection Australians are used to seeing.
+- Pointy-top hexes on axial coordinates `(q, r)`. Hex width `W` is the distance between neighbouring centres; hex area is `0.866 × W²`.
+
+| W | Hex area | Land hexes (approx.) |
+|---|---|---|
+| 32 km | 887 km² | 8,700 |
+| **40 km** | **1,386 km²** | **5,550** |
+| 48 km | 1,995 km² | 3,850 |
+
+For reference, Karpathy's US map uses hexes of about 1,600 km², which is 43 km across.
+
+- **Lattice origin:** try an 8 × 8 grid of offsets within one hex period and keep the one with the highest overlap between hex land and true land. Ties go to the smallest offset, so the result is deterministic.
+
+### 5.3 Land mask and islands
+
+- The coastline is the union of the SA3 polygons.
+- **A lattice cell is land when at least 40% of it is land.** The threshold is tuned in session 2.1 within 35–50% so that total hex land area is within 1% of true land area.
+- Each land hex gets a landmass id (mainland, Tasmania, each named island). Where two neighbouring hexes belong to different landmasses, the renderer draws a coast edge between them. This is how Kangaroo Island stays visibly separate although Backstairs Passage is narrower than a hex.
+- **Overrides** live in `scripts/ozciv/grid/overrides.json`: forced-land and forced-water points given as longitude and latitude with a reason, so they survive a change of hex size. Hard cap of 25. Expected candidates: one hex each for King Island, Flinders Island, Mornington Island and the Torres Strait; the Yorke Peninsula; the tip of Cape York; Port Phillip Bay and Gulf St Vincent as water.
+- A one-hex ring of sea cells next to land is kept as "coast" for appearance only. It carries no data.
+
+### 5.4 Seating
+
+**The problem.** At 40 km, roughly half of all regions are smaller than one hex, nearly all of them inside the capital cities. Greater Sydney is on the order of 45–50 regions in an area worth about nine hexes. (Both figures are estimates; session 2.1 measures them.) Assigning each hex to the region that covers most of it leaves those regions with nothing.
+
+**The method.** Keep the silhouette fixed and solve one optimisation over which region owns each land hex.
+
+1. For every hex `h` and region `r` compute the land overlap `a(h,r)`.
+2. Cost of giving hex `h` to region `r`:
+
+   `cost(h,r) = (1 − a(h,r) / land(h)) + (d(h, r) / W)² + 0.05 × (d(h, centre_r) / W)²`
+
+   where `d(h, r)` is the distance from the hex centre to the region's true polygon (zero if inside) and `centre_r` is the region's population-weighted centre. A hex wholly inside its region costs nothing. Distance is squared, so a far move costs much more than several near ones and neighbouring regions keep their relative positions.
+3. Minimise total cost subject to: every hex has exactly one region; **every region has at least one hex**.
+4. This is a minimum-cost flow problem on a bipartite graph and has an exact, whole-number optimum. Solve it with OR-Tools. Offer each hex only the regions within 8 hex widths. Costs are scaled to integers, with a tiny index-based term added so that ties break the same way on every run.
+
+**What it does.** Away from the cities nothing moves: the outback, the coast and Tasmania stay geographically exact. Around each capital the squeezed-out regions take the nearest hexes, their neighbours shift outward to make room, and the city becomes a compact cluster of single-hex districts several times its true size. That is the same visual idea as a large city in a strategy game, and it is disclosed (§5.5).
+
+**Repair pass.** After the solve, any region split into more than one piece keeps the piece containing its seat hex; stray hexes go to the neighbouring region sharing the most edges, never leaving a region empty. Regions that are split in reality across water are on a whitelist. Every repair is logged.
+
+### 5.5 Derived per-hex data
+
+- **Seat hex:** the hex in the territory nearest the region's population-weighted centre, computed from the ABS 1 km population grid.
+- **Population per hex:** the region's population spread over its hexes in proportion to the population grid; a displaced hex with no grid population under it takes an equal share. Hex populations always sum to the region's figure.
+- **Displaced flag** per hex and **enlargement factor** per capital city. The legend states them, for example "Sydney is drawn about 5× its true area so each district gets a tile".
+- Territory and state borders are derived in the browser from neighbouring hexes and are not stored.
+
+### 5.6 Acceptance
+
+**Hard invariants (must hold, tested in code):**
+
+1. Every land hex has exactly one region. Every seated region has at least one hex.
+2. Every territory is one connected piece, except whitelisted regions.
+3. Two runs from the same inputs give byte-identical output.
+4. Hex land area is within 1% of true land area.
+
+**Soft targets (measured for each candidate width; a miss needs a written acceptance at the gate):**
+
+| Metric | Target |
+|---|---|
+| Overlap between hex land and true land (intersection over union) | ≥ 0.93 |
+| Regions outside capital cities whose seat hex is inside their true boundary | ≥ 97% |
+| Displacement of city districts, in hex widths | median ≤ 1.5, 95th percentile ≤ 3.5 |
+| Pairs of regions within a city that keep their east–west and north–south order | ≥ 90% |
+| Truly adjacent regions that end up within two hexes of each other | ≥ 85% |
+| Hexes changed by the repair pass | ≤ 1% |
+
+**Silhouette checklist (judged by eye at session 2.2):** Cape York reads as a peninsula; the Gulf of Carpentaria is a clear bite; the Top End and Arnhem Land; the Kimberley coast; North West Cape; the curve of the Great Australian Bight; Spencer Gulf as a notch with the Eyre and Yorke peninsulas either side; Port Phillip; Tasmania detached with Bass Strait at least four hexes wide; Kangaroo Island, the Tiwi Islands and Groote Eylandt present and separate; each capital's cluster compact and on the correct side of its coast.
+
+### 5.7 Alternatives considered
+
+- **One equal hex per region (tilegram).** With half the regions in eight cities, the result is a population cartogram: a swollen south-east and a vanished interior. The `sugarbag` R package, built for exactly this case in Australia, leaves the outback as scattered single hexes and its authors list the loss of shape as a limitation.
+- **Pure geographic grid with no seating** (Karpathy's approach for US counties, with a separate city view). About half our regions would have no hex. It conflicts with the brief that every region is clickable on the map.
+- **Two zoom levels with subdividing hexes.** Honest and attractive, but doubles the grid and rendering work. A candidate for version 2.
+- **Continuous cartogram before gridding.** Moves the coastline, which is the one thing that must not move.
+
+---
+
+## 6. Datasets
+
+Every source is free, needs no key or login, and is openly licensed. ✔ means the URL was fetched and tested on 2026-11-28. `{ASGS3}` stands for
+`https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs/edition-3-july-2021-june-2026/access-and-downloads/`
+
+### 6.1 Tier A — the core (the site cannot ship without these)
+
+| Id | Dataset | What we take | Access | Size | Period | Licence |
+|---|---|---|---|---|---|---|
+| A1 | ABS SA3 boundaries | Region polygons, coastline | `{ASGS3}digital-boundary-files/SA3_2021_AUST_SHP_GDA2020.zip` ✔ | 34 MB shapefile | 2021 | CC BY 4.0 |
+| A2 | ABS SA3 allocation file | Names, state, capital-city flag, true area | `{ASGS3}allocation-files/SA3_2021_AUST.xlsx` ✔ | 42 KB | 2021 | CC BY 4.0 |
+| A3 | ABS mesh-block allocation files | The bridge (§6.4) | `{ASGS3}allocation-files/MB_2021_AUST.xlsx` ✔, `LGA_2021_AUST.xlsx` to `LGA_2025_AUST.xlsx` ✔, `POA_2021_AUST.xlsx` ✔ | 14–35 MB each | 2021–2025 | CC BY 4.0 |
+| A4 | Census 2021 General Community Profile, SA3 | G02 medians · G03 where people were counted · G07 Indigenous status · G15 students · G36 dwellings · G46 labour force · G49 qualification level · G50 field of study · G54 industry | `https://www.abs.gov.au/census/find-census-data/datapacks/download/2021_GCP_SA3_for_AUS_short-header.zip` ✔ | 12.1 MB zip of CSVs | Aug 2021 | CC BY 4.0 |
+| A5 | Census 2021 Working Population Profile, SA3 | W09 industry by place of work | `…/datapacks/download/2021_WPP_SA3_for_AUS_short-header.zip` ✔ | 9.5 MB | Aug 2021 | CC BY 4.0 |
+| A6 | ABS Data by Region, via the ABS Data API | Population `ERP_P_20` · median employee income `INCOME_2` · businesses `CABEE_5` · house sales `HOUSES_2` and median price `HOUSES_3` · dwelling approvals `BUILDING_4` · rooftop solar `SOLAR_7` · rent stress `STRESS_17` · median rent `RENT_4` | `https://data.api.abs.gov.au/rest/data/ABS,ABS_REGIONAL_ASGS2021/<MEASURES>.SA3..A` with header `Accept: application/vnd.sdmx.data+csv` ✔ | ~300 KB per call | 2021 to 2025 by item | CC BY 4.0 (to confirm on the page) |
+| A7 | ABS Regional Population 2024–25 | Population by SA2 and above, 2001–2025; the 1 km population grid | `https://www.abs.gov.au/statistics/people/population/regional-population/2024-25/32180DS0003_2001-25.xlsx` ✔; grid GeoTIFF in the same release (1.1 MB, file name to confirm) | under 3 MB | June 2025 | CC BY 4.0 |
+| A8 | ABS Personal Income in Australia 2023–24 | Median and total employee income, SA3 tab "Table 1.3" | `https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/personal-income-australia/latest-release` → Table 1 ✔ (released 27 Nov 2026) | 1 MB xlsx | 2019–20 to 2023–24 | CC BY 4.0 |
+
+One API dataflow (A6) supplies ten metrics at SA3 with a single fetcher. It is the best shortcut in Australian regional data and the reason the housing layer is feasible at all.
+
+### 6.2 Tier B — points, hazards and curated lists
+
+| Id | Dataset | What we take | Access | Size | Period | Licence |
+|---|---|---|---|---|---|---|
+| B1 | Geoscience Australia, Australian Operating Mines 2025 | 347 operating mines with commodity group | `https://services.ga.gov.au/gis/rest/services/AustralianOperatingMines/MapServer/0/query?where=1=1&outFields=*&outSR=4326&f=geojson` ✔ | 129 KB GeoJSON | 2025 | CC BY 4.0 |
+| B2 | Geoscience Australia, Major Power Stations | 430 stations, all states and territories, fuel and MW | `https://services.ga.gov.au/gis/rest/services/Electricity_Infrastructure/MapServer/1` ✔ or `https://d28rz98at9flks.cloudfront.net/151179/151179_01_1.zip` ✔ | 3 MB | edited to Apr 2026 | CC BY 4.0 |
+| B3 | Universities (curated) | About 43 main campuses, Group of Eight flag | `data/curated/universities.csv`, coordinates from Wikidata, one Wikidata id per row | — | 2026 | CC0 |
+| B4 | Research sites (curated) | About 25: CSIRO sites, ANSTO, the Synchrotron, Pawsey, NCI, the radio observatories, AIMS | `data/curated/research_sites.csv`, a source link per row | — | 2026 | — |
+| B5 | Wonders (curated) | The 40 in §10 | `data/curated/wonders.csv`, coordinates from Wikidata | — | — | CC0 |
+| B6 | NOAA IBTrACS v04r01, South Pacific and South Indian basins | Cyclone tracks since 1980 | `https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.SP.list.v04r01.lines.zip` ✔ and the matching `.SI.` file (to confirm) | 5 MB each | to Nov 2026 | Public, citation requested |
+| B7 | NEMA disaster funding activations by council area | Declared disasters by type | `https://data.gov.au/data/dataset/drfa-activation-history-by-lga` ✔ | 368 KB CSV, 2,475 rows | Sep 2017 – Jun 2026 | CC BY 2.5 AU |
+| B8 | National Indicative Aggregated Fire Extent 2019–20 | Share of each hex burnt in Black Summer | `https://services1.arcgis.com/gtRkYQyUQLMTM1uS/arcgis/rest/services/NIAFED_v20200623/FeatureServer/0` ✔ | one polygon, ~123 MB | Jul 2019 – Jun 2020 | CC BY 3.0 AU |
+| B9 | Terrain: NOAA ETOPO 2022 elevation, BOM Köppen climate classes, ABARES Forests of Australia 2023 | Hills and mountains; climate zone; forest fraction per hex | ETOPO by a subset request to NOAA ✔ (~0.15 MB) · Köppen 1991–2020 NetCDF from BOM ✔ (56 KB, downloaded by hand, §6.6) · forests `https://data.gov.au/data/dataset/c426860e-9b55-404e-9892-e975794018d5/resource/ccf1bac2-6a1a-415b-9dec-01f607b8b8f3/download/geo_tiff.zip` ✔ (71 MB) | — | — | Public domain · BOM terms to confirm · CC BY 4.0 |
+| B10 | ABS Value of Agricultural Commodities Produced 2020–21 | Gross value of agriculture at SA2, summed to SA3 | `https://www.abs.gov.au/statistics/industry/agriculture/value-agricultural-commodities-produced-australia/2020-21/VACPDCASGS202021.xlsx` ✔ | 1.4 MB | 2020–21 | CC BY 4.0 |
+
+### 6.3 Tier C — optional (ship only if session 1.2 rules "go")
+
+| Id | Dataset | Use | Why optional |
+|---|---|---|---|
+| C1 | BOM AGCD monthly rainfall grids, from the NCI server (no login ✔) | Drought: years since 2000 that were among the driest tenth of the twentieth century, per hex | About 125 yearly files; needs two more Python libraries; licence to confirm |
+| C2 | NASA FIRMS yearly fire-hotspot files for Australia ✔ | Satellite-detected fire activity per hex, 2001–2025 | Dominated by routine savanna burning in the north; must be labelled "fire activity", never "bushfire disasters" |
+
+### 6.4 How things are joined
+
+- **Already at SA3** (A4–A8): join on the SA3 code, always read as text.
+- **Published by council area or postcode** (B7, and anything similar later): through the **bridge**. ABS publishes no postcode-to-SA3 or council-to-SA3 table. It does publish which SA3, council and postcode every mesh block belongs to, so the bridge builds any conversion from mesh blocks, weighted by population. One tested module replaces every ad-hoc lookup. (Where the mesh-block population counts live is to confirm in session 1.2.)
+- **Published at SA2** (B10): SA2s nest exactly inside SA3s, so values are summed; the result is flagged `aggregated_from_sa2`.
+- **Points** (B1–B5): matched to the region whose *true* boundary contains them, then drawn on that region's hex nearest the true position. Counting happens on real geography, never on the distorted map.
+- **Grids and polygons** (B6, B8, B9, C1, C2): summarised per hex on true geography. Displaced city hexes take the value at their region's true location.
+
+### 6.5 Vintage and the refresh path
+
+- ASGS **Edition 4** was released on 22 July 2026 and has 348 SA3s. Every dataset above is still published on the 2021 boundaries, so version 1 is built on 2021 boundaries throughout.
+- First **2026 Census** results are due June 2027, employment data in October 2027. ABS has said its new download tool will replace DataPacks, so the Census fetchers will need rewriting, and the grid must be regenerated for the new regions. ABS already publishes a 2021-to-2026 SA3 correspondence.
+- The source interface in §4.2 exists so that this refresh replaces modules instead of rewriting the pipeline. It is also a natural second launch.
+
+### 6.6 Painful datasets, and what to use instead
+
+| Tempting source | Why it hurts | Use instead |
+|---|---|---|
+| **ATO Taxation Statistics by postcode** | ATO publishes postcode and SA4 only, no SA3. Postcodes are not statistical areas; many-to-many with regions; small postcodes suppressed | **ABS Personal Income in Australia** (A8): the same tax data, already at SA3 |
+| **Gross regional product** | No official figure exists below state level. The only public attempt is an experimental federal estimate at the much larger SA4 level; everything finer is a consultant's model | Do not show GRP. Use median incomes and business counts, which are real |
+| **State Valuer-General house prices** | Six formats and definitions; NSW sits behind a Cloudflare challenge; Queensland, WA, SA and Tasmania unverified or paid | **ABS Data by Region `HOUSES_3`** (A6): median price of established house sales at SA3 for 331 of 340 regions, to June 2025 |
+| **A "rent stress" Census table** | It is not in the Census packs; only rent ranges and tenure are | **Data by Region `STRESS_17`**: share of renting households paying over 30% of income, at SA3, 2021 |
+| **Bureau of Meteorology website** (cyclone database, climate grids) | Rejects script clients | **IBTrACS** for cyclones (B6); **the NCI server** for rainfall grids (C1); the one small Köppen file downloaded once by hand |
+| **Historical Bushfire Boundaries** (national fire history) | 312,000 polygons, half of them prescribed burns; WA supplies 25 times the records of South Australia, so a national map mostly shows who kept better records | **Black Summer extent** (B8) per hex and **declared bushfire disasters** (B7) per region |
+| **Flood history** | No national flood-history dataset exists. Satellite water observations would need a crawl of thousands of image tiles | **Declared flood disasters** (B7), labelled as declarations, not as flood history |
+| **Disaster activations by council** (B7 itself) | The file name carries a date and changes with each update; suburb-level rows are mixed in with council rows; it starts in 2017 although its title says 2006; council codes span several boundary years | Look the file up through the data.gov.au API on every run; keep council rows only; convert through the bridge; label the layer "2017–2026" |
+| **Small-area agricultural output** | ABS ended its agricultural census after 2020–21. That year is the last ever at SA2, with high sampling error, and nothing exists at SA3 | Lead with agriculture's share of local jobs (Census). Show 2020–21 gross value as a dated secondary figure (B10) |
+| **Tourism Research Australia regional data** | Its own regions, subscription tables, sample too thin for most areas | A Census proxy: accommodation and food jobs, plus dwellings empty on Census night |
+| **University campus locations** | No official dataset with coordinates. A raw Wikidata query returns 87 rows including defunct colleges and misses merged institutions | A hand-checked list of about 43 with a fixed Wikidata id per row (B3) |
+| **Electricity market data** (AEMO, Open Electricity) | Eastern market only, or needs a key, or has no coordinates | **Geoscience Australia Major Power Stations** (B2): national, with fuel, MW and coordinates |
+| **UNESCO World Heritage feed** | The coordinates are blank in the feed | Wikidata coordinates for the 21 Australian sites |
+| **National Heritage List spatial data** | Licence is stated inconsistently between its two catalogue records | Use it only as a reading list when curating wonders; redistribute nothing from it |
+
+### 6.7 Access rule
+
+The pipeline identifies itself honestly, with its own name and the repository address. It does not pretend to be a browser. Where a publisher refuses script clients, the plan uses another route: a different publisher of the same data, a published zip, or a one-off download by hand that is recorded as such in the manifest.
+
+Session 1.2 confirms whether Geoscience Australia's service host accepts an honestly named client (it rejects the default name used by command-line tools). If not, B2 comes from its published zip and B1 from its data.gov.au record.
+
+### 6.8 Quirks already known (seeded into `DATA_AUDIT.md`)
+
+- ABS moved its boundary-file paths; old links redirect. Only the 505 MB bundle exists as GeoPackage, so use the shapefile.
+- Census CSVs carry 358 rows per table (every SA3 code in the pack, including non-spatial ones), not 340. Large tables are split across files (G54A–D).
+- ABS adjusts small Census cells at random. Totals from different tables disagree slightly. Use published medians; never recompute them.
+- Data by Region omits suppressed regions entirely instead of flagging them; values can be fractional; the region key is called `ASGS_2021`.
+- Personal Income stores numbers as text with thousands separators.
+- ABS servers sometimes return a truncated file with a success code, and do not always report a size in advance. Verify every download opens; retry once.
+- The 2021 Census was taken during lockdowns in Sydney, Melbourne and Canberra.
+- Power-station records carry source dates from 2004 to 2026, and 21 have no capacity.
+
+---
+
+## 7. Data schema
+
+All artifacts are static JSON in `public/data/`, validated against JSON Schema on export and against `zod` on load in tests. Types below are the contract.
+
+```ts
+// hexes.v1.json — columnar: one array entry per hex; the index is the hex id
+type HexFile = {
+  version: 1;
+  widthKm: number;
+  count: number;
+  q: number[]; r: number[];          // axial coordinates
+  region: number[];                  // index into regions.v1.json; -1 for coast-ring cells
+  kind: number[];                    // 0 land, 1 coast ring, 2 sea wonder
+  landmass: number[];                // 0 mainland, 1 Tasmania, 2+ named islands
+  terrain: number[];                 // index into TERRAIN enum
+  feature: number[];                 // bit flags: forest, hills, mountains, salt lake
+  pop: number[];                     // persons; sums to the region's population
+  displaced: number[];               // 0 or 1
+  hazard: { cyclones: number[]; blackSummer: number[]; droughtYears?: number[] };
+};
+
+// regions.v1.json
+type Region = {
+  code: string;                      // SA3 code, five characters, always a string
+  slug: string;
+  name: string;
+  aka: string[];                     // up to three well-known places inside
+  state: "NSW" | "VIC" | "QLD" | "SA" | "WA" | "TAS" | "NT" | "ACT" | "OT";
+  capitalCity: string | null;        // "Greater Sydney" etc., or null
+  inset: boolean;                    // true for the three external territories
+  seatHex: number;
+  hexCount: number;
+  areaKm2: number;                   // true area, not drawn area
+  metrics: Record<MetricId, number | null>;
+  flags: Partial<Record<MetricId, "not_published" | "low_count" | "estimate" | "aggregated_from_sa2">>;
+  yields: Record<YieldId, number | null>;   // 1–10
+  badge: BadgeResult;
+  traits: string[];                  // at most three
+  topIndustries: { division: string; share: number; lq: number }[];   // three, by local jobs
+  wonders: { id: string; km: number }[];                              // nearest three
+};
+
+type BadgeResult = {
+  id: string;
+  margin: number;                    // how far past its threshold, in spread units
+  checks: { metric: MetricId; op: ">=" | "<="; threshold: number; value: number | null; pass: boolean }[];
+  runnerUp: string | null;
+};
+
+// national.v1.json — one entry per metric
+type MetricMeta = {
+  id: MetricId; label: string; unit: string;
+  sourceId: string; period: string;  // sourceId points into sources.v1.json
+  direction: "higher_better" | "higher_worse" | "neutral";
+  median: number; deciles: number[]; min: number; max: number;
+  published: number;                 // how many regions have a value
+};
+```
+
+Other files: `points.v1.json` (wonders and facilities with their hex), `sources.v1.json` (the Receipts, generated from the manifest), `badges.v1.json` (the frozen rule file, so the panel renders the same rules the pipeline ran).
+
+**Size budget:** everything needed for first paint of the map under 500 KB compressed. Hexes are columnar because that compresses to a fraction of an array of objects.
+
+---
+
+## 8. Metrics, yields and layers
+
+### 8.1 Yields
+
+Every yield is the decile (1–10) of a stated quantity across the regions that have a value. The raw figure, its year and the national median always appear beside it. Composite weights and the final choice of quantities are frozen at session 3.2; these are the drafts.
+
+| Yield | Quantity | Counted where | Source |
+|---|---|---|---|
+| **Gold** | Median weekly household income | People live | Census G02 |
+| **Food** | Agriculture, forestry and fishing share of local jobs; gross value of agricultural production shown where published | Jobs are | Census WPP W09; Data by Region |
+| **Production** | Mining + manufacturing + utilities share of local jobs | Jobs are | Census WPP W09 |
+| **Science** | Mean of three standardised shares: adults with a bachelor degree or higher; qualifications in science, IT or engineering; professional, scientific and technical jobs | People live (first two), jobs are (third) | Census G49, G50, WPP W09 |
+| **Housing pressure** | Median house price divided by median annual employee income, both for 2023–24 | — | Data by Region; Personal Income in Australia |
+| **Hazard** | Count of declared disasters, 2017–2026 | — | NEMA activations (B7) |
+
+A declared disaster counts for a region when the council areas it was declared in hold at least 25% of that region's population, worked out through the bridge.
+
+Production and Food use jobs counted at the workplace, because that is where things are made; it is also what makes fly-in fly-out regions show up. Karpathy's map counts jobs where people live. The 2021 Census ran during lockdowns in Sydney, Melbourne and Canberra, which affects workplace counts there; the About page says so.
+
+"Standardised" means distance from the median in units of the median absolute deviation, which a few extreme regions cannot distort.
+
+### 8.2 Metrics shown in the panel
+
+| Group | Metrics |
+|---|---|
+| People | Population (June 2025), five-year growth, density, median age, Indigenous population share |
+| Work | Employed residents, local jobs, jobs per employed resident, top three industries with their share and location quotient |
+| Money | Median household income (2021), median employee income (2023–24), businesses per 1,000 people (2025) |
+| Housing | Median house price and number of sales (year to June 2025), price-to-income, median weekly rent (2021), share of renting households paying over 30% of income (2021) |
+| Knowledge | Degree share, science/IT/engineering share, university students, campuses and research sites |
+| Resources | Operating mines by commodity, installed generation by fuel, rooftop solar installations per 1,000 dwellings |
+| Hazards | Declared disasters by type, cyclones within 100 km since 1980, share burnt in 2019–20, drought years since 2000 (if kept) |
+
+A **location quotient** is a region's share of jobs in an industry divided by the national share. A value of 5 means five times the national concentration.
+
+### 8.3 Layers
+
+| Layer | Colours | Unit of colour |
+|---|---|---|
+| Terrain (default) | Terrain, borders, banners, facilities and wonders | Hex |
+| Gold, Food, Production, Science, Housing | The yield's raw quantity | Region, faded by hex population |
+| Population | People per hex | Hex |
+| Hazards | Sub-choice: cyclones, Black Summer, drought (per hex); declared disasters (per region) | Hex or region |
+| Badges | One colour per badge | Region |
+
+**Fading by population.** One outback region can cover 700 hexes and would dominate any coloured map while holding fewer people than a single city district. On region-coloured layers the colour's strength follows each hex's population, so empty country recedes to terrain and the eye lands where people are. Census values are never varied within a region; only the strength of the colour changes.
+
+---
+
+## 9. Specialty badges
+
+### 9.1 How a badge is decided
+
+1. Every rule below is evaluated for every region. A rule passes only if all of its conditions pass.
+2. Each passing rule gets a **margin**: how far its first condition is past the threshold, in spread units of that metric.
+3. The primary badge is the passing rule with the largest margin. Ties go to the rule listed first. FIFO Outpost replaces Mining Hub whenever both pass.
+4. If nothing passes, the first matching fallback applies.
+5. Traits are evaluated separately; at most three are shown, in the listed order.
+
+The whole procedure is a pure function of `regions metrics + badges.config.json`. The panel prints each condition with its threshold, the region's value, and a tick or cross, and names the runner-up.
+
+### 9.2 Rules (draft thresholds; frozen at session 3.2)
+
+"Local jobs" means jobs counted at the workplace (WPP). LQ is the location quotient. "Touches the sea" is judged on the region's true boundary, not on its hexes.
+
+| # | Badge | Conditions |
+|---|---|---|
+| 1 | **FIFO Outpost** | Mining ≥ 20% of local jobs **and** local jobs ÷ employed residents ≥ 1.25 **and** ≥ 10% of people counted on Census night usually live elsewhere |
+| 2 | **Mining Hub** | Mining ≥ 10% of local jobs |
+| 3 | **Ag Heartland** | Agriculture, forestry and fishing ≥ 15% of local jobs |
+| 4 | **Finance District** | Finance and insurance LQ ≥ 2.5 **and** local jobs ÷ employed residents ≥ 1.5 |
+| 5 | **Government Town** | Public administration and safety ≥ 18% of local jobs |
+| 6 | **Science Campus** | Science quantity in the top 15% **and** at least one university main campus or major research site |
+| 7 | **Factory Belt** | Manufacturing ≥ 13% of local jobs |
+| 8 | **Powerhouse** | Installed generation ≥ 1,000 MW. Shown as *Renewable Powerhouse* when wind, solar and hydro are ≥ 60% of it |
+| 9 | **Tourism Coast** | Touches the sea **and** accommodation and food LQ ≥ 1.6 **and** ≥ 15% of private dwellings unoccupied on Census night |
+| 10 | **Retirement Coast** | Touches the sea **and** median age ≥ 48 |
+| 11 | **Boomtown** | Population growth ≥ 15% over five years |
+| 12 | **Freight Hub** | Transport, postal and warehousing LQ ≥ 2.0 |
+| 13 | **Knowledge Suburb** | In a capital city **and** science quantity in the top 15% (no campus needed) |
+| 14 | **Commuter Belt** | In a capital city **and** local jobs ÷ employed residents ≤ 0.45 |
+
+Fallbacks, in order: **Inner City** (capital city, density ≥ 2,500 per km²) → **Suburbia** (capital city) → **Remote Country** (density < 0.1 per km²) → **Regional City** (density ≥ 20 per km²) → **Country Shire**.
+
+Traits: *Wonder Host* · *Housing Squeeze* (price-to-income or rent stress in the top tenth) · *Cyclone Alley* (cyclone count in the top tenth) · *Black Summer* (≥ 20% burnt in 2019–20) · *Disaster-Prone* (declarations in the top tenth) · *Solar Rooftops* (installations per dwelling in the top tenth) · *High Income* (Gold 10) · *Young* (median age ≤ 32).
+
+### 9.3 Coverage limits (checked at session 3.2)
+
+- Every non-fallback badge lands on between 3 and 60 regions.
+- Plain Suburbia covers no more than 25% of regions. Roughly half the regions are in capital cities, so the rules must tell suburbs apart; that is what badges 13 and 14 and the traits are for.
+- No rule depends on a metric missing for more than 5% of regions.
+
+### 9.4 Litmus regions
+
+Expected outcomes, used to catch a miscalibrated rule. If one fails, session 3.2 decides whether the rule or the expectation is wrong and writes down which. Names are confirmed against the boundary file in session 3.1.
+
+| Region | Expected |
+|---|---|
+| East Pilbara, West Pilbara | FIFO Outpost |
+| Bowen Basin – North, Goldfields | Mining Hub or FIFO Outpost |
+| Sydney Inner City, Melbourne City | Finance District |
+| North Canberra, South Canberra | Government Town |
+| Wheat Belt – North | Ag Heartland |
+| Dandenong | Factory Belt |
+| Latrobe Valley | Powerhouse |
+| Surfers Paradise, Port Douglas – Daintree, Whitsunday | Tourism Coast |
+| Great Lakes, Bribie – Beachmere | Retirement Coast |
+| Melton – Bacchus Marsh, Wyndham | Boomtown |
+| Botany | Freight Hub |
+| Ryde – Hunters Hill, Monash | Science Campus |
+| Kimberley, Alice Springs | Remote Country, with Wonder Host |
+
+---
+
+## 10. Wonders
+
+A curated list of 40, held in `data/curated/wonders.csv`. Each row has a name, a kind, a longitude and latitude, a Wikidata id as the source of the coordinates, and a one-line description. A wonder is attached to the region that truly contains it and drawn on that region's hex nearest its true position. Reefs are drawn on sea hexes and attached to the nearest coastal region.
+
+| Natural (26) | Built and cultural (14) |
+|---|---|
+| Great Barrier Reef · Uluru · Kata Tjuta · Daintree Rainforest · Ningaloo Reef · Cradle Mountain · Kakadu · Twelve Apostles · Three Sisters (Blue Mountains) · K'gari · Shark Bay · Purnululu · Kati Thanda–Lake Eyre · Wilpena Pound (Ikara) · The Pinnacles · Mount Kosciuszko · Karijini · Nitmiluk Gorge · Kings Canyon · Whitehaven Beach · Wineglass Bay · Horizontal Falls · Bunda Cliffs (Nullarbor) · Karlu Karlu (Devils Marbles) · Bay of Fires · Franklin–Gordon Wild Rivers | Sydney Opera House · Sydney Harbour Bridge · Melbourne Cricket Ground · Parliament House · Royal Exhibition Building · Port Arthur · Fremantle Prison · Budj Bim eel traps · Brewarrina fish traps · Murujuga rock art · Snowy Mountains Scheme · Parkes radio telescope · Kalgoorlie Super Pit · MONA |
+
+Rules: several wonders may share a hex and are drawn as a stack. "Nearest wonders" in the panel is straight-line distance from the region's population centre to the wonder's true position. Sacred sites are shown as places, with no activity icons.
+
+A "Big Things" layer (Big Banana, Big Merino and the rest) is a deliberate version-2 hook for sharing, not part of version 1.
+
+---
+
+## 11. Interface
+
+### 11.1 Layout
+
+**Desktop**
+
+```
+┌────────────────────────────────────────────────────────────────┬─────────────────┐
+│ OzCiv   [ search a place… ]                     About · Share  │  PARRAMATTA     │
+│                                                                │  Suburbia       │
+│ ◉ Terrain                                                      │  aka Westmead…  │
+│ ○ Gold                                                         │                 │
+│ ○ Food                         the map                         │  Gold 7  Food 1 │
+│ ○ Production                                                   │  Prod 3  Sci 8  │
+│ ○ Science                                                      │                 │
+│ ○ Housing                                                      │  stats with the │
+│ ○ Population                                                   │  national median│
+│ ○ Hazards                                                      │                 │
+│ ○ Badges                                                       │  Why this badge │
+│                                                                │  Nearest wonders│
+│ legend · national median · "Sydney drawn 5× true size"  [+][−] │  [Compare]      │
+│                                                 Data & Sources │                 │
+└────────────────────────────────────────────────────────────────┴─────────────────┘
+```
+
+**Phone:** the map fills the screen. Layers are a row of chips across the top. Tapping a tile raises a bottom sheet with three heights: a peek (name, badge, four yields), half, and full.
+
+**Panel order:** name, the places inside it, badge and traits; yields; stats, each with a marker for the national median and the words "higher than N% of regions"; "Why this badge" with every condition; nearest wonders; Compare. Every number has its source and year one tap away.
+
+**Compare:** press Compare, then tap a second tile. Each metric becomes one horizontal track on a percentile scale with three markers: the national median, tile A, tile B. Raw values are printed at the right. A percentile scale is used so that dollars, percentages and counts line up on one chart.
+
+**Data & Sources drawer:** one row per dataset from `sources.v1.json`: title, publisher, period, licence, link, date retrieved, how many regions it covers, and how gaps were handled. A second tab, "Where the map bends the truth", lists the enlargement factors, the lockdown caveat and every known quirk from `DATA_AUDIT.md`.
+
+**Zoom levels:** national (banners for capitals and the largest regional centres only), state, city (every banner and facility). **Keys:** `/` search, arrows move to a neighbouring region, `c` compare, `1`–`9` layers, `Esc` closes.
+
+**Accessibility:** the canvas is not readable by a screen reader, so search, the panel and `/regions` together must give access to every number without the map. Colour ramps are chosen to survive colour-blindness; no meaning rests on colour alone.
+
+### 11.2 Renderer
+
+Canvas 2D, no library.
+
+- **Base canvas:** terrain or layer colour, borders, coast, banners and icons for the visible hexes plus a margin. Redrawn only when the layer changes or a pan or zoom settles.
+- **During a gesture:** the cached base is moved and scaled as a bitmap, which costs almost nothing per frame. It is briefly soft while pinching and snaps sharp about 120 ms after the gesture ends.
+- **Overlay canvas:** hover and selection outlines, redrawn every frame.
+- **Hit-testing:** arithmetic from pointer position to axial coordinates to hex id. No lookup structure or picking buffer.
+- **Labels:** drawn on the base canvas per zoom level, with a greedy pass that keeps the most populous regions' banners when they would overlap.
+- The panel, legend, search and controls are ordinary HTML.
+
+If frame-time targets are missed after this is in place, the fallback is a WebGL library, which is a new dependency and Renzo's call (PHASES session 4.2).
+
+---
+
+## 12. `DATA_AUDIT.md`: the build-in-public log
+
+One file, two parts.
+
+1. **Generated tables**, rewritten by `ozciv audit` between marker comments on every pipeline run: per source the bytes, checksum, rows read, rows kept, regions matched out of 340, values missing and why; per join the match rate and every unmatched key; per metric its distribution summary; grid metrics; repair-pass counts.
+2. **Field notes**, written by hand and never overwritten: dated entries of anything surprising, each with what was expected, what was found, and what we did about it. These are the raw material for posts.
+
+The file is seeded today with the findings from this planning session.
+
+---
+
+## 13. Verification criteria
+
+### 13.1 Data
+
+- All 340 regions present; 337 seated and 3 inset.
+- The Census population summed over every SA3 code in the pack, including the non-spatial ones, is within 0.05% of the published national count. The difference is logged, and so is the number of people in non-spatial codes, who appear on no tile. ABS adjusts small cells at random, so totals never match to the person.
+- Ten spot values match the ABS website exactly: median household income, median rent, population and (where published) median house price for one metropolitan and one remote region, plus the national median age and the national count of employed persons.
+- Every metric is present for at least 98% of regions, or its gap is explained in the audit.
+- Every row of every curated file has a source link.
+- Rebuilding from the raw cache reproduces `public/data/` byte for byte.
+
+### 13.2 Grid
+
+§5.6 in full.
+
+### 13.3 Five journeys (Playwright, desktop and phone)
+
+1. Load the map, search "Byron", land on the right region with its panel open.
+2. Tap a tile, read a stat, open its source.
+3. Open "Why this badge" and see every condition with threshold and value.
+4. Compare two tiles and read the chart.
+5. Open a region link cold and get the same view; its share image exists.
+
+### 13.4 Performance
+
+| Measure | Target |
+|---|---|
+| Frame time during a scripted pan and pinch, desktop | 95th percentile ≤ 16.7 ms |
+| Same, phone emulation at 4× CPU slowdown | 95th percentile ≤ 22 ms, no frame over 50 ms |
+| Real phone | Renzo pans and pinches for a minute without visible stutter |
+| Data needed for first paint | ≤ 500 KB compressed |
+| JavaScript for first load | ≤ 200 KB compressed |
+| Largest contentful paint on a throttled 4G profile | ≤ 2.5 s |
+| Lighthouse, phone, median of three | Performance ≥ 90, Accessibility ≥ 95 |
+
+### 13.5 Honesty
+
+- No number in the interface lacks a source and a period.
+- Every badge shows its rule.
+- Every distortion in the map is listed in the drawer.
+- A stranger, asked "is any of this made up?", can answer from the site alone.
+
+---
+
+## 14. Risks and open questions
+
+| Risk | Likelihood | Response |
+|---|---|---|
+| Enlarged cities look wrong rather than deliberate | Medium | That is what the Fable gate in session 2.2 is for. Levers: hex size, cost weights, overrides. Last resort is the two-zoom design in §5.7 |
+| Suburbs all get the same badge | Medium | Coverage limits in §9.3; badges 13–14 and traits; calibrated against real distributions |
+| A source moves or changes format mid-build | Medium | Raw files are cached with checksums; ABS already moved its boundary-file paths once and updates files in place |
+| 2021 Census data looks dated at launch | Certain | Say so plainly, lead with the 2025 series where they exist, and treat the June 2027 Census release as the sequel post |
+| Canvas performance on older phones | Low | Proven at this scale by Karpathy's map; fallback named in §11.2 |
+| "Civ" in the name | Low | Descriptive of a genre; no assets or look are copied (§2.3). Renzo's call whether to keep the name |
+
+**Open questions: answered by Renzo on 2026-11-28 (session 1.0)**
+
+- **Domain:** build on the free `*.vercel.app` address and decide on a custom domain at session 6.3, before deploy.
+- **Analytics:** none in version 1. Vercel's platform request counts are enough.
+- **Repository visibility:** public from the first push. Creating the repo and every push stay Renzo-only.
+- **Name:** keep OzCiv as the working title and confirm it before the launch kit (session 6.4).
