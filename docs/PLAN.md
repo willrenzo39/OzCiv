@@ -12,16 +12,16 @@ These are the calls that shape everything else. Each was a recommendation; all t
 
 | # | Decision | Recommendation | Main alternative, and why not | Status |
 |---|---|---|---|---|
-| D1 | Region unit | **ABS SA3, 2021 boundaries** (340 regions) | LGAs: Brisbane is one LGA and Sydney about thirty, populations run from under 200 to over a million, boundaries change every year. §5.1 | **Accepted** 2026-11-28 (session 1.0) |
+| D1 | Region unit | **ABS SA3, 2021 boundaries** (340 regions) | LGAs: Brisbane is one LGA and Sydney about thirty, populations run from under 200 to over a million, boundaries change every year. §5.1 | **Accepted** 2026-11-28 (session 1.0), see [ADR-0002](decisions/0002-sa3-regions-not-councils.md) |
 | D2 | Hex strategy | **A real-geography hex grid.** A region is a *territory* of one or more hexes. Every region is guaranteed at least one hex by an optimal seating step, which draws the capital cities larger than life | One hex per region: 340 equal hexes cannot be both a tessellation and the shape of Australia, because roughly half the regions sit inside eight cities (an estimate, measured in session 2.1). §5.7 | **Accepted** 2026-11-28 (session 1.0), see [ADR-0001](decisions/0001-real-geography-hex-grid.md) |
 | D3 | Hex size | **About 40 km across** (roughly 5,500 land hexes), chosen from a 32/40/48 km sweep at the Fable gate | Smaller hexes shrink the city distortion but stop reading as hexes at national zoom | **Accepted** 2026-11-28 (session 1.0); final width chosen from the sweep at session 2.2 |
-| D4 | Web stack | **Next.js static site, TypeScript, Tailwind, and a Canvas 2D renderer with no map library** | deck.gl or MapLibre: unneeded at this scale. Karpathy's map runs the same hex count on plain Canvas 2D. §11.2 | **Accepted** 2026-11-28 (session 1.0) |
-| D5 | Pipeline | **Python in `scripts/`, outputs committed to the repo.** Vercel builds the site only | TypeScript pipeline: the geometry, raster and network-flow tooling is far stronger in Python | **Accepted** 2026-11-28 (session 1.0) |
-| D6 | Data vintage | **2021 Census on 2021 boundaries, plus the latest annual series (to 2025)** | Waiting for the 2026 Census: first results are due June 2027, on new boundaries, without DataPacks. §6.5 | **Accepted** 2026-11-28 (session 1.0) |
-| D7 | Off-map territories | Christmas Island, Cocos (Keeling) Islands and Norfolk Island as three labelled inset hexes; Jervis Bay seated on the mainland | Dropping them: they are populated and part of Australia | **Accepted** 2026-11-28 (session 1.0) |
-| D8 | Scoring | **Yields are 1–10 decile scores with the raw value always beside them. Badges come from a frozen rule file; the panel shows the rule, the threshold and the tile's own numbers** | Weighted "power scores": unexplainable, and the first thing a critic attacks | **Accepted** 2026-11-28 (session 1.0) |
-| D9 | Build or fork | **Build our own; read the open-source EarthCiv fork of Karpathy's code for rendering technique; credit Karpathy by name** | Forking usaciv: about 45,000 lines generated in seven hours around US county data. Auditing it costs more than writing the 15% we need | **Accepted** 2026-11-28 (session 1.0) |
-| D10 | Tone | Guardrails in §2.3: no badge keyed to Indigenous population share, an Acknowledgement of Country, dual place names, no "frontier" language, original artwork only | — | **Accepted** 2026-11-28 (session 1.0) |
+| D4 | Web stack | **Next.js static site, TypeScript, Tailwind, and a Canvas 2D renderer with no map library** | deck.gl or MapLibre: unneeded at this scale. Karpathy's map runs the same hex count on plain Canvas 2D. §11.2 | **Accepted** 2026-11-28 (session 1.0), see [ADR-0003](decisions/0003-static-site-canvas-renderer.md) |
+| D5 | Pipeline | **Python in `scripts/`, outputs committed to the repo.** Vercel builds the site only | TypeScript pipeline: the geometry, raster and network-flow tooling is far stronger in Python | **Accepted** 2026-11-28 (session 1.0), see [ADR-0004](decisions/0004-python-pipeline-committed-outputs.md) |
+| D6 | Data vintage | **2021 Census on 2021 boundaries, plus the latest annual series (to 2025)** | Waiting for the 2026 Census: first results are due June 2027, on new boundaries, without DataPacks. §6.5 | **Accepted** 2026-11-28 (session 1.0), see [ADR-0005](decisions/0005-2021-boundaries-and-census.md) |
+| D7 | Off-map territories | Christmas Island, Cocos (Keeling) Islands and Norfolk Island as three labelled inset hexes; Jervis Bay seated on the mainland | Dropping them: they are populated and part of Australia | **Accepted** 2026-11-28 (session 1.0), see [ADR-0006](decisions/0006-off-map-inset-hexes.md) |
+| D8 | Scoring | **Yields are 1–10 decile scores with the raw value always beside them. Badges come from a frozen rule file; the panel shows the rule, the threshold and the tile's own numbers** | Weighted "power scores": unexplainable, and the first thing a critic attacks | **Accepted** 2026-11-28 (session 1.0), see [ADR-0007](decisions/0007-explainable-scoring.md) |
+| D9 | Build or fork | **Build our own; read the open-source EarthCiv fork of Karpathy's code for rendering technique; credit Karpathy by name** | Forking usaciv: about 45,000 lines generated in seven hours around US county data. Auditing it costs more than writing the 15% we need | **Accepted** 2026-11-28 (session 1.0), see [ADR-0008](decisions/0008-build-not-fork.md) |
+| D10 | Tone | Guardrails in §2.3: no badge keyed to Indigenous population share, an Acknowledgement of Country, dual place names, no "frontier" language, original artwork only | — | **Accepted** 2026-11-28 (session 1.0), see [ADR-0009](decisions/0009-tone-guardrails.md) |
 
 ---
 
@@ -129,7 +129,7 @@ Every route is static. Start with Next.js static export; if a needed feature fig
 ### 4.4 Dependencies (approved 2026-11-28, session 1.0; anything else is a new ask)
 
 - **Site:** `next`, `react`, `react-dom`, `typescript`, `tailwindcss`, `zod`, `vitest`, `@playwright/test`, ESLint and Prettier. Added 2026-11-28 (session 1.1, approved by Renzo): `eslint-config-next`, `@tailwindcss/turbopack`, and the type packages `@types/node`, `@types/react`, `@types/react-dom`.
-- **Pipeline:** `geopandas`, `shapely`, `pyproj`, `pandas`, `pyarrow`, `openpyxl`, `httpx`, `ortools`, `rasterio`, `jsonschema`, `matplotlib`, `pytest`; `xarray` and `netCDF4` only if the drought layer is kept.
+- **Pipeline:** `geopandas`, `shapely`, `pyproj`, `pandas`, `pyarrow`, `openpyxl`, `httpx`, `ortools`, `rasterio`, `jsonschema`, `matplotlib`, `pytest`; `xarray` and `netCDF4` were listed for the drought layer, which was cut in session 1.2. They are not approved for anything else.
 
 - **Tooling:** `uv` manages the Python environment and lockfile (approved with the list).
 
@@ -152,7 +152,7 @@ No map library, no chart library, no state library, no analytics.
 
 SA3 wins on data reliability and comparability, which is what the badges stand on. The recognisability gap is closed in the interface: every region lists the three best-known places inside it (`aka`, taken from its largest SA2 names), and search matches those names.
 
-Of the 340, **337 are seated on the map** and three external territories are inset tiles (D7).
+Of the 340, **337 are seated on the map** and three external territories are inset tiles (D7). Lord Howe Island may become a fourth inset, which would make it 336 and four; that is open in [ADR-0006](decisions/0006-off-map-inset-hexes.md).
 
 ### 5.2 Projection and lattice
 
@@ -250,7 +250,7 @@ Every source is free, needs no key or login, and is openly licensed. ✔ means t
 | A5 | Census 2021 Working Population Profile, SA3 | W09 industry by place of work | `…/datapacks/download/2021_WPP_SA3_for_AUS_short-header.zip` ✔ | 9.5 MB | Aug 2021 | CC BY 4.0 |
 | A6 | ABS Data by Region, via the ABS Data API | Population `ERP_P_20` · median employee income `INCOME_2` · businesses `CABEE_5` · house sales `HOUSES_2` and median price `HOUSES_3` · dwelling approvals `BUILDING_4` · rooftop solar `SOLAR_7` · rent stress `STRESS_17` · median rent `RENT_4` | `https://data.api.abs.gov.au/rest/data/ABS,ABS_REGIONAL_ASGS2021/<MEASURES>.SA3..A` with header `Accept: application/vnd.sdmx.data+csv` ✔ | ~300 KB per call | 2021 to 2025 by item | CC BY 4.0 (to confirm on the page) |
 | A7 | ABS Regional Population 2024–25 | Population by SA2 and above, 2001–2025; the 1 km population grid | `https://www.abs.gov.au/statistics/people/population/regional-population/2024-25/32180DS0003_2001-25.xlsx` ✔; grid GeoTIFF in the same release (1.1 MB, file name to confirm) | under 3 MB | June 2025 | CC BY 4.0 |
-| A8 | ABS Personal Income in Australia 2023–24 | Median and total employee income, SA3 tab "Table 1.3" | `https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/personal-income-australia/latest-release` → Table 1 ✔ (released 27 Nov 2026) | 1 MB xlsx | 2019–20 to 2023–24 | CC BY 4.0 |
+| A8 | ABS Personal Income in Australia 2023–24 | Median and total employee income: Table 5, SA3 tab "Table 5.3". Table 1 is total income (corrected in session 1.2) | `https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/personal-income-australia/latest-release` → Tables 1 and 5 ✔ (released 27 Nov 2026) | 1 MB xlsx | 2019–20 to 2023–24 | CC BY 4.0 |
 
 One API dataflow (A6) supplies ten metrics at SA3 with a single fetcher. It is the best shortcut in Australian regional data and the reason the housing layer is feasible at all.
 
@@ -273,7 +273,7 @@ One API dataflow (A6) supplies ten metrics at SA3 with a single fetcher. It is t
 
 | Id | Dataset | Use | Why optional |
 |---|---|---|---|
-| C1 | BOM AGCD monthly rainfall grids, from the NCI server (no login ✔) | Drought: years since 2000 that were among the driest tenth of the twentieth century, per hex | About 125 yearly files; needs two more Python libraries; licence to confirm |
+| C1 | BOM AGCD monthly rainfall grids, from the NCI server (no login ✔) | Drought: years since 2000 that were among the driest tenth of the twentieth century, per hex | **Cut in session 1.2:** the licence is CC BY-NC 4.0 and the files stop at 2020. (Was: about 125 yearly files; needs two more Python libraries; licence to confirm) |
 | C2 | NASA FIRMS yearly fire-hotspot files for Australia ✔ | Satellite-detected fire activity per hex, 2001–2025 | Dominated by routine savanna burning in the north; must be labelled "fire activity", never "bushfire disasters" |
 
 ### 6.4 How things are joined
@@ -326,6 +326,21 @@ Session 1.2 confirms whether Geoscience Australia's service host accepts an hone
 - The 2021 Census was taken during lockdowns in Sydney, Melbourne and Canberra.
 - Power-station records carry source dates from 2004 to 2026, and 21 have no capacity.
 
+### 6.9 What session 1.2 settled
+
+Everything marked "to confirm" above was checked in session 1.2 on 2026-11-28. The rulings and the evidence are in `DATA_AUDIT.md`; this is the short version.
+
+- All eight Tier A sources fetch, open and reconcile. Every source has a ruling: go, fallback or cut.
+- **Mesh-block population counts** (§6.4) are in the Census "Mesh Block Counts, 2021" workbook, now part of A3.
+- **The population grid** (A7) is `apgr25_1_0_0.tif` inside `GEOTIFF.zip`.
+- **Data by Region** (A6) is CC BY 4.0 under the ABS copyright page.
+- **Geoscience Australia** (§6.7) accepts the honest client, so B1 and B2 come from the planned services.
+- **IBTrACS** (B6): the South Indian file exists as `IBTrACS.SI.list.v04r01.lines.zip`.
+- **Drought** (C1) is cut. §4.4, §6.3, §7 and §8 have been updated to match.
+- **Still open, with Renzo:** the terms for the Köppen climate file (B9) and for FIRMS (C2). Both terms pages refuse script clients.
+
+The readiness check before session 2.1 also measured the estimates in §5.4 and found one region the grid cannot seat as specified. See the `DATA_AUDIT.md` field note of 2026-11-28 and [ADR-0006](decisions/0006-off-map-inset-hexes.md).
+
 ---
 
 ## 7. Data schema
@@ -346,7 +361,7 @@ type HexFile = {
   feature: number[];                 // bit flags: forest, hills, mountains, salt lake
   pop: number[];                     // persons; sums to the region's population
   displaced: number[];               // 0 or 1
-  hazard: { cyclones: number[]; blackSummer: number[]; droughtYears?: number[] };
+  hazard: { cyclones: number[]; blackSummer: number[] };
 };
 
 // regions.v1.json
@@ -424,7 +439,7 @@ Production and Food use jobs counted at the workplace, because that is where thi
 | Housing | Median house price and number of sales (year to June 2025), price-to-income, median weekly rent (2021), share of renting households paying over 30% of income (2021) |
 | Knowledge | Degree share, science/IT/engineering share, university students, campuses and research sites |
 | Resources | Operating mines by commodity, installed generation by fuel, rooftop solar installations per 1,000 dwellings |
-| Hazards | Declared disasters by type, cyclones within 100 km since 1980, share burnt in 2019–20, drought years since 2000 (if kept) |
+| Hazards | Declared disasters by type, cyclones within 100 km since 1980, share burnt in 2019–20 |
 
 A **location quotient** is a region's share of jobs in an industry divided by the national share. A value of 5 means five times the national concentration.
 
@@ -435,7 +450,7 @@ A **location quotient** is a region's share of jobs in an industry divided by th
 | Terrain (default) | Terrain, borders, banners, facilities and wonders | Hex |
 | Gold, Food, Production, Science, Housing | The yield's raw quantity | Region, faded by hex population |
 | Population | People per hex | Hex |
-| Hazards | Sub-choice: cyclones, Black Summer, drought (per hex); declared disasters (per region) | Hex or region |
+| Hazards | Sub-choice: cyclones, Black Summer (per hex); declared disasters (per region) | Hex or region |
 | Badges | One colour per badge | Region |
 
 **Fading by population.** One outback region can cover 700 hexes and would dominate any coloured map while holding fewer people than a single city district. On region-coloured layers the colour's strength follows each hex's population, so empty country recedes to terrain and the eye lands where people are. Census values are never varied within a region; only the strength of the colour changes.

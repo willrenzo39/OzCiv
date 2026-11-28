@@ -2,7 +2,7 @@
 
 Companion to [PLAN.md](PLAN.md). PLAN says *what* is being built and why; this file says *who builds it, in which session, with which skill, and how we know a step is finished*.
 
-Written 2026-11-28 by the Fable planning session. Section references like "PLAN §5" point into PLAN.md.
+Written 2026-11-28 by the Fable planning session. Tightened the same day in the ship-loop retrofit, after session 1.2. Section references like "PLAN §5" point into PLAN.md.
 
 ---
 
@@ -32,6 +32,8 @@ Two notes on the tiers:
 7. **Subagent fan-out is by dimension, at most 5, cost stated first** (your compute-budget rule). Parsers split by source family, not by table.
 8. **One-way doors wait for Renzo:** adding a dependency outside PLAN §4.4, creating the GitHub repo, any deploy, any public post, and changing a frozen artifact (`grid.v1`, `badges.config.json`).
 9. **Git (approved 2026-11-28, session 1.0):** one branch per session named `p<phase>/<session>-<slug>`; the session commits to its branch at the end. Approving this file is the standing request for those commits. Pushes and merges to `main` stay with you.
+
+**Ship-loop.** Renzo's `ship-loop` skill is the standing rule from 2026-11-28. Each session below is one ticket. Before a build session starts, a Fable readiness pass checks its ticket against the skill's pre-build checklist and tightens it here; §2 shows how far that has got. Each session still ends with its own three lines in `docs/retro.md` (rule 3). After it hands off, Fable adds an entry in the ship-loop template below them. A retro fix is committed only after Renzo approves it.
 
 OzCiv is its own track. It is not a GUVNOR queue item, and it is public-facing, so the review and security gates apply before anything ships.
 
@@ -66,7 +68,21 @@ PLAN.md and the frozen artifacts are the spec. If the spec is wrong or silent, s
 | 5 | Inspect, compare, receipts, share pages | 5.1, 5.2 | — |
 | 6 | Audit, performance, deploy, launch kit | 6.1, 6.2, 6.3, 6.4 | **6.2** end-to-end audit |
 
-Order is strict except: 4.1 (visual direction) needs only PLAN.md and can run any time after 1.0, in parallel with phases 2–3.
+Order is strict, with two exceptions:
+
+- 4.1 (visual direction) needs only PLAN.md and can run any time after 1.0. It must finish before 3.1b, because it defines the terrain classes that 3.1b computes.
+- 3.1a (ABS core) does not need the frozen grid. It can run once 2.1 is merged, while 2.2 waits.
+
+### Readiness (checked 2026-11-28, after session 1.2)
+
+| Session | Type | Blocked by | Readiness |
+|---|---|---|---|
+| 2.1 Grid generator | AFK, Opus | The retrofit branch merged | **Opus-ready** |
+| 2.2 Grid sign-off | Fable gate | 2.1 merged; Renzo's ruling on Lord Howe Island | Ready to run once unblocked |
+| 3.1a ABS core | AFK, Opus | 2.1 merged (both sessions change `scripts/uv.lock`) | **Opus-ready** |
+| 3.1b Points, hazards, curated lists | AFK, Opus | 2.2; 4.1; Renzo's Köppen file and FIRMS decision | Not ready: see the session |
+| 4.1 Visual direction | Fable gate | Nothing | Ready to run |
+| 3.2, 3.3, phases 5 and 6 | | | Not checked yet. Each gets its readiness pass before it starts |
 
 ---
 
@@ -118,6 +134,8 @@ May fan out up to 4 Sonnet subagents by source family (ABS, Geoscience Australia
 
 **HANDOFF gate, Phase 1 → 2:** manifest complete; `DATA_AUDIT.md` has real row counts; the go/no-go table is filled; nothing in the tier-tagged list is *still-needs-Fable* unless a decision was overturned.
 
+**Gate status: passed, 2026-11-28.** Session 1.2 is merged (PR #3) with both CI checks passing. Re-checked in the retrofit against the files on disk: the manifest has 17 entries for 8 sources and all 17 checksums match; 340 SA3s have geometry; the Census total over 358 codes is 25,422,730; the rulings table has 22 rows. No decision was overturned. Two licence checks stay open with Renzo (Köppen and FIRMS); Phase 2 needs neither.
+
 ---
 
 ## 4. Phase 2 — The hex grid
@@ -126,35 +144,124 @@ May fan out up to 4 Sonnet subagents by source family (ABS, Geoscience Australia
 
 ### Session 2.1 — Grid generator · Opus · effort high
 
+- **Type:** AFK
+- **Blocked by:** the retrofit branch `p1/1.3-ship-loop-retrofit` being merged, because this ticket lives on it. Renzo merges it.
+- **Branch:** `p2/2.1-grid-generator`, from `main` after that merge.
+
+**User stories**
+
+- As Renzo at the 2.2 gate, I can read one summary and the contact sheets and compare the candidate grids without running anything.
+- As a later pipeline session, I can load a candidate grid file and rely on its invariants without re-checking them.
+- As a visitor, every seated region has a hex I can click.
+
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|
-| 1 | Hex maths module: axial coordinates, neighbours, hex↔point, edge masks; property tests | Opus | Pure functions with a textbook spec | `tdd` | `scripts/ozciv/hexmath.py` + tests |
+| 1 | Hex maths module: axial coordinates, neighbours, hex↔point, edge masks; tests over a seeded random sample | Opus | Pure functions with a textbook spec | `tdd` | `scripts/ozciv/hexmath.py` + tests |
 | 2 | Land mask: projection, lattice, land-fraction rule, origin search, island and override handling (PLAN §5.2–5.3) | Opus | Specified step by step | `tdd` | `scripts/ozciv/grid/landmask.py` |
 | 3 | Seating: overlap table, cost function, min-cost flow, contiguity repair, seat hex, per-hex population (PLAN §5.4–5.5) | Opus | Heavy but fully specified | `tdd`, `renzo-code-quality` | `scripts/ozciv/grid/seating.py` |
-| 4 | Sweep hex width 32, 40 and 48 km; for each write the metrics in PLAN §5.6 and a contact sheet (national, each capital, Tasmania, Top End) | Opus | Batch execution | `verification-discipline` | `reports/grid/<width>/metrics.json`, `*.png` |
+| 4 | Sweep the candidate hex widths; for each write the metrics below and a contact sheet | Opus | Batch execution | `verification-discipline` | `reports/grid/<width>/`, `reports/grid/summary.md` |
 
-- **Acceptance (hard invariants, all three widths):** every hex belongs to exactly one region; every region on the main map has at least one hex; two runs produce byte-identical output; every metric in PLAN §5.6 is present in `metrics.json`.
 - Effort is high because the flow model and repair pass are the one place where a subtle bug produces a plausible-looking wrong map.
+
+**Out of scope**
+
+- Choosing the hex width, tuning the cost weights or adding real overrides. Build what is specified and report the numbers. If a soft target is missed, report it; session 2.2 decides what to do.
+- Writing anything under `data/frozen/`. Freezing is session 2.2.
+- Terrain, hazards or any metric per hex (3.1b), site artifacts such as `hexes.v1.json` (3.3), and any file under `src/`.
+- Placing the inset hexes, and naming landmasses other than the mainland and Tasmania.
+- Any dependency beyond `ortools`, `rasterio`, `matplotlib` and `jsonschema` (PLAN §4.4). `hypothesis` is not on the list, so write sample-based tests with a seeded random generator.
+
+**Rulings where PLAN §5 is silent.** Made in the retrofit on 2026-11-28. They are part of this session's spec.
+
+1. **Inputs.** Region polygons come from the `a1-sa3-boundaries` parse. A region is in a capital city by `GCCSA_NAME_2021` in A2: "Greater …", or "Australian Capital Territory". The population grid is `apgr25_1_0_0.tif` in the A7 zip. It is in EPSG:3577, not the grid's EPSG:9473; confirm that from the file. Transform the centres of its cells to EPSG:9473 as points, and never resample the raster. A datum shift of under 2 m does not matter at 1 km cells, so do not let `pyproj` download transformation grids. A region's population is its June 2025 estimate in the A7 table.
+2. **Candidate widths.** 32, 40 and 48 km (D3), plus 28 km as an extra candidate. The extra one is there because the measured figures favour smaller hexes: at 40 km, 64% of regions are smaller than a hex, and Adelaide needs at least 8 times its true area.
+3. **Inset regions** are a config list: 90101 Christmas Island, 90102 Cocos (Keeling) Islands, 90104 Norfolk Island, and 10803 Lord Howe Island. Lord Howe is provisional; see [ADR-0006](decisions/0006-off-map-inset-hexes.md). Inset regions are left out of the land mask, the true land area and seating, and the grid file lists them with no hex. This session therefore seats 336 regions. If a seated region has no candidate hex, stop with an error that names it.
+4. **Axes.** The centre of hex `(q, r)` is at `x = x0 + W × (q + r/2)` and `y = y0 − W × (√3/2) × r`, in EPSG:9473 metres. `q` grows to the east and `r` grows to the south. `(x0, y0)` is the lattice origin chosen in ruling 6, measured from (0, 0) in EPSG:9473. The grid file lists land hexes and coast-ring cells together, sorted by `r`, then `q`. A hex's id is its position in that list.
+5. **True land** is the union of the seated regions' polygons. The true land area and every "true" comparison use it.
+6. **Land mask, in this order for each width.**
+   - Origin: try `x0 = i × W/8` and `y0 = j × (√3/2) × W/8` for `i` and `j` from 0 to 7, with the land rule at 40%. Keep the offset with the highest overlap (intersection over union) between hex land and true land. Break ties by the smallest `i + j`, then the smallest `j`.
+   - Threshold: at that origin, try each whole percentage from 35 to 50. Keep the one whose total land-hex area is closest to the true land area. Break ties towards 40.
+   - Then apply the overrides. Record the offset and the threshold in the metrics.
+7. **Landmasses.** Dissolve true land into separate landmasses. A land hex belongs to the landmass that supplies most of the land inside it. Id 0 is the largest landmass (the mainland) and 1 is the second largest (Tasmania). Every other landmass that owns at least one hex follows, by falling true area. A forced-land hex with no land inside it takes the nearest landmass. The grid file lists each landmass with its id, its true area and the longitude and latitude of its centre. Only the first two get names.
+8. **Coast ring.** Every lattice cell that is not land and touches a land hex is a coast-ring cell, with no region.
+9. **Overrides.** Create `scripts/ozciv/grid/overrides.json` with an empty list. Implement forced land and forced water, and test them with made-up points. Add no real overrides.
+10. **Seating inputs.** `a(h, r)` is the area of hex `h` inside region `r`'s polygon. `land(h)` is the area of true land inside the hex; when it is zero (a forced-land hex) the first cost term is 1. A region is offered a hex when its polygon is within 8 hex widths of the hex's centre. The population-weighted centre is the mean position of the grid cells whose centres fall inside the region, weighted by population. If the region has no grid population, use the polygon's centroid, or its `representative_point()` if the centroid falls outside the polygon.
+11. **Solver.** One formulation that works with OR-Tools min-cost flow: each hex supplies one unit; a hex-to-region arc has capacity 1 and the integer cost; each region drains to the sink through one arc of capacity 1 with a large negative cost and one uncapped arc of cost 0. After solving, assert that every region's capacity-1 arc is used. The integer cost of an arc is `round(cost × 10⁴) × K + rank`, where `rank` is the region's position when regions are sorted by SA3 code and `K` is the number of land hexes times the number of seated regions, plus 1. That keeps all the tie-break terms together smaller than one unit of scaled cost. Build the graph from hexes sorted by id and regions sorted by code. Before solving, assert that the largest possible total cost fits in a signed 64-bit integer. Test that shuffling the order of the input rows does not change the output.
+12. **Seat hex.** The hex in the territory whose centre is nearest the population-weighted centre. Break ties by the lowest hex id. Work it out after the solve and before the repair pass.
+13. **Repair pass.** A territory's pieces are its groups of touching hexes, where hexes on different landmasses never count as touching. A territory may keep one piece on each landmass. This is the whitelist in PLAN §5.4; it is derived, not kept by hand. Where a territory has several pieces on one landmass, it keeps the piece holding its seat hex, or the largest piece if none does (ties: the piece with the lowest hex id). Every other piece is a stray. Work in rounds. In each round, take the stray hexes in hex-id order and give each one to the other region, on the same landmass, that shares the most edges with that hex under the assignment as it stands at that moment (ties: the lowest SA3 code). A stray hex with no such neighbour yet is skipped until a later round. Stop after a full round that changes nothing. A piece that is still stray then is allowed only when no other region has a hex on its landmass: that is a region truly split by water, and it is listed in the metrics as `split_by_water`. Any other leftover stray is a failure: exit non-zero and hand off. The repair pass never moves a seat hex. Log every change.
+14. **Displaced hex.** A hex is displaced when it shares no land with its region's polygon: `a(h, r) = 0`.
+15. **Population per hex.** Let `P` be the region's population and `n` its number of hexes. Each displaced hex gets `P / n`. The rest of `P` is split among the other hexes in proportion to the grid population that lies in both the hex and the region, counted by grid-cell centre. If that is zero for all of them, split it equally. Round to whole people by largest remainder (ties: the lowest hex id), so the territory sums to `P` exactly.
+16. **Enlargement.** Drawn area divided by true land area, for each capital city and also for each SA4 (`SA4_NAME21` in A1). The SA4 figures matter because four city groups outside the capital cities are also enlarged: Gold Coast, Sunshine Coast, Newcastle and Lake Macquarie, and Illawarra.
+17. **Tests need no data.** CI has no `data/raw/` and no network. Unit tests run on made-up geometry: a few squares for regions and a small in-memory raster. Only the sweep uses the real boundaries.
+
+**Metric definitions.** Every one goes in `metrics.json`. The targets are in PLAN §5.6.
+
+| Key | Definition |
+|---|---|
+| `land_iou` | Area of (hex land ∩ true land) ÷ area of (hex land ∪ true land) |
+| `land_area_ratio` | Hex land area ÷ true land area. Hard invariant: between 0.99 and 1.01 |
+| `seat_not_displaced_outside_capitals` | Share of seated regions outside capital cities whose seat hex is not displaced. Also list the displaced ones with their SA4 |
+| `city_displacement` | For each region in a capital city, the distance from its seat hex's centre to its polygon, in hex widths (zero if inside). Report the median and the 95th percentile, overall and per city |
+| `order_kept` | For each pair of regions in the same capital city and each axis (east–west, north–south), compare the order of the two population-weighted centres with the order of the two seat-hex centres. Skip an axis when the true centres are less than half a hex width apart on it. The metric is the share of comparisons where the order is the same. Equal seat-hex coordinates count as not kept |
+| `adjacent_within_two` | Among pairs of seated regions whose polygons are within 100 m of each other, the share whose territories are at most two hex steps apart. Touching territories are one step apart |
+| `repair_changed_share` | Hexes reassigned by the repair pass ÷ land hexes |
+| Counts and settings | Land hexes; coast-ring cells; districts; displaced hexes; regions smaller than one hex, split into capital-city and other; enlargement per capital city and per SA4; landmasses of 200 km² or more that got no hex, with centre and area (override candidates for 2.2); origin offset; land threshold; sha256 of the A1 and A7 input files. Run time goes in `summary.md` only, because `metrics.json` must be identical between runs |
+
+**Outputs**
+
+- `reports/grid/<width>/grid.json`, the candidate grid. It holds the hex width, the coordinate system, the origin, the land threshold and the cost weights; the hexes as columns (`q`, `r`, kind, region code, landmass, displaced, population); one row per region (code, seat hex id, hex count); the inset regions; and the landmasses. Write a JSON Schema for it at `scripts/ozciv/grid/grid.schema.json` and validate on write. Use the `kind` codes of PLAN §7: 0 for a land hex and 1 for a coast-ring cell. A coast-ring cell has region `""`, landmass −1, displaced 0 and population 0. To keep two runs byte-identical, the file holds integers and strings only: the hex width in whole metres; the origin as the two offset indices `i` and `j` from ruling 6; the land threshold as a whole percentage; each cost weight as a decimal string; areas in whole km²; longitudes and latitudes in whole microdegrees. Serialise with sorted keys and `\n` line endings. `metrics.json` may hold decimals, rounded to six places.
+- `reports/grid/<width>/metrics.json`, and `reports/grid/summary.md` with one row per width.
+- A contact sheet per width, as PNGs at most 2,000 px wide and under 500 KB each: `national`, `national_silhouette` (land hexes in one colour, with no borders or labels), one view per capital city, `south_east_queensland`, `tasmania` and `top_end`. Every view except the silhouette draws the true coastline as a thin line over the hexes, plus territory borders, coast edges and a dot on each seat hex. City views also label each territory with its region name and hatch the displaced hexes. A city view covers that city's territories plus three hexes of margin. Any legible colours will do: this is a diagnostic, not the site's design.
+- `ozciv grid --width <km>` builds one candidate and `ozciv grid --sweep` builds all four. Both exit non-zero if a hard invariant fails. Neither writes to `data/frozen/`.
+- Add `reports/` to `.prettierignore`. Without it, the "Site" CI job fails its format check on the generated files.
+
+**Finish line**
+
+```
+uv sync --project scripts --locked
+uv run --project scripts pytest scripts/tests
+uv run --project scripts ozciv --help
+uv run --project scripts ozciv fetch a1-sa3-boundaries a2-sa3-allocation a7-regional-population
+uv run --project scripts ozciv grid --sweep
+uv run --project scripts ozciv grid --sweep
+npm run format:check
+```
+
+The `fetch` line is needed only if `data/raw/` is empty. The second sweep must leave every `grid.json` and `metrics.json` with the same sha256 as the first. Then session rule 5 applies (`verification-discipline`, `review`, `renzo-security`), and the test suite runs once more in a fresh clone of the branch, as it did in sessions 1.1 and 1.2.
+
+- **Acceptance, for all four widths:** the four hard invariants of PLAN §5.6 hold. Every land hex has exactly one region and every seated region has at least one hex. Every territory is one connected piece on each landmass, apart from the regions listed as `split_by_water`. Two runs give a byte-identical `grid.json`. Hex land area is within 1% of true land area. Every metric above is in `metrics.json`. The summary and every contact-sheet view exist. `data/frozen/` is untouched and `overrides.json` is empty.
+- **If context passes about 50% before task 3 starts:** hand off after task 2, with the land mask and the `national_silhouette` pictures committed. The next session picks up at task 3.
 
 ### Session 2.2 — Grid sign-off · **Fable** · effort high · short
 
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|
-| 1 | Read the three contact sheets and metrics; choose the hex width | Fable | Legibility against recognisability is a taste tradeoff | `fable-orchestration` | decision in `ADR-grid.md` |
+| 1 | Read the summary, the metrics and the contact sheets; choose the hex width | Fable | Legibility against recognisability is a taste tradeoff | `fable-orchestration` | `docs/decisions/<next number>-hex-width-and-grid-freeze.md` |
 | 2 | Rule on overrides: forced land and water cells, island handling, shape of each enlarged city (at most 25 overrides, each with a reason) | Fable | Cartographic judgment | `fable-orchestration` | `scripts/ozciv/grid/overrides.json` |
 | 3 | Adjust cost weights if the cities look wrong; at most two re-runs, each run by an Opus subagent | Fable decides, Opus re-runs | Fable's tokens go to the decision, not the run | — | final metrics |
-| 4 | Freeze the grid and record its hash | Fable | Sign-off | — | `data/frozen/grid.v1.json` |
+| 4 | Rule on the city groups outside the capital cities (Gold Coast, Sunshine Coast, Newcastle, Wollongong): whether the enlargement note and the glossary term cover them, and how the "outside capital cities" target is restated | Fable | What the map admits about itself is a product judgment | — | the same decision record; `docs/GLOSSARY.md` |
+| 5 | Place the inset hexes on the lattice in open sea, and name the landmasses that own hexes | Fable | Cartographic judgment | — | grid config; PLAN §7 if `kind` needs a new value |
+| 6 | Freeze the grid: an Opus subagent re-runs `ozciv grid --width <chosen>` with the final overrides and copies its `grid.json` to the frozen path; record the sha256 | Fable | Sign-off | — | `data/frozen/grid.v1.json` |
 
-- **Acceptance:** every item on the silhouette checklist (PLAN §5.6) ticked; soft targets met or each miss accepted in writing; `grid.v1.json` hash recorded in HANDOFF.md.
+- **Type:** Fable gate. It needs taste, so it is not an AFK ticket.
+- **Blocked by:** 2.1 merged, and Renzo's ruling on Lord Howe Island ([ADR-0006](decisions/0006-off-map-inset-hexes.md)). The grid cannot be frozen until the list of inset regions is final.
+- **Reading order, to keep the session short:** `reports/grid/summary.md` first. Then, for each width, `national_silhouette`, `national`, Sydney, Melbourne and `south_east_queensland`. Open the other views only for the width that is leading.
+- **Known before the sweep** (measured on the boundary file, 2026-11-28; details in the DATA_AUDIT field notes):
+  - Regions smaller than one hex: 204 of 340 at 32 km, 216 at 40 km and 225 at 48 km.
+  - The least a city can be enlarged is its number of regions divided by its true area in hexes. At 40 km that is 8.1× for Adelaide, 5.9× for Canberra, 5.5× for Melbourne, 5.3× for Sydney, 4.9× for Hobart, 4.5× for Perth, 3.4× for Brisbane and 1.7× for Darwin. At 32 km Adelaide is 5.2× and Sydney 3.4×. At 48 km Adelaide is 11.6× and Sydney 7.6×.
+  - The Gold Coast has 10 regions in 1.3 hexes of true area at 40 km. Its displaced regions alone will push "regions outside capital cities whose seat hex is inside their true boundary" below its 97% target. Task 4 exists for this.
+  - Adelaide's districts may be seated across Gulf St Vincent on Yorke Peninsula, because the cost uses straight-line distance. Check for it.
+- **Acceptance:** every item on the silhouette checklist (PLAN §5.6) ticked; soft targets met or each miss accepted in writing; `ozciv grid --width <chosen>` reproduces `data/frozen/grid.v1.json` byte for byte; its sha256 recorded in HANDOFF.md.
 - Fable edits only `overrides.json` and config constants in this session. Any code change it wants goes into the tier-tagged list as *Opus-ready*.
 
 ```
-Kickoff: Read docs/PLAN.md §5 and reports/grid/*/metrics.json, then open the contact sheets in
-reports/grid/. Choose the hex width, rule on overrides, and freeze grid.v1. Delegate re-runs to an
-Opus subagent. End with the tier-tagged hand-off list.
+Kickoff: Read docs/PLAN.md §5, session 2.2 in docs/PHASES.md and reports/grid/summary.md, then open
+the contact sheets in the reading order the session gives. Choose the hex width, rule on overrides
+and the other tasks, and freeze grid.v1. Delegate re-runs to an Opus subagent. End with the
+tier-tagged hand-off list.
 ```
 
-**HANDOFF gate, Phase 2 → 3:** `grid.v1.json` frozen with hash; `ADR-grid.md` written; the "cities enlarged" factors per capital recorded (the UI must disclose them).
+**HANDOFF gate, Phase 2 → 3:** `grid.v1.json` frozen with hash; the hex-width decision record written in `docs/decisions/`; the "cities enlarged" factors recorded for every city the map enlarges (the UI must disclose them).
 
 ---
 
@@ -171,15 +278,116 @@ Opus subagent. End with the tier-tagged hand-off list.
 | 3 | The mesh-block bridge (PLAN §6.4) with tests against ABS totals | Opus | One deep module reused by every non-ASGS join | `tdd`, `renzo-code-quality` | `scripts/ozciv/bridge.py` |
 | 4 | Generated audit tables: rows in, rows out, match rate, suppressed or missing cells per source | Opus | Mechanical | `verification-discipline` | `DATA_AUDIT.md` |
 
+- **Type:** AFK
+- **Blocked by:** 2.1 merged, because both sessions change `scripts/uv.lock`. It does not need the frozen grid.
+- **Branch:** `p3/3.1a-abs-core`, from `main`.
+
+**User stories**
+
+- As Fable at the 3.2 gate, I can see every ABS-based metric for every region, with each gap explained.
+- As a later session, I can convert any council or postcode table to regions with one call.
+
+**Out of scope**
+
+- Yields, deciles and badges (3.2 and 3.3).
+- Facilities, hazards, terrain and anything per hex (3.1b).
+- Writing `public/data/` (3.3), and any new top-level `ozciv` command.
+- Any dependency beyond PLAN §4.4. `pyarrow` is approved if a cache of the mesh-block table is wanted.
+
+**Rulings where PLAN is silent or superseded.** Made in the retrofit on 2026-11-28.
+
+1. **One module.** Metric arithmetic lives in a new module, `scripts/ozciv/metrics.py`. `region_metrics(tables)` takes the parsed table of each source, keyed by source id, and returns one row for each of the 340 regions, one column per metric id below, and a flag for each missing value. `ozciv audit` already parses every source; it passes those tables in and fills the Joins and Metrics tables in `DATA_AUDIT.md`. Task 4 adds only those two tables: the per-source profile exists.
+2. **Income.** Median employee income is A8 Table 5 (SA3 tab "Table 5.3"), for 2023–24. Table 1 (total income) and Data by Region `INCOME_2` are not shown. Use `INCOME_2` only as a cross-check: its latest year, 2023, is the same series for 2022–23.
+3. **Bridge.** `scripts/ozciv/bridge.py` is built on the `a3-mesh-blocks` parse and weighted by `persons`, the 2021 Census count for each mesh block. `weights(from_, edition)` returns one row per pair of source code and SA3 code, with the people they share. `to_regions(table, from_, edition, columns)` spreads additive columns by those shares. `from_` is `"lga"` (editions 2021 to 2025) or `"postcode"` (2021 only). This signature replaces the one sketched in PLAN §4.2. A source unit with no people (two postcodes and the non-spatial council codes) gets no weights and is logged as unmatched. Checks: the weights sum to the mesh-block total; the shares of every source unit that has people sum to 1; a council wholly inside one region maps to it entirely.
+4. **Missing and small values.** A region absent from a source is `not_published`. It is shown as no data, never as zero. Any metric this module works out by dividing one count by another is set to missing and flagged `low_count` when the count underneath is under 100. That covers the shares, the location quotients, `jobs_per_employed_resident` and the two per-1,000 rates. It does not cover `density` or any figure ABS publishes ready-made (medians, prices, `rent_stress_share`). Session 3.2 may change the 100.
+5. **Units.** Every share is a fraction from 0 to 1. `STRESS_17` is published as a percentage, so divide it by 100.
+6. **Data by Region years.** Year N means the year ended June N. "Latest year" is the newest year the measure has.
+7. **National shares** for location quotients use every code in the Working Population pack, the non-spatial ones included.
+8. **Census columns.** Check each column's short name in the pack's metadata workbook, then write it into the code. Use published medians and never recompute one. There is no tenure metric, although task 1 mentions tenure.
+9. **Industry divisions** are named by their ANZSIC letter in lower case: `industry_share_a` (agriculture, forestry and fishing) to `industry_share_s` (other services), and the same for `industry_lq_`.
+10. **Spot values** (PLAN §13.1). The metropolitan region is Parramatta and the remote one is East Pilbara. Record the ten published values in `data/curated/spot_values.csv`, each with the address of the ABS page it was read from. "Population" here is the June 2025 estimate. The eight regional values must match the pipeline exactly. The two national ones are handled differently, because the SA3 pack holds no national figures: the national median age is recorded with its source and not checked, and employed persons summed over all 358 codes in G46 must come within 0.05% of the published national count. If the ABS site refuses the honest client, stop and list the ten for Renzo to read in a browser.
+11. **Where the checks run.** `pytest` uses made-up inputs only, because CI and a fresh clone have no `data/raw/`. Every check against the real files (spot values, bridge totals, the `INCOME_2` cross-check) runs inside `ozciv audit`, which exits 1 if one fails.
+12. **The Joins table** has one row for each source joined to the 340 regions, and one row for each bridge edition showing its source units, how many got weights and which were unmatched.
+
+**Metric definitions**
+
+| Id | Definition | Source |
+|---|---|---|
+| `population` | Estimated resident population, June 2025 | A7 |
+| `population_growth_5y` | `population` ÷ the June 2020 estimate, minus 1 | A7 |
+| `density` | `population` ÷ true area in km² (`AREA_ALBERS_SQKM`) | A7, A2 |
+| `median_age` | Published median age of persons, 2021 | A4 G02 |
+| `indigenous_share` | Aboriginal and/or Torres Strait Islander persons ÷ all persons, 2021 | A4 G07 |
+| `employed_residents` | Employed persons aged 15 and over, counted where they live | A4 G46 |
+| `local_jobs` | Employed persons counted at their place of work, all industries | A5 W09 |
+| `jobs_per_employed_resident` | `local_jobs` ÷ `employed_residents` | — |
+| `industry_share_<division>` | Local jobs in each of the 19 industry divisions ÷ `local_jobs`. The denominator includes "inadequately described" and "not stated" | A5 W09 |
+| `industry_lq_<division>` | `industry_share_<division>` ÷ the national share of that division | A5 W09 |
+| `visitor_share` | People counted in the region on Census night who usually live in a different SA2 ÷ all people counted there | A4 G03 |
+| `median_household_income_weekly` | Published median total household income, 2021 | A4 G02 |
+| `median_employee_income` | Median employee income, 2023–24, in dollars a year | A8 Table 5 |
+| `businesses_per_1000` | Businesses (`CABEE_5`, latest year) ÷ the population of the same year × 1,000 | A6, A7 |
+| `median_house_price` | Median price of established house transfers, latest year (`HOUSES_3`) | A6 |
+| `house_sales` | Number of established house transfers in the same year (`HOUSES_2`) | A6 |
+| `price_to_income` | `HOUSES_3` for the year to June 2024 ÷ `median_employee_income` | A6, A8 |
+| `median_rent_weekly` | Median weekly rent, 2021 (`RENT_4`) | A6 |
+| `rent_stress_share` | Renting households paying over 30% of income in rent, 2021 (`STRESS_17`) | A6 |
+| `unoccupied_dwelling_share` | Unoccupied private dwellings ÷ all private dwellings, 2021 | A4 G36 |
+| `degree_share` | People with a bachelor degree or higher (bachelor, graduate diploma or certificate, postgraduate) ÷ people aged 15 and over. The 15-and-over total is in G46 | A4 G49 |
+| `stem_share` | People whose highest qualification is in natural and physical sciences, information technology, or engineering and related technologies ÷ people aged 15 and over | A4 G50 |
+| `university_students` | People attending a university or other higher education institution | A4 G15 |
+| `solar_installations_per_1000_dwellings` | `SOLAR_7` (latest year) ÷ private dwellings (2021) × 1,000. `SOLAR_7` counts the installations made in that year, not a running total, so label it that way | A6, A4 G36 |
+| `in_capital_city`, `state` | From the allocation file | A2 |
+
+`BUILDING_4` (dwelling approvals) is fetched with the other Data by Region measures but is not a version 1 metric.
+
+**Finish line**
+
+```
+uv sync --project scripts --locked
+uv run --project scripts pytest scripts/tests
+uv run --project scripts ozciv audit
+uv run --project scripts ozciv audit
+```
+
+`ozciv audit` must exit 0 with the Joins and Metrics tables filled, and the second run must leave `DATA_AUDIT.md` unchanged. Then session rule 5 applies, and the test suite runs once more in a fresh clone.
+
+- **Acceptance (3.1a alone):** every metric above has a value for at least 334 of the 340 regions, or the Metrics table gives the reason for its gap; the ten spot values match; the bridge tests pass. Gaps already known: house price and house sales cover 331 regions, `price_to_income` covers 330, and the Other Territories are missing from Personal Income.
+
 ### Session 3.1b — Points, hazards, curated lists · Opus · effort medium
 
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|
 | 1 | Mines and power stations: point-in-region on true geography, then per-hex placement | Opus | Ingestion | `tdd` | region and hex tables |
-| 2 | Hazards: cyclone tracks per hex, disaster declarations through the bridge, fire and drought if they passed recon | Opus | Ingestion | `tdd` | hazard tables |
+| 2 | Hazards: cyclone tracks per hex, disaster declarations through the bridge, the Black Summer extent | Opus | Ingestion | `tdd` | hazard tables |
 | 3 | Curated CSVs: wonders (PLAN §10), universities and research sites (PLAN §6.2); every row cites its source | Opus **S** | Careful transcription with citations | `verification-discipline` | `data/curated/*.csv` |
 | 4 | Terrain per hex | Opus | Raster summary | `tdd` | hex terrain table |
 | 5 | Distribution report: per metric the min, p10, median, p90, max, the top and bottom five regions, and the null count; plus the litmus regions from PLAN §9.4 | Opus | Prepares exactly what the Fable gate needs and nothing more | — | `reports/distribution_report.md` |
+
+- **Type:** AFK
+- **Blocked by:** 2.2 (the frozen grid); 4.1 (the terrain classes); and Renzo, for the Köppen file and its terms and for the FIRMS decision.
+- **Readiness: not Opus-ready.** It still needs a short Fable pass, once 2.2 and 4.1 are done, to write its out-of-scope list and its finish line. What is already settled:
+
+1. **Drought is cut** (source C1, session 1.2). Build no drought table, layer or panel line.
+2. **Fire hotspots** (source C2) have no layer or metric in PLAN §8. The recommendation is to cut them, and the decision is Renzo's (see HANDOFF.md). Build nothing from them until then.
+3. **Power stations.** Use `attribute_source_date` as the record's date, because `feature_source_date` is mostly empty. Drop the 10 decommissioned stations.
+4. **Curated lists.** Universities: one row for the main campus of each provider that TEQSA registers in its "Australian University" category. Research facilities: draft the list from the kinds named in PLAN §6.2. Session 3.2 reviews that list, because the Science Campus badge depends on it.
+5. **Disaster declarations.** Keep council rows only. Match each council code against the council editions from 2025 back to 2021 and use the newest edition that contains it; log any code that matches none. A declaration counts for a region when the councils it names hold at least 25% of the region's population, through the bridge.
+6. **Hazard and facility metrics.**
+
+   | Id | Definition |
+   |---|---|
+   | `declared_disasters`, and one count per type | Declarations that count for the region, September 2017 to June 2026 |
+   | `cyclones_100km` | Distinct storms since 1980 whose track passes within 100 km of the region's polygon. Per hex: within 100 km of the hex's centre |
+   | `black_summer_share` | Burnt area inside the region ÷ the region's true land area. Per hex: the share of the hex's land that burnt |
+   | `coastal` | The region's polygon lies within 1 km of the outer edge of true land |
+   | `generation_mw`, `renewable_share` | Installed capacity of the stations inside the region's polygon; wind, solar and hydro ÷ the total |
+   | `mines`, `campuses`, `research_facilities` | Counts of the points inside the region's polygon; mines also by commodity group |
+   | `agricultural_value_2020_21` | Gross value of agricultural production, 2020–21, summed from SA2 to the region (source B10) and flagged `aggregated_from_sa2` |
+
+   A displaced hex takes its region's value for the per-hex hazards (PLAN §6.4).
+7. **Terrain** classes and their thresholds come from `docs/DESIGN.md`, written in session 4.1.
+8. **The Köppen file is NetCDF.** Try to read it with `rasterio`. If its build cannot read NetCDF, stop and ask: `netCDF4` was listed only for the drought layer.
 
 - **Acceptance (3.1a + 3.1b):** every metric in PLAN §8 is present for at least 98% of regions or its gap is explained in `DATA_AUDIT.md`; ten spot values match the ABS website (list in PLAN §13.1); every curated row has a source URL; a full rebuild is deterministic.
 
@@ -189,7 +397,7 @@ Opus subagent. End with the tier-tagged hand-off list.
 |---|---|---|---|---|---|
 | 1 | Set final thresholds and priority for each badge against the real distributions | Fable | Scoring-model tradeoff | `fable-orchestration`, `why-when-what` | `data/frozen/badges.config.json` |
 | 2 | Set the composite weights for Science and Production; confirm the yield scale | Fable | Same | `fable-orchestration` | `data/frozen/yields.config.json` |
-| 3 | Check the litmus regions and the coverage limits (PLAN §9.3–9.4); write down every threshold changed from the PLAN draft and why | Fable | The honesty of the map depends on these being defensible | — | `ADR-scoring.md` |
+| 3 | Check the litmus regions and the coverage limits (PLAN §9.3–9.4); write down every threshold changed from the PLAN draft and why | Fable | The honesty of the map depends on these being defensible | — | `docs/decisions/<next number>-scoring-calibration.md` |
 
 - Input is `reports/distribution_report.md` and PLAN §8–§9 only. Fable does not open raw data; that is how the session stays short.
 - **Acceptance:** all litmus regions land on their expected badge or the miss is explained; coverage limits hold; both config files frozen with hashes.
@@ -197,7 +405,7 @@ Opus subagent. End with the tier-tagged hand-off list.
 ```
 Kickoff: Read docs/PLAN.md §8–§9 and reports/distribution_report.md. Calibrate badge thresholds and
 yield weights against the real distributions, check the litmus regions, freeze both config files and
-write ADR-scoring.md. End with the tier-tagged hand-off list.
+write the scoring decision record in docs/decisions/. End with the tier-tagged hand-off list.
 ```
 
 ### Session 3.3 — Scoring and export · Opus · effort medium
@@ -218,15 +426,19 @@ write ADR-scoring.md. End with the tier-tagged hand-off list.
 
 ### Session 4.1 — Visual direction · **Fable** · effort high
 
-Can run any time after session 1.0.
+Can run any time after session 1.0. It must finish before session 3.1b.
+
+- **Type:** Fable gate. **Blocked by:** nothing.
+- **Changed since the plan was written:** the drought layer was cut in session 1.2, so design no drought view. The inset hexes need a designed home: three, or four if Lord Howe Island is accepted ([ADR-0006](decisions/0006-off-map-inset-hexes.md)). Four city groups outside the capital cities are also enlarged, so the "cities enlarged" note may list more than eight places (session 2.2 decides).
 
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|
 | 1 | Visual language: terrain palette, layer colour ramps that survive colour-blindness, typography, banner and badge iconography, motion | Fable | Taste; the difference between a data viz and something people share | `frontend-design`, `fable-orchestration` | `docs/DESIGN.md` |
 | 2 | Decide what the inspect panel shows first, second and never, on desktop and on a phone | Fable | Product judgment about what a visitor needs | `why-when-what` | panel spec in `docs/DESIGN.md` |
 | 3 | One self-contained static mock of the key screen (map, one selected tile, panel open) and one share-card design | Fable | A picture is the least ambiguous hand-off for taste | `frontend-design` | `design/mock.html`, `design/share-card.html` |
+| 4 | Terrain classes: the list of terrain types and features the map draws, and the rule that assigns each one from elevation, climate class and forest cover | Fable | The classes are a visual decision, and the thresholds follow from them | `frontend-design` | terrain section in `docs/DESIGN.md` |
 
-- **Acceptance:** every token the renderer needs has a value; the mock shows the terrain view and one data layer; desktop and phone layouts both specified; the "cities enlarged" disclosure has a designed home.
+- **Acceptance:** every token the renderer needs has a value; every terrain class has a rule a pipeline session can compute without asking; the mock shows the terrain view and one data layer; desktop and phone layouts both specified; the "cities enlarged" disclosure and the inset hexes each have a designed home.
 - The mock is a reference, not the app. Session 4.2 matches it; it does not import it.
 
 ```
@@ -364,6 +576,7 @@ A phase gate is passed only when every acceptance check in that phase is listed 
 | Skill | Where |
 |---|---|
 | `fable-orchestration` | This plan; start and end of every Fable session (2.2, 3.2, 4.1, 6.2) |
+| `ship-loop` | The readiness pass before each build session, and the retro after it |
 | `grill-with-docs` | 1.0 |
 | `writing-for-agents` | 1.1 (project `CLAUDE.md`) |
 | `renzo-architecture` | 1.1 |

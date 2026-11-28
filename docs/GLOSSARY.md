@@ -12,6 +12,31 @@ _Avoid_: area, zone, LGA (unless you mean an actual council)
 One cell of the grid, with a position, a terrain and exactly one region.
 _Avoid_: cell, tile (in code)
 
+**Hex width**:
+The distance between the centres of two neighbouring hexes, written `W`. A "40 km hex" has a hex width of 40 km.
+_Avoid_: hex size, diameter
+
+**Lattice cell**:
+Any position on the hex lattice before the land rule is applied. It becomes a land hex, a coast-ring cell or nothing.
+
+**Land rule**:
+A lattice cell is land when at least a set share of its area is land. The share is tuned for each hex width.
+
+**Land hex**:
+A lattice cell that passes the land rule, or that an override forces to be land. A bare "hex" means a land hex.
+
+**Coast ring**:
+The single ring of sea cells next to land, kept for appearance. A coast-ring cell has no region and carries no data.
+
+**Landmass**:
+A body of land on true geography: the mainland, Tasmania or an island. Each land hex belongs to one landmass.
+
+**Coast edge**:
+The line drawn between two neighbouring hexes that belong to different landmasses.
+
+**Override**:
+A point in `overrides.json` that forces a lattice cell to be land or water, with a reason. There are at most 25.
+
 **Territory**:
 All the hexes belonging to one region.
 _Avoid_: using bare "territory" for a jurisdiction; write "state or territory", "Northern Territory" or "external territory" in full
@@ -20,15 +45,34 @@ _Avoid_: using bare "territory" for a jurisdiction; write "state or territory", 
 The one hex in a territory that carries the region's name banner.
 _Avoid_: capital hex, home hex
 
+**Banner**:
+The name label drawn on a seat hex.
+
+**Population-weighted centre**:
+The centre of a region's population on true geography, worked out from the population grid. The seat hex is the territory's hex nearest to it.
+
+**Population grid**:
+The ABS 1 km grid of estimated resident population for June 2025, from source A7.
+
 **District**:
-A region whose territory is a single hex; almost all sit inside capital cities.
+A region whose territory is a single hex. Most sit inside capital cities; the rest are mainly on the Gold Coast, the Sunshine Coast, and in Newcastle and Wollongong.
 
 **Capital city**:
-One of the eight state and territory capitals (Greater Sydney etc.); the only meaning of "capital".
+One of the eight state and territory capitals (Greater Sydney etc.); the only meaning of "capital". A region is in a capital city when ABS puts it in one of the eight Greater Capital City Statistical Areas. The whole ACT counts as Canberra.
 _Avoid_: capital (for a seat hex)
 
 **Seating**:
 The step that assigns hexes to regions so every region has at least one.
+
+**Seated region**:
+A region placed on the main grid by seating. Every region is either seated or inset.
+
+**Repair pass**:
+The step after seating that makes each territory one connected piece.
+
+**True** (boundary, area, position):
+As it is on real geography. Its opposite is **drawn**: where the map puts it. Statistics are always counted on true geography.
+_Avoid_: real, actual
 
 **Displaced hex**:
 A hex lying outside its region's true boundary because of seating.
@@ -37,7 +81,20 @@ A hex lying outside its region's true boundary because of seating.
 A capital city's drawn area divided by its true area.
 
 **Inset hex**:
-One of the three hexes drawn off the mainland grid for Christmas Island, the Cocos (Keeling) Islands and Norfolk Island.
+One of the three hexes drawn off the mainland grid for Christmas Island, the Cocos (Keeling) Islands and Norfolk Island. A fourth, for Lord Howe Island, is provisional until Renzo rules on it (see `docs/decisions/0006-off-map-inset-hexes.md`).
+
+**Inset region**:
+A region shown as an inset hex.
+
+**Other Territories**:
+The ABS group (state code 9, `OT` in the data) of four regions: Jervis Bay, Christmas Island, the Cocos (Keeling) Islands and Norfolk Island. The last three are inset regions. Jervis Bay is a seated region on the NSW coast.
+_Avoid_: "the four external territories" (Jervis Bay is not external)
+
+**Sweep**:
+One run of the grid generator at each candidate hex width.
+
+**Contact sheet**:
+The set of pictures of one candidate grid (national, each capital city, and a few other views) that the grid sign-off is judged from.
 
 **Tile**:
 Interface copy only: what a visitor clicks. In code say region or hex.
@@ -52,12 +109,24 @@ _Avoid_: stat, indicator, score
 A 1–10 decile score derived from one metric or a stated composite.
 _Avoid_: rating, power score
 
+**Metric flag**:
+A marker that explains a metric's value: `not_published`, `low_count`, `estimate` or `aggregated_from_sa2`. A missing value is shown as "no data", never as zero.
+
 **Layer**:
 A map view coloured by one metric.
 
 **Badge**:
 A region's single primary specialty, decided by rule.
 _Avoid_: specialty tag, trait
+
+**Fallback badge**:
+One of the five badges a region gets when no badge rule passes: Inner City, Suburbia, Remote Country, Regional City or Country Shire.
+
+**Margin**:
+How far a passing badge rule is past its threshold, measured in spread units. The rule with the largest margin gives the badge.
+
+**Spread unit**:
+One median absolute deviation of a metric across regions.
 
 **Trait**:
 A secondary tag; a region has at most three.
@@ -68,6 +137,49 @@ A region whose badge we can predict, used to test the badge rules.
 **Bridge**:
 The mesh-block lookup that converts LGA or postcode data to regions.
 _Avoid_: concordance, crosswalk
+
+**Mesh block**:
+The smallest ABS geographic unit, and the building block of the bridge. There are 368,286.
+
+**Non-spatial code**:
+An SA3 code with no boundary: people with no usual address, people who are migratory, offshore or on ships, and "outside Australia". These people count towards national totals and sit on no hex.
+
+**Local jobs**:
+Jobs counted where the work is done, from the Census Working Population Profile.
+_Avoid_: employment (it does not say where the count is taken)
+
+**Employed residents**:
+Employed people counted where they live, from the Census General Community Profile.
+
+**Location quotient (LQ)**:
+A region's share of local jobs in an industry, divided by the national share.
+
+**Aka**:
+Up to three well-known place names inside a region, shown under its name and matched by search.
+
+## Sources
+
+**Source**:
+One public dataset the pipeline uses. It has an id (A1 to A8, B1 to B10, C1, C2) and one module that fetches and parses it.
+_Avoid_: feed, dataset (in code)
+
+**Source tier**:
+A source's standing. Tier A is the core, which the site cannot ship without. Tier B is facilities, hazards and curated lists. Tier C is optional.
+
+**Ruling**:
+The decision on a source: go, fallback or cut. Rulings are kept one row per source in `data/curated/source_rulings.csv`.
+
+**Manifest**:
+`data/raw/manifest.json`: the record of every raw file the pipeline used, with its address, checksum, licence and how it was fetched. Receipts are generated from it.
+
+**Manual download**:
+A raw file fetched by hand because its publisher refuses script clients. The manifest records it as manual.
+
+**Honest client**:
+The name the pipeline gives when it downloads: its own name and the repository address, never a browser's.
+
+**Curated list**:
+A hand-built CSV in `data/curated/` in which every row cites its source.
 
 ## Points
 
@@ -88,9 +200,47 @@ _Avoid_: citations, sources panel
 **Frozen artifact**:
 A file signed off at a Fable gate and changed afterwards only with Renzo's yes.
 
+**Session**:
+One unit of build work in `PHASES.md`: one model, one effort level, one branch and one hand-off. A session is the ship-loop's ticket.
+
+**Fable gate**:
+A session in which Fable makes a judgment call and signs it off: 2.2, 3.2, 4.1 and 6.2.
+
+**Phase gate**:
+The checklist at the end of a phase in `PHASES.md` that must pass before the next phase starts.
+_Avoid_: HANDOFF gate
+
+**Finish line**:
+The commands that must all pass before a session can call its work done.
+
+**Tier tag**:
+The label on an open item that says who can take it: Opus-ready, still-needs-Fable or Renzo-only.
+
+**One-way door**:
+A step that is hard to undo and waits for Renzo's yes. `CLAUDE.md` lists them.
+
+**Field note**:
+A dated, hand-written entry in `DATA_AUDIT.md` about something surprising in the data.
+
+**Generated section**:
+The part of `DATA_AUDIT.md` between the `AUTO` markers, which `ozciv audit` rewrites.
+
 **Site**:
 The OzCiv website itself.
 _Avoid_: site (for a point feature; say facility)
+
+## Interface
+
+**Panel**:
+The view of one region's numbers: a side panel on desktop and a bottom sheet on a phone.
+_Avoid_: sidebar, drawer (the drawer is Receipts)
+
+**Compare**:
+The mode that puts a second region beside the first.
+
+**Share image**:
+The picture generated for one region page and shown in link previews. Its design is the **share card** from session 4.1.
+_Avoid_: OG image, social card
 
 ## Relationships
 
@@ -100,6 +250,10 @@ _Avoid_: site (for a point feature; say facility)
 - A **Yield** comes from one or more **Metrics**; a **Layer** shows one **Metric**.
 - A **Region** has exactly one **Badge** and up to three **Traits**.
 - **Wonders** and **Facilities** each sit in one **Hex**. Several may share a hex.
+- Every **Region** is a **Seated region** or an **Inset region**, never both.
+- A **Lattice cell** that passes the **Land rule** is a **Land hex**; each **Land hex** belongs to one **Landmass**.
+- Every **Source** has one **Source tier** and one **Ruling**. Every raw file of a **Source** has one **Manifest** entry, and **Receipts** are generated from the **Manifest**.
+- A **Session** ends at its **Finish line**; a phase ends at its **Phase gate**.
 
 ## Example dialogue
 
@@ -113,3 +267,13 @@ _Avoid_: site (for a point feature; say facility)
 - "Territory" also names jurisdictions (NT, ACT, external territories). Resolved: a bare "territory" always means a region's hexes; jurisdictions are written in full.
 - "Capital hex" clashed with "capital city". Resolved: renamed **Seat hex**, and the schema field is `seatHex`.
 - "Site" meant both a point feature and the website. Resolved: point features are **Facilities**. Ordinary English phrases such as "World Heritage site" and "sacred site" keep their usual meaning in prose.
+- "Hex" is defined as having exactly one region, but the grid file also lists coast-ring cells, which have none. Resolved (retrofit, 2026-11-28): a bare "hex" means a **Land hex**; the others are coast-ring cells.
+- "Capital city" had no test for which regions are in one. Resolved (retrofit, 2026-11-28): membership follows the ABS Greater Capital City Statistical Areas. The Gold Coast, the Sunshine Coast, Newcastle and Wollongong are therefore not capital cities, although their regions are also smaller than a hex.
+- "District" said almost all districts sit inside capital cities. Measured on the boundary file (retrofit, 2026-11-28): at a 40 km hex width, 216 regions are smaller than one hex, and 35 of them are outside the capital cities and the Other Territories. The definition now says so.
+- "Displaced hex" needed a test. Resolved (retrofit, 2026-11-28): a hex is displaced when it shares no land with its region's true boundary.
+- "Enlargement factor" is defined for capital cities only, but seating also enlarges the four city groups named above. **Open**: session 2.2 decides whether the term and the on-map note widen to cover them.
+- "The four external territories" (session 1.2 field notes) means the ABS **Other Territories**. Only three are external; Jervis Bay is on the NSW coast.
+- "Fallback" has three uses. Write **Fallback badge**, "fallback ruling" (for a source) or "renderer fallback" in full.
+- "Tier" has three uses. Write **Source tier**, **Tier tag** or "model tier" in full.
+- "Share card" and "share image" were used for the same thing. Resolved (retrofit, 2026-11-28): the share card is the design, and the **Share image** is the generated picture.
+- "40 km across" and "hex size" both mean **Hex width**.
