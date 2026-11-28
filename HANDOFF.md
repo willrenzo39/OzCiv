@@ -1,7 +1,8 @@
 # HANDOFF — 2026-11-28 — after session 1.1
 
 ## State now
-- Git repo on branch `p1/1.1-scaffold`, which has 3 commits. `main` is unborn (it has no commits yet) and nothing has been pushed. Renzo creates the GitHub repo, pushes and merges.
+- Git repo on branch `p1/1.1-scaffold`. `main` is unborn (it has no commits yet) and nothing has been pushed. Renzo creates the GitHub repo, pushes and merges.
+- The repo is ready to go public: MIT `LICENSE`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, and issue and PR templates in `.github/`. Every commit's author and committer email is Renzo's GitHub noreply address, set in this repo's `user.email`. History was rewritten before any push, and the old SHAs are gone.
 - The Next.js 16.4.6 static export is at the repo root, with TypeScript strict, Tailwind 4, ESLint, Prettier, Vitest and Playwright, plus one placeholder page. `npm run build` writes `out/`.
 - `scripts/` holds the uv project (Python 3.12, `uv.lock`). The `ozciv` CLI has `fetch`, `grid`, `build` and `audit`; only `fetch` is real, and the others exit 1 and name the session that builds them. The `Source` interface is in `scripts/ozciv/sources/base.py`. `scripts/ozciv/fetch.py` writes `data/raw/manifest.json` (schema 1, committed, no entries yet). The `SOURCES` registry is empty.
 - Verified by a fresh clone of the branch into a scratch directory, followed by `npm ci` and every check below.
@@ -17,7 +18,13 @@ None yet. First freeze is `data/frozen/grid.v1.json` at session 2.2.
 - **Opus-ready:** session 1.2. Add `pandas` (approved) to `scripts/pyproject.toml` with the first parser. Register each source in `SOURCES`. 4.1 (Fable) can still run in parallel.
 - **Still-needs-Fable:** nothing.
 - **Renzo-only:**
-  - Create the GitHub repo, then push and merge.
+  - Create the GitHub repo (public; no README, licence or .gitignore from GitHub, since the repo already has them). Then push and merge.
+  - After it's created, change these GitHub settings:
+    - Settings → Branches: protect `main` and require a pull request before merging.
+    - Settings → Security: turn on private vulnerability reporting. `SECURITY.md` depends on it.
+    - Settings → Moderation options → Reported content: accept reports from all users. `CODE_OF_CONDUCT.md` depends on it.
+    - Issues → Labels: add `data` and `idea`. `bug` already exists. The issue forms only apply labels that exist.
+    - Account Settings → Emails: tick "Keep my email addresses private" and "Block command line pushes that expose my email".
 
 ## Gate status
 Session 1.1 acceptance, all run from the fresh clone on 2026-11-28:
