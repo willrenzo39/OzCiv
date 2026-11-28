@@ -10,9 +10,62 @@ Everything between the markers is rewritten by `ozciv audit`. Do not edit by han
 
 <!-- AUTO:BEGIN -->
 
+### Files
+
+| Source | File | Fetched | Bytes | sha256 (first 12) | How fetched | Licence |
+|---|---|---|---|---|---|---|
+| a1-sa3-boundaries | SA3_2021_AUST_SHP_GDA2020.zip | 2026-11-28 | 35,980,764 | 05215ddc3a57 | script | CC BY 4.0 |
+| a2-sa3-allocation | SA3_2021_AUST.xlsx | 2026-11-28 | 43,451 | 96da2bdb08be | script | CC BY 4.0 |
+| a3-mesh-blocks | LGA_2021_AUST.xlsx | 2026-11-28 | 20,000,485 | a6da592da9ec | script | CC BY 4.0 |
+| a3-mesh-blocks | LGA_2022_AUST.xlsx | 2026-11-28 | 16,372,141 | 72cb3b1ded9b | script | CC BY 4.0 |
+| a3-mesh-blocks | LGA_2023_AUST.xlsx | 2026-11-28 | 15,739,412 | 6655ef185b74 | script | CC BY 4.0 |
+| a3-mesh-blocks | LGA_2024_AUST.xlsx | 2026-11-28 | 18,448,018 | bff53667057e | script | CC BY 4.0 |
+| a3-mesh-blocks | LGA_2025_AUST.xlsx | 2026-11-28 | 14,674,391 | e3510fb35179 | script | CC BY 4.0 |
+| a3-mesh-blocks | MB_2021_AUST.xlsx | 2026-11-28 | 35,322,985 | cbfe8b98ed17 | script | CC BY 4.0 |
+| a3-mesh-blocks | POA_2021_AUST.xlsx | 2026-11-28 | 18,584,662 | e1b82115e4cb | script | CC BY 4.0 |
+| a3-mesh-blocks | mesh_block_counts_2021.xlsx | 2026-11-28 | 15,147,466 | 1ab520c2ff0e | script | CC BY 4.0 |
+| a4-census-gcp | 2021_GCP_SA3_for_AUS_short-header.zip | 2026-11-28 | 12,139,728 | a359d871486f | script | CC BY 4.0 |
+| a5-census-wpp | 2021_WPP_SA3_for_AUS_short-header.zip | 2026-11-28 | 9,475,451 | 57358ddb20ce | script | CC BY 4.0 |
+| a6-data-by-region | data_by_region_sa3.csv | 2026-11-28 | 1,064,997 | de3f69c35261 | script | CC BY 4.0 |
+| a7-regional-population | 32180DS0003_2001-25.xlsx | 2026-11-28 | 688,233 | f35d0ca0caaf | script | CC BY 4.0 |
+| a7-regional-population | population_grid_geotiff.zip | 2026-11-28 | 1,155,923 | e1645cb662f0 | script | CC BY 4.0 |
+| a8-personal-income | table1_total_income_by_geography.xlsx | 2026-11-28 | 1,024,118 | 75eee328062e | script | CC BY 4.0 |
+| a8-personal-income | table5_employee_income_by_geography.xlsx | 2026-11-28 | 1,109,013 | f60092bd077e | script | CC BY 4.0 |
+
 ### Sources
-| Id | Dataset | Fetched | Bytes | sha256 (first 12) | Rows read | Rows kept | Regions matched / 340 | Missing values | How fetched |
-|---|---|---|---|---|---|---|---|---|---|
+
+| Id | Key | Code format | Rows read | Rows kept | Regions matched / 340 | Missing values | Null rate | Codes outside the 340 |
+|---|---|---|---|---|---|---|---|---|
+| a1-sa3-boundaries | `sa3_code` | 5 digits; 1 other (ZZZZZ) | 359 | 340 | 340 | 0 | 0.000% | 19: 19797, 19999, 29797, 29999, 39797, 39999, … |
+| a2-sa3-allocation | `sa3_code` | 5 digits; 1 other (ZZZZZ) | 359 | 340 | 340 | 0 | 0.000% | 19: 19797, 19999, 29797, 29999, 39797, 39999, … |
+| a3-mesh-blocks | `mb_code` | 11 digits; 1 other (ZZZZZZZZZZZ) | 368,286 | 368,172 | 340 | 0 | 0.000% | 19: 19797, 19999, 29797, 29999, 39797, 39999, … |
+| a4-census-gcp | `sa3_code` | 5 digits | 358 | 340 | 340 | 0 | 0.000% | 18: 19797, 19999, 29797, 29999, 39797, 39999, … |
+| a5-census-wpp | `sa3_code` | 5 digits | 358 | 340 | 340 | 0 | 0.000% | 18: 19797, 19999, 29797, 29999, 39797, 39999, … |
+| a6-data-by-region | `sa3_code` | 5 digits | 14,735 | 14,735 | 340 | 0 | 0.000% | none |
+| a7-regional-population | `sa3_code` | 5 digits | 340 | 340 | 340 | 15 | 0.163% | none |
+| a8-personal-income | `sa3_code` | 5 digits | 336 | 336 | 336 | 72 | 0.369% | none |
+
+Missing values and why: see the field notes for each source below.
+
+### Reconciliation
+
+- SA3s with geometry: **340** (PLAN §5.1 expects 340).
+- Census 2021 persons (G01 `Tot_P_P`) summed over all 358 SA3 codes in the pack: **25,422,730**. Published national count: 25,422,788. Difference -58 (-0.0002%), within the 0.05% tolerance.
+- People in the 18 non-spatial codes, on no tile: **52,920**.
+
+### Data by Region coverage
+
+| Measure | Years | Regions in the latest year / 340 |
+|---|---|---|
+| BUILDING_4 | 2020–2025 | 333 |
+| CABEE_5 | 2021–2025 | 335 |
+| ERP_P_20 | 2020–2025 | 340 |
+| HOUSES_2 | 2020–2025 | 331 |
+| HOUSES_3 | 2020–2025 | 331 |
+| INCOME_2 | 2019–2023 | 336 |
+| RENT_4 | 2011–2021 | 340 |
+| SOLAR_7 | 2020–2025 | 336 |
+| STRESS_17 | 2021–2021 | 337 |
 
 ### Joins
 | Join | Left rows | Matched | Unmatched | Unmatched keys |
@@ -27,9 +80,30 @@ Everything between the markers is rewritten by `ozciv audit`. Do not edit by han
 |---|---|---|---|---|---|---|---|
 
 ### Go / fallback / cut
-| Source | Ruling | Reason | Date |
-|---|---|---|---|
-
+| Source | Ruling | Reason | Source link | Date |
+|---|---|---|---|---|
+| A1 SA3 boundaries | go | Shapefile zip fetched with the honest client name, opened and checksummed; 340 SA3s with geometry; CC BY 4.0 | https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs/edition-3-july-2021-june-2026/access-and-downloads/digital-boundary-files | 2026-11-28 |
+| A2 SA3 allocation | go | 359 codes (340 spatial, 19 non-spatial); CC BY 4.0 | https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs/edition-3-july-2021-june-2026/access-and-downloads/allocation-files | 2026-11-28 |
+| A3 Mesh blocks | go | MB, LGA 2021–2025 and POA allocation files, plus the 2021 Census mesh-block counts as the bridge's population weights (PLAN §6.4 left their location to confirm); CC BY 4.0 | https://www.abs.gov.au/census/guide-census-data/mesh-block-counts/latest-release | 2026-11-28 |
+| A4 Census GCP | go | 358 rows per table (340 spatial + 18 non-spatial); population reconciles to -58 people; CC BY 4.0 | https://www.abs.gov.au/census/find-census-data/datapacks | 2026-11-28 |
+| A5 Census WPP | go | W09A and W09B by place of work, 358 rows; CC BY 4.0 | https://www.abs.gov.au/census/find-census-data/datapacks | 2026-11-28 |
+| A6 Data by Region | go | One API call returns all nine measures (1.06 MB CSV). No API-specific licence; the ABS copyright page puts all ABS material under CC BY 4.0 | https://www.abs.gov.au/website-privacy-copyright-and-disclaimer | 2026-11-28 |
+| A7 Regional population | go | SA3 table for 2001–2025 and the 1 km grid (apgr25_1_0_0.tif in GEOTIFF.zip); CC BY 4.0 | https://www.abs.gov.au/statistics/people/population/regional-population/2024-25 | 2026-11-28 |
+| A8 Personal income | go | Tables 1 and 5, SA3 tabs: 336 regions (no external territories); CC BY 4.0 | https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/personal-income-australia/latest-release | 2026-11-28 |
+| B1 Operating Mines | go | services.ga.gov.au accepts the honest client: 347 features in one GeoJSON call, commodity_group present; CC BY 4.0 in the layer copyright text | https://services.ga.gov.au/gis/rest/services/AustralianOperatingMines/MapServer/0 | 2026-11-28 |
+| B2 Major Power Stations | go | Planned MapServer layer 1 returns 430 features as GeoJSON; 21 lack capacity, 10 decommissioned; CC BY 4.0 on eCat record 151179. Published zip not needed | https://ecat.ga.gov.au/geonetwork/srv/eng/catalog.search#/metadata/151179 | 2026-11-28 |
+| B3 Universities | go | Wikidata accepts the honest client (entity JSON and SPARQL); a broad query returns 87 rows to curate down to about 43; CC0. Pin ids by hand, never by label | https://www.wikidata.org/wiki/Wikidata:Licensing | 2026-11-28 |
+| B4 Research sites | go | Parkes, Synchrotron, Pawsey and AIMS have Wikidata coordinates; ANSTO Lucas Heights has no site item, so that row takes hand-entered coordinates with a source link | https://www.wikidata.org/wiki/Q148044 | 2026-11-28 |
+| B5 Wonders | go | Wikidata coordinates confirmed for Uluru (Q33910) and the Great Barrier Reef (Q7343); CC0 | https://www.wikidata.org/wiki/Q33910 | 2026-11-28 |
+| B6 IBTrACS | go | SP lines zip 5.25 MB and SI lines zip IBTrACS.SI.list.v04r01.lines.zip 11.0 MB both 200; no licence, NCEI asks for citation of Knapp et al. 2010 and Gahtan et al. 2024 | https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/ | 2026-11-28 |
+| B7 Disaster activations | go | CSV found through package_show (file name dated 2026_august_11): 2,475 rows, 2,305 council rows and 170 suburb rows, Sep 2017 to Jun 2026; CC BY 2.5 AU | https://data.gov.au/data/dataset/drfa-activation-history-by-lga | 2026-11-28 |
+| B8 Black Summer extent | go | FeatureServer layer is one multipolygon; scriptable as GeoJSON with maxAllowableOffset (0.05 gives 522 KB); CC BY 3.0 AU on the ArcGIS item | https://www.arcgis.com/home/item.html?id=dc651afe7ec944d0a22e6c1f120f3a15 | 2026-11-28 |
+| B9 ETOPO 2022 | go | Subset by NCEI OPeNDAP (about 20.6 MB at 60 arc-seconds for Australia; stride for less); CC0 in the NCEI metadata | https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/gov.noaa.ngdc.mgg.dem:etopo_2022/xml | 2026-11-28 |
+| B9 Köppen climate classes | fallback | BOM returns 403 to the honest client, including its copyright page; download the file once by hand as PLAN §6.6 planned. Licence unread: Renzo to check BOM terms in a browser | https://www.bom.gov.au/climate/maps/averages/climate-classification/ | 2026-11-28 |
+| B9 Forests of Australia 2023 | go | data.gov.au zip 71.4 MB, 200; CC BY 4.0 in the catalogue | https://data.gov.au/data/dataset/c426860e-9b55-404e-9892-e975794018d5 | 2026-11-28 |
+| B10 Agricultural commodities 2020–21 | go | VACPDCASGS202021.xlsx 1.39 MB, 200 with the honest client; ABS CC BY 4.0 | https://www.abs.gov.au/statistics/industry/agriculture/value-agricultural-commodities-produced-australia/2020-21 | 2026-11-28 |
+| C1 AGCD rainfall | cut | Licence is CC BY-NC 4.0, which conflicts with an openly licensed map, and the monthly files stop at 2020 (121 files, 1900–2020). PLAN names no fallback | https://thredds.nci.org.au/thredds/fileServer/zv2/agcd/license.txt | 2026-11-28 |
+| C2 FIRMS hotspots | go | Yearly MODIS country files for Australia download with no key (2001 to 2025, 10–32 MB each); NASA terms page refuses script clients, so terms are to confirm before shipping. Label as fire activity | https://firms.modaps.eosdis.nasa.gov/country/ | 2026-11-28 |
 <!-- AUTO:END -->
 
 ---
@@ -37,6 +111,43 @@ Everything between the markers is rewritten by `ozciv audit`. Do not edit by han
 ## Part 2 — Field notes
 
 One entry per surprise: what we expected, what we found, what we did. Newest first.
+
+### 2026-11-28 — Session 1.2, source recon
+
+Every Tier A file was fetched by the pipeline under its own name, opened and checksummed. Tier B and C were probed the same way. The generated tables above hold the numbers; these notes are what surprised us.
+
+**The population reconciles to 58 people.**
+Expected a small gap from ABS's random cell adjustment. Found 25,422,730 persons summed over all 358 SA3 codes in the Census pack, against the published 25,422,788: 58 short, 0.0002%. *Action:* none; well inside the 0.05% tolerance.
+
+**52,920 people live on no tile.**
+They sit in the non-spatial codes: 52,055 with no usual address (from 11 in the Other Territories to 14,670 in Queensland) and 865 migratory, offshore or shipping. *Action:* logged; they count towards national totals only.
+
+**The allocation file has 359 codes, the Census pack 358.**
+The missing one is `ZZZZZ`, "Outside Australia". The other 18 non-spatial codes are in the pack, so 340 + 18 = 358. *Action:* none; it has no people and no geometry.
+
+**The mesh-block population weights are in one workbook.**
+PLAN §6.4 left this to confirm. They are in *Census of Population and Housing: Mesh Block Counts, 2021* (15 MB): persons and dwellings for all 368,286 mesh blocks, split over 13 state sheets. Each state also has one "no usual address" mesh block (…09499), which has people but no dwelling count. *Action:* added to source A3 as the bridge's weights, with dwellings allowed to be blank.
+
+**Each Data by Region measure misses different regions.**
+Expected "331 of 340" for house prices (PLAN §6.6), and that is what we found. Across the nine measures, the same few regions keep dropping out: the four external territories, Lord Howe Island, and two almost empty NSW regions (Illawarra Catchment Reserve, Blue Mountains – South). House sales also miss East Arnhem, Canberra East and Uriarra – Namadgi. The API omits them; it does not flag them. Rent stress and median house price carry fractional values. *Action:* coverage per measure is in the generated table; gaps become "no data", never zero.
+
+**Personal Income covers 336 regions, not 340.**
+The four external territories are not in the SA3 tab. Three more regions (Illawarra Catchment Reserve, Lord Howe Island, Blue Mountains – South) have suppressed cells. PLAN names Table 1 (total income), but its "median and total employee income" is Table 5. *Action:* both tables are fetched and parsed; session 3.1a picks the column.
+
+**Norfolk Island has no population estimate before 2016.**
+Regional Population marks 2001–2015 as `..` for Norfolk Island. *Action:* read `..` as missing. The 1 km grid file is `apgr25_1_0_0.tif` inside `GEOTIFF.zip` (PLAN left the name to confirm).
+
+**Geoscience Australia now accepts honest clients.**
+The planning note said its service host refused command-line clients. Today it served both the mines layer (347 features) and power stations (430) to our named client, and also to the default curl name. *Action:* B1 and B2 come from the planned MapServer queries; the zip and data.gov.au fallbacks are not needed. Power stations are CC BY 4.0 on GA's catalogue record, not in the service itself.
+
+**The drought layer is cut.**
+The national rainfall grids on the NCI server are CC BY-NC 4.0 (non-commercial), and the monthly files stop at 2020. *Action:* C1 cut; PLAN names no fallback, and every drought item in PLAN is marked "if kept". `xarray` and `netCDF4` are not needed.
+
+**The Bureau of Meteorology blocks even its copyright page.**
+Both the climate-classification page and `copyright.shtml` return 403 to a named script client, with a note pointing to its FTP service. *Action:* the Köppen file stays a one-off manual download (PLAN §6.6), and Renzo reads the licence in a browser before any derived data ships.
+
+**A test was downloading 200 MB.**
+Once the source registry was filled, an old CLI test that runs `fetch` with no source ids started fetching every real source into a temporary folder. The suite took 9.7 s instead of 1.9 s. *Action:* that test now empties the registry first. Tests make no network calls.
 
 ### 2026-11-28 — Planning reconnaissance
 

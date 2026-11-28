@@ -14,3 +14,8 @@
 - **Went wrong:** the Next 16 template brought in Google Fonts (a network call at build time), two experimental flags and a typecheck that fails on a fresh tree; and the Playwright browser cache was behind the pinned version.
 - **Worked:** a fresh-clone run of every check before the handoff, which proves the committed tree passes and not just the working copy; the tests were written before the code, against a mock HTTP transport, so no network was needed.
 - **Rule change to propose:** before writing the "Gate status" section, every Opus build session runs its acceptance checks in a fresh clone of its branch.
+
+## 2026-11-28 — session 1.2, source recon (Opus)
+- **Went wrong:** filling the source registry silently turned an old CLI test into a 200 MB download, and it was only caught because the suite got slower; the first rulings table also collapsed A1–A8 into one row until the spec review flagged it.
+- **Worked:** three Sonnet probes by source family ran while the Tier A fetchers were built, and every decisive claim (licences, coverage, counts) was re-checked by hand before ruling; the two-axis review found real gaps (no failing exit code, unvalidated merges) that were fixed test-first.
+- **Rule change to propose:** pipeline tests that call the CLI must run with an empty or fake `SOURCES` registry, enforced by a pytest fixture that blocks real HTTP, so a test can never reach the network.
