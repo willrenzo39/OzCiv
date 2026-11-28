@@ -59,4 +59,4 @@ Session 2.2 (PHASES §4) is the Fable gate for the hex grid. It chooses the hex 
 
 - One 28 km build takes about three minutes, and its log only appears at the end.
 - `reports/grid/32/`, `40/` and `48/` are still the session 2.1 sweep (old weight, no overrides).
-- Fresh clone of the session's commit: FRESH_CLONE_PENDING
+- Fresh clone of `6ec050e`: the frozen file has the same sha256 there, `uv sync --locked` passes, and pytest gives 136 passed. Its `data/raw/` holds only `manifest.json`, so the build itself was not re-run in the clone.
