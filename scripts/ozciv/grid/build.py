@@ -74,10 +74,13 @@ def run(inputs: GridInputs, out_root: Path, widths, overrides, pictures: bool = 
         try:
             cand = build_candidate(inputs, land, width, overrides, log)
         except (seating.SeatingError, seating.RepairError) as err:
-            # Record the failure, drop any older candidate for this width, and go on to the next.
+            # Record the failure, drop any older candidate for this width (its files and its contact
+            # sheet), and go on to the next.
             folder.mkdir(parents=True, exist_ok=True)
             for name in ("grid.json", "metrics.json", "run.json"):
                 (folder / name).unlink(missing_ok=True)
+            for png in folder.glob("*.png"):
+                png.unlink()
             (folder / FAILED).write_text(
                 json.dumps({"width_km": width, "error": f"{type(err).__name__}: {err}"}, indent=2) + "\n",
                 encoding="utf-8",

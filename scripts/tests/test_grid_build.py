@@ -209,10 +209,12 @@ def test_a_width_whose_repair_fails_is_recorded_and_the_sweep_goes_on(tmp_path, 
 
     (tmp_path / "12").mkdir()
     (tmp_path / "12" / "grid.json").write_text("stale")
+    (tmp_path / "12" / "national.png").write_bytes(b"stale")
     monkeypatch.setattr(seating, "seat", failing_at_12)
     code = build.run(synthetic_inputs(), tmp_path, (12, WIDTH_KM), overrides=[], pictures=False, log=lambda *_: None)
     assert code == 1
     assert not (tmp_path / "12" / "grid.json").exists()
+    assert not list((tmp_path / "12").glob("*.png"))
     assert "10001" in json.loads((tmp_path / "12" / build.FAILED).read_text(encoding="utf-8"))["error"]
     assert (tmp_path / str(WIDTH_KM) / "grid.json").exists()
     summary = (tmp_path / "summary.md").read_text(encoding="utf-8")
