@@ -77,7 +77,7 @@ Order is strict, with two exceptions:
 
 | Session | Type | Blocked by | Readiness |
 |---|---|---|---|
-| 2.1 Grid generator | AFK, Opus | The retrofit branch merged | **Opus-ready** |
+| 2.1 Grid generator | AFK, Opus | Nothing | **Opus-ready** |
 | 2.2 Grid sign-off | Fable gate | 2.1 merged | Ready to run once unblocked |
 | 3.1a ABS core | AFK, Opus | 2.1 merged (both sessions change `scripts/uv.lock`) | **Opus-ready** |
 | 3.1b Points, hazards, curated lists | AFK, Opus | 2.2; 4.1; Renzo's Köppen file and FIRMS decision | Not ready: see the session |
@@ -145,8 +145,8 @@ May fan out up to 4 Sonnet subagents by source family (ABS, Geoscience Australia
 ### Session 2.1 — Grid generator · Opus · effort high
 
 - **Type:** AFK
-- **Blocked by:** the retrofit branch `p1/1.3-ship-loop-retrofit` being merged, because this ticket lives on it. Renzo merges it.
-- **Branch:** `p2/2.1-grid-generator`, from `main` after that merge.
+- **Blocked by:** nothing.
+- **Branch:** `p2/2.1-grid-generator`, from `main`.
 
 **User stories**
 

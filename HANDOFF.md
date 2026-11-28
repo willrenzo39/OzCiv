@@ -3,7 +3,7 @@
 ## State now
 - Phase 1 is complete and merged. PRs #1, #2 and #3 are on `main` (`6077bba`); both CI checks passed on #3 and the Codex review found nothing.
 - This pass was Fable, docs only, following `docs/ship-loop-retrofit-prompt.md`. No application code changed.
-- Its edits are committed on branch `p1/1.3-ship-loop-retrofit`, cut from `origin/main`. The branch is pushed and open as PR #4; the merge waits for Renzo. Local `main` is behind `origin/main`.
+- The retrofit is merged (PR #4, `b376815`). The Lord Howe Island ruling came after that merge. It is a follow-up commit on the same branch, `p1/1.3-ship-loop-retrofit`, and needs its own PR. Local `main` is behind `origin/main`.
 - What the pass wrote:
   - `docs/GLOSSARY.md`: 46 terms added, a Sources and an Interface section, and ten more flagged ambiguities.
   - `docs/decisions/0002` to `0010`: decision records for D1 and D4 to D10, and for the honest-client rule. `0011` (data licence rule) is `proposed`.
@@ -20,7 +20,7 @@ None yet. The first freeze is `data/frozen/grid.v1.json`, at session 2.2.
 
 ## Next session
 **2.1 — Grid generator** · Opus · effort high. The kickoff is the default prompt in `docs/PHASES.md` §1; the spec is in §4.
-- The tightened ticket is on this branch. Merge the branch first, then cut `p2/2.1-grid-generator` from `main`.
+- The tightened ticket is on `main`. Merge the Lord Howe follow-up first, then cut `p2/2.1-grid-generator` from `main`.
 - It adds `ortools`, `rasterio`, `matplotlib` and `jsonschema`, all on PLAN §4.4.
 - It runs four candidate widths (28, 32, 40, 48 km) and seats 336 regions. Lord Howe Island is the fourth inset region (Renzo, 2026-11-28).
 
@@ -28,7 +28,7 @@ None yet. The first freeze is `data/frozen/grid.v1.json`, at session 2.2.
 
 ## Tier-tagged open items
 - **Opus-ready:**
-  - Session 2.1, once this branch is merged.
+  - Session 2.1, once the Lord Howe follow-up is merged.
   - Session 3.1a, once 2.1 is merged. It does not need the frozen grid.
 - **Still-needs-Fable:**
   - Session 2.2, the grid gate. It now also rules on the four enlarged city groups outside the capital cities and places the four inset hexes.
@@ -38,7 +38,7 @@ None yet. The first freeze is `data/frozen/grid.v1.json`, at session 2.2.
   - A retro entry after each build session hands off.
 - **Decided by Renzo on 2026-11-28:** Lord Howe Island is a fourth inset hex. `docs/decisions/0006-off-map-inset-hexes.md`, PLAN §1, §5.1, §7 and §13.1, the glossary and the tickets now say 336 seated and 4 inset.
 - **Renzo-only:**
-  1. **Merge PR #4** (this branch). It is docs only, and session 2.1 cannot start until it is on `main`.
+  1. **Merge the Lord Howe follow-up PR.** It is docs only. Until it is on `main`, the 2.1 ticket there still calls Lord Howe Island provisional.
   2. **Data licence rule** (`docs/decisions/0011-data-licence-rule.md`, proposed). Recommended: accept. It is the test for items 3 and 4.
   3. **NASA FIRMS (C2).** Recommended: cut it. No layer or metric in PLAN §8 uses fire hotspots. Otherwise, read its terms in a browser; nothing built from it ships until then.
   4. **BOM Köppen (B9).** Read https://www.bom.gov.au/other/copyright.shtml in a browser and check it against the licence rule. Then download the Köppen 1991–2020 NetCDF by hand before session 3.1b.

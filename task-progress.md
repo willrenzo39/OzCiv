@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-11-28 13:25
 **Project:** OzCiv
-**Branch:** p1/1.3-ship-loop-retrofit (pushed, open as PR #4; cut from origin/main at `6077bba`)
+**Branch:** p1/1.3-ship-loop-retrofit (PR #4 is merged; one follow-up commit for the Lord Howe ruling is pushed and needs its own PR)
 
 ---
 
@@ -25,7 +25,7 @@ Phase 1 of OzCiv is merged. This session was a Fable, docs-only pass that retrof
 
 ## What's Left To Do
 
-- [ ] Renzo: the nine Renzo-only items in `HANDOFF.md`. The one that blocks work is the branch merge (blocks 2.1).
+- [ ] Renzo: the nine Renzo-only items in `HANDOFF.md`. The one that blocks work is the Lord Howe follow-up PR (blocks 2.1).
 - [ ] Session 2.1: grid generator (PHASES §4), after this branch is merged.
 - [ ] Session 4.1: visual direction (Fable). It can run now.
 - [ ] Fable: readiness pass for 3.1b after 2.2 and 4.1, and for each later session before it starts.
@@ -61,7 +61,7 @@ Phase 1 of OzCiv is merged. This session was a Fable, docs-only pass that retrof
 
 ## Notes for Next Session
 
-- The retrofit is open as PR #4. Renzo merges it.
+- PR #4 is merged. The Lord Howe ruling is a follow-up commit on the same branch and needs a PR and a merge before 2.1 starts.
 - Session 2.1 must branch from a `main` that includes this branch, or it will read the old ticket.
 - The measurement scripts were scratch files and are not in the repo. Session 2.1's `metrics.json` is meant to reproduce the figures.
 
@@ -80,7 +80,7 @@ Phase 1 of OzCiv is merged. This session was a Fable, docs-only pass that retrof
 ```bash
 cd C:/Users/RenzoWill/Documents/OzCiv
 git log --oneline -1                # the retrofit commit, on p1/1.3-ship-loop-retrofit
-# after Renzo merges PR #4:
+# after Renzo merges the Lord Howe follow-up PR:
 git switch main && git pull
 git switch -c p2/2.1-grid-generator
 uv run --project scripts ozciv fetch   # refills data/raw if it is empty
