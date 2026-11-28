@@ -100,7 +100,8 @@ def test_the_build_passes_and_writes_every_output(built):
                  "south_east_queensland.png", "tasmania.png", "top_end.png"):
         assert (folder / name).exists(), name
     assert (out / "summary.md").exists()
-    assert f"| {WIDTH_KM} km |" in (out / "summary.md").read_text(encoding="utf-8")
+    summary = (out / "summary.md").read_text(encoding="utf-8")
+    assert f"| {WIDTH_KM} km |" in summary and "Capacity-1 arc cost capped" in summary
 
 
 def test_the_grid_file_validates_and_holds_the_hard_invariants(built):
@@ -130,6 +131,7 @@ def test_every_metric_of_the_ticket_is_in_metrics_json(built):
                 "coast_ring_cells", "districts", "displaced_hexes", "regions_smaller_than_one_hex", "enlargement",
                 "unplaced_landmasses_200km2", "origin", "land_threshold_pct", "input_sha256", "split_by_water"):
         assert key in m, key
+    assert m["capacity_one_cost_capped"] in (True, False)
     assert CITY in m["city_displacement"]["by_city"]
     assert m["enlargement"]["capital_city"][CITY]["factor"] > 1
     assert m["regions_smaller_than_one_hex"] == {"capital_city": 9, "other": 0}

@@ -207,10 +207,19 @@ def big_cost(max_arc: int, n_reg: int, n_nodes: int) -> int:
     accepted cost is used instead; `solve` then asserts that every region's capacity-1 arc is used,
     and when it is, the solution is still the exact optimum with every region seated (every such
     flow pays the same n_reg × big)."""
-    cap = INT64_MAX // (SOLVER_COST_FACTOR * n_nodes)
+    cap = solver_cap(n_nodes)
     if max_arc >= cap:
         raise SeatingError(f"largest arc cost {max_arc} is beyond what the solver accepts for {n_nodes} nodes")
     return min((n_reg + 1) * max(max_arc, 1) + 1, cap)
+
+
+def solver_cap(n_nodes: int) -> int:
+    return INT64_MAX // (SOLVER_COST_FACTOR * n_nodes)
+
+
+def cost_capped(max_arc: int, n_reg: int, n_nodes: int) -> bool:
+    """Whether `big_cost` falls back to the solver's cap instead of the provable bound."""
+    return (n_reg + 1) * max(max_arc, 1) + 1 > solver_cap(n_nodes)
 
 
 # ── seat hex ───────────────────────────────────────────────────────────────────────────────
@@ -251,7 +260,9 @@ def repair(q, r, landmass, assign, seat, codes: list[str], max_rounds: int = 10_
     hexes; hexes on different landmasses never touch. A territory keeps, on each landmass, the
     piece holding its seat hex, or else its largest piece (ties: the lowest hex id). Every other
     piece is a stray. In rounds, each stray hex (in hex-id order, re-checked at that moment) goes
-    to the other region on its landmass sharing the most edges with it (ties: the lowest code)."""
+    to the other region on its landmass sharing the most edges with it (ties: the lowest code).
+    A stray piece left when the rounds stop touches no other region: sea cells cut it off, and
+    its region is listed as split by water."""
     q, r = np.asarray(q), np.asarray(r)
     landmass = np.asarray(landmass)
     assign = np.array(assign, dtype=np.int64)
@@ -318,30 +329,42 @@ def repair(q, r, landmass, assign, seat, codes: list[str], max_rounds: int = 10_
         if not changed:
             break
 
-    regions_on: dict[int, set[int]] = defaultdict(set)
-    for k, reg in enumerate(assign):
-        regions_on[int(landmass[k])].add(int(reg))
-    split, failed, left = set(), set(), []
-    for reg in sorted(members):
-        for h in sorted(strays_of(reg)):
-            if regions_on[int(landmass[h])] - {reg}:
-                failed.add(reg)
-                left.append(h)
-            else:
-                split.add(reg)
-    if failed:
-        raise RepairError(
-            "stray hexes left after the repair pass for: "
-            + ", ".join(codes[k] for k in sorted(failed))
-            + " (hexes at q, r: "
-            + ", ".join(f"({int(q[h])}, {int(r[h])})" for h in left)
-            + ")",
-            tuple(left),
-        )
+    leftover = sorted(h for reg in sorted(members) for h in strays_of(reg))
+    split = check_leftovers(leftover, assign, nbrs, codes, q, r)
     moved_seats = [codes[k] for k in range(len(seat)) if assign[seat[k]] != k]
     if moved_seats:
         raise RepairError("repair moved seat hexes of: " + ", ".join(moved_seats))
     return RepairResult(assign, changes, [codes[k] for k in sorted(split)])
+
+
+def classify_leftovers(stray_hexes, assign, nbrs) -> tuple[set[int], list[int]]:
+    """Strays left once the repair rounds stop (ruling 13, as amended after the first sweep). A
+    stray hex that shares no edge with another region's hex on its landmass belongs to a piece
+    that sea cells cut off on the drawn grid: its region is split by water. Returns those regions,
+    and the stray hexes that do touch another region (which the rounds should have repaired)."""
+    split: set[int] = set()
+    touching: list[int] = []
+    for h in stray_hexes:
+        if any(assign[nb] != assign[h] for nb in nbrs[h]):
+            touching.append(h)
+        else:
+            split.add(int(assign[h]))
+    return split, touching
+
+
+def check_leftovers(stray_hexes, assign, nbrs, codes: list[str], q, r) -> set[int]:
+    """`classify_leftovers`, failing when a leftover stray touches another region: that is a bug."""
+    split, touching = classify_leftovers(stray_hexes, assign, nbrs)
+    if touching:
+        raise RepairError(
+            "leftover stray hexes still touch another region after the repair pass, for: "
+            + ", ".join(sorted({codes[int(assign[h])] for h in touching}))
+            + " (hexes at q, r: "
+            + ", ".join(f"({int(q[h])}, {int(r[h])})" for h in touching)
+            + ")",
+            tuple(touching),
+        )
+    return split
 
 
 # ── displaced hexes and population per hex ─────────────────────────────────────────────────
@@ -414,6 +437,8 @@ class SeatingResult:
     changes: list[Change]
     split_by_water: list[str]
     arcs: int
+    cost_capped: bool
+    """Whether the capacity-1 arc cost was capped at the solver's limit (ruling 11; Q2 item 1)."""
 
 
 def seat(mask, land, regions, grid: PopulationGrid, weights: dict[str, str] = COST_WEIGHTS) -> SeatingResult:
@@ -480,4 +505,5 @@ def seat(mask, land, regions, grid: PopulationGrid, weights: dict[str, str] = CO
         changes=rep.changes,
         split_by_water=rep.split_by_water,
         arcs=len(pairs.hex),
+        cost_capped=cost_capped(int(icost.max()), n_reg, n_hex + n_reg + 1),
     )

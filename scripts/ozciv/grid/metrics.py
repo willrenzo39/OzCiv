@@ -87,24 +87,42 @@ def adjacent_within_two(pairs, q, r, assign) -> float | None:
     return near / len(pairs)
 
 
-def territory_pieces(q, r, landmass, assign) -> dict[int, dict[int, int]]:
-    """Number of connected pieces of each territory on each landmass: {region: {landmass: n}}."""
+def territory_pieces(q, r, landmass, assign) -> dict[int, dict[int, list[bool]]]:
+    """The connected pieces of each territory on each landmass: {region: {landmass: [touches]}},
+    one entry per piece, true when the piece shares an edge with another region's hex on the
+    same landmass."""
     index = {(int(a), int(b)): k for k, (a, b) in enumerate(zip(q, r))}
     seen = np.zeros(len(q), dtype=bool)
-    out: dict[int, dict[int, int]] = defaultdict(lambda: defaultdict(int))
+    out: dict[int, dict[int, list[bool]]] = defaultdict(lambda: defaultdict(list))
     for start in range(len(q)):
         if seen[start]:
             continue
         seen[start] = True
         stack = [start]
+        touches = False
         while stack:
             k = stack.pop()
             for c in hm.neighbours(int(q[k]), int(r[k])):
                 nb = index.get(c)
-                if nb is not None and not seen[nb] and assign[nb] == assign[start] and landmass[nb] == landmass[start]:
+                if nb is None or landmass[nb] != landmass[start]:
+                    continue
+                if assign[nb] != assign[start]:
+                    touches = True
+                elif not seen[nb]:
                     seen[nb] = True
                     stack.append(nb)
-        out[int(assign[start])][int(landmass[start])] += 1
+        out[int(assign[start])][int(landmass[start])].append(touches)
+    return out
+
+
+def unexcused_splits(q, r, landmass, assign, split_by_water: set[int]) -> list[int]:
+    """Regions in more than one piece on a landmass without the excuse of ruling 13: the region
+    must be listed as split by water, and at most one of its pieces there (the one it keeps) may
+    touch another region."""
+    out = []
+    for g, by_lm in sorted(territory_pieces(q, r, landmass, assign).items()):
+        if any(len(t) > 1 and (g not in split_by_water or sum(t) > 1) for t in by_lm.values()):
+            out.append(g)
     return out
 
 
@@ -179,17 +197,9 @@ def compute(mask, land, regions, seating, hashes: dict[str, str], inset: list[st
 
     # hard invariants, checked independently of the code that built the grid
     # A territory may be in several pieces on one landmass only when it is listed as split by water
-    # and no other region has a hex on that landmass.
-    pieces = territory_pieces(q, r, lmass, assign)
-    split = set(seating.split_by_water)
-    regions_on: dict[int, set[int]] = defaultdict(set)
-    for g, lm_id in zip(assign.tolist(), lmass.tolist()):
-        regions_on[lm_id].add(g)
-    not_connected = sorted(
-        regions.code[g]
-        for g, by_lm in pieces.items()
-        if any(n > 1 and (regions.code[g] not in split or regions_on[lm_id] != {g}) for lm_id, n in by_lm.items())
-    )
+    # and its extra pieces touch no other region (ruling 13).
+    split_idx = {regions.code.index(c) for c in seating.split_by_water}
+    not_connected = [regions.code[g] for g in unexcused_splits(q, r, lmass, assign, split_idx)]
     invariants = {
         "every_land_hex_has_one_region": bool((assign >= 0).all() and (assign < n_reg).all()),
         "every_seated_region_has_a_hex": bool((hex_count >= 1).all()),
@@ -220,6 +230,7 @@ def compute(mask, land, regions, seating, hashes: dict[str, str], inset: list[st
                 for c in seating.changes
             ],
             "split_by_water": list(seating.split_by_water),
+            "capacity_one_cost_capped": bool(seating.cost_capped),
             "land_hexes": n_land,
             "coast_ring_cells": int((mask.kind == COAST).sum()),
             "districts": int((hex_count == 1).sum()),

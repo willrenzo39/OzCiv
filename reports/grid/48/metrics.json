@@ -1,6 +1,7 @@
 {
   "adjacent_pairs": 824,
   "adjacent_within_two": 0.878641,
+  "capacity_one_cost_capped": false,
   "city_displacement": {
     "by_city": {
       "Australian Capital Territory": {

@@ -46,3 +46,17 @@ def test_distance_summary_reports_median_and_95th_percentile():
 
 def test_round_floats_rounds_to_six_places_everywhere():
     assert gm.round_floats({"a": [1.23456789, {"b": 2.0000001}], "c": 3}) == {"a": [1.234568, {"b": 2.0}], "c": 3}
+
+
+def test_a_split_territory_is_excused_only_when_listed_and_its_extra_pieces_touch_nobody():
+    # region 0: piece {0} touches region 1; piece {3} sits alone, cut off by sea cells
+    q = np.array([0, 1, 3])
+    r = np.zeros(3, dtype=np.int64)
+    lmass = np.zeros(3, dtype=np.int64)
+    assign = np.array([0, 1, 0])
+    assert gm.unexcused_splits(q, r, lmass, assign, split_by_water={0}) == []
+    assert gm.unexcused_splits(q, r, lmass, assign, split_by_water=set()) == [0]
+    # both pieces of region 0 touch region 1: no excuse, even if listed
+    q = np.array([0, 1, 2])
+    assign = np.array([0, 1, 0])
+    assert gm.unexcused_splits(q, r, lmass, assign, split_by_water={0}) == [0]

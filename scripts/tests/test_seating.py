@@ -210,14 +210,41 @@ def test_a_region_alone_on_a_landmass_with_two_pieces_is_split_by_water():
     assert out.split_by_water == ["a"]
 
 
-def test_a_stray_that_cannot_be_repaired_is_a_failure():
-    # region 0 has a seat piece and an isolated hex on landmass 0, where region 1 also lives
+def test_a_piece_cut_off_by_sea_cells_on_a_shared_landmass_is_split_by_water():
+    # Ruling 13 as amended: region 0 has its seat piece and an isolated hex on landmass 0, where
+    # region 1 also lives. Sea cells cut the isolated hex off, so it is kept, not a failure.
     q = np.array([0, 1, 10])
     r = np.zeros(3, dtype=np.int64)
     lmass = np.zeros(3, dtype=np.int64)
     assign = np.array([0, 1, 0])
+    out = st.repair(q, r, lmass, assign, seat=np.array([0, 1]), codes=["a", "b"])
+    assert out.assign.tolist() == [0, 1, 0]
+    assert out.changes == []
+    assert out.split_by_water == ["a"]
+
+
+def test_a_cut_off_piece_beside_a_repaired_one_is_kept_while_the_other_is_repaired():
+    # Region 0 (seat at hex 0) has two strays on the shared landmass: hex 3 sits between two
+    # region-1 hexes and is repaired; hexes 6–7 touch nobody and stay as split by water.
+    q = np.array([0, 1, 2, 3, 4, 10, 11])
+    r = np.zeros(7, dtype=np.int64)
+    lmass = np.zeros(7, dtype=np.int64)
+    assign = np.array([0, 1, 1, 0, 1, 0, 0])
+    out = st.repair(q, r, lmass, assign, seat=np.array([0, 1]), codes=["a", "b"])
+    assert out.assign.tolist() == [0, 1, 1, 1, 1, 0, 0]
+    assert [(c.hex, c.to_region) for c in out.changes] == [(3, 1)]
+    assert out.split_by_water == ["a"]
+    assert out.assign[0] == 0  # the seat hex stayed
+
+
+def test_a_leftover_stray_that_touches_another_region_is_a_bug():
+    # After the rounds stop no leftover stray can touch another region; the check still exits.
+    nbrs = [[1], [0], []]
+    assign = np.array([0, 1, 0])
+    split, touching = st.classify_leftovers([0, 2], assign, nbrs)
+    assert split == {0} and touching == [0]
     with pytest.raises(st.RepairError, match="a"):
-        st.repair(q, r, lmass, assign, seat=np.array([0, 1]), codes=["a", "b"])
+        st.check_leftovers([0, 2], assign, nbrs, ["a", "b"], np.array([5, 5, 5]), np.zeros(3, dtype=np.int64))
 
 
 def test_repair_never_moves_a_seat_hex_and_ties_go_to_the_lowest_code():
@@ -287,3 +314,8 @@ def test_solve_at_real_scale_with_large_costs():
     cost = 10**13 + rng.integers(0, 10**12, size=len(h))
     assign = st.solve(n_hex, n_reg, h, reg, cost)
     assert set(assign.tolist()) == set(range(n_reg))
+
+
+def test_cost_capped_says_when_the_solver_cap_replaces_the_proven_bound():
+    assert not st.cost_capped(max_arc=10, n_reg=3, n_nodes=100)
+    assert st.cost_capped(max_arc=10**13, n_reg=336, n_nodes=12_000)

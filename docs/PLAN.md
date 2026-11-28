@@ -194,7 +194,7 @@ For reference, Karpathy's US map uses hexes of about 1,600 km², which is 43 km 
 
 **What it does.** Away from the cities nothing moves: the outback, the coast and Tasmania stay geographically exact. Around each capital the squeezed-out regions take the nearest hexes, their neighbours shift outward to make room, and the city becomes a compact cluster of single-hex districts several times its true size. That is the same visual idea as a large city in a strategy game, and it is disclosed (§5.5).
 
-**Repair pass.** After the solve, any region split into more than one piece keeps the piece containing its seat hex; stray hexes go to the neighbouring region sharing the most edges, never leaving a region empty. Regions that are split in reality across water are on a whitelist. Every repair is logged.
+**Repair pass.** After the solve, any region split into more than one piece keeps the piece containing its seat hex; stray hexes go to the neighbouring region sharing the most edges, never leaving a region empty. Regions that are split by water, in reality or on the drawn grid, are on a whitelist that the repair pass derives (PHASES 2.1, ruling 13). Every repair is logged.
 
 ### 5.5 Derived per-hex data
 

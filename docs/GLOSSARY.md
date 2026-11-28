@@ -70,6 +70,9 @@ A region placed on the main grid by seating. Every region is either seated or in
 **Repair pass**:
 The step after seating that makes each territory one connected piece.
 
+**Split by water**:
+A seated region whose territory is more than one piece on one landmass, because sea cells separate the pieces on the drawn grid. The repair pass works the list out; nobody keeps it by hand.
+
 **True** (boundary, area, position):
 As it is on real geography. Its opposite is **drawn**: where the map puts it. Statistics are always counted on true geography.
 _Avoid_: real, actual
@@ -278,3 +281,4 @@ _Avoid_: OG image, social card
 - "Share card" and "share image" were used for the same thing. Resolved (retrofit, 2026-11-28): the share card is the design, and the **Share image** is the generated picture.
 - "40 km across" and "hex size" both mean **Hex width**.
 - "Inset hex" listed three hexes. Lord Howe Island turned out to be a region the grid could not seat, and Renzo made it a fourth inset hex on 2026-11-28. An inset region is therefore not always an external territory.
+- "Split by water" was first tested on true geography: a region alone on its landmass. Resolved (after the first sweep, 2026-11-28): it is tested on the drawn grid. Shark Bay and the Cobourg Peninsula are on the mainland in reality, but at some hex widths sea cells cut them off.

@@ -136,8 +136,8 @@ def write_summary(out_root: Path) -> None:
     t += [
         "## Hard invariants",
         "",
-        "| Width | One region per land hex | Every region seated | Connected per landmass | Land area within 1% | split_by_water |",
-        "|---|---|---|---|---|---|",
+        "| Width | One region per land hex | Every region seated | Connected per landmass | Land area within 1% | split_by_water | Capacity-1 arc cost capped |",
+        "|---|---|---|---|---|---|---|",
     ]
     for name, m, _ in rows:
         inv = m["hard_invariants"]
@@ -147,11 +147,14 @@ def write_summary(out_root: Path) -> None:
             "territories_connected_per_landmass",
             "land_area_within_1pct",
         )]
-        t.append(f"| {name} km | " + " | ".join(cells) + f" | {', '.join(m['split_by_water']) or 'none'} |")
+        capped = {True: "yes", False: "no"}.get(m.get("capacity_one_cost_capped"), "–")
+        t.append(f"| {name} km | " + " | ".join(cells) + f" | {', '.join(m['split_by_water']) or 'none'} | {capped} |")
     t += [
         "",
         "Byte-identical output between two runs is checked by running the sweep twice and comparing "
-        "the sha256 of every `grid.json` and `metrics.json`.",
+        "the sha256 of every `grid.json` and `metrics.json`. When the capacity-1 arc cost is capped at "
+        "the solver's limit, the solve is still exact because every capacity-1 arc is asserted to be "
+        "used (PHASES 2.1, ruling 11 and the confirmed choices).",
         "",
         "## Soft targets",
         "",
