@@ -281,7 +281,7 @@ tier-tagged hand-off list.
 
 **HANDOFF gate, Phase 2 → 3:** `grid.v1.json` frozen with hash; the hex-width decision record written in `docs/decisions/`; the "cities enlarged" factors recorded for every city the map enlarges (the UI must disclose them).
 
-**Gate status: passed, 2026-11-28, subject to Renzo's merge.** `data/frozen/grid.v1.json` has sha256 `b90e3f54a1ff5cda50a8516a0976d55deb3cdb3b6d9113812be2edea3ef670a3`, and `ozciv grid --width 28` rebuilds it byte for byte. The decision record is ADR-0012, and it lists the factor for each of the eleven enlarged cities. Renzo confirmed the width and the inset placement on 2026-11-28. The names and the Torres Strait hex still wait for him in `HANDOFF.md`; they do not block session 3.1a.
+**Gate status: passed, 2026-11-28, subject to Renzo's merge.** `data/frozen/grid.v1.json` has sha256 `b90e3f54a1ff5cda50a8516a0976d55deb3cdb3b6d9113812be2edea3ef670a3`, and `ozciv grid --width 28` rebuilds it byte for byte. The decision record is ADR-0012, and it lists the factor for each of the eleven enlarged cities. Renzo confirmed the width, the inset placement, the landmass names and the Torres Strait hex on 2026-11-28.
 
 ---
 

@@ -6,7 +6,7 @@
 - **Eight overrides**, each with its reason in `scripts/ozciv/grid/overrides.json`: seven force land (the toe of the Mornington Peninsula, the Tasman Peninsula, two in Shark Bay, Dirk Hartog Island, the tip of Cape York, the Torres Strait) and one forces water (Western Port). No region is split by water any more.
 - **Configuration only.** No generator code changed. Changed: `COST_WEIGHTS` in `seating.py`, `overrides.json`, `LANDMASS_NAMES` in `landmask.py` (fifteen names), one description in `grid.schema.json`, and a new `scripts/ozciv/grid/insets.json` that no code reads yet. Five tests that depended on the old state were updated (listed in the decision record).
 - **Docs.** PLAN §1, §5, §7 and §11, the glossary (new term: enlarged city), PHASES (session 2.2 result, "Carried from session 2.2", gate status), a DATA_AUDIT field note, and the retro.
-- Branch `p2/2.2-grid-sign-off`, cut from `main` at `a4735e0`. Committed locally. Not pushed, and no PR.
+- Branch `p2/2.2-grid-sign-off`, cut from `main` at `a4735e0`. Pushed; PR #7 is open against `main`.
 - The previous handoff is in `docs/handoff-archive/2026-11-28-after-2.1.md`.
 
 ## Frozen artifacts
@@ -23,16 +23,17 @@
 
 ## Tier-tagged open items
 - **Renzo-only:**
-  1. **Names and the Torres Strait hex.** Landmass names follow the gazetteer, with two gazetted dual names (K'gari; truwana / Cape Barren Island). One hex stands for the Torres Strait Islands although no island there passes the land rule. Recommended: accept both, and have the names checked against the gazetteer once before launch.
-  2. **Push `p2/2.2-grid-sign-off`, open the PR and merge it.** Merging is your sign-off on the freeze.
-  3. **Retro fixes.** `docs/retro.md` now has nine ship-loop entries marked `proposed`; the two new ones are for sessions 2.1 and 2.1b. Approve or reject each. None is committed.
-  4. Items 2 to 5 and 7 to 9 of `docs/handoff-archive/2026-11-28-after-ship-loop-retrofit.md` still stand: the licence rule, FIRMS, Köppen, the retro fixes, two decision records to read, `ruff`, and two stale lines. Its item 6, the 28 km candidate, is settled by this session.
+  1. **Merge PR #7** (`p2/2.2-grid-sign-off`). Merging is your sign-off on the freeze.
+  2. **Retro fixes.** `docs/retro.md` now has nine ship-loop entries marked `proposed`; the two new ones are for sessions 2.1 and 2.1b. Approve or reject each. None is committed.
+  3. Items 2 to 5 and 7 to 9 of `docs/handoff-archive/2026-11-28-after-ship-loop-retrofit.md` still stand: the licence rule, FIRMS, Köppen, the retro fixes, two decision records to read, `ruff`, and two stale lines. Its item 6, the 28 km candidate, is settled by this session.
 - **Decided by Renzo on 2026-11-28**, after seeing the frozen map beside the 40 km sweep at phone and desktop sizes, and the inset placement drawn:
   - **28 km stays.**
   - **The four inset hexes stay where `insets.json` puts them.** The file is still not frozen, so session 4.1 can adjust the framing.
+  - **The fifteen landmass names stay, and so does the one hex for the Torres Strait Islands.**
 - **Opus-ready:**
   - Session 3.1a.
   - A small chore, with 3.1a or on its own: a test that loads `data/frozen/grid.v1.json`, validates it against `grid.schema.json` and checks its sha256 against the hash above. It needs no data files, so it runs in CI.
+  - Before launch, check the fifteen landmass names once against the gazetteer (a Sonnet-sized task; it needs the web).
   - Still open from the 2.1 review: five functions over 50 lines; input hashes are recorded but not compared with `manifest.json`.
 - **Still-needs-Fable:**
   - Session 4.1.

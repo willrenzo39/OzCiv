@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-11-28
-decided-in: session 2.2 (Fable gate). Renzo confirmed the width and the inset placement on 2026-11-28; the names and the Torres Strait hex are still on his list in HANDOFF.md
+decided-in: session 2.2 (Fable gate). Renzo confirmed the width, the inset placement, the landmass names and the Torres Strait hex on 2026-11-28
 ---
 
 # 28 km hexes, one cost weight changed, eight overrides; `grid.v1` frozen
@@ -130,7 +130,7 @@ Greater Darwin is drawn at 0.9× and is not an enlarged city. Its four regions h
 
 Each pair keeps its true bearing: Cocos is west-south-west of Christmas Island, and Norfolk is north-east of Lord Howe. `grid.v1` still lists the four as inset regions with no hex, as its schema says. The export step (session 3.3) reads the placements and writes them into `hexes.v1.json` with a new `kind` value, 3 (PLAN §7). Renzo accepted this placement on 2026-11-28. The placement file is still not frozen, so session 4.1 can adjust how the insets are framed.
 
-**Landmass names.** All fifteen landmasses that own a hex are named in `grid.v1`: Mainland, Tasmania, Melville Island, Kangaroo Island, Groote Eylandt, Bathurst Island, K'gari, Flinders Island, King Island, Mornington Island, Tasman Peninsula, Dirk Hartog Island, Curtis Island, truwana / Cape Barren Island and Torres Strait Islands.
+**Landmass names.** Renzo accepted the names and the Torres Strait hex on 2026-11-28. All fifteen landmasses that own a hex are named in `grid.v1`: Mainland, Tasmania, Melville Island, Kangaroo Island, Groote Eylandt, Bathurst Island, K'gari, Flinders Island, King Island, Mornington Island, Tasman Peninsula, Dirk Hartog Island, Curtis Island, truwana / Cape Barren Island and Torres Strait Islands.
 
 - Names follow the gazetteer, with the gazetted dual name where there is one (K'gari; truwana / Cape Barren Island). Other islands have traditional names that are not gazetted; session 4.1 decides whether the map shows them.
 - "Tasman Peninsula" is a landmass because the Denison Canal cuts it from Tasmania. The renderer will draw a coast edge between it and its neighbour.

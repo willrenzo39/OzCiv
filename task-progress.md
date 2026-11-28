@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-11-28 (session 2.2, grid sign-off)
 **Project:** OzCiv
-**Branch:** p2/2.2-grid-sign-off, cut from `main` at `a4735e0`. Committed locally; not pushed, no PR.
+**Branch:** p2/2.2-grid-sign-off, cut from `main` at `a4735e0`. Pushed; PR #7 is open.
 
 ---
 
@@ -25,7 +25,8 @@ Session 2.2 (PHASES §4) is the Fable gate for the hex grid. It chooses the hex 
 ## What's Left To Do
 
 - [x] Renzo confirmed 28 km and the inset placement (2026-11-28).
-- [ ] Renzo: confirm the names and the Torres Strait hex; push the branch, open the PR and merge.
+- [x] Renzo confirmed the names and the Torres Strait hex (2026-11-28). PR #7 is open.
+- [ ] Renzo: merge PR #7.
 - [ ] Opus 3.1a: ABS core. Already unblocked.
 - [ ] Fable 4.1: visual direction, any time before 3.1b.
 - [ ] Opus chore: a test that pins the frozen grid's hash and schema.
