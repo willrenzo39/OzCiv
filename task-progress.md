@@ -1,32 +1,32 @@
 # Task Progress Checkpoint
 
-**Last Updated:** 2026-11-28 09:30
+**Last Updated:** 2026-11-28 13:40
 **Project:** OzCiv
-**Branch:** p1/1.1-scaffold
+**Branch:** p1/1.2-source-recon
 
 ---
 
 ## Current Task Understanding
 
-Session 1.1 (Scaffold) of the OzCiv build: repo, project `CLAUDE.md`, a Next.js static-export site and a uv Python pipeline, each with passing checks. Next is session 1.2 (source recon), which fills the pipeline's empty source registry.
+Session 1.2 (Source recon) of the OzCiv build: fetch every Tier A source, profile and reconcile it, and rule every Tier B/C source go, fallback or cut. This closes Phase 1. Next is session 2.1 (grid generator, Opus, effort high).
 
 ---
 
 ## Progress Made This Session
 
-- `0f94106`: `git init`, `.gitignore`, project `CLAUDE.md`, first commit of `docs/`.
-- `d0fd77a`: the site and pipeline scaffold (the commit message lists what's in it).
-- Final commit: e2e server path guard, `HANDOFF.md`, retro, this file.
-- Every acceptance check passed from a fresh clone of the branch (evidence in `HANDOFF.md` Gate status).
+- `ee3d0e7`: the Tier A fetchers and parsers, download verification in `fetch.py`, `ozciv audit`, and the rulings CSV. The commit message lists what's in it.
+- Acceptance results are in `HANDOFF.md` Gate status. They were checked against the real cache, and the code against a fresh clone (64/64 tests).
+- The numbers and the surprises are in `docs/DATA_AUDIT.md`: the generated section, plus the 2026-11-28 session 1.2 field notes.
+- A two-axis review (quality, security, spec) ran on Sonnet. The fixes applied are in the same commit; what was left is listed in `HANDOFF.md`.
 
 ---
 
 ## What's Left To Do
 
-- [x] Renzo approved the scaffold-implied npm packages (2026-11-28); they are recorded in PLAN §4.4.
-- [x] `fable-plan-prompt.md` moved to `docs/` and committed.
-- [x] Playwright Chromium v1255 installed; `npm run test:e2e` passes 2/2 as configured.
-- [ ] Session 1.2.
+- [ ] Renzo: push `p1/1.2-source-recon` and open a PR (CI needs "Site" and "Pipeline" to pass), then merge.
+- [ ] Renzo: read BOM's copyright terms in a browser (Köppen file, B9). Download the Köppen NetCDF by hand when session 3.1b needs it.
+- [ ] Renzo: confirm the NASA FIRMS terms (C2) before any derived fire data ships.
+- [ ] Session 2.1: the grid generator (PHASES §4).
 
 ---
 
@@ -34,33 +34,45 @@ Session 1.1 (Scaffold) of the OzCiv build: repo, project `CLAUDE.md`, a Next.js 
 
 | Decision | Rationale |
 |----------|-----------|
-| Source declares `downloads()` + `parse()`; `fetch.py` does all network, checksum and manifest work | One place writes the manifest, so the Receipts drawer can't cite a file that didn't pass through it |
-| `Download(manual=True)` for hand-downloaded files: fetch checksums them in place, or fails with the URL and target path | PLAN §4.2 manifest records script vs hand download |
-| Manifest is `{"schema": 1, "entries": [...]}`, sorted by file, upserted per file | Deterministic diffs on a committed file |
-| e2e tests serve the built `out/` with a 40-line Node server | Tests exactly what deploys; no extra dependency |
-| Dropped `next/font/google` and the template's `cacheComponents` / `partialPrefetching` | Build must be offline (PLAN §4.1); simplest config for static export |
-| Python pinned to 3.12 | Safe wheel coverage for geopandas, rasterio and ortools on Windows |
+| `parse()` returns a broad tidy table now; 3.1a narrows it to metrics | Profiling needs the real tables; the metric choice is 3.1a's spec |
+| Rulings live in `data/curated/source_rulings.csv` and render into the AUTO block | The go/no-go table sits inside the regenerated markers, so it needs a committed source |
+| A8 keeps Tables 1 and 5 | PLAN names Table 1 but describes employee income, which is Table 5 |
+| C1 cut, without searching for another rainfall source | Tier C is optional, PLAN names no fallback, and drought is "if kept" throughout |
+
+---
+
+## Key Files Modified
+
+| File | Changes |
+|------|---------|
+| `scripts/ozciv/sources/a1_…a8_*.py`, `_abs.py`, `_read.py` | One module per Tier A source |
+| `scripts/ozciv/fetch.py` | Open-check plus one retry, per-download headers, repository URL in the client name |
+| `scripts/ozciv/audit.py`, `cli.py` | `ozciv audit` (exits 1 if the reconciliation fails) |
+| `data/raw/manifest.json` | 17 entries |
+| `data/curated/source_rulings.csv` | 22 rulings, each with a source link |
+| `docs/DATA_AUDIT.md` | Generated section and field notes |
 
 ---
 
 ## Notes for Next Session
 
-See `HANDOFF.md` Gotchas. Register each new source in `scripts/ozciv/sources/__init__.py` `SOURCES`; `pandas` gets added to `scripts/pyproject.toml` with the first parser.
+- `ozciv audit` takes about 3 minutes, almost all of it reading the seven mesh-block workbooks with openpyxl. If that hurts, cache the parsed table as parquet (`pyarrow` is approved).
+- The Bash tool's heredocs broke twice on nested quotes. Write edit scripts to the scratchpad with the Write tool instead.
 
 ---
 
 ## Skills likely useful next session
 
-- `tdd`: one fetcher and parser per Tier A source
-- `verification-discipline`: reconciling SA3 counts and the Census total
+- `tdd` — grid generator (session 2.1)
+- Context7 — GeoPandas, Shapely and OR-Tools before coding (PHASES §1 rule 6)
 
 ---
 
 ## Commands to Resume
 
 ```bash
-cd OzCiv   # repo root
-git switch p1/1.1-scaffold   # or main, once Renzo merges
-npm ci
-uv sync --project scripts
+cd C:/Users/RenzoWill/Documents/OzCiv
+git switch main && git pull   # after the 1.2 PR is merged
+uv run --project scripts ozciv fetch   # refills data/raw if it's empty
+uv run --project scripts pytest scripts/tests
 ```
