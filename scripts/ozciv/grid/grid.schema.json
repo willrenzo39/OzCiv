@@ -99,7 +99,7 @@
       "items": { "$ref": "#/$defs/code" }
     },
     "landmasses": {
-      "description": "Landmasses that own at least one hex, by id. 0 is the mainland, 1 Tasmania; the rest by falling true area. Only the first two are named; the others have the name \"\".",
+      "description": "Landmasses that own at least one hex, by id. 0 is the mainland, 1 Tasmania; the rest by falling true area. Each has a name, set in session 2.2 for the frozen 28 km grid; a landmass beyond that list has the name \"\".",
       "type": "array",
       "items": {
         "type": "object",

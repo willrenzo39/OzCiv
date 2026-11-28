@@ -14,7 +14,7 @@ These are the calls that shape everything else. Each was a recommendation; all t
 |---|---|---|---|---|
 | D1 | Region unit | **ABS SA3, 2021 boundaries** (340 regions) | LGAs: Brisbane is one LGA and Sydney about thirty, populations run from under 200 to over a million, boundaries change every year. §5.1 | **Accepted** 2026-11-28 (session 1.0), see [ADR-0002](decisions/0002-sa3-regions-not-councils.md) |
 | D2 | Hex strategy | **A real-geography hex grid.** A region is a *territory* of one or more hexes. Every region is guaranteed at least one hex by an optimal seating step, which draws the capital cities larger than life | One hex per region: 340 equal hexes cannot be both a tessellation and the shape of Australia, because roughly half the regions sit inside eight cities (an estimate, measured in session 2.1). §5.7 | **Accepted** 2026-11-28 (session 1.0), see [ADR-0001](decisions/0001-real-geography-hex-grid.md) |
-| D3 | Hex size | **About 40 km across** (roughly 5,500 land hexes), chosen from a 32/40/48 km sweep at the Fable gate | Smaller hexes shrink the city distortion but stop reading as hexes at national zoom | **Accepted** 2026-11-28 (session 1.0); final width chosen from the sweep at session 2.2 |
+| D3 | Hex size | **About 40 km across** (roughly 5,500 land hexes), chosen from a 32/40/48 km sweep at the Fable gate | Smaller hexes shrink the city distortion but stop reading as hexes at national zoom | **Accepted** 2026-11-28 (session 1.0). Session 2.2 chose **28 km** (11,329 land hexes) from a 28/32/40/48 km sweep, see [ADR-0012](decisions/0012-hex-width-and-grid-freeze.md) |
 | D4 | Web stack | **Next.js static site, TypeScript, Tailwind, and a Canvas 2D renderer with no map library** | deck.gl or MapLibre: unneeded at this scale. Karpathy's map runs the same hex count on plain Canvas 2D. §11.2 | **Accepted** 2026-11-28 (session 1.0), see [ADR-0003](decisions/0003-static-site-canvas-renderer.md) |
 | D5 | Pipeline | **Python in `scripts/`, outputs committed to the repo.** Vercel builds the site only | TypeScript pipeline: the geometry, raster and network-flow tooling is far stronger in Python | **Accepted** 2026-11-28 (session 1.0), see [ADR-0004](decisions/0004-python-pipeline-committed-outputs.md) |
 | D6 | Data vintage | **2021 Census on 2021 boundaries, plus the latest annual series (to 2025)** | Waiting for the 2026 Census: first results are due June 2027, on new boundaries, without DataPacks. §6.5 | **Accepted** 2026-11-28 (session 1.0), see [ADR-0005](decisions/0005-2021-boundaries-and-census.md) |
@@ -159,22 +159,23 @@ Of the 340, **336 are seated on the map** and four far-offshore regions are inse
 - Project everything to **GDA2020 / Australian Albers (EPSG:9473)**. It is equal-area, so every hex covers the same ground, and it is the projection Australians are used to seeing.
 - Pointy-top hexes on axial coordinates `(q, r)`. Hex width `W` is the distance between neighbouring centres; hex area is `0.866 × W²`.
 
-| W | Hex area | Land hexes (approx.) |
+| W | Hex area | Land hexes |
 |---|---|---|
+| **28 km** | **679 km²** | **11,329** |
 | 32 km | 887 km² | 8,700 |
-| **40 km** | **1,386 km²** | **5,550** |
+| 40 km | 1,386 km² | 5,550 |
 | 48 km | 1,995 km² | 3,850 |
 
-For reference, Karpathy's US map uses hexes of about 1,600 km², which is 43 km across.
+Session 2.2 chose 28 km and froze the grid ([ADR-0012](decisions/0012-hex-width-and-grid-freeze.md)). The plan had expected 40 km. For reference, Karpathy's US map uses hexes of about 1,600 km², which is 43 km across.
 
 - **Lattice origin:** try an 8 × 8 grid of offsets within one hex period and keep the one with the highest overlap between hex land and true land. Ties go to the smallest offset, so the result is deterministic.
 
 ### 5.3 Land mask and islands
 
 - The coastline is the union of the SA3 polygons.
-- **A lattice cell is land when at least 40% of it is land.** The threshold is tuned in session 2.1 within 35–50% so that total hex land area is within 1% of true land area.
+- **A lattice cell is land when at least 40% of it is land.** The threshold is tuned in session 2.1 within 35–50% so that total hex land area is within 1% of true land area. On the frozen grid it is 49%.
 - Each land hex gets a landmass id (mainland, Tasmania, each named island). Where two neighbouring hexes belong to different landmasses, the renderer draws a coast edge between them. This is how Kangaroo Island stays visibly separate although Backstairs Passage is narrower than a hex.
-- **Overrides** live in `scripts/ozciv/grid/overrides.json`: forced-land and forced-water points given as longitude and latitude with a reason, so they survive a change of hex size. Hard cap of 25. Expected candidates: one hex each for King Island, Flinders Island, Mornington Island and the Torres Strait; the Yorke Peninsula; the tip of Cape York; Port Phillip Bay and Gulf St Vincent as water.
+- **Overrides** live in `scripts/ozciv/grid/overrides.json`: forced-land and forced-water points given as longitude and latitude with a reason, so they survive a change of hex size. Hard cap of 25. The frozen grid has eight: the toe of the Mornington Peninsula, the Tasman Peninsula, two for Shark Bay's peninsulas, Dirk Hartog Island, the tip of Cape York and the Torres Strait as land, and Western Port as water. At 28 km the land rule alone draws King Island, Flinders Island, Mornington Island, the Yorke Peninsula, Port Phillip Bay and Gulf St Vincent.
 - A one-hex ring of sea cells next to land is kept as "coast" for appearance only. It carries no data.
 
 ### 5.4 Seating
@@ -186,13 +187,13 @@ For reference, Karpathy's US map uses hexes of about 1,600 km², which is 43 km 
 1. For every hex `h` and region `r` compute the land overlap `a(h,r)`.
 2. Cost of giving hex `h` to region `r`:
 
-   `cost(h,r) = (1 − a(h,r) / land(h)) + (d(h, r) / W)² + 0.05 × (d(h, centre_r) / W)²`
+   `cost(h,r) = (1 − a(h,r) / land(h)) + (d(h, r) / W)² + 0.0005 × (d(h, centre_r) / W)²`
 
-   where `d(h, r)` is the distance from the hex centre to the region's true polygon (zero if inside) and `centre_r` is the region's population-weighted centre. A hex wholly inside its region costs nothing. Distance is squared, so a far move costs much more than several near ones and neighbouring regions keep their relative positions.
+   where `d(h, r)` is the distance from the hex centre to the region's true polygon (zero if inside) and `centre_r` is the region's population-weighted centre. A hex wholly inside its region costs almost nothing. Distance is squared, so a far move costs much more than several near ones and neighbouring regions keep their relative positions. The last weight was 0.05 until session 2.2. At that size the term outweighed everything else in a region hundreds of kilometres across, and large outback regions took hexes up to 150 km inside their neighbours. At 0.0005 it stays under 1 everywhere on the grid, less than the cost of any displaced hex, so it only breaks ties ([ADR-0012](decisions/0012-hex-width-and-grid-freeze.md)).
 3. Minimise total cost subject to: every hex has exactly one region; **every region has at least one hex**.
 4. This is a minimum-cost flow problem on a bipartite graph and has an exact, whole-number optimum. Solve it with OR-Tools. Offer each hex only the regions within 8 hex widths. Costs are scaled to integers, with a tiny index-based term added so that ties break the same way on every run.
 
-**What it does.** Away from the cities nothing moves: the outback, the coast and Tasmania stay geographically exact. Around each capital the squeezed-out regions take the nearest hexes, their neighbours shift outward to make room, and the city becomes a compact cluster of single-hex districts several times its true size. That is the same visual idea as a large city in a strategy game, and it is disclosed (§5.5).
+**What it does.** Away from the cities nothing moves: the outback, the coast and Tasmania stay geographically exact. On the frozen grid all 187 displaced hexes are city districts. Around each enlarged city the squeezed-out regions take the nearest hexes, their neighbours shift outward to make room, and the city becomes a compact cluster of single-hex districts two to four times its true size. The regions just outside it give up ground and are drawn smaller than life. That is the same visual idea as a large city in a strategy game, and it is disclosed (§5.5).
 
 **Repair pass.** After the solve, any region split into more than one piece keeps the piece containing its seat hex; stray hexes go to the neighbouring region sharing the most edges, never leaving a region empty. Regions that are split by water, in reality or on the drawn grid, are on a whitelist that the repair pass derives (PHASES 2.1, ruling 13). Every repair is logged.
 
@@ -200,7 +201,7 @@ For reference, Karpathy's US map uses hexes of about 1,600 km², which is 43 km 
 
 - **Seat hex:** the hex in the territory nearest the region's population-weighted centre, computed from the ABS 1 km population grid.
 - **Population per hex:** the region's population spread over its hexes in proportion to the population grid; a displaced hex with no grid population under it takes an equal share. Hex populations always sum to the region's figure.
-- **Displaced flag** per hex and **enlargement factor** per capital city. The legend states them, for example "Sydney is drawn about 5× its true area so each district gets a tile".
+- **Displaced flag** per hex and **enlargement factor** per enlarged city. There are eleven enlarged cities: every capital city except Darwin, plus the Gold Coast, the Sunshine Coast, Newcastle and Lake Macquarie, and Illawarra. The legend states the factors, for example "Sydney is drawn about 2.6× its true area so each district gets a tile". The eleven factors are in [ADR-0012](decisions/0012-hex-width-and-grid-freeze.md).
 - Territory and state borders are derived in the browser from neighbouring hexes and are not stored.
 
 ### 5.6 Acceptance
@@ -217,13 +218,13 @@ For reference, Karpathy's US map uses hexes of about 1,600 km², which is 43 km 
 | Metric | Target |
 |---|---|
 | Overlap between hex land and true land (intersection over union) | ≥ 0.93 |
-| Regions outside capital cities whose seat hex is inside their true boundary | ≥ 97% |
+| Regions outside the enlarged cities whose seat hex is not displaced (restated at session 2.2; it was "outside capital cities") | ≥ 97% |
 | Displacement of city districts, in hex widths | median ≤ 1.5, 95th percentile ≤ 3.5 |
 | Pairs of regions within a city that keep their east–west and north–south order | ≥ 90% |
 | Truly adjacent regions that end up within two hexes of each other | ≥ 85% |
 | Hexes changed by the repair pass | ≤ 1% |
 
-**Silhouette checklist (judged by eye at session 2.2):** Cape York reads as a peninsula; the Gulf of Carpentaria is a clear bite; the Top End and Arnhem Land; the Kimberley coast; North West Cape; the curve of the Great Australian Bight; Spencer Gulf as a notch with the Eyre and Yorke peninsulas either side; Port Phillip; Tasmania detached with Bass Strait at least four hexes wide; Kangaroo Island, the Tiwi Islands and Groote Eylandt present and separate; each capital's cluster compact and on the correct side of its coast.
+**Silhouette checklist (judged by eye at session 2.2; every item ticked on the frozen grid, see HANDOFF 2026-11-28):** Cape York reads as a peninsula; the Gulf of Carpentaria is a clear bite; the Top End and Arnhem Land; the Kimberley coast; North West Cape; the curve of the Great Australian Bight; Spencer Gulf as a notch with the Eyre and Yorke peninsulas either side; Port Phillip; Tasmania detached with Bass Strait at least four hexes wide; Kangaroo Island, the Tiwi Islands and Groote Eylandt present and separate; each capital's cluster compact and on the correct side of its coast.
 
 ### 5.7 Alternatives considered
 
@@ -354,9 +355,9 @@ type HexFile = {
   widthKm: number;
   count: number;
   q: number[]; r: number[];          // axial coordinates
-  region: number[];                  // index into regions.v1.json; -1 for coast-ring cells
-  kind: number[];                    // 0 land, 1 coast ring, 2 sea wonder
-  landmass: number[];                // 0 mainland, 1 Tasmania, 2+ named islands
+  region: number[];                  // index into regions.v1.json; -1 for coast-ring cells and sea wonders
+  kind: number[];                    // 0 land, 1 coast ring, 2 sea wonder, 3 inset hex
+  landmass: number[];                // 0 mainland, 1 Tasmania, 2+ named islands; -1 where kind is not 0
   terrain: number[];                 // index into TERRAIN enum
   feature: number[];                 // bit flags: forest, hills, mountains, salt lake
   pop: number[];                     // persons; sums to the region's population
@@ -401,6 +402,8 @@ type MetricMeta = {
   published: number;                 // how many regions have a value
 };
 ```
+
+The four inset hexes are not in `grid.v1.json`. The export step places each on the lattice cell that `scripts/ozciv/grid/insets.json` names and writes it with `kind` 3, its own region and landmass −1.
 
 Other files: `points.v1.json` (wonders and facilities with their hex), `sources.v1.json` (the Receipts, generated from the manifest), `badges.v1.json` (the frozen rule file, so the panel renders the same rules the pipeline ran).
 
@@ -556,7 +559,7 @@ A "Big Things" layer (Big Banana, Big Merino and the rest) is a deliberate versi
 │ ○ Hazards                                                      │                 │
 │ ○ Badges                                                       │  Why this badge │
 │                                                                │  Nearest wonders│
-│ legend · national median · "Sydney drawn 5× true size"  [+][−] │  [Compare]      │
+│ legend · national median · "Sydney drawn at 2.6×"       [+][−] │  [Compare]      │
 │                                                 Data & Sources │                 │
 └────────────────────────────────────────────────────────────────┴─────────────────┘
 ```

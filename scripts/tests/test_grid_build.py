@@ -178,6 +178,9 @@ def test_a_failed_hard_invariant_makes_the_run_fail(tmp_path, monkeypatch):
 
 def test_cli_grid_width_and_sweep(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "load_grid_inputs", lambda raw_dir: synthetic_inputs())
+    empty_overrides = tmp_path / "overrides.json"
+    empty_overrides.write_text("[]")
+    monkeypatch.setattr(landmask, "OVERRIDES_PATH", empty_overrides)
     assert cli.main(["grid", "--width", str(WIDTH_KM), "--out", str(tmp_path), "--no-pictures"]) == 0
     assert (tmp_path / str(WIDTH_KM) / "grid.json").exists()
     monkeypatch.setattr(build, "CANDIDATE_WIDTHS_KM", (12, 14))
@@ -196,7 +199,7 @@ def test_cli_grid_refuses_to_write_under_data_frozen(monkeypatch):
     monkeypatch.setattr(cli, "load_grid_inputs", lambda raw_dir: pytest.fail("must not load inputs"))
     frozen = cli.REPO_ROOT / "data" / "frozen"
     assert cli.main(["grid", "--width", "40", "--out", str(frozen / "x")]) == 2
-    assert not frozen.exists()
+    assert not (frozen / "x").exists()
 
 
 def test_a_width_whose_repair_fails_is_recorded_and_the_sweep_goes_on(tmp_path, monkeypatch):

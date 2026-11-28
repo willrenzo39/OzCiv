@@ -17,12 +17,12 @@
       "Greater Brisbane": {
         "count": 39,
         "median": 1.840052,
-        "p95": 2.931676
+        "p95": 2.909116
       },
       "Greater Darwin": {
         "count": 4,
-        "median": 0.287998,
-        "p95": 0.861119
+        "median": 0.306036,
+        "p95": 0.437672
       },
       "Greater Hobart": {
         "count": 6,
@@ -31,13 +31,13 @@
       },
       "Greater Melbourne": {
         "count": 40,
-        "median": 1.425092,
-        "p95": 2.168584
+        "median": 1.415187,
+        "p95": 2.233474
       },
       "Greater Perth": {
         "count": 21,
-        "median": 1.060526,
-        "p95": 1.483796
+        "median": 0.801381,
+        "p95": 1.508132
       },
       "Greater Sydney": {
         "count": 47,
@@ -47,13 +47,13 @@
     },
     "overall": {
       "count": 186,
-      "median": 1.421607,
+      "median": 1.415187,
       "p95": 2.755143
     }
   },
-  "coast_ring_cells": 718,
-  "displaced_hexes": 1298,
-  "districts": 229,
+  "coast_ring_cells": 730,
+  "displaced_hexes": 187,
+  "districts": 230,
   "enlargement": {
     "capital_city": {
       "Australian Capital Territory": {
@@ -75,8 +75,8 @@
         "true_km2": 15842.007349
       },
       "Greater Darwin": {
-        "factor": 1.286037,
-        "hexes": 6,
+        "factor": 0.857358,
+        "hexes": 4,
         "regions": 4,
         "true_km2": 3167.702678
       },
@@ -143,14 +143,14 @@
         "true_km2": 10287.477271
       },
       "Barossa - Yorke - Mid North": {
-        "factor": 1.332135,
-        "hexes": 74,
+        "factor": 0.900091,
+        "hexes": 50,
         "regions": 4,
         "true_km2": 37716.383113
       },
       "Bendigo": {
-        "factor": 0.8027,
-        "hexes": 14,
+        "factor": 0.745364,
+        "hexes": 13,
         "regions": 3,
         "true_km2": 11841.907395
       },
@@ -185,14 +185,14 @@
         "true_km2": 81.738078
       },
       "Bunbury": {
-        "factor": 0.958122,
-        "hexes": 35,
+        "factor": 0.985497,
+        "hexes": 36,
         "regions": 3,
         "true_km2": 24802.412442
       },
       "Cairns": {
-        "factor": 2.354643,
-        "hexes": 74,
+        "factor": 0.986405,
+        "hexes": 31,
         "regions": 5,
         "true_km2": 21337.980039
       },
@@ -209,14 +209,14 @@
         "true_km2": 1681.011935
       },
       "Central Queensland": {
-        "factor": 1.149044,
-        "hexes": 199,
+        "factor": 0.981596,
+        "hexes": 170,
         "regions": 4,
         "true_km2": 117588.006056
       },
       "Central West": {
-        "factor": 0.89824,
-        "hexes": 93,
+        "factor": 0.869265,
+        "hexes": 90,
         "regions": 4,
         "true_km2": 70297.060568
       },
@@ -227,20 +227,20 @@
         "true_km2": 13229.759292
       },
       "Darling Downs - Maranoa": {
-        "factor": 0.959181,
-        "hexes": 235,
+        "factor": 0.987752,
+        "hexes": 242,
         "regions": 3,
         "true_km2": 166346.665729
       },
       "Darwin": {
-        "factor": 1.286037,
-        "hexes": 6,
+        "factor": 0.857358,
+        "hexes": 4,
         "regions": 4,
         "true_km2": 3167.702678
       },
       "Far West and Orana": {
-        "factor": 1.15443,
-        "hexes": 577,
+        "factor": 1.000372,
+        "hexes": 500,
         "regions": 3,
         "true_km2": 339355.647425
       },
@@ -263,14 +263,14 @@
         "true_km2": 1695.361704
       },
       "Hume": {
-        "factor": 0.83856,
-        "hexes": 42,
+        "factor": 0.858526,
+        "hexes": 43,
         "regions": 3,
         "true_km2": 34006.477294
       },
       "Hunter Valley exc Newcastle": {
-        "factor": 0.75822,
-        "hexes": 24,
+        "factor": 0.726628,
+        "hexes": 23,
         "regions": 4,
         "true_km2": 21491.290264
       },
@@ -365,8 +365,8 @@
         "true_km2": 1416.354585
       },
       "Mid North Coast": {
-        "factor": 1.04538,
-        "hexes": 29,
+        "factor": 1.009333,
+        "hexes": 28,
         "regions": 4,
         "true_km2": 18835.206884
       },
@@ -389,14 +389,14 @@
         "true_km2": 853.768529
       },
       "Murray": {
-        "factor": 0.992795,
-        "hexes": 143,
+        "factor": 1.013623,
+        "hexes": 146,
         "regions": 3,
         "true_km2": 97796.492844
       },
       "New England and North West": {
-        "factor": 1.03413,
-        "hexes": 151,
+        "factor": 0.979342,
+        "hexes": 143,
         "regions": 4,
         "true_km2": 99139.903239
       },
@@ -413,8 +413,8 @@
         "true_km2": 78072.983617
       },
       "Northern Territory - Outback": {
-        "factor": 1.117163,
-        "hexes": 2213,
+        "factor": 1.003074,
+        "hexes": 1987,
         "regions": 5,
         "true_km2": 1344966.805233
       },
@@ -455,8 +455,8 @@
         "true_km2": 621.01541
       },
       "Queensland - Outback": {
-        "factor": 0.917585,
-        "hexes": 1599,
+        "factor": 0.999645,
+        "hexes": 1742,
         "regions": 3,
         "true_km2": 1183175.143213
       },
@@ -467,8 +467,8 @@
         "true_km2": 10271.318627
       },
       "Riverina": {
-        "factor": 1.191479,
-        "hexes": 100,
+        "factor": 1.000842,
+        "hexes": 84,
         "regions": 3,
         "true_km2": 56984.983976
       },
@@ -479,20 +479,20 @@
         "true_km2": 10933.865297
       },
       "South Australia - Outback": {
-        "factor": 0.802128,
-        "hexes": 1037,
+        "factor": 1.000146,
+        "hexes": 1293,
         "regions": 2,
         "true_km2": 877772.585833
       },
       "South Australia - South East": {
-        "factor": 1.016125,
-        "hexes": 98,
+        "factor": 0.90207,
+        "hexes": 87,
         "regions": 3,
         "true_km2": 65482.573377
       },
       "South East": {
-        "factor": 0.96905,
-        "hexes": 34,
+        "factor": 0.940549,
+        "hexes": 33,
         "regions": 3,
         "true_km2": 23822.053889
       },
@@ -599,8 +599,8 @@
         "true_km2": 2258.794933
       },
       "Townsville": {
-        "factor": 1.323383,
-        "hexes": 156,
+        "factor": 1.009503,
+        "hexes": 119,
         "regions": 2,
         "true_km2": 80036.096274
       },
@@ -611,32 +611,32 @@
         "true_km2": 26379.123146
       },
       "West and North West": {
-        "factor": 0.874146,
-        "hexes": 29,
+        "factor": 0.934432,
+        "hexes": 31,
         "regions": 3,
         "true_km2": 22524.789986
       },
       "Western Australia - Outback (North)": {
-        "factor": 1.086608,
-        "hexes": 1482,
+        "factor": 1.003756,
+        "hexes": 1369,
         "regions": 3,
         "true_km2": 926023.174179
       },
       "Western Australia - Outback (South)": {
-        "factor": 0.910534,
-        "hexes": 1840,
+        "factor": 0.998124,
+        "hexes": 2017,
         "regions": 4,
         "true_km2": 1372044.813172
       },
       "Western Australia - Wheat Belt": {
-        "factor": 0.949573,
-        "hexes": 276,
+        "factor": 0.970216,
+        "hexes": 282,
         "regions": 3,
         "true_km2": 197345.53207
       },
       "Wide Bay": {
-        "factor": 0.853908,
-        "hexes": 61,
+        "factor": 0.895903,
+        "hexes": 64,
         "regions": 5,
         "true_km2": 48502.670181
       }
@@ -648,7 +648,7 @@
     "land_area_within_1pct": true,
     "territories_connected_per_landmass": true
   },
-  "hex_land_km2": 7687908.427288,
+  "hex_land_km2": 7691982.210788,
   "hex_width_km": 28.0,
   "input_sha256": {
     "a1-sa3-boundaries/SA3_2021_AUST_SHP_GDA2020.zip": "05215ddc3a577373aa929038cad4cd0fddf910d2f62dbc36cc9c628b5e0a6a32",
@@ -662,12 +662,12 @@
     "90102",
     "90104"
   ],
-  "land_area_ratio": 1.000002,
-  "land_hexes": 11323,
-  "land_iou": 0.982364,
+  "land_area_ratio": 1.000532,
+  "land_hexes": 11329,
+  "land_iou": 0.98217,
   "land_threshold_pct": 49,
   "not_connected": [],
-  "order_kept": 0.953672,
+  "order_kept": 0.955247,
   "order_kept_comparisons": 3173,
   "origin": {
     "i": 0,
@@ -677,23 +677,17 @@
     "capital_city": 162,
     "other": 28
   },
-  "repair_changed_share": 0.000265,
+  "repair_changed_share": 0.000177,
   "repair_changes": [
     {
-      "from": "40602",
-      "hex": 10466,
+      "from": "70103",
+      "hex": 121,
       "round": 1,
-      "to": "10502"
-    },
-    {
-      "from": "11401",
-      "hex": 11508,
-      "round": 1,
-      "to": "10102"
+      "to": "70203"
     },
     {
       "from": "60302",
-      "hex": 12035,
+      "hex": 12051,
       "round": 1,
       "to": "60301"
     }
@@ -842,21 +836,9 @@
   ],
   "seat_not_displaced_outside_capitals": 0.813333,
   "seated_regions": 336,
-  "split_by_water": [
-    "51102"
-  ],
+  "split_by_water": [],
   "true_land_km2": 7687890.22927,
   "unplaced_landmasses_200km2": [
-    {
-      "area_km2": 657.038329,
-      "lat": -43.05428,
-      "lon": 147.834771
-    },
-    {
-      "area_km2": 629.392705,
-      "lat": -25.793475,
-      "lon": 113.053454
-    },
     {
       "area_km2": 397.669391,
       "lat": -18.355475,

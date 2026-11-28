@@ -112,6 +112,25 @@ Missing values and why: see the field notes for each source below.
 
 One entry per surprise: what we expected, what we found, what we did. Newest first.
 
+### 2026-11-28 — Session 2.2, grid sign-off
+
+Measured on the session 2.1 sweep and on the frozen 28 km grid. The decision record is `docs/decisions/0012-hex-width-and-grid-freeze.md`.
+
+**The first grids bent the state borders.**
+Expected what PLAN §5.4 says: away from the cities nothing moves. Found that at 28 km, 1,109 of the 1,298 displaced hexes belonged to large outback regions, not to city districts. Alice Springs held 222 hexes outside its own boundary, the deepest lay 152 km inside a neighbour, and 361 sat in another state, so the Northern Territory's straight borders were drawn as curves. It happened at every width (427 hexes at 40 km). The cause was one term of the seating cost, the pull towards a region's population-weighted centre. In a region 1,000 km across it outweighed everything else, and a neighbour with a nearer centre took the hex. No metric in the sweep counted displaced hexes by size of region, so nothing flagged it. *Action:* the weight on that term went from 0.05 to 0.0005. The frozen grid has 187 displaced hexes, and every one is a city district.
+
+**Adelaide stays on its own side of the gulf only at 28 km.**
+PHASES warned that Adelaide's districts might be seated across Gulf St Vincent, because the cost uses straight-line distance. Found two districts on Yorke Peninsula at 32 km and three at 40 and 48 km. At 28 km there are none. *Action:* one of the reasons the width is 28 km.
+
+**The Mornington Peninsula was seated near Torquay.**
+Expected each district to land near its true place. Found that the one hex holding half of the peninsula's land went to Bayside, and the Mornington Peninsula region went across the mouth of Port Phillip, 36 km from its own boundary. The peninsula's toe is 14% of a lattice cell, so the land rule had dropped it. *Action:* an override makes the toe a land hex, and another makes Western Port water. The region now sits on its toe, and the east shore of the bay reads in its true order: Glen Eira, Bayside, Kingston, Mornington Peninsula.
+
+**The tip of Cape York missed the land rule by three points.**
+The northernmost cell of the cape is 46% land, and the rule on this grid is 49%. No Torres Strait island came close: the best cell, with Moa and Badu, is 40% land. *Action:* one override each.
+
+**Large regions in and around an enlarged city are drawn smaller than life.**
+Expected city districts to push their neighbours outward. Found that the neighbours mostly stay put and shrink. Inside an enlarged city every region gets exactly one hex, however large it is, and the regions just outside give up ground to the city's districts. Thirty regions with at least 1.5 hexes of true area are drawn at under 0.6 times that area. Ipswich Hinterland, on the edge of Greater Brisbane, has nine hexes of true area and one hex on the map. *Action:* accepted; it goes in the "Where the map bends the truth" tab.
+
 ### 2026-11-28 — Session 2.1, grid generator
 
 Measured by the first grid sweep (`ozciv grid --sweep`). The numbers are in `reports/grid/summary.md` and each width's `metrics.json`.
