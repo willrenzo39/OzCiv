@@ -73,15 +73,15 @@ Order is strict, with two exceptions:
 - 4.1 (visual direction) needs only PLAN.md and can run any time after 1.0. It must finish before 3.1b, because it defines the terrain classes that 3.1b computes.
 - 3.1a (ABS core) does not need the frozen grid. It can run once 2.1 is merged, while 2.2 waits.
 
-### Readiness (checked 2026-11-28, after session 1.2)
+### Readiness (checked 2026-11-28, after session 4.1)
 
 | Session | Type | Blocked by | Readiness |
 |---|---|---|---|
 | 2.1 Grid generator | AFK, Opus | Nothing | **Opus-ready** |
 | 2.2 Grid sign-off | Fable gate | 2.1 merged | **Done** 2026-11-28: 28 km, `grid.v1` frozen ([ADR-0012](decisions/0012-hex-width-and-grid-freeze.md)) |
-| 3.1a ABS core | AFK, Opus | 2.1 merged (both sessions change `scripts/uv.lock`) | **Built** 2026-11-28 on `p3/3.1a-abs-core`, awaiting Renzo's merge |
-| 3.1b Points, hazards, curated lists | AFK, Opus | 2.2 merged; 4.1; Renzo's Köppen file and FIRMS decision | Not ready: see the session, and "Carried from session 2.2" in §4 |
-| 4.1 Visual direction | Fable gate | Nothing | Ready to run |
+| 3.1a ABS core | AFK, Opus | 2.1 merged (both sessions change `scripts/uv.lock`) | **Done** 2026-11-28, merged (PR #8) |
+| 3.1b Points, hazards, curated lists | AFK, Opus | 4.1 merged; Renzo's Köppen file, the unpacked forest raster and the FIRMS decision | Not ready: it needs a short Fable readiness pass. See the session, "Carried from session 2.2" in §4 and "Carried from session 4.1" in §6 |
+| 4.1 Visual direction | Fable gate | Nothing | **Done** 2026-11-28 on `p4/4.1-visual-direction`, awaiting Renzo's merge: direction C, [DESIGN.md](DESIGN.md), [ADR-0013](decisions/0013-visual-direction-and-place-names.md) |
 | 3.2, 3.3, phases 5 and 6 | | | Not checked yet. Each gets its readiness pass before it starts |
 
 ---
@@ -276,7 +276,7 @@ tier-tagged hand-off list.
 
 - **3.1b:** the grid has 11,329 land hexes, not about 5,550. The four inset hexes are not in `grid.v1.json`, so their terrain comes from each island's own boundary, not from the sea cell they are drawn on. A wonder or facility on land with no hex (nine islands of 200 km² or more, and every smaller one) needs a rule; the nearest hex of its own region is the obvious one.
 - **3.3:** the export reads `insets.json`, checks that each cell is open sea at least three cells clear of the coast ring, and writes it with `kind` 3 (PLAN §7). It also carries each region's hex count and true area, which is all the panel needs to show a region's own enlargement factor.
-- **4.1 and 5.x:** the on-map note and the "Where the map bends the truth" tab list the eleven enlarged cities, not only capital cities, and the other distortions that ADR-0012 lists under "What the map still gets wrong". 4.1 also decides how an inset hex is framed and whether traditional island names are shown.
+- **4.1 and 5.x:** the on-map note and the "Where the map bends the truth" tab list the eleven enlarged cities, not only capital cities, and the other distortions that ADR-0012 lists under "What the map still gets wrong". 4.1 also decides how an inset hex is framed and whether traditional island names are shown. (Done in session 4.1: [DESIGN.md](DESIGN.md) §6.)
 - **4.2 and 6.1:** 12,059 cells are drawn, about twice what PLAN §11.2 assumed. Measure the redraw after a gesture settles against PLAN §13.4 before anything else.
 
 **HANDOFF gate, Phase 2 → 3:** `grid.v1.json` frozen with hash; the hex-width decision record written in `docs/decisions/`; the "cities enlarged" factors recorded for every city the map enlarges (the UI must disclose them).
@@ -387,8 +387,8 @@ uv run --project scripts ozciv audit
 | 5 | Distribution report: per metric the min, p10, median, p90, max, the top and bottom five regions, and the null count; plus the litmus regions from PLAN §9.4 | Opus | Prepares exactly what the Fable gate needs and nothing more | — | `reports/distribution_report.md` |
 
 - **Type:** AFK
-- **Blocked by:** 2.2 (the frozen grid); 4.1 (the terrain classes); and Renzo, for the Köppen file and its terms and for the FIRMS decision.
-- **Readiness: not Opus-ready.** It still needs a short Fable pass, once 2.2 and 4.1 are done, to write its out-of-scope list and its finish line. What is already settled:
+- **Blocked by:** 4.1 merged (the terrain rules); and Renzo, for the Köppen file and its terms, for the unpacked forest raster (item 9) and for the FIRMS decision. 2.2 is merged.
+- **Readiness: not Opus-ready.** It still needs a short Fable pass to write its out-of-scope list and its finish line, and to fold in "Carried from session 2.2" (§4) and "Carried from session 4.1" (§6). What is already settled:
 
 1. **Drought is cut** (source C1, session 1.2). Build no drought table, layer or panel line.
 2. **Fire hotspots** (source C2) have no layer or metric in PLAN §8. The recommendation is to cut them, and the decision is Renzo's (see HANDOFF.md). Build nothing from them until then.
@@ -408,8 +408,10 @@ uv run --project scripts ozciv audit
    | `agricultural_value_2020_21` | Gross value of agricultural production, 2020–21, summed from SA2 to the region (source B10) and flagged `aggregated_from_sa2` |
 
    A displaced hex takes its region's value for the per-hex hazards (PLAN §6.4).
-7. **Terrain** classes and their thresholds come from `docs/DESIGN.md`, written in session 4.1.
-8. **The Köppen file is NetCDF.** Try to read it with `rasterio`. If its build cannot read NetCDF, stop and ask: `netCDF4` was listed only for the drought layer.
+7. **Terrain** is [DESIGN.md](DESIGN.md) §4: six terrain classes, four terrain features, the three measures, the four inset hexes set by hand, and five checks that must pass (§4.4). A failed check stops the session.
+8. **The Köppen file is NetCDF.** Try to read it with `rasterio`. If its build cannot read NetCDF, stop and ask: `netCDF4` was listed only for the drought layer. The Bureau's page offers it as "Download: Grid" under product IDCJCM0006, with the choices "Köppen – major zones" and "Köppen – minor zones", each for "1991–2020". Renzo downloads both. Their numeric codes have not been seen; DESIGN.md §4.4 check 3 says which to use and when to stop.
+9. **The forest raster's zip cannot be unpacked by Python.** `geo_tiff.zip` (71 MB) is compressed with Deflate64, which `zipfile` refuses, and the raster inside is 3.1 GB. Renzo unpacks `aus_for23.tif` once by hand, and the manifest records it as a manual step; or he approves a package that reads Deflate64. The attribute table is a separate 45 KB CSV, `aus_for23_attributes.csv`, on the same data.gov.au record, and the honest client fetches it.
+10. **Elevation** is one OPeNDAP request to NCEI for the ETOPO 2022 60 arc-second surface grid, about 22 MB (DESIGN.md §4.2 gives the rows and columns). The server answered 503 once and then worked: retry before ruling it down.
 
 - **Acceptance (3.1a + 3.1b):** every metric in PLAN §8 is present for at least 98% of regions or its gap is explained in `DATA_AUDIT.md`; ten spot values match the ABS website (list in PLAN §13.1); every curated row has a source URL; a full rebuild is deterministic.
 
@@ -467,6 +469,16 @@ Can run any time after session 1.0. It must finish before session 3.1b.
 Kickoff: Read docs/PLAN.md §2, §8, §11. Using frontend-design, write docs/DESIGN.md and build one
 static mock (design/mock.html) and one share card. End with the tier-tagged hand-off list.
 ```
+
+**Session 4.1 result (2026-11-28).** Renzo picked direction C, "Screenprint", from three directions drawn on the frozen grid with real figures, and ruled that only gazetted place names are shown ([ADR-0013](decisions/0013-visual-direction-and-place-names.md)). [DESIGN.md](DESIGN.md) holds the design tokens, the map rules by zoom tier, the terrain classes and their rules, the panel's first, second and never, the three layouts, and the four homes of the "cities enlarged" disclosure. `design/mock.html` is the key screen with the terrain view and the Gold layer, on desktop and phone; `design/share-card.html` is the share card; `design/icons.svg` has the 32 icons. The elevation rules were calibrated on the real ETOPO grid. The climate grid's codes and the forest threshold could not be checked against their files, so DESIGN.md §4.4 gives 3.1b five checks to run.
+
+**Carried from session 4.1.** Each goes into that session's readiness pass:
+
+- **3.1b:** terrain is DESIGN.md §4, with its five checks, for the 11,329 land hexes only. A displaced hex is measured over a one-hex footprint at its region's true place, not where it is drawn. Items 8 to 10 of the 3.1b ticket say how each terrain file arrives.
+- **3.2:** each badge needs the template of its one-sentence reason (DESIGN.md §5.2), written beside its thresholds. The cyclone layer's breaks (DESIGN.md §2.2) can move once the distribution is known. "Renewable Powerhouse" is a second name and icon for Powerhouse, not a twentieth colour.
+- **3.3:** the export writes `terrain` and `feature` as PLAN §7 now defines them, and the four inset hexes' terrain from the table in DESIGN.md §4.3; a list of the twelve cities with region codes, hexes drawn, true area in hexes and factor; the sentence saying where each inset region truly is; the landmass names; and each badge's name, icon id, colour and sentence template. The full list is DESIGN.md §9.
+- **4.2:** match `design/mock.html`; do not import it, and do not treat its drawing code as a performance reference: it redraws everything on every frame. The settlement core is a second fill on every hex with people. Zoom tiers, label rules and line widths are DESIGN.md §3. Take screenshots at the mock's three views (`#view=national`, `#view=sydney`, `#view=insets`) for Renzo's comparison. There are three layouts by width (DESIGN.md §8): check the map at 390, 1,024 and 1,440 px, and at the two edges, 899 to 900 px and 1,279 to 1,280 px.
+- **5.1 and 5.2:** the Playwright journeys run at a compact viewport (1,024 × 768) as well as desktop and phone. The panel is DESIGN.md §5, the disclosure and inset hexes §6, the share image §7. PLAN §11.1 now defers to them.
 
 ### Session 4.2 — Map renderer · Opus · effort high
 

@@ -267,7 +267,7 @@ One API dataflow (A6) supplies ten metrics at SA3 with a single fetcher. It is t
 | B6 | NOAA IBTrACS v04r01, South Pacific and South Indian basins | Cyclone tracks since 1980 | `https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.SP.list.v04r01.lines.zip` ✔ and the matching `.SI.` file (to confirm) | 5 MB each | to Nov 2026 | Public, citation requested |
 | B7 | NEMA disaster funding activations by council area | Declared disasters by type | `https://data.gov.au/data/dataset/drfa-activation-history-by-lga` ✔ | 368 KB CSV, 2,475 rows | Sep 2017 – Jun 2026 | CC BY 2.5 AU |
 | B8 | National Indicative Aggregated Fire Extent 2019–20 | Share of each hex burnt in Black Summer | `https://services1.arcgis.com/gtRkYQyUQLMTM1uS/arcgis/rest/services/NIAFED_v20200623/FeatureServer/0` ✔ | one polygon, ~123 MB | Jul 2019 – Jun 2020 | CC BY 3.0 AU |
-| B9 | Terrain: NOAA ETOPO 2022 elevation, BOM Köppen climate classes, ABARES Forests of Australia 2023 | Hills and mountains; climate zone; forest fraction per hex | ETOPO by a subset request to NOAA ✔ (~0.15 MB) · Köppen 1991–2020 NetCDF from BOM ✔ (56 KB, downloaded by hand, §6.6) · forests `https://data.gov.au/data/dataset/c426860e-9b55-404e-9892-e975794018d5/resource/ccf1bac2-6a1a-415b-9dec-01f607b8b8f3/download/geo_tiff.zip` ✔ (71 MB) | — | — | Public domain · BOM terms to confirm · CC BY 4.0 |
+| B9 | Terrain: NOAA ETOPO 2022 elevation, BOM Köppen climate classes, ABARES Forests of Australia 2023 | Hills and mountains; climate zone; forest fraction per hex | ETOPO by a subset request to NOAA ✔ (about 22 MB at 60 arc-seconds, measured in session 4.1) · Köppen 1991–2020 grid from BOM, to be downloaded by hand (§6.6); it is not on disk yet · forests `https://data.gov.au/data/dataset/c426860e-9b55-404e-9892-e975794018d5/resource/ccf1bac2-6a1a-415b-9dec-01f607b8b8f3/download/geo_tiff.zip` ✔ (71 MB, a Deflate64 zip that Python cannot unpack; the raster inside is 3.1 GB) | — | — | Public domain · BOM terms to confirm · CC BY 4.0 |
 | B10 | ABS Value of Agricultural Commodities Produced 2020–21 | Gross value of agriculture at SA2, summed to SA3 | `https://www.abs.gov.au/statistics/industry/agriculture/value-agricultural-commodities-produced-australia/2020-21/VACPDCASGS202021.xlsx` ✔ | 1.4 MB | 2020–21 | CC BY 4.0 |
 
 ### 6.3 Tier C — optional (ship only if session 1.2 rules "go")
@@ -358,8 +358,8 @@ type HexFile = {
   region: number[];                  // index into regions.v1.json; -1 for coast-ring cells and sea wonders
   kind: number[];                    // 0 land, 1 coast ring, 2 sea wonder, 3 inset hex
   landmass: number[];                // 0 mainland, 1 Tasmania, 2+ named islands; -1 where kind is not 0
-  terrain: number[];                 // index into TERRAIN enum
-  feature: number[];                 // bit flags: forest, hills, mountains, salt lake
+  terrain: number[];                 // terrain class: 0 desert, 1 grassland, 2 tropical, 3 subtropical, 4 temperate, 5 alpine; -1 where kind is 1 or 2
+  feature: number[];                 // terrain features, summed: 1 forest, 2 hills, 4 mountains, 8 salt lake (rules: DESIGN.md §4)
   pop: number[];                     // persons; sums to the region's population
   displaced: number[];               // 0 or 1
   hazard: { cyclones: number[]; blackSummer: number[] };
@@ -456,6 +456,8 @@ A **location quotient** is a region's share of jobs in an industry divided by th
 | Hazards | Sub-choice: cyclones, Black Summer (per hex); declared disasters (per region) | Hex or region |
 | Badges | One colour per badge | Region |
 
+On the yield layers a region's colour is its yield: one step of a ten-step ramp for each yield from 1 to 10. The ramps, the breaks for the per-hex layers and the fade formula are in [DESIGN.md](DESIGN.md) §2.2.
+
 **Fading by population.** One outback region can cover 700 hexes and would dominate any coloured map while holding fewer people than a single city district. On region-coloured layers the colour's strength follows each hex's population, so empty country recedes to terrain and the eye lands where people are. Census values are never varied within a region; only the strength of the colour changes.
 
 ---
@@ -543,6 +545,8 @@ A "Big Things" layer (Big Banana, Big Merino and the rest) is a deliberate versi
 
 ### 11.1 Layout
 
+This section is the plan as written before session 4.1. [DESIGN.md](DESIGN.md) is now the spec for how everything here looks and for the panel; where the two differ, DESIGN.md wins.
+
 **Desktop**
 
 ```
@@ -564,15 +568,15 @@ A "Big Things" layer (Big Banana, Big Merino and the rest) is a deliberate versi
 └────────────────────────────────────────────────────────────────┴─────────────────┘
 ```
 
-**Phone:** the map fills the screen. Layers are a row of chips across the top. Tapping a tile raises a bottom sheet with three heights: a peek (name, badge, four yields), half, and full.
+**Phone:** the map fills the screen. Layers are a row of chips across the top. Tapping a tile raises a bottom sheet with three heights: a peek (name and badge), half, and full. Session 4.1 dropped the yields from the peek ([DESIGN.md](DESIGN.md) §5.6).
 
-**Panel order:** name, the places inside it, badge and traits; yields; stats, each with a marker for the national median and the words "higher than N% of regions"; "Why this badge" with every condition; nearest wonders; Compare. Every number has its source and year one tap away.
+**Panel order:** name, the places inside it, the badge, "Why this badge" with every condition, traits; yields; stats, each with a marker for the national median and the words "higher than N% of regions"; the region's own distortion; nearest wonders; Compare. Every number has its source and year one tap away. Session 4.1 set this order, and what the panel never shows; [DESIGN.md](DESIGN.md) §5 is the spec.
 
 **Compare:** press Compare, then tap a second tile. Each metric becomes one horizontal track on a percentile scale with three markers: the national median, tile A, tile B. Raw values are printed at the right. A percentile scale is used so that dollars, percentages and counts line up on one chart.
 
 **Data & Sources drawer:** one row per dataset from `sources.v1.json`: title, publisher, period, licence, link, date retrieved, how many regions it covers, and how gaps were handled. A second tab, "Where the map bends the truth", lists the enlargement factors, the lockdown caveat and every known quirk from `DATA_AUDIT.md`.
 
-**Zoom levels:** national (banners for capitals and the largest regional centres only), state, city (every banner and facility). **Keys:** `/` search, arrows move to a neighbouring region, `c` compare, `1`–`9` layers, `Esc` closes.
+**Zoom tiers:** national (a city label for each of twelve cities and banners for the largest other regions), state, city (every name and marker). The thresholds are in [DESIGN.md](DESIGN.md) §3.1. **Keys:** `/` search, arrows move to a neighbouring region, `c` compare, `1`–`9` layers, `Esc` closes.
 
 **Accessibility:** the canvas is not readable by a screen reader, so search, the panel and `/regions` together must give access to every number without the map. Colour ramps are chosen to survive colour-blindness; no meaning rests on colour alone.
 
