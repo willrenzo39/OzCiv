@@ -78,7 +78,7 @@ Order is strict, with two exceptions:
 | Session | Type | Blocked by | Readiness |
 |---|---|---|---|
 | 2.1 Grid generator | AFK, Opus | The retrofit branch merged | **Opus-ready** |
-| 2.2 Grid sign-off | Fable gate | 2.1 merged; Renzo's ruling on Lord Howe Island | Ready to run once unblocked |
+| 2.2 Grid sign-off | Fable gate | 2.1 merged | Ready to run once unblocked |
 | 3.1a ABS core | AFK, Opus | 2.1 merged (both sessions change `scripts/uv.lock`) | **Opus-ready** |
 | 3.1b Points, hazards, curated lists | AFK, Opus | 2.2; 4.1; Renzo's Köppen file and FIRMS decision | Not ready: see the session |
 | 4.1 Visual direction | Fable gate | Nothing | Ready to run |
@@ -175,7 +175,7 @@ May fan out up to 4 Sonnet subagents by source family (ABS, Geoscience Australia
 
 1. **Inputs.** Region polygons come from the `a1-sa3-boundaries` parse. A region is in a capital city by `GCCSA_NAME_2021` in A2: "Greater …", or "Australian Capital Territory". The population grid is `apgr25_1_0_0.tif` in the A7 zip. It is in EPSG:3577, not the grid's EPSG:9473; confirm that from the file. Transform the centres of its cells to EPSG:9473 as points, and never resample the raster. A datum shift of under 2 m does not matter at 1 km cells, so do not let `pyproj` download transformation grids. A region's population is its June 2025 estimate in the A7 table.
 2. **Candidate widths.** 32, 40 and 48 km (D3), plus 28 km as an extra candidate. The extra one is there because the measured figures favour smaller hexes: at 40 km, 64% of regions are smaller than a hex, and Adelaide needs at least 8 times its true area.
-3. **Inset regions** are a config list: 90101 Christmas Island, 90102 Cocos (Keeling) Islands, 90104 Norfolk Island, and 10803 Lord Howe Island. Lord Howe is provisional; see [ADR-0006](decisions/0006-off-map-inset-hexes.md). Inset regions are left out of the land mask, the true land area and seating, and the grid file lists them with no hex. This session therefore seats 336 regions. If a seated region has no candidate hex, stop with an error that names it.
+3. **Inset regions** are a config list: 90101 Christmas Island, 90102 Cocos (Keeling) Islands, 90104 Norfolk Island, and 10803 Lord Howe Island (added by Renzo on 2026-11-28; see [ADR-0006](decisions/0006-off-map-inset-hexes.md)). Inset regions are left out of the land mask, the true land area and seating, and the grid file lists them with no hex. This session therefore seats 336 regions. If a seated region has no candidate hex, stop with an error that names it.
 4. **Axes.** The centre of hex `(q, r)` is at `x = x0 + W × (q + r/2)` and `y = y0 − W × (√3/2) × r`, in EPSG:9473 metres. `q` grows to the east and `r` grows to the south. `(x0, y0)` is the lattice origin chosen in ruling 6, measured from (0, 0) in EPSG:9473. The grid file lists land hexes and coast-ring cells together, sorted by `r`, then `q`. A hex's id is its position in that list.
 5. **True land** is the union of the seated regions' polygons. The true land area and every "true" comparison use it.
 6. **Land mask, in this order for each width.**
@@ -244,7 +244,7 @@ The `fetch` line is needed only if `data/raw/` is empty. The second sweep must l
 | 6 | Freeze the grid: an Opus subagent re-runs `ozciv grid --width <chosen>` with the final overrides and copies its `grid.json` to the frozen path; record the sha256 | Fable | Sign-off | — | `data/frozen/grid.v1.json` |
 
 - **Type:** Fable gate. It needs taste, so it is not an AFK ticket.
-- **Blocked by:** 2.1 merged, and Renzo's ruling on Lord Howe Island ([ADR-0006](decisions/0006-off-map-inset-hexes.md)). The grid cannot be frozen until the list of inset regions is final.
+- **Blocked by:** 2.1 merged. The list of inset regions is final: four, with Lord Howe Island ([ADR-0006](decisions/0006-off-map-inset-hexes.md)).
 - **Reading order, to keep the session short:** `reports/grid/summary.md` first. Then, for each width, `national_silhouette`, `national`, Sydney, Melbourne and `south_east_queensland`. Open the other views only for the width that is leading.
 - **Known before the sweep** (measured on the boundary file, 2026-11-28; details in the DATA_AUDIT field notes):
   - Regions smaller than one hex: 204 of 340 at 32 km, 216 at 40 km and 225 at 48 km.
@@ -429,7 +429,7 @@ write the scoring decision record in docs/decisions/. End with the tier-tagged h
 Can run any time after session 1.0. It must finish before session 3.1b.
 
 - **Type:** Fable gate. **Blocked by:** nothing.
-- **Changed since the plan was written:** the drought layer was cut in session 1.2, so design no drought view. The inset hexes need a designed home: three, or four if Lord Howe Island is accepted ([ADR-0006](decisions/0006-off-map-inset-hexes.md)). Four city groups outside the capital cities are also enlarged, so the "cities enlarged" note may list more than eight places (session 2.2 decides).
+- **Changed since the plan was written:** the drought layer was cut in session 1.2, so design no drought view. The four inset hexes need a designed home; Lord Howe Island is now one of them ([ADR-0006](decisions/0006-off-map-inset-hexes.md)). Four city groups outside the capital cities are also enlarged, so the "cities enlarged" note may list more than eight places (session 2.2 decides).
 
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|

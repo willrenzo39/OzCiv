@@ -79,5 +79,5 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Root cause in the setup:** the plan was written before any data was on disk, so its geometry figures were estimates. No step re-checked them once the boundary file had been downloaded.
 - **The fix:** one line in the ship-loop readiness checklist: "Figures a ticket depends on are measured from the data on disk, not carried over from the plan."
 - **Status:** proposed
-- **Evidence:** `docs/DATA_AUDIT.md`, field note "Readiness check before session 2.1"; `docs/decisions/0006-off-map-inset-hexes.md`, open amendment
+- **Evidence:** `docs/DATA_AUDIT.md`, field note "Readiness check before session 2.1"; `docs/decisions/0006-off-map-inset-hexes.md`
 - **Post seed:** Tried handing the hex-grid ticket to a builder as written. Broke on paper first: one island region sits 564 km out to sea, beyond the reach of the seating step. Fixed by measuring the real boundaries before the build. Would do differently: re-measure a plan's estimates the day the data lands.

@@ -81,13 +81,13 @@ A hex lying outside its region's true boundary because of seating.
 A capital city's drawn area divided by its true area.
 
 **Inset hex**:
-One of the three hexes drawn off the mainland grid for Christmas Island, the Cocos (Keeling) Islands and Norfolk Island. A fourth, for Lord Howe Island, is provisional until Renzo rules on it (see `docs/decisions/0006-off-map-inset-hexes.md`).
+One of the four hexes drawn off the mainland grid for Christmas Island, the Cocos (Keeling) Islands, Norfolk Island and Lord Howe Island.
 
 **Inset region**:
 A region shown as an inset hex.
 
 **Other Territories**:
-The ABS group (state code 9, `OT` in the data) of four regions: Jervis Bay, Christmas Island, the Cocos (Keeling) Islands and Norfolk Island. The last three are inset regions. Jervis Bay is a seated region on the NSW coast.
+The ABS group (state code 9, `OT` in the data) of four regions: Jervis Bay, Christmas Island, the Cocos (Keeling) Islands and Norfolk Island. The last three are inset regions. Jervis Bay is a seated region on the NSW coast. Lord Howe Island is also an inset region, but it is part of NSW and not one of the Other Territories.
 _Avoid_: "the four external territories" (Jervis Bay is not external)
 
 **Sweep**:
@@ -277,3 +277,4 @@ _Avoid_: OG image, social card
 - "Tier" has three uses. Write **Source tier**, **Tier tag** or "model tier" in full.
 - "Share card" and "share image" were used for the same thing. Resolved (retrofit, 2026-11-28): the share card is the design, and the **Share image** is the generated picture.
 - "40 km across" and "hex size" both mean **Hex width**.
+- "Inset hex" listed three hexes. Lord Howe Island turned out to be a region the grid could not seat, and Renzo made it a fourth inset hex on 2026-11-28. An inset region is therefore not always an external territory.
