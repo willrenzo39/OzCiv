@@ -6,7 +6,7 @@
 - **`ozciv audit`** now fills the Joins and Metrics tables in `docs/DATA_AUDIT.md`. It exits 1 if any of these fails: the reconciliation; the eight regional spot values (exact match); national employed (within 0.05%); the `INCOME_2` 2023 against Table 5 2022–23 cross-check; or the bridge. The bridge checks are the mesh-block total within 0.05% of the Census total, plus ruling 3's three checks for every edition.
 - **Spot values** are in `data/curated/spot_values.csv`, ten rows, each with its ABS page. They were read on 2026-11-28 with the honest client, from QuickStats and from Data by Region (`dbr.abs.gov.au`, through the JSON the page loads). No ABS page states the national employed count as one figure. The row uses "in the labour force" minus "unemployed" from QuickStats, and its note says so.
 - **Docs:** the PHASES 3.1a result paragraph and readiness row, and a DATA_AUDIT field note (four findings). Retro lines are in `docs/retro.md`.
-- Branch `p3/3.1a-abs-core`, cut from `main` at `75c3a92` and committed. Not pushed. The previous handoff is `docs/handoff-archive/2026-11-28-after-2.2.md`.
+- Branch `p3/3.1a-abs-core`, cut from `main` at `75c3a92`, committed (`8b886af`, plus a checkpoint commit). Not pushed. The previous handoff is `docs/handoff-archive/2026-11-28-after-2.2.md`.
 
 ## Frozen artifacts
 | File | Hash (sha256) | Frozen in |
@@ -43,7 +43,7 @@ Session 3.1a acceptance: **pass**.
 | Every metric has a value for ≥ 334 of 340 regions, or the gap is explained | pass. All metrics have 335 or more, except the three known gaps: house price and house sales 331, `price_to_income` 330 | Metrics table in `DATA_AUDIT.md`; every flagged region is named there |
 | Ten spot values match | pass. The eight regional values match exactly. Employed: G46 12,049,397 against 12,049,411 (−0.0001%). Median age recorded only | `ozciv audit` exit 0; a tampered value made the check fail |
 | Bridge tests pass | pass | `scripts/tests/test_bridge.py`; the audit's bridge checks pass on real data for all six editions |
-| Finish line: `uv sync --locked`, `pytest`, `ozciv audit` twice | pass. 179 passed; both audits exit 0; the second leaves `DATA_AUDIT.md` byte-identical | this session's runs, recorded in `task-progress.md` |
+| Finish line: `uv sync --locked`, `pytest`, `ozciv audit` twice | pass. 179 passed; both audits exit 0; the second leaves `DATA_AUDIT.md` byte-identical | this session's runs; fresh clone of `8b886af` also gives 179 passed (`task-progress.md`) |
 | Review and security pass (session rule 5) | done | an independent reviewer found no metric errors, and its seven findings on the checks and the bridge were all fixed; the security pass found nothing (CSV read with `csv`, one write path) |
 
 ## Gotchas found this session
