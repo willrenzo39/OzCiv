@@ -4,7 +4,9 @@ How the maintainer (Renzo, working with Claude Code) handles incoming issues and
 
 ## Now: on demand
 
-Open a Claude Code session in this repo and ask, for example, "triage new issues" or "review PR #5". Claude reads and comments through the `gh` CLI. Anything posted publicly (a comment, a label, a close) is shown to Renzo first.
+Run `/triage` in a Claude Code session in this repo. It goes through every issue and PR opened since the last run, checks each one (data corrections against their sources, bugs against `main`, ideas against the plan, PRs against the review rules), and drafts replies. `/triage 12` looks at a single item. Nothing is posted publicly (no comment, label or close) until Renzo says yes. The command is defined in `.claude/skills/triage/SKILL.md`.
+
+**Reminder:** on the maintainer's machine, a start-of-session hook (`.claude/hooks/triage-reminder.mjs`, wired in the git-ignored `.claude/settings.local.json`) checks GitHub. If anything was opened since the last `/triage`, it says so. It stays silent when nothing is new, when there's no GitHub remote yet, or when the machine is offline.
 
 Pull requests opened from a Claude Code session can be watched by the desktop app, which wakes the session when a check fails, a review comment arrives or a merge conflict appears.
 
