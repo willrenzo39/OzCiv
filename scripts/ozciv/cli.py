@@ -16,10 +16,10 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_RAW_DIR = REPO_ROOT / "data" / "raw"
 DEFAULT_AUDIT_DOC = REPO_ROOT / "docs" / "DATA_AUDIT.md"
 DEFAULT_RULINGS = REPO_ROOT / "data" / "curated" / "source_rulings.csv"
+DEFAULT_GRID_REPORTS = REPO_ROOT / "reports" / "grid"
 
 # Subcommands that exist as names only until their session builds them.
 PENDING = {
-    "grid": ("build the hex grid into data/frozen/grid.v1.json", "2.1"),
     "build": ("join, score and export public/data/", "3.3"),
 }
 
@@ -44,6 +44,15 @@ def _parser() -> argparse.ArgumentParser:
     audit.add_argument("--doc", type=Path, default=DEFAULT_AUDIT_DOC, help=argparse.SUPPRESS)
     audit.add_argument("--rulings", type=Path, default=DEFAULT_RULINGS, help=argparse.SUPPRESS)
     audit.set_defaults(run=_audit)
+
+    grid = sub.add_parser("grid", help="build candidate hex grids and their reports under reports/grid/")
+    which = grid.add_mutually_exclusive_group(required=True)
+    which.add_argument("--width", type=int, metavar="KM", help="build one candidate at this hex width in km")
+    which.add_argument("--sweep", action="store_true", help="build every candidate width (28, 32, 40, 48 km)")
+    grid.add_argument("--raw-dir", type=Path, default=DEFAULT_RAW_DIR, help=argparse.SUPPRESS)
+    grid.add_argument("--out", type=Path, default=DEFAULT_GRID_REPORTS, help=argparse.SUPPRESS)
+    grid.add_argument("--no-pictures", action="store_true", help=argparse.SUPPRESS)
+    grid.set_defaults(run=_grid)
 
     for name, (summary, session) in PENDING.items():
         cmd = sub.add_parser(name, help=summary)
@@ -77,6 +86,31 @@ def _audit(args: argparse.Namespace) -> int:
         print("audit: reconciliation FAILED (needs 340 SA3s and the population within 0.05%)", file=sys.stderr)
         return 1
     return 0
+
+
+def _grid(args: argparse.Namespace) -> int:
+    from ozciv.grid import build, landmask
+
+    if args.width is not None and args.width <= 0:
+        print("ozciv grid: --width must be a positive number of km", file=sys.stderr)
+        return 2
+    frozen = (REPO_ROOT / "data" / "frozen").resolve()
+    if args.out.resolve() == frozen or frozen in args.out.resolve().parents:
+        print("ozciv grid: candidates never go under data/frozen/ (freezing is session 2.2)", file=sys.stderr)
+        return 2
+    from pyproj.network import set_network_enabled
+
+    set_network_enabled(False)  # never download transformation grids (PHASES 2.1, ruling 1)
+    widths = build.CANDIDATE_WIDTHS_KM if args.sweep else (args.width,)
+    data = load_grid_inputs(args.raw_dir)
+    overrides = landmask.load_overrides(landmask.OVERRIDES_PATH)
+    return build.run(data, args.out, widths, overrides, pictures=not args.no_pictures)
+
+
+def load_grid_inputs(raw_dir: Path):
+    from ozciv.grid import inputs
+
+    return inputs.load(raw_dir)
 
 
 def _pending(name: str, session: str):

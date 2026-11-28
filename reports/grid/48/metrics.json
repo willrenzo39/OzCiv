@@ -1,0 +1,1079 @@
+{
+  "adjacent_pairs": 824,
+  "adjacent_within_two": 0.878641,
+  "city_displacement": {
+    "by_city": {
+      "Australian Capital Territory": {
+        "count": 10,
+        "median": 1.299483,
+        "p95": 1.995976
+      },
+      "Greater Adelaide": {
+        "count": 19,
+        "median": 1.65515,
+        "p95": 2.145413
+      },
+      "Greater Brisbane": {
+        "count": 39,
+        "median": 2.537663,
+        "p95": 3.732481
+      },
+      "Greater Darwin": {
+        "count": 4,
+        "median": 0.406356,
+        "p95": 0.646345
+      },
+      "Greater Hobart": {
+        "count": 6,
+        "median": 0.585452,
+        "p95": 0.954414
+      },
+      "Greater Melbourne": {
+        "count": 40,
+        "median": 2.010284,
+        "p95": 2.632109
+      },
+      "Greater Perth": {
+        "count": 21,
+        "median": 1.333884,
+        "p95": 1.875364
+      },
+      "Greater Sydney": {
+        "count": 47,
+        "median": 2.773841,
+        "p95": 3.602301
+      }
+    },
+    "overall": {
+      "count": 186,
+      "median": 1.923191,
+      "p95": 3.573204
+    }
+  },
+  "coast_ring_cells": 375,
+  "displaced_hexes": 475,
+  "districts": 269,
+  "enlargement": {
+    "capital_city": {
+      "Australian Capital Territory": {
+        "factor": 8.461448,
+        "hexes": 10,
+        "regions": 10,
+        "true_km2": 2358.133745
+      },
+      "Greater Adelaide": {
+        "factor": 11.629595,
+        "hexes": 19,
+        "regions": 19,
+        "true_km2": 3259.883657
+      },
+      "Greater Brisbane": {
+        "factor": 4.912103,
+        "hexes": 39,
+        "regions": 39,
+        "true_km2": 15842.007349
+      },
+      "Greater Darwin": {
+        "factor": 2.519583,
+        "hexes": 4,
+        "regions": 4,
+        "true_km2": 3167.702678
+      },
+      "Greater Hobart": {
+        "factor": 7.061582,
+        "hexes": 6,
+        "regions": 6,
+        "true_km2": 1695.361704
+      },
+      "Greater Melbourne": {
+        "factor": 7.987185,
+        "hexes": 40,
+        "regions": 40,
+        "true_km2": 9992.618954
+      },
+      "Greater Perth": {
+        "factor": 6.530249,
+        "hexes": 21,
+        "regions": 21,
+        "true_km2": 6416.565809
+      },
+      "Greater Sydney": {
+        "factor": 7.582062,
+        "hexes": 47,
+        "regions": 47,
+        "true_km2": 12368.687748
+      }
+    },
+    "sa4": {
+      "Adelaide - Central and Hills": {
+        "factor": 9.328465,
+        "hexes": 7,
+        "regions": 7,
+        "true_km2": 1497.272854
+      },
+      "Adelaide - North": {
+        "factor": 10.613489,
+        "hexes": 5,
+        "regions": 5,
+        "true_km2": 939.993727
+      },
+      "Adelaide - South": {
+        "factor": 12.036736,
+        "hexes": 4,
+        "regions": 4,
+        "true_km2": 663.077583
+      },
+      "Adelaide - West": {
+        "factor": 37.520287,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 159.539492
+      },
+      "Australian Capital Territory": {
+        "factor": 8.461448,
+        "hexes": 10,
+        "regions": 10,
+        "true_km2": 2358.133745
+      },
+      "Ballarat": {
+        "factor": 0.581869,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 10287.477271
+      },
+      "Barossa - Yorke - Mid North": {
+        "factor": 0.846453,
+        "hexes": 16,
+        "regions": 4,
+        "true_km2": 37716.383113
+      },
+      "Bendigo": {
+        "factor": 0.50549,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 11841.907395
+      },
+      "Brisbane - East": {
+        "factor": 9.165019,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 653.132017
+      },
+      "Brisbane - North": {
+        "factor": 42.692307,
+        "hexes": 4,
+        "regions": 4,
+        "true_km2": 186.949139
+      },
+      "Brisbane - South": {
+        "factor": 45.118111,
+        "hexes": 6,
+        "regions": 6,
+        "true_km2": 265.34655
+      },
+      "Brisbane - West": {
+        "factor": 29.598538,
+        "hexes": 4,
+        "regions": 4,
+        "true_km2": 269.651503
+      },
+      "Brisbane Inner City": {
+        "factor": 97.6447,
+        "hexes": 4,
+        "regions": 4,
+        "true_km2": 81.738078
+      },
+      "Bunbury": {
+        "factor": 0.884936,
+        "hexes": 11,
+        "regions": 3,
+        "true_km2": 24802.412442
+      },
+      "Cairns": {
+        "factor": 2.057228,
+        "hexes": 22,
+        "regions": 5,
+        "true_km2": 21337.980039
+      },
+      "Capital Region": {
+        "factor": 0.384483,
+        "hexes": 10,
+        "regions": 5,
+        "true_km2": 51896.247471
+      },
+      "Central Coast": {
+        "factor": 2.373954,
+        "hexes": 2,
+        "regions": 2,
+        "true_km2": 1681.011935
+      },
+      "Central Queensland": {
+        "factor": 1.086001,
+        "hexes": 64,
+        "regions": 4,
+        "true_km2": 117588.006056
+      },
+      "Central West": {
+        "factor": 0.596067,
+        "hexes": 21,
+        "regions": 4,
+        "true_km2": 70297.060568
+      },
+      "Coffs Harbour - Grafton": {
+        "factor": 0.452462,
+        "hexes": 3,
+        "regions": 2,
+        "true_km2": 13229.759292
+      },
+      "Darling Downs - Maranoa": {
+        "factor": 0.839648,
+        "hexes": 70,
+        "regions": 3,
+        "true_km2": 166346.665729
+      },
+      "Darwin": {
+        "factor": 2.519583,
+        "hexes": 4,
+        "regions": 4,
+        "true_km2": 3167.702678
+      },
+      "Far West and Orana": {
+        "factor": 1.11715,
+        "hexes": 190,
+        "regions": 3,
+        "true_km2": 339355.647425
+      },
+      "Geelong": {
+        "factor": 1.351631,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 4428.699836
+      },
+      "Gold Coast": {
+        "factor": 10.740367,
+        "hexes": 10,
+        "regions": 10,
+        "true_km2": 1857.778746
+      },
+      "Hobart": {
+        "factor": 7.061582,
+        "hexes": 6,
+        "regions": 6,
+        "true_km2": 1695.361704
+      },
+      "Hume": {
+        "factor": 0.410723,
+        "hexes": 7,
+        "regions": 3,
+        "true_km2": 34006.477294
+      },
+      "Hunter Valley exc Newcastle": {
+        "factor": 0.371373,
+        "hexes": 4,
+        "regions": 4,
+        "true_km2": 21491.290264
+      },
+      "Illawarra": {
+        "factor": 5.185213,
+        "hexes": 4,
+        "regions": 4,
+        "true_km2": 1539.240456
+      },
+      "Ipswich": {
+        "factor": 1.194593,
+        "hexes": 4,
+        "regions": 4,
+        "true_km2": 6681.179462
+      },
+      "Latrobe - Gippsland": {
+        "factor": 0.576223,
+        "hexes": 12,
+        "regions": 5,
+        "true_km2": 41553.111372
+      },
+      "Launceston and North East": {
+        "factor": 0.799114,
+        "hexes": 8,
+        "regions": 3,
+        "true_km2": 19975.339435
+      },
+      "Logan - Beaudesert": {
+        "factor": 4.629231,
+        "hexes": 6,
+        "regions": 6,
+        "true_km2": 2586.160682
+      },
+      "Mackay - Isaac - Whitsunday": {
+        "factor": 0.951838,
+        "hexes": 43,
+        "regions": 3,
+        "true_km2": 90140.187745
+      },
+      "Mandurah": {
+        "factor": 1.931835,
+        "hexes": 1,
+        "regions": 1,
+        "true_km2": 1032.863853
+      },
+      "Melbourne - Inner": {
+        "factor": 98.046936,
+        "hexes": 7,
+        "regions": 7,
+        "true_km2": 142.45481
+      },
+      "Melbourne - Inner East": {
+        "factor": 40.792151,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 146.743122
+      },
+      "Melbourne - Inner South": {
+        "factor": 49.420409,
+        "hexes": 4,
+        "regions": 4,
+        "true_km2": 161.497857
+      },
+      "Melbourne - North East": {
+        "factor": 4.311258,
+        "hexes": 4,
+        "regions": 4,
+        "true_km2": 1851.267026
+      },
+      "Melbourne - North West": {
+        "factor": 6.159573,
+        "hexes": 5,
+        "regions": 5,
+        "true_km2": 1619.692342
+      },
+      "Melbourne - Outer East": {
+        "factor": 5.310773,
+        "hexes": 5,
+        "regions": 5,
+        "true_km2": 1878.561142
+      },
+      "Melbourne - South East": {
+        "factor": 5.189991,
+        "hexes": 5,
+        "regions": 5,
+        "true_km2": 1922.279543
+      },
+      "Melbourne - West": {
+        "factor": 7.043867,
+        "hexes": 5,
+        "regions": 5,
+        "true_km2": 1416.354585
+      },
+      "Mid North Coast": {
+        "factor": 0.529679,
+        "hexes": 5,
+        "regions": 4,
+        "true_km2": 18835.206884
+      },
+      "Moreton Bay - North": {
+        "factor": 2.2964,
+        "hexes": 5,
+        "regions": 5,
+        "true_km2": 4344.456881
+      },
+      "Moreton Bay - South": {
+        "factor": 7.739878,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 773.393036
+      },
+      "Mornington Peninsula": {
+        "factor": 4.674153,
+        "hexes": 2,
+        "regions": 2,
+        "true_km2": 853.768529
+      },
+      "Murray": {
+        "factor": 0.958932,
+        "hexes": 47,
+        "regions": 3,
+        "true_km2": 97796.492844
+      },
+      "New England and North West": {
+        "factor": 0.784927,
+        "hexes": 39,
+        "regions": 4,
+        "true_km2": 99139.903239
+      },
+      "Newcastle and Lake Macquarie": {
+        "factor": 6.875808,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 870.583852
+      },
+      "North West": {
+        "factor": 0.996729,
+        "hexes": 39,
+        "regions": 3,
+        "true_km2": 78072.983617
+      },
+      "Northern Territory - Outback": {
+        "factor": 1.105243,
+        "hexes": 745,
+        "regions": 5,
+        "true_km2": 1344966.805233
+      },
+      "Other Territories": {
+        "factor": 29.679247,
+        "hexes": 1,
+        "regions": 1,
+        "true_km2": 67.229554
+      },
+      "Perth - Inner": {
+        "factor": 43.257146,
+        "hexes": 2,
+        "regions": 2,
+        "true_km2": 92.254006
+      },
+      "Perth - North East": {
+        "factor": 3.396427,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 1762.430833
+      },
+      "Perth - North West": {
+        "factor": 6.771377,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 884.010422
+      },
+      "Perth - South East": {
+        "factor": 6.900849,
+        "hexes": 7,
+        "regions": 7,
+        "true_km2": 2023.991285
+      },
+      "Perth - South West": {
+        "factor": 16.065,
+        "hexes": 5,
+        "regions": 5,
+        "true_km2": 621.01541
+      },
+      "Queensland - Outback": {
+        "factor": 0.925841,
+        "hexes": 549,
+        "regions": 3,
+        "true_km2": 1183175.143213
+      },
+      "Richmond - Tweed": {
+        "factor": 0.582785,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 10271.318627
+      },
+      "Riverina": {
+        "factor": 0.875372,
+        "hexes": 25,
+        "regions": 3,
+        "true_km2": 56984.983976
+      },
+      "Shepparton": {
+        "factor": 0.54747,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 10933.865297
+      },
+      "South Australia - Outback": {
+        "factor": 0.827432,
+        "hexes": 364,
+        "regions": 2,
+        "true_km2": 877772.585833
+      },
+      "South Australia - South East": {
+        "factor": 0.853189,
+        "hexes": 28,
+        "regions": 3,
+        "true_km2": 65482.573377
+      },
+      "South East": {
+        "factor": 0.586316,
+        "hexes": 7,
+        "regions": 3,
+        "true_km2": 23822.053889
+      },
+      "Southern Highlands and Shoalhaven": {
+        "factor": 0.595178,
+        "hexes": 2,
+        "regions": 2,
+        "true_km2": 6704.961925
+      },
+      "Sunshine Coast": {
+        "factor": 4.526138,
+        "hexes": 7,
+        "regions": 7,
+        "true_km2": 3085.910375
+      },
+      "Sydney - Baulkham Hills and Hawkesbury": {
+        "factor": 2.454649,
+        "hexes": 4,
+        "regions": 4,
+        "true_km2": 3251.500033
+      },
+      "Sydney - Blacktown": {
+        "factor": 24.849978,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 240.88422
+      },
+      "Sydney - City and Inner South": {
+        "factor": 90.554486,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 66.10349
+      },
+      "Sydney - Eastern Suburbs": {
+        "factor": 69.11938,
+        "hexes": 2,
+        "regions": 2,
+        "true_km2": 57.735545
+      },
+      "Sydney - Inner South West": {
+        "factor": 48.687867,
+        "hexes": 4,
+        "regions": 4,
+        "true_km2": 163.927702
+      },
+      "Sydney - Inner West": {
+        "factor": 92.738325,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 64.546859
+      },
+      "Sydney - North Sydney and Hornsby": {
+        "factor": 29.012258,
+        "hexes": 4,
+        "regions": 4,
+        "true_km2": 275.100621
+      },
+      "Sydney - Northern Beaches": {
+        "factor": 23.547611,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 254.206998
+      },
+      "Sydney - Outer South West": {
+        "factor": 4.686636,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 1277.241765
+      },
+      "Sydney - Outer West and Blue Mountains": {
+        "factor": 2.514187,
+        "hexes": 5,
+        "regions": 5,
+        "true_km2": 3968.127496
+      },
+      "Sydney - Parramatta": {
+        "factor": 49.01358,
+        "hexes": 4,
+        "regions": 4,
+        "true_km2": 162.838343
+      },
+      "Sydney - Ryde": {
+        "factor": 57.556285,
+        "hexes": 2,
+        "regions": 2,
+        "true_km2": 69.334653
+      },
+      "Sydney - South West": {
+        "factor": 11.079433,
+        "hexes": 3,
+        "regions": 3,
+        "true_km2": 540.277411
+      },
+      "Sydney - Sutherland": {
+        "factor": 13.488714,
+        "hexes": 2,
+        "regions": 2,
+        "true_km2": 295.850675
+      },
+      "Toowoomba": {
+        "factor": 0.883357,
+        "hexes": 1,
+        "regions": 1,
+        "true_km2": 2258.794933
+      },
+      "Townsville": {
+        "factor": 1.371166,
+        "hexes": 55,
+        "regions": 2,
+        "true_km2": 80036.096274
+      },
+      "Warrnambool and South West": {
+        "factor": 0.605122,
+        "hexes": 8,
+        "regions": 3,
+        "true_km2": 26379.123146
+      },
+      "West and North West": {
+        "factor": 0.974417,
+        "hexes": 11,
+        "regions": 3,
+        "true_km2": 22524.789986
+      },
+      "Western Australia - Outback (North)": {
+        "factor": 1.094599,
+        "hexes": 508,
+        "regions": 3,
+        "true_km2": 926023.174179
+      },
+      "Western Australia - Outback (South)": {
+        "factor": 0.903101,
+        "hexes": 621,
+        "regions": 4,
+        "true_km2": 1372044.813172
+      },
+      "Western Australia - Wheat Belt": {
+        "factor": 0.829086,
+        "hexes": 82,
+        "regions": 3,
+        "true_km2": 197345.53207
+      },
+      "Wide Bay": {
+        "factor": 0.370246,
+        "hexes": 9,
+        "regions": 5,
+        "true_km2": 48502.670181
+      }
+    }
+  },
+  "hard_invariants": {
+    "every_land_hex_has_one_region": true,
+    "every_seated_region_has_a_hex": true,
+    "land_area_within_1pct": true,
+    "territories_connected_per_landmass": true
+  },
+  "hex_land_km2": 7685982.38679,
+  "hex_width_km": 48.0,
+  "input_sha256": {
+    "a1-sa3-boundaries/SA3_2021_AUST_SHP_GDA2020.zip": "05215ddc3a577373aa929038cad4cd0fddf910d2f62dbc36cc9c628b5e0a6a32",
+    "a2-sa3-allocation/SA3_2021_AUST.xlsx": "96da2bdb08be2abaf36bebb97cacdf31281a60091a3d9ef3119aea5102a9b877",
+    "a7-regional-population/32180DS0003_2001-25.xlsx": "f35d0ca0caaf70b0933871747210e62ac3ff5f7ab7fb4876c92bb1f6e1f6a0a8",
+    "a7-regional-population/population_grid_geotiff.zip": "e1645cb662f09749d369827dca9f02419181b118058a48ca3f7ddb102df8eacf"
+  },
+  "inset_regions": [
+    "10803",
+    "90101",
+    "90102",
+    "90104"
+  ],
+  "land_area_ratio": 0.999752,
+  "land_hexes": 3852,
+  "land_iou": 0.974349,
+  "land_threshold_pct": 47,
+  "not_connected": [],
+  "order_kept": 0.976035,
+  "order_kept_comparisons": 1836,
+  "origin": {
+    "i": 5,
+    "j": 5
+  },
+  "regions_smaller_than_one_hex": {
+    "capital_city": 181,
+    "other": 40
+  },
+  "repair_changed_share": 0.0,
+  "repair_changes": [],
+  "seat_displaced_outside_capitals": [
+    {
+      "code": "10102",
+      "name": "Queanbeyan",
+      "sa4": "Capital Region"
+    },
+    {
+      "code": "10105",
+      "name": "Goulburn - Mulwaree",
+      "sa4": "Capital Region"
+    },
+    {
+      "code": "10301",
+      "name": "Bathurst",
+      "sa4": "Central West"
+    },
+    {
+      "code": "10601",
+      "name": "Lower Hunter",
+      "sa4": "Hunter Valley exc Newcastle"
+    },
+    {
+      "code": "10602",
+      "name": "Maitland",
+      "sa4": "Hunter Valley exc Newcastle"
+    },
+    {
+      "code": "10603",
+      "name": "Port Stephens",
+      "sa4": "Hunter Valley exc Newcastle"
+    },
+    {
+      "code": "10604",
+      "name": "Upper Hunter",
+      "sa4": "Hunter Valley exc Newcastle"
+    },
+    {
+      "code": "10701",
+      "name": "Dapto - Port Kembla",
+      "sa4": "Illawarra"
+    },
+    {
+      "code": "10702",
+      "name": "Illawarra Catchment Reserve",
+      "sa4": "Illawarra"
+    },
+    {
+      "code": "10703",
+      "name": "Kiama - Shellharbour",
+      "sa4": "Illawarra"
+    },
+    {
+      "code": "10704",
+      "name": "Wollongong",
+      "sa4": "Illawarra"
+    },
+    {
+      "code": "10801",
+      "name": "Great Lakes",
+      "sa4": "Mid North Coast"
+    },
+    {
+      "code": "10805",
+      "name": "Taree - Gloucester",
+      "sa4": "Mid North Coast"
+    },
+    {
+      "code": "11101",
+      "name": "Lake Macquarie - East",
+      "sa4": "Newcastle and Lake Macquarie"
+    },
+    {
+      "code": "11102",
+      "name": "Lake Macquarie - West",
+      "sa4": "Newcastle and Lake Macquarie"
+    },
+    {
+      "code": "11103",
+      "name": "Newcastle",
+      "sa4": "Newcastle and Lake Macquarie"
+    },
+    {
+      "code": "11201",
+      "name": "Richmond Valley - Coastal",
+      "sa4": "Richmond - Tweed"
+    },
+    {
+      "code": "11202",
+      "name": "Richmond Valley - Hinterland",
+      "sa4": "Richmond - Tweed"
+    },
+    {
+      "code": "11203",
+      "name": "Tweed Valley",
+      "sa4": "Richmond - Tweed"
+    },
+    {
+      "code": "11401",
+      "name": "Shoalhaven",
+      "sa4": "Southern Highlands and Shoalhaven"
+    },
+    {
+      "code": "11402",
+      "name": "Southern Highlands",
+      "sa4": "Southern Highlands and Shoalhaven"
+    },
+    {
+      "code": "20101",
+      "name": "Ballarat",
+      "sa4": "Ballarat"
+    },
+    {
+      "code": "20102",
+      "name": "Creswick - Daylesford - Ballan",
+      "sa4": "Ballarat"
+    },
+    {
+      "code": "20103",
+      "name": "Maryborough - Pyrenees",
+      "sa4": "Ballarat"
+    },
+    {
+      "code": "20201",
+      "name": "Bendigo",
+      "sa4": "Bendigo"
+    },
+    {
+      "code": "20202",
+      "name": "Heathcote - Castlemaine - Kyneton",
+      "sa4": "Bendigo"
+    },
+    {
+      "code": "20301",
+      "name": "Barwon - West",
+      "sa4": "Geelong"
+    },
+    {
+      "code": "20302",
+      "name": "Geelong",
+      "sa4": "Geelong"
+    },
+    {
+      "code": "20303",
+      "name": "Surf Coast - Bellarine Peninsula",
+      "sa4": "Geelong"
+    },
+    {
+      "code": "20401",
+      "name": "Upper Goulburn Valley",
+      "sa4": "Hume"
+    },
+    {
+      "code": "20501",
+      "name": "Baw Baw",
+      "sa4": "Latrobe - Gippsland"
+    },
+    {
+      "code": "20503",
+      "name": "Gippsland - South West",
+      "sa4": "Latrobe - Gippsland"
+    },
+    {
+      "code": "20504",
+      "name": "Latrobe Valley",
+      "sa4": "Latrobe - Gippsland"
+    },
+    {
+      "code": "20505",
+      "name": "Wellington",
+      "sa4": "Latrobe - Gippsland"
+    },
+    {
+      "code": "30702",
+      "name": "Darling Downs - East",
+      "sa4": "Darling Downs - Maranoa"
+    },
+    {
+      "code": "30703",
+      "name": "Granite Belt",
+      "sa4": "Darling Downs - Maranoa"
+    },
+    {
+      "code": "30901",
+      "name": "Broadbeach - Burleigh",
+      "sa4": "Gold Coast"
+    },
+    {
+      "code": "30902",
+      "name": "Coolangatta",
+      "sa4": "Gold Coast"
+    },
+    {
+      "code": "30903",
+      "name": "Gold Coast - North",
+      "sa4": "Gold Coast"
+    },
+    {
+      "code": "30904",
+      "name": "Gold Coast Hinterland",
+      "sa4": "Gold Coast"
+    },
+    {
+      "code": "30905",
+      "name": "Mudgeeraba - Tallebudgera",
+      "sa4": "Gold Coast"
+    },
+    {
+      "code": "30906",
+      "name": "Nerang",
+      "sa4": "Gold Coast"
+    },
+    {
+      "code": "30907",
+      "name": "Ormeau - Oxenford",
+      "sa4": "Gold Coast"
+    },
+    {
+      "code": "30908",
+      "name": "Robina",
+      "sa4": "Gold Coast"
+    },
+    {
+      "code": "30909",
+      "name": "Southport",
+      "sa4": "Gold Coast"
+    },
+    {
+      "code": "30910",
+      "name": "Surfers Paradise",
+      "sa4": "Gold Coast"
+    },
+    {
+      "code": "31601",
+      "name": "Buderim",
+      "sa4": "Sunshine Coast"
+    },
+    {
+      "code": "31602",
+      "name": "Caloundra",
+      "sa4": "Sunshine Coast"
+    },
+    {
+      "code": "31603",
+      "name": "Maroochy",
+      "sa4": "Sunshine Coast"
+    },
+    {
+      "code": "31605",
+      "name": "Noosa",
+      "sa4": "Sunshine Coast"
+    },
+    {
+      "code": "31606",
+      "name": "Sunshine Coast Hinterland",
+      "sa4": "Sunshine Coast"
+    },
+    {
+      "code": "31607",
+      "name": "Nambour",
+      "sa4": "Sunshine Coast"
+    },
+    {
+      "code": "31608",
+      "name": "Noosa Hinterland",
+      "sa4": "Sunshine Coast"
+    },
+    {
+      "code": "31701",
+      "name": "Toowoomba",
+      "sa4": "Toowoomba"
+    },
+    {
+      "code": "31903",
+      "name": "Gympie - Cooloola",
+      "sa4": "Wide Bay"
+    },
+    {
+      "code": "31904",
+      "name": "Hervey Bay",
+      "sa4": "Wide Bay"
+    },
+    {
+      "code": "31905",
+      "name": "Maryborough",
+      "sa4": "Wide Bay"
+    },
+    {
+      "code": "40501",
+      "name": "Barossa",
+      "sa4": "Barossa - Yorke - Mid North"
+    },
+    {
+      "code": "40504",
+      "name": "Yorke Peninsula",
+      "sa4": "Barossa - Yorke - Mid North"
+    },
+    {
+      "code": "90103",
+      "name": "Jervis Bay",
+      "sa4": "Other Territories"
+    }
+  ],
+  "seat_not_displaced_outside_capitals": 0.6,
+  "seated_regions": 336,
+  "split_by_water": [],
+  "true_land_km2": 7687890.22927,
+  "unplaced_landmasses_200km2": [
+    {
+      "area_km2": 1677.891743,
+      "lat": -11.637811,
+      "lon": 130.323377
+    },
+    {
+      "area_km2": 1658.868613,
+      "lat": -25.259539,
+      "lon": 153.143071
+    },
+    {
+      "area_km2": 1341.06327,
+      "lat": -40.009411,
+      "lon": 148.065554
+    },
+    {
+      "area_km2": 1093.794066,
+      "lat": -39.863749,
+      "lon": 143.985724
+    },
+    {
+      "area_km2": 1004.047015,
+      "lat": -16.556159,
+      "lon": 139.396025
+    },
+    {
+      "area_km2": 657.038329,
+      "lat": -43.05428,
+      "lon": 147.834771
+    },
+    {
+      "area_km2": 629.392705,
+      "lat": -25.793475,
+      "lon": 113.053454
+    },
+    {
+      "area_km2": 578.464492,
+      "lat": -23.613512,
+      "lon": 151.152411
+    },
+    {
+      "area_km2": 466.743273,
+      "lat": -40.396476,
+      "lon": 148.241656
+    },
+    {
+      "area_km2": 397.669391,
+      "lat": -18.355475,
+      "lon": 146.236348
+    },
+    {
+      "area_km2": 353.157804,
+      "lat": -43.328989,
+      "lon": 147.29471
+    },
+    {
+      "area_km2": 324.541423,
+      "lat": -11.16222,
+      "lon": 132.557522
+    },
+    {
+      "area_km2": 282.401985,
+      "lat": -11.932498,
+      "lon": 135.743118
+    },
+    {
+      "area_km2": 272.017749,
+      "lat": -27.546328,
+      "lon": 153.454404
+    },
+    {
+      "area_km2": 264.448792,
+      "lat": -15.717985,
+      "lon": 137.025301
+    },
+    {
+      "area_km2": 234.6368,
+      "lat": -20.787764,
+      "lon": 115.399158
+    },
+    {
+      "area_km2": 226.033787,
+      "lat": -13.758772,
+      "lon": 136.205835
+    },
+    {
+      "area_km2": 208.602801,
+      "lat": -11.271674,
+      "lon": 136.623957
+    }
+  ]
+}

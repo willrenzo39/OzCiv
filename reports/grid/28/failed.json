@@ -1,0 +1,4 @@
+{
+  "width_km": 28,
+  "error": "RepairError: stray hexes left after the repair pass for: 51102 (hexes at q, r: (-125, 121), (-127, 123), (-127, 124))"
+}

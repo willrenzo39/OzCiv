@@ -20,7 +20,7 @@ def test_no_subcommand_is_a_usage_error(capsys):
     assert exit_info.value.code == 2
 
 
-@pytest.mark.parametrize("name", ["grid", "build"])
+@pytest.mark.parametrize("name", ["build"])
 def test_unbuilt_subcommands_say_so_and_fail(name, capsys):
     assert cli.main([name]) == 1
     assert "not implemented" in capsys.readouterr().err

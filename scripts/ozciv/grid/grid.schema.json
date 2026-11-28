@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ozciv/grid.schema.json",
+  "title": "OzCiv candidate grid",
+  "description": "One candidate hex grid (PHASES 2.1, outputs). Integers and strings only, so two runs are byte-identical. Hexes are columns: entry k of every column describes hex id k. Land hexes and coast-ring cells are listed together, sorted by r, then q.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "crs",
+    "hex_width_m",
+    "origin",
+    "land_threshold_pct",
+    "cost_weights",
+    "hexes",
+    "regions",
+    "inset_regions",
+    "landmasses"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "crs": { "const": "EPSG:9473" },
+    "hex_width_m": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Hex width W in whole metres: the distance between neighbouring centres."
+    },
+    "origin": {
+      "type": "object",
+      "description": "Lattice origin as offset indices: x0 = i·W/8, y0 = j·(√3/2)·W/8, in EPSG:9473 metres. Hex (q, r) is centred at x = x0 + W·(q + r/2), y = y0 − W·(√3/2)·r.",
+      "additionalProperties": false,
+      "required": ["i", "j"],
+      "properties": {
+        "i": { "type": "integer", "minimum": 0, "maximum": 7 },
+        "j": { "type": "integer", "minimum": 0, "maximum": 7 }
+      }
+    },
+    "land_threshold_pct": { "type": "integer", "minimum": 35, "maximum": 50 },
+    "cost_weights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["overlap", "distance", "centre"],
+      "properties": {
+        "overlap": { "$ref": "#/$defs/decimal" },
+        "distance": { "$ref": "#/$defs/decimal" },
+        "centre": { "$ref": "#/$defs/decimal" }
+      }
+    },
+    "hexes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count", "q", "r", "kind", "region", "landmass", "displaced", "population"],
+      "properties": {
+        "count": { "type": "integer", "minimum": 0 },
+        "q": { "$ref": "#/$defs/integers" },
+        "r": { "$ref": "#/$defs/integers" },
+        "kind": {
+          "description": "PLAN §7: 0 land hex, 1 coast-ring cell.",
+          "type": "array",
+          "items": { "enum": [0, 1] }
+        },
+        "region": {
+          "description": "SA3 code of the hex's region; \"\" for a coast-ring cell.",
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(\\d{5})?$" }
+        },
+        "landmass": {
+          "description": "Landmass id; -1 for a coast-ring cell.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": -1 }
+        },
+        "displaced": {
+          "type": "array",
+          "items": { "enum": [0, 1] }
+        },
+        "population": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "regions": {
+      "description": "Seated regions, sorted by code.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "seat_hex", "hex_count"],
+        "properties": {
+          "code": { "$ref": "#/$defs/code" },
+          "seat_hex": { "type": "integer", "minimum": 0 },
+          "hex_count": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "inset_regions": {
+      "description": "Regions drawn as inset hexes. They have no hex on the grid.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/code" }
+    },
+    "landmasses": {
+      "description": "Landmasses that own at least one hex, by id. 0 is the mainland, 1 Tasmania; the rest by falling true area. Only the first two are named; the others have the name \"\".",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "area_km2", "lon_microdeg", "lat_microdeg"],
+        "properties": {
+          "id": { "type": "integer", "minimum": 0 },
+          "name": { "type": "string" },
+          "area_km2": { "type": "integer", "minimum": 0 },
+          "lon_microdeg": { "type": "integer" },
+          "lat_microdeg": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "integers": { "type": "array", "items": { "type": "integer" } },
+    "code": { "type": "string", "pattern": "^\\d{5}$" },
+    "decimal": { "type": "string", "pattern": "^\\d+(\\.\\d+)?$" }
+  }
+}
