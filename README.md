@@ -1,0 +1,52 @@
+# OzCiv
+
+A hex-grid strategy-board map of Australia, built from public data. Each of the 340 ABS SA3 regions (2021 boundaries) is a territory of hexes you can click to see its statistics, its yields and its specialty badge, with a source for every number.
+
+> **Status: under construction.** The repository is public from day one and the build happens in the open. The map is not live yet. [`docs/PHASES.md`](docs/PHASES.md) shows where the work is up to.
+
+## What it will do
+
+- **Explore.** Pan and zoom a map that looks like a strategy game, and switch between data layers (income, population, production, hazards, housing and more).
+- **Compare.** Open any region, see how it sits against the national median, and put a second region beside it.
+- **Trust.** See where every number came from, how every badge was decided, and where the map bends the truth. Cities are enlarged so that small regions stay clickable, and the map says by how much.
+
+Nothing is invented. A missing value is shown as missing, with the reason.
+
+## How it works
+
+```
+public sources ──▶ Python pipeline (scripts/) ──▶ static JSON (public/data/) ──▶ Next.js static site
+```
+
+- **`scripts/`**: a Python pipeline that downloads each public dataset, checksums it, records it in `data/raw/manifest.json`, builds the hex grid, and scores and exports the site data. It runs on a maintainer's machine; a data refresh is a commit.
+- **The site**: a Next.js static export with a Canvas 2D map renderer. There is no server, no database, no account and no analytics.
+
+The full design is in [`docs/PLAN.md`](docs/PLAN.md), and the agreed vocabulary is in [`docs/GLOSSARY.md`](docs/GLOSSARY.md).
+
+## Run it locally
+
+You need Node.js 22 and [uv](https://docs.astral.sh/uv/).
+
+```bash
+npm ci
+npm run dev              # site at http://localhost:3000
+npm run lint && npm run typecheck && npm test && npm run build
+
+uv run --project scripts ozciv --help
+uv run --project scripts pytest scripts/tests
+```
+
+## Contributing
+
+Corrections are very welcome, especially data corrections backed by a source. Read [`CONTRIBUTING.md`](CONTRIBUTING.md) first. To report a security problem, follow [`SECURITY.md`](SECURITY.md) rather than opening a public issue. Everyone taking part agrees to the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Licence and data
+
+- **Code**: [MIT](LICENSE).
+- **Data**: every dataset keeps its publisher's licence, mostly Creative Commons Attribution 4.0. Each source, its licence and its retrieval date are listed in `data/raw/manifest.json` and in the site's Data & Sources drawer.
+
+## Credits
+
+- Inspired by Andrej Karpathy's Civilization-style map of the United States. Hex tiles and yields are a genre convention; the artwork, icons and layout here are original, and nothing is taken from the Civilization games.
+- Built by Renzo Will, with [Claude Code](https://claude.com/claude-code) as an AI pair programmer. Commits it helped write carry a `Co-Authored-By: Claude` line.
+- Statistics from the Australian Bureau of Statistics, Geoscience Australia, the Bureau of Meteorology and the other publishers listed in the manifest.

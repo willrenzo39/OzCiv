@@ -1,0 +1,27 @@
+name: Idea
+description: Suggest a feature, layer, dataset or improvement.
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are checked against the plan in docs/PLAN.md. Some things are out of scope for version 1 on purpose (accounts, live data, game mechanics), but they're still worth hearing about.
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it would help
+      description: Who would use it, and what would they learn or be able to do?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Data source, if it needs one
+      description: A public, openly licensed source with a link.
