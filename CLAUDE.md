@@ -27,7 +27,7 @@ A dependency outside PLAN §4.4; creating the GitHub repo; any push, merge to `m
 
 ## Git
 
-One branch per session, `p<phase>/<session>-<slug>`, committed at session end. Renzo pushes and merges.
+One branch per session, `p<phase>/<session>-<slug>`, committed at session end. `main` on GitHub is protected, so a direct push is rejected. When Renzo says to, push the branch and open a PR. Renzo merges it.
 
 ## Pipeline gotchas
 

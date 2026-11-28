@@ -22,6 +22,6 @@ In this repository's issues, pull requests, discussions and reviews, and anywher
 
 ## Reporting and enforcement
 
-Report a comment, issue or pull request with GitHub's **Report content** option, from the **⋯** menu on the item, and choose to report it to the repository maintainers. You can also use GitHub's own abuse reporting.
+To report a comment, issue or pull request, use **Report content** in the item's **⋯** menu. To report an account, use **Block or report** on that user's profile. These reports go to GitHub's moderators.
 
-The maintainer may edit, hide or delete content that breaks this code; lock a conversation; or block someone from the repository, temporarily or permanently. Reports are kept confidential.
+The maintainer may also hide, edit or delete content that breaks this code, lock a conversation, or block someone, which stops them from interacting with the maintainer's repositories.
