@@ -48,6 +48,30 @@ _Avoid_: capital hex, home hex
 **Banner**:
 The name label drawn on a seat hex.
 
+**City label**:
+The banner for a whole city, drawn at national and state zoom in place of its districts' banners. There are twelve: the eleven enlarged cities and Darwin.
+
+**Enlargement chip**:
+The mark at the end of an enlarged city's label that states its enlargement factor, for example "×2.6".
+
+**Zoom tier**:
+One of three ranges of drawn hex width that decide which names and markers appear: national, state and city. The thresholds are in `DESIGN.md` §3.1.
+_Avoid_: zoom level (PLAN §11.1 used it for the same thing)
+
+**Terrain class**:
+What a hex's ground is: desert, grassland, tropical, subtropical, temperate or alpine. Every land hex and inset hex has exactly one. The rules are in `DESIGN.md` §4.
+_Avoid_: terrain type, biome
+
+**Terrain feature**:
+Something on a hex besides its terrain class: forest, hills, mountains or salt lake.
+_Avoid_: bare "feature" in code that also handles point features; a mine or a campus is a facility
+
+**Settlement core**:
+The lit inner hexagon drawn on the terrain view where people live. It is how a city shows on the map.
+
+**Inset ring**:
+The dashed ring drawn round an inset hex to say it is not in its true place.
+
 **Population-weighted centre**:
 The centre of a region's population on true geography, worked out from the population grid. The seat hex is the territory's hex nearest to it.
 
@@ -249,6 +273,30 @@ The mode that puts a second region beside the first.
 The picture generated for one region page and shown in link previews. Its design is the **share card** from session 4.1.
 _Avoid_: OG image, social card
 
+**Direction**:
+The overall look chosen at session 4.1. OzCiv's is direction C, "Screenprint".
+_Avoid_: theme, skin
+
+**Design token**:
+A named value in `DESIGN.md`: a colour, a size, a duration. A bare "token" means this.
+_Avoid_: token (for a round icon on the map; that is a marker)
+
+**Seal**:
+The filled hexagon that carries a badge's icon in the panel and on the share card.
+
+**Marker**:
+The round icon that shows a facility or a wonder on a hex.
+_Avoid_: pin, token
+
+**Percentile track**:
+The bar under a metric that is filled to the region's percentile, with a fixed tick at the national median.
+
+**Source note**:
+The line that opens under a metric when it is tapped: dataset, table, licence and a link into Receipts.
+
+**On-map note**:
+The note that closes the legend. It names the enlarged city in view, lists all eleven with their enlargement factors, and links to "Where the map bends the truth".
+
 ## Relationships
 
 - A **Region** has exactly one **Territory**; a **Territory** has one or more **Hexes** and exactly one **Seat hex**.
@@ -286,4 +334,6 @@ _Avoid_: OG image, social card
 - "Share card" and "share image" were used for the same thing. Resolved (retrofit, 2026-11-28): the share card is the design, and the **Share image** is the generated picture.
 - "40 km across" and "hex size" both mean **Hex width**.
 - "Inset hex" listed three hexes. Lord Howe Island turned out to be a region the grid could not seat, and Renzo made it a fourth inset hex on 2026-11-28. An inset region is therefore not always an external territory.
+- "Token" could mean a design token or a round icon on the map. Resolved (session 4.1, 2026-11-28): a token is a **Design token**; the icon is a **Marker**.
+- "Feature" is used in PLAN §7 for the terrain flags and in everyday speech for points on a map. Resolved (session 4.1, 2026-11-28): write **Terrain feature**; points are **Facilities** and **Wonders**.
 - "Split by water" was first tested on true geography: a region alone on its landmass. Resolved (after the first sweep, 2026-11-28): it is tested on the drawn grid. Shark Bay and the Cobourg Peninsula are on the mainland in reality, but at some hex widths sea cells cut them off.

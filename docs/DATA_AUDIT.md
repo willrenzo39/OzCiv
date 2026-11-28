@@ -188,6 +188,31 @@ Flags: `not_published` means ABS publishes no value for the region; `low_count` 
 
 One entry per surprise: what we expected, what we found, what we did. Newest first.
 
+### 2026-11-28 — Session 4.1, visual direction
+
+These come from calibrating the terrain rules. Nothing was added to `data/raw/` or the manifest: the files were read in a scratch folder and thrown away. Session 3.1b fetches them properly.
+
+**Australia is too flat for "mountains" to mean height.**
+Expected to mark mountains by elevation. Found that only 42 of 11,329 land hexes average above 1,000 m, and that 18 of those are tableland in northern NSW that nobody would call mountains. *Action:* hills and mountains are judged by relief inside the hex, the 95th percentile of elevation minus the 5th: 200 m for hills (863 hexes), 500 m for mountains (198 hexes). The mountains fall where a reader expects: the south-east highlands, the northern NSW ranges, Tasmania, Queensland's ranges and four hexes of the Flinders Ranges. The MacDonnell, Hamersley and Kimberley ranges come out as hills. Alpine is 18 hexes.
+
+**Where a city hex is measured changes its terrain.**
+Expected the 187 displaced hexes to matter little. Found that measured where they are drawn, 22 are mountains and 103 are hills: Sydney's districts spill onto the Blue Mountains and the Hornsby plateau. Measured where their regions truly are, 8 are mountains and 54 are hills. *Action:* a displaced hex is measured over one hex's worth of ground at its region's true place (PLAN §6.4), and `DESIGN.md` §4.4 checks those two counts, so skipping the rule is caught.
+
+**Only one salt lake is below sea level, so only one is drawn.**
+Expected elevation to pick out the salt lakes north of Adelaide. Found 15 hexes averaging 5 m or more below sea level, and all 15 are Kati Thanda–Lake Eyre: about 10,200 km² against the lake's 9,700 km². Lake Torrens and Lake Gairdner sit above sea level. *Action:* the salt-lake rule is elevation alone, and the map draws Kati Thanda–Lake Eyre only. Drawing the others needs a lake-outline source, which is a new source and Renzo's call.
+
+**The forest map's zip cannot be opened by Python.**
+Expected to unpack `geo_tiff.zip` (source B9, 71 MB) with the standard library. Found that it is compressed with Deflate64: Python's `zipfile` refuses it, and so does the `tar` that ships with Windows. The raster inside is 3.1 GB. *Action:* its attribute table is a separate 45 KB CSV on the same record, and that was enough to write the forest rule: `COVER_CODE` 1 is woodland (93.0 million hectares), 2 open forest (33.9), 3 closed forest (2.6), 4 plantation (1.8), 5 cover not known (2.3) and 6 not forest. Dense forest, as `DESIGN.md` §4 defines it, is 5.0% of the country. The threshold per hex was not tested against the raster; `DESIGN.md` §4.4 gives session 3.1b a check for it. How the raster gets unpacked is in the 3.1b ticket.
+
+**"Forest" in the national forest map is mostly woodland.**
+Expected the 17% of Australia that the dataset calls forest to be what a reader pictures. Found that 70% of it is woodland, with crowns covering 20% to 50% of the ground: most of the Top End and Cape York counts. *Action:* the forest feature counts open forest, closed forest, plantations and rainforest only. Woodland is what the tropical and grassland colours already show.
+
+**The Bureau's climate page states a licence.**
+The climate classification page (product IDCJCM0006) opens in a browser and says: "Unless otherwise noted, all maps, graphs and diagrams in this page are licensed under the Creative Commons Attribution 4.0 International Licence". It offers the grid as a download for five periods, 1991–2020 among them. The sentence names maps, graphs and diagrams, not data. *Action:* none here. Whether it covers the grid is still Renzo's check, open since session 1.2. The page that should list the grid's class codes returned "not found", so the codes are still unseen.
+
+**NOAA's elevation server said 503, then worked.**
+The first request to the ETOPO 2022 OPeNDAP service returned 503 "Service Unavailable"; the same request two minutes later succeeded, and a 22 MB subset then came down in one call. *Action:* 3.1b retries before ruling the source down.
+
 ### 2026-11-28 — Session 3.1a, ABS core
 
 **No ABS page states the national count of employed people as one number.**
