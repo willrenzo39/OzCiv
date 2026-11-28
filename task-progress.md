@@ -26,7 +26,8 @@ Session 2.1 (PHASES §4) builds the hex-grid generator and sweeps four candidate
 - [ ] Fable: rule on Q1 and confirm the Q2 interpretations (`HANDOFF.md`).
 - [ ] Opus 2.1b: implement Q1 and re-run `ozciv grid --sweep` twice.
 - [ ] Fable 2.2: grid sign-off from `reports/grid/summary.md`.
-- [ ] Renzo: push the branch and open the PR, and run `uvx pip-audit` on the lockfile. The earlier Renzo-only items still stand.
+- [x] Branch pushed and PR #6 opened; `uvx pip-audit` on the lockfile found no known vulnerabilities.
+- [ ] Renzo: merge PR #6 when ready. The earlier Renzo-only items still stand.
 
 ---
 

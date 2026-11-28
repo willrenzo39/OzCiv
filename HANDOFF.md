@@ -44,7 +44,7 @@
 - **Renzo-only:**
   1. Push `p2/2.1-grid-generator` and open the PR when you're ready. It commits about 6 MB of `reports/grid/`, which the 2.2 gate reads without running anything.
   2. Items 2 to 9 from the previous handoff still stand: the licence rule, FIRMS, Köppen, the retro fixes, the 28 km candidate, the two decision records, `ruff`, and the stale lines. See `docs/handoff-archive/2026-11-28-after-ship-loop-retrofit.md`.
-  3. Run `uvx pip-audit` against `scripts/uv.lock` before the merge. The security reviewer knew of no CVE in the new pins but could not check releases newer than its training.
+  3. Done 2026-11-28: `uvx pip-audit` found no known vulnerabilities in the 42 pinned packages of `scripts/uv.lock`, dev group included. It audited a `uv export --locked` with `--no-deps`.
 
 ## Gate status
 Session 2.1 acceptance, for all four widths: **not met.** It holds at 40 and 48 km and fails at 28 and 32 km (Q1).
