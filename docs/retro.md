@@ -138,3 +138,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Status:** proposed
 - **Evidence:** `docs/DESIGN.md` §8 ("Compact exists because neither of the other two works between those widths"); `HANDOFF.md`, gate status, the row "Desktop and phone layouts both specified"; the commit on PR #9 that adds the compact layout to `design/mock.html`; the session 4.1 entry above for the context overrun
 - **Post seed:** Tried signing off a map design at a desktop size and a phone size. Broke at every width in between: the legend sat on top of Victoria. Fixed with a third layout built from parts of the other two. Would do differently: open the mock at the awkward widths before writing a single breakpoint down.
+
+## 2026-11-29 — session 3.1b, curated lists (Opus)
+- **Went wrong:** two of three lists could not be built: TEQSA hangs for the honest client (even on `robots.txt`) while answering a plain request in 0.1 s, and Pawsey returns 403 and AIMS hangs. The readiness pass checked Wikidata and the Go8 page but never the register the universities list rests on.
+- **Worked:** wonders went cleanly: pins read by hand, coordinates by script, every pin had a coordinate, and the map check put all 40 in their state on the first run.
+- **Rule change to propose:** a readiness pass opens every page a ticket's rows must cite, with the honest client, before the ticket is called Opus-ready.

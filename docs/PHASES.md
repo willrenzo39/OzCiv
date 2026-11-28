@@ -81,8 +81,8 @@ Order is strict, with two exceptions:
 | 2.1 Grid generator | AFK, Opus | Nothing | **Opus-ready** |
 | 2.2 Grid sign-off | Fable gate | 2.1 merged | **Done** 2026-11-28: 28 km, `grid.v1` frozen ([ADR-0012](decisions/0012-hex-width-and-grid-freeze.md)) |
 | 3.1a ABS core | AFK, Opus | 2.1 merged (both sessions change `scripts/uv.lock`) | **Done** 2026-11-28, merged (PR #8) |
-| 3.1b Curated lists | AFK, Opus | Nothing | **Opus-ready** |
-| 3.1c Hazards and facilities, by region | AFK, Opus | 3.1b merged | **Opus-ready** once 3.1b is merged |
+| 3.1b Curated lists | AFK, Opus | Nothing | **Part done** 2026-11-29: wonders and the loader built; universities (TEQSA) and research facilities (Pawsey, AIMS) stopped by ruling 7, see `HANDOFF.md` |
+| 3.1c Hazards and facilities, by region | AFK, Opus | 3.1b merged, with all three lists | **Waits** for the two stopped 3.1b lists |
 | 3.1d The distribution report | AFK, Opus | 3.1c merged | **Opus-ready** once 3.1c is merged |
 | 3.1e Per-hex hazards and where points are drawn | AFK, Opus | 3.1c merged | **Opus-ready** once 3.1c is merged |
 | 3.1f Terrain | AFK, Opus | 3.1e merged; Renzo's two Köppen grids and the unpacked forest raster | **Opus-ready** once those are in place |
