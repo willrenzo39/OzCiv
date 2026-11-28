@@ -20,7 +20,7 @@ None yet. First freeze is `data/frozen/grid.v1.json` at session 2.2.
 - **Still-needs-Fable:** nothing.
 - **Renzo-only:**
   - Merge each session's PR into `main`.
-  - Decide whether to add CI: a GitHub Actions workflow running the checks on every PR, then made a required check on `main`. It would be a new file, so it needs a yes first.
+  - CI is `.github/workflows/ci.yml`, added 2026-11-28. It has two jobs, "Site" (format, lint, typecheck, Vitest, build, Playwright) and "Pipeline" (uv sync --locked, CLI help, pytest), and runs on every PR and every push to `main`. Its actions are pinned to commit SHAs. Making both jobs required checks on `main` is Renzo's call.
 
 ## Gate status
 Session 1.1 acceptance, all run from the fresh clone on 2026-11-28:
