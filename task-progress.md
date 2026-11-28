@@ -56,7 +56,7 @@ Session 2.1 (PHASES §4) builds the hex-grid generator and sweeps four candidate
 ## Notes for Next Session
 
 - A sweep takes about 10.5 minutes, and its log only appears at the end. Run it in the background.
-- Fresh clone of the 2.1b commit: see the line below, written after the commit.
+- Fresh clone of `c1e87a4`: `uv sync --locked` then pytest, 136 passed. Its `data/raw/` holds only `manifest.json`.
 
 ---
 
