@@ -116,3 +116,147 @@ def test_every_ruling_in_the_committed_file_has_a_source_link():
     assert {"A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8"} <= {r.source.split()[0] for r in rulings}
     for r in rulings:
         assert r.source_url.startswith("https://"), r.source
+
+
+# --- Session 3.1a: real-data checks and the Joins and Metrics tables, on made-up inputs ---
+
+from ozciv.audit import (  # noqa: E402
+    SpotValue,
+    check_bridge,
+    check_income,
+    check_spot_values,
+    join_rows,
+    load_spot_values,
+    metric_rows,
+)
+from ozciv.bridge import Coverage  # noqa: E402
+
+
+def spot(region, metric, value, check="exact"):
+    return SpotValue(f"{region}-{metric}", region, "x", metric, value, "2021", check, "https://abs.test", "")
+
+
+def metrics_frame():
+    return pd.DataFrame(
+        {
+            "sa3_code": ["10001", "10002", "10003"],
+            "population": [164_217.0, 28_406.0, None],
+            "flag_population": [None, None, "not_published"],
+        }
+    )
+
+
+def test_spot_values_that_match_exactly_pass():
+    spots = [spot("10001", "population", 164_217), spot("10002", "population", 28_406)]
+    assert check_spot_values(spots, metrics_frame(), employed_total=0) == []
+
+
+def test_a_spot_value_that_differs_or_is_missing_fails():
+    spots = [spot("10001", "population", 164_218), spot("10003", "population", 5)]
+    failures = check_spot_values(spots, metrics_frame(), employed_total=0)
+    assert len(failures) == 2
+    assert "164,218" in failures[0] and "10003" in failures[1]
+
+
+def test_national_employed_must_come_within_the_tolerance_and_median_age_is_only_recorded():
+    spots = [
+        spot("AUS", "employed_persons", 12_049_411, check="within_0.05pct"),
+        spot("AUS", "median_age", 38, check="recorded"),
+    ]
+    assert check_spot_values(spots, metrics_frame(), employed_total=12_049_397) == []
+    assert len(check_spot_values(spots, metrics_frame(), employed_total=12_000_000)) == 1
+
+
+def test_a_spot_value_with_an_unknown_check_fails_rather_than_being_skipped():
+    assert len(check_spot_values([spot("10001", "population", 1, check="exactly")], metrics_frame(), 0)) == 1
+
+
+def test_the_committed_spot_values_are_ten_each_with_an_abs_page():
+    from pathlib import Path
+
+    spots = load_spot_values(Path(__file__).parents[2] / "data" / "curated" / "spot_values.csv")
+    assert len(spots) == 10
+    assert sum(s.check == "exact" for s in spots) == 8
+    for s in spots:
+        assert s.source_url.startswith("https://") and "abs.gov.au" in s.source_url, s.id
+
+
+def test_income_cross_check_compares_income_2_for_2023_with_table_5_for_2022_23():
+    dbr = pd.DataFrame(
+        {"measure": ["INCOME_2"] * 3, "sa3_code": ["10001", "10002", "10001"], "year": [2023, 2023, 2022],
+         "value": [68_584.0, 90_029.0, 1.0]}
+    )  # fmt: skip
+    income = pd.DataFrame({"sa3_code": ["10001", "10002"], "T5.Median ($) 2022-23": [68_584.0, 90_000.0]})
+    failures = check_income(dbr, income, {"10001", "10002"})
+    assert len(failures) == 1 and "10002" in failures[0]
+
+
+def test_bridge_check_passes_on_consistent_mesh_blocks_and_reports_coverage():
+    mb = pd.DataFrame(
+        {
+            "sa3_code": ["10001", "10001", "10002"],
+            **{f"lga_code_{y}": ["100", "200", "200"] for y in range(2021, 2026)},
+            "poa_code": ["2000", "2000", "2001"],
+            "persons": [5, 10, 30],
+        }
+    )
+    coverages, failures = check_bridge(mb, census_total=45)
+    assert failures == []
+    assert [(c.from_, c.edition) for c in coverages] == [*(("lga", y) for y in range(2021, 2026)), ("postcode", 2021)]
+
+
+def test_join_rows_list_each_sources_missing_regions_and_each_bridge_editions_unmatched_units():
+    names = {"10001": "Alpha", "10002": "Beta"}
+    tables = {"a8-personal-income": pd.DataFrame({"sa3_code": ["10001", "99999"]})}
+    rows = join_rows(["10001", "10002"], names, tables, [Coverage("postcode", 2021, 4, 2, ["3062", "6182"])])
+    assert rows[0] == ["a8-personal-income → regions", "2", "1", "1", "10002 Beta"]
+    assert rows[1] == ["postcode 2021 → regions (mesh blocks)", "4", "2", "2", "3062, 6182"]
+
+
+def test_metric_rows_summarise_the_distribution_and_name_the_flagged_regions():
+    names = {"10001": "Alpha", "10002": "Beta", "10003": "Gamma"}
+    (row,) = metric_rows(metrics_frame(), names, ["population"])
+    assert row[:2] == ["population", "2"]
+    assert row[2] == "28,406" and row[6] == "164,217"
+    assert row[7] == "not_published 1: Gamma"
+
+
+def test_bridge_check_fails_when_the_mesh_blocks_fall_short_of_the_census_total():
+    mb = pd.DataFrame(
+        {
+            "sa3_code": ["10001"],
+            **{f"lga_code_{y}": ["100"] for y in range(2021, 2026)},
+            "poa_code": ["2000"],
+            "persons": [900],
+        }
+    )
+    _, failures = check_bridge(mb, census_total=1_000)  # a state's mesh blocks went missing
+    assert len(failures) == 1 and "Census" in failures[0]
+
+
+def test_join_rows_count_the_regions_from_the_boundaries_not_from_the_allocation_names():
+    tables = {"a2-sa3-allocation": pd.DataFrame({"sa3_code": ["10001"]})}
+    (row,) = join_rows(["10001", "10002"], {"10001": "Alpha"}, tables, [])
+    assert row == ["a2-sa3-allocation → regions", "2", "1", "1", "10002"]
+
+
+def test_a_national_spot_value_that_is_not_a_number_fails():
+    nan = spot("AUS", "employed_persons", float("nan"), check="within_0.05pct")
+    assert len(check_spot_values([nan], metrics_frame(), employed_total=12_049_397)) == 1
+
+
+def test_a_spot_value_for_a_metric_the_pipeline_lacks_fails_rather_than_crashing():
+    assert len(check_spot_values([spot("10001", "no_such_metric", 1)], metrics_frame(), 0)) == 1
+
+
+def test_income_cross_check_fails_when_nothing_could_be_compared():
+    dbr = pd.DataFrame({"measure": ["INCOME_2"], "sa3_code": ["10001"], "year": [2023], "value": [1.0]})
+    income = pd.DataFrame({"sa3_code": ["10002"], "T5.Median ($) 2022-23": [1.0]})
+    assert len(check_income(dbr, income, {"10001", "10002"})) == 1
+
+
+@pytest.mark.parametrize(("value", "text"), [(999.7, "1,000"), (0.0123, "0.0123"), (1234.4, "1,234")])
+def test_numbers_never_print_in_exponent_form(value, text):
+    from ozciv.audit import _number
+
+    assert _number(value) == text

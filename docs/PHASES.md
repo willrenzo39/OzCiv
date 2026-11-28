@@ -79,7 +79,7 @@ Order is strict, with two exceptions:
 |---|---|---|---|
 | 2.1 Grid generator | AFK, Opus | Nothing | **Opus-ready** |
 | 2.2 Grid sign-off | Fable gate | 2.1 merged | **Done** 2026-11-28: 28 km, `grid.v1` frozen ([ADR-0012](decisions/0012-hex-width-and-grid-freeze.md)) |
-| 3.1a ABS core | AFK, Opus | 2.1 merged (both sessions change `scripts/uv.lock`) | **Opus-ready** |
+| 3.1a ABS core | AFK, Opus | 2.1 merged (both sessions change `scripts/uv.lock`) | **Built** 2026-11-28 on `p3/3.1a-abs-core`, awaiting Renzo's merge |
 | 3.1b Points, hazards, curated lists | AFK, Opus | 2.2 merged; 4.1; Renzo's Köppen file and FIRMS decision | Not ready: see the session, and "Carried from session 2.2" in §4 |
 | 4.1 Visual direction | Fable gate | Nothing | Ready to run |
 | 3.2, 3.3, phases 5 and 6 | | | Not checked yet. Each gets its readiness pass before it starts |
@@ -373,6 +373,8 @@ uv run --project scripts ozciv audit
 `ozciv audit` must exit 0 with the Joins and Metrics tables filled, and the second run must leave `DATA_AUDIT.md` unchanged. Then session rule 5 applies, and the test suite runs once more in a fresh clone.
 
 - **Acceptance (3.1a alone):** every metric above has a value for at least 334 of the 340 regions, or the Metrics table gives the reason for its gap; the ten spot values match; the bridge tests pass. Gaps already known: house price and house sales cover 331 regions, `price_to_income` covers 330, and the Other Territories are missing from Personal Income.
+
+**Session 3.1a result (2026-11-28).** `scripts/ozciv/metrics.py` gives 60 metrics, plus `state` and `in_capital_city`, for the 340 regions. `scripts/ozciv/bridge.py` covers council editions 2021 to 2025 and postcodes for 2021. `ozciv audit` fills the Joins and Metrics tables and exits 1 when a spot value, the `INCOME_2` cross-check or a bridge total fails. Every metric has a value for at least 334 regions except the three known gaps: house price and house sales 331, `price_to_income` 330. The Metrics table names every flagged region. The ten spot values are in `data/curated/spot_values.csv`; the national employed count is derived from QuickStats (DATA_AUDIT field note of this date). Columns follow the ticket, with one addition: the flag for metric `x` is the column `flag_x`. The bridge functions take the mesh-block table as a keyword-only `mesh_blocks=` argument, so tests can pass in made-up mesh blocks.
 
 ### Session 3.1b — Points, hazards, curated lists · Opus · effort medium
 
