@@ -20,7 +20,7 @@ def test_no_subcommand_is_a_usage_error(capsys):
     assert exit_info.value.code == 2
 
 
-@pytest.mark.parametrize("name", ["grid", "build", "audit"])
+@pytest.mark.parametrize("name", ["grid", "build"])
 def test_unbuilt_subcommands_say_so_and_fail(name, capsys):
     assert cli.main([name]) == 1
     assert "not implemented" in capsys.readouterr().err
@@ -32,6 +32,32 @@ def test_fetch_with_unknown_source_id_fails(tmp_path, capsys):
     assert "no-such-source" in capsys.readouterr().err
 
 
-def test_fetch_with_no_sources_writes_an_empty_manifest(tmp_path):
+def test_fetch_with_no_sources_writes_an_empty_manifest(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli, "SOURCES", {})  # the real registry would download everything
     assert cli.main(["fetch", "--raw-dir", str(tmp_path)]) == 0
     assert (tmp_path / "manifest.json").exists()
+
+
+def test_audit_rewrites_the_doc_and_reports_the_reconciliation(tmp_path, monkeypatch, capsys):
+    from ozciv.audit import Reconciliation
+
+    calls = []
+
+    def fake_run(raw_dir, doc_path, rulings_path):
+        calls.append((raw_dir, doc_path, rulings_path))
+        return Reconciliation(340, 25_422_730, 25_422_788, 18, 31_000, 358)
+
+    monkeypatch.setattr(cli, "run_audit", fake_run)
+    doc, rulings = tmp_path / "DATA_AUDIT.md", tmp_path / "rulings.csv"
+    code = cli.main(["audit", "--raw-dir", str(tmp_path), "--doc", str(doc), "--rulings", str(rulings)])
+    assert code == 0
+    assert calls == [(tmp_path, doc, rulings)]
+    out = capsys.readouterr().out
+    assert "340" in out and "-58" in out
+
+
+def test_audit_fails_when_the_reconciliation_fails(tmp_path, monkeypatch):
+    from ozciv.audit import Reconciliation
+
+    monkeypatch.setattr(cli, "run_audit", lambda *a: Reconciliation(339, 25_000_000, 25_422_788, 18, 0, 358))
+    assert cli.main(["audit", "--raw-dir", str(tmp_path)]) == 1

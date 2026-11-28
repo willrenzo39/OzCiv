@@ -86,7 +86,8 @@ def test_http_error_raises_and_leaves_no_partial_file(tmp_path):
 
 def test_manual_download_already_in_place_is_checksummed_not_fetched(tmp_path):
     (tmp_path / "fake-abs").mkdir()
-    (tmp_path / "fake-abs" / "pack.zip").write_bytes(PAYLOAD)
+    pack = zip_bytes()
+    (tmp_path / "fake-abs" / "pack.zip").write_bytes(pack)
     seen = []
     download = Download(url="https://example.test/pack.zip", filename="pack.zip", manual=True)
 
@@ -95,7 +96,7 @@ def test_manual_download_already_in_place_is_checksummed_not_fetched(tmp_path):
     assert seen == []
     [entry] = manifest.entries
     assert entry.method == "manual"
-    assert entry.sha256 == hashlib.sha256(PAYLOAD).hexdigest()
+    assert entry.sha256 == hashlib.sha256(pack).hexdigest()
 
 
 def test_missing_manual_download_says_where_to_get_it_and_where_to_put_it(tmp_path):
@@ -139,3 +140,103 @@ def test_refetch_replaces_the_entry_for_the_same_file_and_keeps_others(tmp_path)
 
 def test_missing_manifest_loads_empty(tmp_path):
     assert Manifest.load(tmp_path / "manifest.json").entries == ()
+
+
+# --- session 1.2: download verification, request headers, client name ---
+
+
+def zip_bytes(name="t.csv", body=b"a,b\n1,2\n"):
+    import io
+    import zipfile
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr(name, body)
+    return buf.getvalue()
+
+
+def client_serving(bodies, seen=None):
+    """Serve each body in turn, one per request (the last one repeats)."""
+    bodies = list(bodies)
+
+    def handler(request):
+        if seen is not None:
+            seen.append(request)
+        body = bodies.pop(0) if len(bodies) > 1 else bodies[0]
+        return httpx.Response(200, content=body)
+
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def test_client_name_carries_the_repository_address(tmp_path):
+    seen = []
+    fetch_sources([FakeSource([scripted()])], tmp_path, client_returning(seen=seen), RETRIEVED)
+    assert "github.com/willrenzo39/OzCiv" in seen[0].headers["user-agent"]
+
+
+def test_download_headers_are_sent(tmp_path):
+    seen = []
+    download = Download(
+        url="https://example.test/api",
+        filename="dbr.csv",
+        headers=(("accept", "application/vnd.sdmx.data+csv"),),
+    )
+    fetch_sources([FakeSource([download])], tmp_path, client_returning(seen=seen), RETRIEVED)
+    assert seen[0].headers["accept"] == "application/vnd.sdmx.data+csv"
+    assert seen[0].headers["user-agent"].startswith("ozciv-pipeline/")
+
+
+def test_a_truncated_zip_is_retried_once_and_the_good_copy_kept(tmp_path):
+    good = zip_bytes()
+    seen = []
+    manifest = fetch_sources(
+        [FakeSource([scripted("pack.zip")])], tmp_path, client_serving([good[:-30], good], seen), RETRIEVED
+    )
+    assert len(seen) == 2
+    assert (tmp_path / "fake-abs" / "pack.zip").read_bytes() == good
+    assert manifest.entries[0].sha256 == hashlib.sha256(good).hexdigest()
+
+
+def test_a_file_that_never_opens_raises_and_leaves_nothing(tmp_path):
+    from ozciv.fetch import DownloadInvalid
+
+    seen = []
+    with pytest.raises(DownloadInvalid):
+        fetch_sources(
+            [FakeSource([scripted("book.xlsx")])], tmp_path, client_serving([b"<html>oops</html>"], seen), RETRIEVED
+        )
+    assert len(seen) == 2
+    assert not list(tmp_path.rglob("book.xlsx*"))
+
+
+@pytest.mark.parametrize(
+    ("filename", "body"),
+    [("x.json", b"{not json"), ("x.geojson", b""), ("x.csv", b"")],
+)
+def test_unreadable_json_and_empty_csv_are_rejected(tmp_path, filename, body):
+    from ozciv.fetch import DownloadInvalid
+
+    with pytest.raises(DownloadInvalid):
+        fetch_sources([FakeSource([scripted(filename)])], tmp_path, client_serving([body]), RETRIEVED)
+
+
+def test_a_body_shorter_than_its_declared_length_is_rejected(tmp_path):
+    from ozciv.fetch import DownloadInvalid
+
+    def handler(request):
+        return httpx.Response(200, content=b"a,b\n1,2\n", headers={"content-length": "999"})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    with pytest.raises((DownloadInvalid, httpx.HTTPError)):
+        fetch_sources([FakeSource([scripted()])], tmp_path, client, RETRIEVED)
+    assert not list(tmp_path.rglob("sa3.csv*"))
+
+
+def test_a_manual_file_that_does_not_open_is_rejected(tmp_path):
+    from ozciv.fetch import DownloadInvalid
+
+    (tmp_path / "fake-abs").mkdir()
+    (tmp_path / "fake-abs" / "pack.zip").write_bytes(b"not a zip")
+    download = Download(url="https://example.test/pack.zip", filename="pack.zip", manual=True)
+    with pytest.raises(DownloadInvalid):
+        fetch_sources([FakeSource([download])], tmp_path, client_returning(), RETRIEVED)

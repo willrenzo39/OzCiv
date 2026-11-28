@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import zipfile
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from datetime import date
@@ -21,12 +22,17 @@ from ozciv.sources.base import Download, Source
 
 MANIFEST_NAME = "manifest.json"
 MANIFEST_SCHEMA = 1
-USER_AGENT = f"ozciv-pipeline/{__version__} (open-data map of Australia; python-httpx)"
+REPO_URL = "https://github.com/willrenzo39/OzCiv"
+USER_AGENT = f"ozciv-pipeline/{__version__} (+{REPO_URL}; open-data map of Australia; python-httpx)"
 CHUNK = 1 << 16
 
 
 class ManualDownloadMissing(FileNotFoundError):
     """A file marked manual is not in place yet."""
+
+
+class DownloadInvalid(ValueError):
+    """A file arrived but does not open as its type (ABS sometimes serves truncated files with 200)."""
 
 
 @dataclass(frozen=True)
@@ -102,8 +108,11 @@ def _fetch_one(
             raise ManualDownloadMissing(
                 f"{source.id}: download {download.url} by hand and save it as {target}"
             )
+        problem = _problem(target)
+        if problem:
+            raise DownloadInvalid(f"{source.id}: {target} {problem}")
     else:
-        _download(client, download.url, target)
+        _download_verified(client, download, target)
 
     size, digest = _checksum(target)
     return ManifestEntry(
@@ -120,19 +129,64 @@ def _fetch_one(
     )
 
 
-def _download(client: httpx.Client, url: str, target: Path) -> None:
-    """Stream to a .part file and rename on success, so a failure leaves nothing behind."""
+def _download_verified(client: httpx.Client, download: Download, target: Path) -> None:
+    """Download, check the file opens as its type, retry once (PLAN §6.8), then give up."""
+    problem = ""
+    for _ in range(2):
+        problem = _download(client, download, target)
+        if not problem:
+            return
+    raise DownloadInvalid(f"{download.url}: {problem} (after one retry)")
+
+
+def _download(client: httpx.Client, download: Download, target: Path) -> str:
+    """Stream to a .part file and rename only if it opens; return the problem, or "" if none.
+
+    A failure of any kind leaves nothing behind.
+    """
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_name(target.name + ".part")
+    headers = {"user-agent": USER_AGENT, **dict(download.headers)}
     try:
-        with client.stream("GET", url, headers={"user-agent": USER_AGENT}) as response:
+        with client.stream("GET", download.url, headers=headers) as response:
             response.raise_for_status()
+            # Content-Length counts encoded bytes, so it is only comparable when unencoded.
+            declared = None
+            if response.headers.get("content-encoding", "identity") == "identity":
+                declared = response.headers.get("content-length")
             with partial.open("wb") as out:
                 for chunk in response.iter_bytes(CHUNK):
                     out.write(chunk)
+        size = partial.stat().st_size
+        if declared is not None and int(declared) != size:
+            return f"truncated: {size} of {declared} bytes"
+        problem = _problem(partial, target.suffix)
+        if problem:
+            return problem
         partial.replace(target)
+        return ""
     finally:
         partial.unlink(missing_ok=True)
+
+
+def _problem(path: Path, suffix: str | None = None) -> str:
+    """Why the file does not open as its type, or "" if it does."""
+    suffix = (suffix or path.suffix).lower()
+    if path.stat().st_size == 0:
+        return "is empty"
+    if suffix in {".zip", ".xlsx"}:
+        try:
+            with zipfile.ZipFile(path) as z:
+                bad = z.testzip()
+        except zipfile.BadZipFile:
+            return f"does not open as {suffix}"
+        return f"has a corrupt member {bad}" if bad else ""
+    if suffix in {".json", ".geojson"}:
+        try:
+            json.loads(path.read_bytes())
+        except ValueError:
+            return f"does not parse as {suffix}"
+    return ""
 
 
 def _checksum(path: Path) -> tuple[int, str]:
@@ -148,6 +202,7 @@ def _checksum(path: Path) -> tuple[int, str]:
 __all__ = [
     "Manifest",
     "ManifestEntry",
+    "DownloadInvalid",
     "ManualDownloadMissing",
     "fetch_sources",
     "make_client",
