@@ -39,13 +39,13 @@ def test_fetch_with_no_sources_writes_an_empty_manifest(tmp_path, monkeypatch):
 
 
 def test_audit_rewrites_the_doc_and_reports_the_reconciliation(tmp_path, monkeypatch, capsys):
-    from ozciv.audit import Reconciliation
+    from ozciv.audit import AuditResult, Reconciliation
 
     calls = []
 
     def fake_run(raw_dir, doc_path, rulings_path):
         calls.append((raw_dir, doc_path, rulings_path))
-        return Reconciliation(340, 25_422_730, 25_422_788, 18, 31_000, 358)
+        return AuditResult(Reconciliation(340, 25_422_730, 25_422_788, 18, 31_000, 358), [])
 
     monkeypatch.setattr(cli, "run_audit", fake_run)
     doc, rulings = tmp_path / "DATA_AUDIT.md", tmp_path / "rulings.csv"
@@ -57,7 +57,17 @@ def test_audit_rewrites_the_doc_and_reports_the_reconciliation(tmp_path, monkeyp
 
 
 def test_audit_fails_when_the_reconciliation_fails(tmp_path, monkeypatch):
-    from ozciv.audit import Reconciliation
+    from ozciv.audit import AuditResult, Reconciliation
 
-    monkeypatch.setattr(cli, "run_audit", lambda *a: Reconciliation(339, 25_000_000, 25_422_788, 18, 0, 358))
+    failed = AuditResult(Reconciliation(339, 25_000_000, 25_422_788, 18, 0, 358), [])
+    monkeypatch.setattr(cli, "run_audit", lambda *a: failed)
     assert cli.main(["audit", "--raw-dir", str(tmp_path)]) == 1
+
+
+def test_audit_fails_and_lists_each_failed_check(tmp_path, monkeypatch, capsys):
+    from ozciv.audit import AuditResult, Reconciliation
+
+    result = AuditResult(Reconciliation(340, 25_422_730, 25_422_788, 18, 31_000, 358), ["spot value x: differs"])
+    monkeypatch.setattr(cli, "run_audit", lambda *a: result)
+    assert cli.main(["audit", "--raw-dir", str(tmp_path)]) == 1
+    assert "spot value x: differs" in capsys.readouterr().err

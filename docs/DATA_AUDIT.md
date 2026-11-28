@@ -68,12 +68,88 @@ Missing values and why: see the field notes for each source below.
 | STRESS_17 | 2021–2021 | 337 |
 
 ### Joins
+
 | Join | Left rows | Matched | Unmatched | Unmatched keys |
 |---|---|---|---|---|
+| a2-sa3-allocation → regions | 340 | 340 | 0 | none |
+| a4-census-gcp → regions | 340 | 340 | 0 | none |
+| a5-census-wpp → regions | 340 | 340 | 0 | none |
+| a6-data-by-region → regions | 340 | 340 | 0 | none |
+| a7-regional-population → regions | 340 | 340 | 0 | none |
+| a8-personal-income → regions | 340 | 336 | 4 | 90101 Christmas Island, 90102 Cocos (Keeling) Islands, 90103 Jervis Bay, 90104 Norfolk Island |
+| lga 2021 → regions (mesh blocks) | 566 | 562 | 4 | 19799, 89799, 99799, ZZZZZ |
+| lga 2022 → regions (mesh blocks) | 566 | 562 | 4 | 19799, 89799, 99799, ZZZZZ |
+| lga 2023 → regions (mesh blocks) | 566 | 562 | 4 | 19799, 89799, 99799, ZZZZZ |
+| lga 2024 → regions (mesh blocks) | 566 | 562 | 4 | 19799, 89799, 99799, ZZZZZ |
+| lga 2025 → regions (mesh blocks) | 567 | 563 | 4 | 19799, 89799, 99799, ZZZZZ |
+| postcode 2021 → regions (mesh blocks) | 2644 | 2641 | 3 | 3062, 6182, ZZZZ |
 
 ### Metrics
+
 | Metric | Regions with a value | Min | P10 | Median | P90 | Max | Flags raised |
 |---|---|---|---|---|---|---|---|
+| population | 340 | 5 | 23,191 | 66,168 | 163,836 | 352,795 | none |
+| population_growth_5y | 340 | -0.0896 | 0.00916 | 0.0574 | 0.151 | 0.911 | none |
+| density | 340 | 0.00285 | 1.32 | 281 | 2,997 | 9,917 | none |
+| median_age | 340 | 29 | 34 | 39 | 48 | 70 | none |
+| indigenous_share | 338 | 0 | 0.00599 | 0.0243 | 0.0939 | 0.688 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| employed_residents | 340 | 0 | 9,516 | 29,824 | 70,984 | 138,048 | none |
+| local_jobs | 340 | 16 | 7,510 | 24,252 | 61,560 | 537,341 | none |
+| jobs_per_employed_resident | 337 | 0.162 | 0.493 | 0.888 | 1.32 | 36 | low_count 3: Illawarra Catchment Reserve, Blue Mountains - South, Jervis Bay |
+| industry_share_a | 338 | 0 | 0.00149 | 0.0101 | 0.159 | 0.339 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_b | 338 | 0 | 0.000632 | 0.00348 | 0.0573 | 0.553 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_c | 338 | 0 | 0.0158 | 0.0532 | 0.117 | 0.236 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_d | 338 | 0 | 0.00261 | 0.00849 | 0.0209 | 0.0699 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_e | 338 | 0.0101 | 0.0537 | 0.0787 | 0.12 | 0.271 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_f | 338 | 0 | 0.00926 | 0.019 | 0.0432 | 0.121 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_g | 338 | 0.0063 | 0.0588 | 0.0999 | 0.139 | 0.226 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_h | 338 | 0.0203 | 0.0469 | 0.0701 | 0.103 | 0.409 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_i | 338 | 0.00391 | 0.0172 | 0.034 | 0.0688 | 0.357 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_j | 338 | 0 | 0.00302 | 0.00647 | 0.0148 | 0.0986 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_k | 338 | 0 | 0.00602 | 0.0133 | 0.035 | 0.213 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_l | 338 | 0 | 0.007 | 0.0133 | 0.0233 | 0.0457 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_m | 338 | 0 | 0.0221 | 0.0423 | 0.0983 | 0.261 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_n | 338 | 0.011 | 0.0203 | 0.0268 | 0.0365 | 0.0653 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_o | 338 | 0.00888 | 0.0248 | 0.0491 | 0.114 | 0.689 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_p | 338 | 0.00823 | 0.0599 | 0.0945 | 0.143 | 0.412 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_q | 338 | 0.0162 | 0.0762 | 0.143 | 0.221 | 0.384 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_r | 338 | 0.00275 | 0.00701 | 0.0132 | 0.0255 | 0.221 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_share_s | 338 | 0 | 0.0266 | 0.0387 | 0.0498 | 0.0653 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_a | 338 | 0 | 0.0635 | 0.43 | 6.8 | 14.5 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_b | 338 | 0 | 0.0355 | 0.195 | 3.22 | 31 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_c | 338 | 0 | 0.267 | 0.897 | 1.97 | 3.98 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_d | 338 | 0 | 0.234 | 0.762 | 1.88 | 6.27 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_e | 338 | 0.114 | 0.606 | 0.888 | 1.36 | 3.06 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_f | 338 | 0 | 0.358 | 0.733 | 1.67 | 4.66 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_g | 338 | 0.0691 | 0.644 | 1.09 | 1.52 | 2.47 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_h | 338 | 0.313 | 0.721 | 1.08 | 1.59 | 6.28 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_i | 338 | 0.0861 | 0.379 | 0.75 | 1.52 | 7.88 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_j | 338 | 0 | 0.218 | 0.467 | 1.07 | 7.12 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_k | 338 | 0 | 0.163 | 0.359 | 0.948 | 5.76 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_l | 338 | 0 | 0.449 | 0.855 | 1.49 | 2.94 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_m | 338 | 0 | 0.282 | 0.54 | 1.25 | 3.33 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_n | 338 | 0.342 | 0.628 | 0.832 | 1.13 | 2.03 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_o | 338 | 0.134 | 0.375 | 0.743 | 1.72 | 10.4 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_p | 338 | 0.0934 | 0.68 | 1.07 | 1.62 | 4.68 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_q | 338 | 0.111 | 0.524 | 0.987 | 1.52 | 2.64 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_r | 338 | 0.176 | 0.448 | 0.844 | 1.63 | 14.1 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| industry_lq_s | 338 | 0 | 0.735 | 1.07 | 1.38 | 1.81 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| visitor_share | 338 | 0.0101 | 0.0161 | 0.03 | 0.101 | 0.507 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| median_household_income_weekly | 340 | 900 | 1,211 | 1,682 | 2,374 | 3,272 | none |
+| median_employee_income | 335 | 20,000 | 53,281 | 64,177 | 77,396 | 100,009 | not_published 5: Illawarra Catchment Reserve, Christmas Island, Cocos (Keeling) Islands, Jervis Bay, Norfolk Island |
+| businesses_per_1000 | 335 | 14.4 | 59.8 | 93 | 134 | 431 | not_published 5: Illawarra Catchment Reserve, Blue Mountains - South, Christmas Island, Jervis Bay, Norfolk Island |
+| median_house_price | 331 | 176,500 | 450,000 | 850,000 | 1,800,000 | 4,400,000 | not_published 9: Illawarra Catchment Reserve, Lord Howe Island, Blue Mountains - South, East Arnhem, Canberra East, Uriarra - Namadgi, Cocos (Keeling) Islands, Jervis Bay, Norfolk Island |
+| house_sales | 331 | 5 | 314 | 865 | 1,993 | 6,289 | not_published 9: Illawarra Catchment Reserve, Lord Howe Island, Blue Mountains - South, East Arnhem, Canberra East, Uriarra - Namadgi, Cocos (Keeling) Islands, Jervis Bay, Norfolk Island |
+| price_to_income | 330 | 2.89 | 6.99 | 12.2 | 25.7 | 52.9 | not_published 10: Illawarra Catchment Reserve, Lord Howe Island, Blue Mountains - South, East Arnhem, Canberra East, Uriarra - Namadgi, Christmas Island, Cocos (Keeling) Islands, Jervis Bay, Norfolk Island |
+| median_rent_weekly | 340 | 80 | 230 | 353 | 465 | 720 | none |
+| rent_stress_share | 337 | 0.037 | 0.221 | 0.313 | 0.411 | 0.489 | not_published 3: Illawarra Catchment Reserve, Blue Mountains - South, Jervis Bay |
+| unoccupied_dwelling_share | 337 | 0.0298 | 0.0495 | 0.09 | 0.203 | 0.533 | low_count 3: Illawarra Catchment Reserve, Blue Mountains - South, Jervis Bay |
+| degree_share | 338 | 0.0684 | 0.111 | 0.198 | 0.454 | 0.578 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| stem_share | 338 | 0.0407 | 0.0923 | 0.122 | 0.155 | 0.224 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
+| university_students | 340 | 0 | 348 | 2,499 | 8,270 | 27,328 | none |
+| solar_installations_per_1000_dwellings | 335 | 1.43 | 12.7 | 26.6 | 44.3 | 74.4 | low_count 1: Jervis Bay; not_published 4: Illawarra Catchment Reserve, Lord Howe Island, Blue Mountains - South, Cocos (Keeling) Islands |
+
+Flags: `not_published` means ABS publishes no value for the region; `low_count` means the count in the denominator is below 100, so the ratio is withheld (PHASES 3.1a, ruling 4).
 
 ### Grid
 | Hex width | Land hexes | Land overlap | Regions seated | Districts | Displaced hexes | Repair-pass changes | Enlargement by capital |
@@ -111,6 +187,20 @@ Missing values and why: see the field notes for each source below.
 ## Part 2 — Field notes
 
 One entry per surprise: what we expected, what we found, what we did. Newest first.
+
+### 2026-11-28 — Session 3.1a, ABS core
+
+**No ABS page states the national count of employed people as one number.**
+Expected a published national total to check the G46 sum against (PLAN §13.1). The 2021 QuickStats page for Australia shows the labour force by status and gives no employed total. *Action:* `spot_values.csv` records 12,049,411: "In the labour force" (12,695,853) minus "Unemployed" (646,442). That equals the sum of the three employed rows on the same page. Employed persons in G46, summed over all 358 codes, come to 12,049,397, a difference of −14 (−0.0001%).
+
+**The Data by Region web page shows the same series the pipeline downloads.**
+The population, house price and rent spot values are read from `dbr.abs.gov.au`. That page draws from the same ABS release as A6 and A7, so a match there proves that parsing and joining kept the right number, not that two publications agree. For rent the two do agree: QuickStats shows the same $420 for Parramatta and $180 for East Pilbara. Household income comes from QuickStats. *Action:* each row of `spot_values.csv` names the page and the series it was read from.
+
+**Two near-empty regions carry published medians.**
+Illawarra Catchment Reserve (5 people in June 2025) and Blue Mountains – South have fewer than 100 persons, workers or people aged 15 and over, so every share and quotient is withheld as `low_count`. Their Census medians and published figures (median age, household income, rent) still appear, because ruling 4 applies `low_count` only to ratios this pipeline works out. *Action:* none in 3.1a. Session 3.2 decides whether those medians are shown.
+
+**Mesh-block counts and the Census pack differ by a few thousand people.**
+The mesh-block workbook holds 25,418,422 persons. G01 summed over all 358 SA3 codes holds 25,422,730. ABS adjusts small cells at random, and the two products are adjusted separately. The difference is −4,308 (−0.017%), and it differs in most regions by up to a few hundred people. *Action:* `ozciv audit` fails if the mesh-block total moves more than 0.05% from the Census total, which would catch a truncated or mis-joined mesh-block file. Every edition's weights hold all 25,418,422 people.
 
 ### 2026-11-28 — Session 2.2, grid sign-off
 

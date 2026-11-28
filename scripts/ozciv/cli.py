@@ -74,7 +74,8 @@ def _fetch(args: argparse.Namespace) -> int:
 
 
 def _audit(args: argparse.Namespace) -> int:
-    recon = run_audit(args.raw_dir, args.doc, args.rulings)
+    result = run_audit(args.raw_dir, args.doc, args.rulings)
+    recon = result.recon
     print(f"audit: wrote {args.doc}")
     print(f"  SA3s with geometry: {recon.with_geometry}")
     print(
@@ -84,7 +85,11 @@ def _audit(args: argparse.Namespace) -> int:
     print(f"  non-spatial: {recon.non_spatial_codes} codes, {recon.non_spatial_people:,} people")
     if not recon.passed:
         print("audit: reconciliation FAILED (needs 340 SA3s and the population within 0.05%)", file=sys.stderr)
+    for failure in result.failures:
+        print(f"audit: FAILED {failure}", file=sys.stderr)
+    if not result.passed:
         return 1
+    print("  spot values, income cross-check and bridge totals: pass")
     return 0
 
 

@@ -30,6 +30,11 @@
 - **Worked:** splitting one headline number (displaced hexes) by size of region. Twenty lines of read-only script found what 136 tests and three reviewers had passed. The freeze subagent stopped at the fourth test and asked, as its brief told it to.
 - **Rule change to propose:** a gate reads the sweep's numbers split by where they fall (city or not, large region or small) before it looks at any total.
 
+## 2026-11-28 — session 3.1a, ABS core (Opus)
+- **Went wrong:** my first bridge checks were true by construction. Shares that sum to 1 and weights that sum to the mesh-block total pass on any parse, even a truncated one. The independent reviewer caught it; my own tests had only passing cases. The first real `ozciv audit` also crashed after 2.5 minutes of parsing, on one line the unit tests never exercised.
+- **Worked:** caching every parsed source as a pickle in the scratchpad once (2.5 minutes) let each later real-data check run in seconds, including a copy of `audit.run` fed from the cache. All twelve rulings were mechanical in practice; the column names came straight from the metadata workbooks.
+- **Rule change to propose:** every audit check in a ticket names one input that must make it fail, and has a test with that input.
+
 ---
 
 # Ship-loop retro

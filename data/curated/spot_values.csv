@@ -1,0 +1,11 @@
+id,region_code,region_name,metric,value,period,check,source_url,read_on,note
+parramatta-household-income,12504,Parramatta,median_household_income_weekly,2060,2021 Census,exact,https://abs.gov.au/census/find-census-data/quickstats/2021/12504,2026-11-28,QuickStats: Median weekly household income
+parramatta-rent,12504,Parramatta,median_rent_weekly,420,2021,exact,https://dbr.abs.gov.au/region.html?lyr=sa3&rgn=12504,2026-11-28,Data by Region RENT_4 2021; QuickStats shows the same $420
+parramatta-population,12504,Parramatta,population,164217,30 June 2025,exact,https://dbr.abs.gov.au/region.html?lyr=sa3&rgn=12504,2026-11-28,Data by Region ERP_P_20 2025
+parramatta-house-price,12504,Parramatta,median_house_price,1562500,year to June 2025,exact,https://dbr.abs.gov.au/region.html?lyr=sa3&rgn=12504,2026-11-28,Data by Region HOUSES_3 2025
+east-pilbara-household-income,51002,East Pilbara,median_household_income_weekly,2764,2021 Census,exact,https://abs.gov.au/census/find-census-data/quickstats/2021/51002,2026-11-28,QuickStats: Median weekly household income
+east-pilbara-rent,51002,East Pilbara,median_rent_weekly,180,2021,exact,https://dbr.abs.gov.au/region.html?lyr=sa3&rgn=51002,2026-11-28,Data by Region RENT_4 2021; QuickStats shows the same $180
+east-pilbara-population,51002,East Pilbara,population,28406,30 June 2025,exact,https://dbr.abs.gov.au/region.html?lyr=sa3&rgn=51002,2026-11-28,Data by Region ERP_P_20 2025
+east-pilbara-house-price,51002,East Pilbara,median_house_price,465000,year to June 2025,exact,https://dbr.abs.gov.au/region.html?lyr=sa3&rgn=51002,2026-11-28,Data by Region HOUSES_3 2025
+national-median-age,AUS,Australia,median_age,38,2021 Census,recorded,https://abs.gov.au/census/find-census-data/quickstats/2021/AUS,2026-11-28,QuickStats: Median age. Recorded only; the SA3 pack holds no national figure
+national-employed,AUS,Australia,employed_persons,12049411,2021 Census,within_0.05pct,https://abs.gov.au/census/find-census-data/quickstats/2021/AUS,2026-11-28,"QuickStats publishes no single employed total: this is In the labour force 12,695,853 minus Unemployed 646,442, which equals Worked full-time 7,095,103 + Worked part-time 3,962,550 + Away from work 991,758"
