@@ -36,7 +36,7 @@
 - **Rule change to propose:** every audit check in a ticket names one input that must make it fail, and has a test with that input.
 
 ## 2026-11-28 — session 4.1, visual direction (Fable)
-- **Went wrong:** the first terrain glyphs put two dots over an arc, so every forested hill was a face; I saw it only because I rendered the mock and looked. The forest raster's zip is Deflate64 and would not unpack, so the forest threshold is set from the national table and not tested on hexes. I also patched files through shell heredocs and broke two of them, though `papercuts.md` already had that fix written down twice.
+- **Went wrong:** the first terrain glyphs put two dots over an arc, so every forested hill was a face; I saw it only because I rendered the mock and looked. The forest raster's zip is Deflate64 and would not unpack, so the forest threshold is set from the national table and not tested on hexes. I also patched files through shell heredocs and broke two of them, though `papercuts.md` already had that fix written down twice. And the session ran to about 67% of its context, past the 50% handoff line, because I never checked it at a phase boundary; Renzo had to ask. The natural stop was after his direction pick, with the mock built and `DESIGN.md` still to write.
 - **Worked:** measuring before ruling. Elevation by height would have called northern NSW tableland "mountains"; relief on the real grid put them where a reader expects. Showing Renzo three directions on the real grid with real figures, in one mock with a switch, made the taste call one question.
 - **Rule change to propose:** a gate that writes a rule for a pipeline session measures it on the real source first; where it cannot, it writes the check the builder must run and says so.
 
