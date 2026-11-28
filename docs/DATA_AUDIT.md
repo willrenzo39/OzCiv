@@ -112,6 +112,22 @@ Missing values and why: see the field notes for each source below.
 
 One entry per surprise: what we expected, what we found, what we did. Newest first.
 
+### 2026-11-28 — Session 2.1, grid generator
+
+Measured by the first grid sweep (`ozciv grid --sweep`). The numbers are in `reports/grid/summary.md` and each width's `metrics.json`.
+
+**Shark Bay and the Cobourg Peninsula stop the 28 and 32 km grids.**
+Expected the repair pass to leave every territory in one piece on each landmass. Found that at 28 km, three Gascoyne hexes (SA3 51102) on the Peron Peninsula and Edel Land in Shark Bay pass the land rule but are cut off from the rest of the territory by sea cells. At 32 km, Shark Bay does it again, and so do two hexes of Daly – Tiwi – West Arnhem (70203) on the Cobourg Peninsula. No other region touches those pieces, so the repair pass cannot hand them on. Other regions share their landmass (the mainland), so ruling 13 counts them as failures, not as split by water. *Action:* Fable amended ruling 13 the same day. A leftover stray piece that touches no other region is now kept, and its region is listed as split by water. After the re-run, 28 km lists 51102 and 32 km lists 51102 and 70203, and all four widths build.
+
+**Large regions next to enlarged cities can lose all their true ground.**
+Expected displaced seats outside the capital cities to be mostly the Gold Coast and Sunshine Coast. Found 41 at 40 km and 60 at 48 km. They include large regions beside an enlarged cluster. Shoalhaven (4,375 km², about three hexes of true area) and Baw Baw (3,934 km²) each get one hex, and that hex lies wholly outside the region. The same is true of Toowoomba and Geelong. A direct overlay of their hexes on their polygons confirmed it. Seats that are not displaced outside the capital cities: 0.727 at 40 km and 0.600 at 48 km, against a 0.97 target. *Action:* reported for the 2.2 gate. Weights were not tuned.
+
+**The land rule sits at the top of its range at 32 and 40 km.**
+The threshold search picked 50%, the highest allowed, at both widths. Even so, hex land is 1.0010 of true land at 40 km, inside the 1% invariant. 48 km picked 47%, and 28 km picked 49%. *Action:* none; recorded because a lower range cap would push 40 km over 1%.
+
+**The readiness figures reproduce.**
+Regions smaller than one hex come to 177 in capital cities and 35 elsewhere at 40 km, and 221 in all at 48 km. That is the readiness note's 216 and 225, less the four inset regions. Drawn enlargement at 40 km matches or beats each city's floor: Sydney 5.3×, Adelaide 8.5×.
+
 ### 2026-11-28 — Readiness check before session 2.1
 
 Measured by Fable on the SA3 boundary file (A1) and the allocation file (A2), in the Albers projection the grid will use. Session 2.1 will reproduce these figures in its `metrics.json`.

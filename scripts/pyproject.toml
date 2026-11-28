@@ -6,8 +6,12 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
     "geopandas>=1.2.0",
     "httpx>=0.28",
+    "jsonschema>=4.26.0",
+    "matplotlib>=3.11.2",
     "openpyxl>=3.1.5",
+    "ortools>=9.15.6755",
     "pandas>=3.1.1",
+    "rasterio>=1.5.2",
 ]
 
 [project.scripts]

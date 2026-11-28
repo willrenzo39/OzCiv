@@ -20,6 +20,11 @@
 - **Worked:** three Sonnet probes by source family ran while the Tier A fetchers were built, and every decisive claim (licences, coverage, counts) was re-checked by hand before ruling; the two-axis review found real gaps (no failing exit code, unvalidated merges) that were fixed test-first.
 - **Rule change to propose:** pipeline tests that call the CLI must run with an empty or fake `SOURCES` registry, enforced by a pytest fixture that blocks real HTTP, so a test can never reach the network.
 
+## 2026-11-28 — session 2.1, grid generator (Opus)
+- **Went wrong:** two real-data failures. Neither could show up on made-up test geometry. OR-Tools rejected the ticket's "large negative cost" at 28 km. Then lattice-isolated peninsulas (Shark Bay, the Cobourg Peninsula) hit a case that ruling 13 makes fatal. It took two full 10-minute sweeps to find them, one after the other.
+- **Worked:** the three reviewers ran in parallel with the first sweep, and the code reviewer predicted both failures before the sweep reached them. Independent checks also held up. Overlaying hexes on polygons directly confirmed the surprising displaced seats. The metrics reproduced the readiness note's figures.
+- **Rule change to propose:** before a long sweep, run one quick smoke test at the smallest candidate width with no pictures. Scale-dependent failures, such as solver ranges and lattice artefacts, sit at the small end.
+
 ---
 
 # Ship-loop retro

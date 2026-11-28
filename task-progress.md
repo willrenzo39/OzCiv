@@ -1,34 +1,32 @@
 # Task Progress Checkpoint
 
-**Last Updated:** 2026-11-28 13:25
+**Last Updated:** 2026-11-28 (session 2.1, with the 2.1b continuation)
 **Project:** OzCiv
-**Branch:** p1/1.3-ship-loop-retrofit (PR #4 is merged; one follow-up commit for the Lord Howe ruling is pushed and needs its own PR)
+**Branch:** p2/2.1-grid-generator. PR #6 is open; the 2.1b commit is local and not pushed.
 
 ---
 
 ## Current Task Understanding
 
-Phase 1 of OzCiv is merged. This session was a Fable, docs-only pass that retrofitted Renzo's `ship-loop` skill onto the project: glossary and decision records backfilled, a retro on the sessions so far, and the next tickets checked for readiness. The next build session is 2.1 (grid generator, Opus, effort high).
+Session 2.1 (PHASES §4) builds the hex-grid generator and sweeps four candidate widths (28, 32, 40, 48 km) into `reports/grid/`. It chooses nothing and freezes nothing; that is session 2.2 (Fable). The first sweep failed 28 and 32 km on lattice-isolated peninsulas. Fable then amended ruling 13 (Q1, option a) and confirmed six interpretations (Q2). The 2.1b continuation applied both, and session 2.1's acceptance now holds at all four widths.
 
 ---
 
 ## Progress Made This Session
 
-- Glossary backfilled: see the diff of `docs/GLOSSARY.md` (46 terms, two new sections, ten flagged ambiguities).
-- Decision records `docs/decisions/0002` to `0010` written as accepted; `0011` (data licence rule) written as proposed.
-- Seven ship-loop retro entries appended to `docs/retro.md`, all `proposed`.
-- Tickets tightened in `docs/PHASES.md`: 2.1 and 3.1a are Opus-ready; 2.2, 3.1b and 4.1 updated. The readiness table is in PHASES §2.
-- Phase 1 → 2 gate confirmed against the files on disk. Evidence is in `HANDOFF.md`, Gate status.
-- Measured the plan's geometry estimates on the real boundaries. The numbers are in the `docs/DATA_AUDIT.md` field note "Readiness check before session 2.1".
+- Hex maths, land mask, seating (min-cost flow plus repair pass), metrics, the grid file with its JSON Schema, contact sheets, and the CLI. 136 tests, with no network and no data files.
+- 2.1b: `seating.repair` keeps a leftover stray piece that touches no other region and lists its region as split by water. `metrics.unexcused_splits` checks that independently. The summary has a "capacity-1 arc cost capped" column.
+- Sweep: all four widths pass every hard invariant. Two runs are byte-identical. The 40 and 48 km grids are unchanged by 2.1b.
+- Reviews: three subagents (quality, security, spec), plus Codex on PR #6. All findings are fixed or listed in `HANDOFF.md`. `uvx pip-audit`: no known vulnerabilities.
 
 ---
 
 ## What's Left To Do
 
-- [ ] Renzo: the nine Renzo-only items in `HANDOFF.md`. The one that blocks work is the Lord Howe follow-up PR (blocks 2.1).
-- [ ] Session 2.1: grid generator (PHASES §4), after this branch is merged.
-- [ ] Session 4.1: visual direction (Fable). It can run now.
-- [ ] Fable: readiness pass for 3.1b after 2.2 and 4.1, and for each later session before it starts.
+- [x] Q1 and Q2 ruled by Fable and implemented (2.1b).
+- [ ] Renzo: push the 2.1b commit to PR #6 and merge it.
+- [ ] Fable 2.2: grid sign-off from `reports/grid/summary.md`.
+- [ ] Opus 3.1a: after PR #6 is merged.
 
 ---
 
@@ -36,12 +34,10 @@ Phase 1 of OzCiv is merged. This session was a Fable, docs-only pass that retrof
 
 | Decision | Rationale |
 |----------|-----------|
-| Rulings for session 2.1 live in PHASES §4, not in PLAN §5 | The retrofit prompt limits ticket tightening to PHASES; PLAN was changed only where session 1.2 made it false |
-| Lord Howe Island is a fourth inset region (Renzo, 2026-11-28) | The seating step cannot reach it, 564 km offshore; see `docs/decisions/0006-off-map-inset-hexes.md` |
-| A 28 km candidate was added to the 2.1 sweep | Measured figures favour smaller hexes; it adds a candidate and overturns nothing in D3 |
-| The whitelist of split regions is derived from landmasses | PLAN §5.4 named a whitelist without saying who writes it; a derived rule leaves no hand-kept list |
-| 3.1a may run before 2.2 | It needs no grid; only the shared lockfile ties it to 2.1 |
-| The licence rule is a proposed record, not an accepted one | Session 1.2 cut the drought source under a rule nobody had written; the rule itself is Renzo's call |
+| Split by water is judged on the drawn grid (Fable, Q1) | Shark Bay and the Cobourg Peninsula are cut off by sea cells at 28 and 32 km; the list stays derived |
+| Big negative cost capped at the solver's limit (Fable, Q2) | OR-Tools rejects larger costs; the "every capacity-1 arc is used" assertion keeps the solve exact |
+| `--sweep` carries on past a failed width and exits 1 | 2.2 still gets every width that works |
+| `reports/grid/` is committed | Renzo reads the summary and contact sheets at 2.2 without running anything |
 
 ---
 
@@ -49,29 +45,18 @@ Phase 1 of OzCiv is merged. This session was a Fable, docs-only pass that retrof
 
 | File | Changes |
 |------|---------|
-| `docs/GLOSSARY.md` | Backfilled terms, sections and ambiguities |
-| `docs/decisions/0002`–`0011` | New decision records |
-| `docs/retro.md` | Ship-loop retro section |
-| `docs/PHASES.md` | Readiness table; tickets 2.1, 2.2, 3.1a, 3.1b, 4.1; Phase 1 gate status |
-| `docs/PLAN.md` | Drought removed, A8 table corrected, record links, §6.9 |
-| `docs/DATA_AUDIT.md` | One field note |
-| `HANDOFF.md`, `docs/handoff-archive/2026-11-28-after-1.2.md` | New handoff; the previous one archived |
+| `scripts/ozciv/hexmath.py`, `scripts/ozciv/grid/*` | The generator; 2.1b changed `seating.py`, `metrics.py` and `build.py` |
+| `scripts/tests/test_{hexmath,landmask,seating,grid_metrics,grid_build}.py` | Tests |
+| `reports/grid/` | All four candidates and the summary |
+| `docs/PHASES.md`, `docs/GLOSSARY.md`, `docs/PLAN.md` | Fable's ruling (committed with 2.1b) |
+| `HANDOFF.md`, `docs/DATA_AUDIT.md`, `docs/retro.md` | Session end |
 
 ---
 
 ## Notes for Next Session
 
-- PR #4 is merged. The Lord Howe ruling is a follow-up commit on the same branch and needs a PR and a merge before 2.1 starts.
-- Session 2.1 must branch from a `main` that includes this branch, or it will read the old ticket.
-- The measurement scripts were scratch files and are not in the repo. Session 2.1's `metrics.json` is meant to reproduce the figures.
-
----
-
-## Skills likely useful next session
-
-- `tdd` — grid generator (session 2.1)
-- `ship-loop` — the retro entry after 2.1 hands off
-- `frontend-design` — session 4.1, if that runs next
+- A sweep takes about 10.5 minutes, and its log only appears at the end. Run it in the background.
+- Fresh clone of `c1e87a4`: `uv sync --locked` then pytest, 136 passed. Its `data/raw/` holds only `manifest.json`.
 
 ---
 
@@ -79,9 +64,7 @@ Phase 1 of OzCiv is merged. This session was a Fable, docs-only pass that retrof
 
 ```bash
 cd C:/Users/RenzoWill/Documents/OzCiv
-git log --oneline -1                # the retrofit commit, on p1/1.3-ship-loop-retrofit
-# after Renzo merges the Lord Howe follow-up PR:
-git switch main && git pull
-git switch -c p2/2.1-grid-generator
-uv run --project scripts ozciv fetch   # refills data/raw if it is empty
+git switch p2/2.1-grid-generator
+uv run --project scripts pytest scripts/tests
+uv run --project scripts ozciv grid --sweep     # ~10.5 min, exits 0
 ```

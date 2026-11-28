@@ -8,6 +8,7 @@ package-lock.json
 scripts/
 data/
 public/data/
+reports/
 docs/
 HANDOFF.md
 fable-plan-prompt.md
