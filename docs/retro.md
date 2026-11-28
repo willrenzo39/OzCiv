@@ -40,6 +40,11 @@
 - **Worked:** measuring before ruling. Elevation by height would have called northern NSW tableland "mountains"; relief on the real grid put them where a reader expects. Showing Renzo three directions on the real grid with real figures, in one mock with a switch, made the taste call one question.
 - **Rule change to propose:** a gate that writes a rule for a pipeline session measures it on the real source first; where it cannot, it writes the check the builder must run and says so.
 
+## 2026-11-28 — readiness pass for 3.1b (Fable)
+- **Went wrong:** my first draft of the ticket failed an independent read as the builder, with eight blocking findings. It was three sessions' work in two tickets, one rule had two readings, and two checks could not fail: the same fault I had written a retro fix for after 3.1a, hours earlier. One tolerance was a guess, 5%, and the real gap was 15%. The plan's own definitions were wrong too: "cyclones within 100 km" counted tropical lows, and "Black Summer" counted the north's yearly burning. The pass also ran to about 62% of its context, past the 50% line.
+- **Worked:** reading every source before writing its rule, which is how both false labels were found. Measuring each expected value with a separate script. Having the ticket read twice by an agent playing the builder: the second read found no blocker and re-derived the numbers.
+- **Rule change to propose:** a ticket is not Opus-ready until an independent read as the builder finds no blocker, and the readiness pass reads each source the ticket names before it writes a definition from it.
+
 ---
 
 # Ship-loop retro

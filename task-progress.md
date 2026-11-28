@@ -1,34 +1,35 @@
 # Task Progress Checkpoint
 
-**Last Updated:** 2026-11-28 (session 4.1, visual direction)
+**Last Updated:** 2026-11-28 (readiness pass for 3.1b, Fable)
 **Project:** OzCiv
-**Branch:** p4/4.1-visual-direction, cut from `main` at `ceede83`. Committed. Not pushed.
+**Branch:** p3/3.1b-readiness, cut from `main` at `a558fc6`. Committed. Not pushed.
 
 ---
 
 ## Current Task Understanding
 
-Session 4.1 (PHASES §6) is the Fable gate for how OzCiv looks. It writes `docs/DESIGN.md`, builds the key-screen mock and the share card, and writes the terrain rules that session 3.1b computes. Renzo signs off the taste calls.
+The readiness pass checks the next build ticket against the ship-loop checklist before an unattended Opus session gets it. It writes no code. The ticket was the old session 3.1b: facilities, hazards, curated lists, terrain and the distribution report.
 
 ---
 
 ## Progress Made This Session
 
-- Renzo picked direction C, "Screenprint", from three directions drawn on the frozen grid with real figures, and ruled that only gazetted place names are shown (ADR-0013).
-- `docs/DESIGN.md`: design tokens, map rules by zoom tier, terrain classes and features with their rules and checks, the panel's first, second and never, both layouts, the four homes of the "cities enlarged" disclosure, inset hexes, the share card.
-- `design/mock.html`, `design/share-card.html`, `design/icons.svg` (32 icons), `design/directions-4.1.jpg` (the three directions shown).
-- Elevation rules calibrated on the real ETOPO 2022 grid: 18 alpine, 198 mountain, 863 hill and 15 salt-lake hexes.
-- Forest rule written from the real attribute table. Its threshold and the climate grid's codes were not tested against their files; DESIGN.md §4.4 gives 3.1b the checks.
-- Docs: PLAN §7, §8.3 and §11.1 point at DESIGN.md; PHASES has the 4.1 result, "Carried from session 4.1" and the readiness table; glossary terms; DATA_AUDIT field note; retro, with the ship-loop entry for 3.1a.
+- Renzo cut FIRMS (C2) from version 1 and chose to unpack the forest raster by hand.
+- The old 3.1b is now five tickets in `docs/PHASES.md` §5: 3.1b curated lists, 3.1c hazards and facilities by region, 3.1d the distribution report, 3.1e per-hex hazards and where points are drawn, 3.1f terrain.
+- Every Tier B source was read in memory before its rule was written. That found two labels that would have been false: cyclone counts that included tropical lows, and a Black Summer share that included the north's yearly burning.
+- Every acceptance check has an expected value measured by a separate script.
+- Two independent reads as the builder (one Opus agent, resumed). The first found eight blocking gaps in the first draft; the second found none in the five tickets.
+- Docs brought into line: PLAN, the glossary, DESIGN.md, three decision records, the rulings file, DATA_AUDIT field notes, the retro, the handoff.
 
 ---
 
 ## What's Left To Do
 
-- [ ] Renzo: look over the final mock; push `p4/4.1-visual-direction`, open the PR, merge.
-- [ ] Renzo, before 3.1b: the Köppen grid and its licence, the forest raster unpacked, the FIRMS decision.
-- [ ] Fable: readiness pass for 3.1b, then 3.2.
-- [ ] Opus chore: a test that pins `grid.v1.json`'s hash and schema.
+- [ ] Renzo: push `p3/3.1b-readiness`, open the PR, merge.
+- [ ] Opus: session 3.1b (curated lists), then 3.1c, 3.1d; 3.1e any time after 3.1c.
+- [ ] Renzo, before 3.1f: the two Köppen grids and the unpacked forest raster, in the folders the handoff names.
+- [ ] Renzo, before 3.3: read the Bureau's terms for the Köppen grid.
+- [ ] Fable: session 3.2 after 3.1d.
 
 ---
 
@@ -36,13 +37,14 @@ Session 4.1 (PHASES §6) is the Fable gate for how OzCiv looks. It writes `docs/
 
 | Decision | Rationale |
 |----------|-----------|
-| Direction C, "Screenprint" (Renzo) | Reads as Australia, and as its own thing, at link-preview size |
-| Gazetted place names only (Renzo) | Every label has a source a stranger can check |
-| Hills and mountains by relief, not height | Australia is flat; height alone marks tableland |
-| Salt lake from elevation alone | No new source; only Kati Thanda–Lake Eyre is below sea level |
-| A layer's colour step is the yield | The map and the panel's number agree |
-| "Why this badge" sits under the badge; the phone peek has no yields | It is what a sceptic checks first; a yield needs its real figure beside it |
-| A displaced hex shows its region's ground, measured over one hex's worth of it | PLAN §6.4; relief depends on the size of the area measured |
+| FIRMS cut (Renzo) | Nothing in PLAN §8 uses it; it mostly shows routine northern burning |
+| Forest raster unpacked by hand (Renzo) | No new package for one Deflate64 zip |
+| Five tickets in place of one | An independent read found the first draft was more than one session's work |
+| A storm counts only at 34 knots or more | Counting every track segment gives Alice Springs 28 cyclones; it has had 3 |
+| Fire counts only south of 20°S | 280,664 of the 409,537 km² burnt in 2019–20 is the savanna's yearly burning |
+| Session 3.2 waits for the report only | Renzo's terrain files no longer hold up scoring |
+| Wonder descriptions move to the 5.1 readiness pass | Forty lines of public copy is taste, not a builder's job |
+| The Bureau's terms block the terrain export, not the terrain session | The session commits only counts per class and a hash |
 
 ---
 
@@ -50,15 +52,18 @@ Session 4.1 (PHASES §6) is the Fable gate for how OzCiv looks. It writes `docs/
 
 | File | Changes |
 |------|---------|
-| `docs/DESIGN.md`, `docs/decisions/0013-visual-direction-and-place-names.md` | New |
-| `design/mock.html`, `design/share-card.html`, `design/icons.svg`, `design/directions-4.1.jpg` | New |
-| `docs/PLAN.md`, `docs/PHASES.md`, `docs/GLOSSARY.md`, `docs/DATA_AUDIT.md`, `docs/retro.md` | Pointers, result, terms, field note, retro |
-| `HANDOFF.md`, `docs/handoff-archive/2026-11-28-after-3.1a.md` | Rewritten; previous one archived |
+| `docs/PHASES.md` | The five tickets; readiness table; carried items |
+| `docs/PLAN.md`, `docs/GLOSSARY.md`, `docs/DESIGN.md` | Definitions, labels and pointers brought into line |
+| `docs/decisions/0010`, `0011`, `0013` | One line each |
+| `data/curated/source_rulings.csv`, `docs/DATA_AUDIT.md` | C2 ruled cut; five field notes |
+| `docs/retro.md` | This pass's three lines |
+| `HANDOFF.md`, `docs/handoff-archive/2026-11-28-after-4.1.md` | Rewritten; previous one archived |
 
 ---
 
 ## Notes for Next Session
 
-- The mock's views: add `#view=national`, `#view=sydney` or `#view=insets` to its address; `#layer=gold`; `#notes=1`; `#sheet=peek|half|full` at phone width.
-- The mock and the share card were assembled by scratch scripts that are not in the repo. Edit the HTML directly, then run `npx prettier --write design/`.
-- Nothing under `data/`, `scripts/` or `src/` changed.
+- A build session reads its own ticket and the short section "Sessions 3.1b to 3.1f — what changed in the readiness pass", not all of PHASES.
+- The probes that measured the expected values were scratch scripts and are not in the repo. Each ticket says what was measured.
+- The last round of small fixes to the tickets, after the second read, was not read again by the reviewer.
+- This pass ran to about 62% of its context. Start the next piece of work in a fresh session.

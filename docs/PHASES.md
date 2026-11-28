@@ -13,7 +13,7 @@ Routing follows the `fable-orchestration` skill: **architect + delegate**. Fable
 | Tier | Used for | Share of work |
 |---|---|---|
 | **Fable** | Calls where taste or a hard tradeoff decides the outcome: the hex-grid sign-off, scoring calibration, visual direction, the end-to-end audit | 4 short sessions, about 10–15% of tokens |
-| **Opus** | Everything with a clear spec: pipeline, ingestion and joins, scaffolding, components, tests, performance, deployment | 13 sessions |
+| **Opus** | Everything with a clear spec: pipeline, ingestion and joins, scaffolding, components, tests, performance, deployment | 17 sessions |
 | *Sonnet-eligible* (marked **S**) | Routine tail inside an Opus session: curated CSV rows, commits, doc filing, README | Opus stays the accountable owner |
 
 Two notes on the tiers:
@@ -63,26 +63,32 @@ PLAN.md and the frozen artifacts are the spec. If the spec is wrong or silent, s
 |---|---|---|---|
 | 1 | Ratify decisions, scaffold, prove every data source downloads | 1.0, 1.1, 1.2 | — |
 | 2 | The hex grid: Australia that looks like Australia, every region seated | 2.1, 2.2 | **2.2** grid sign-off |
-| 3 | Metrics, yields and badges from real data | 3.1a, 3.1b, 3.2, 3.3 | **3.2** scoring calibration |
+| 3 | Metrics, yields and badges from real data | 3.1a to 3.1f, 3.2, 3.3 | **3.2** scoring calibration |
 | 4 | Visual direction and the map renderer | 4.1, 4.2 | **4.1** visual direction |
 | 5 | Inspect, compare, receipts, share pages | 5.1, 5.2 | — |
 | 6 | Audit, performance, deploy, launch kit | 6.1, 6.2, 6.3, 6.4 | **6.2** end-to-end audit |
 
 Order is strict, with two exceptions:
 
-- 4.1 (visual direction) needs only PLAN.md and can run any time after 1.0. It must finish before 3.1b, because it defines the terrain classes that 3.1b computes.
+- 4.1 (visual direction) needs only PLAN.md and can run any time after 1.0. It had to finish before terrain is computed (now session 3.1f), because it defines the terrain classes. (Done.)
 - 3.1a (ABS core) does not need the frozen grid. It can run once 2.1 is merged, while 2.2 waits.
+- 3.2 (scoring calibration) needs 3.1d, the distribution report. 3.1e (per-hex hazards) and 3.1f (terrain) can run before or after 3.2, and must finish before 3.3.
 
-### Readiness (checked 2026-11-28, after session 4.1)
+### Readiness (checked 2026-11-28, after the 3.1b readiness pass)
 
 | Session | Type | Blocked by | Readiness |
 |---|---|---|---|
 | 2.1 Grid generator | AFK, Opus | Nothing | **Opus-ready** |
 | 2.2 Grid sign-off | Fable gate | 2.1 merged | **Done** 2026-11-28: 28 km, `grid.v1` frozen ([ADR-0012](decisions/0012-hex-width-and-grid-freeze.md)) |
 | 3.1a ABS core | AFK, Opus | 2.1 merged (both sessions change `scripts/uv.lock`) | **Done** 2026-11-28, merged (PR #8) |
-| 3.1b Points, hazards, curated lists | AFK, Opus | 4.1 merged; Renzo's Köppen file, the unpacked forest raster and the FIRMS decision | Not ready: it needs a short Fable readiness pass. See the session, "Carried from session 2.2" in §4 and "Carried from session 4.1" in §6 |
-| 4.1 Visual direction | Fable gate | Nothing | **Done** 2026-11-28 on `p4/4.1-visual-direction`, awaiting Renzo's merge: direction C, [DESIGN.md](DESIGN.md), [ADR-0013](decisions/0013-visual-direction-and-place-names.md) |
-| 3.2, 3.3, phases 5 and 6 | | | Not checked yet. Each gets its readiness pass before it starts |
+| 3.1b Curated lists | AFK, Opus | Nothing | **Opus-ready** |
+| 3.1c Hazards and facilities, by region | AFK, Opus | 3.1b merged | **Opus-ready** once 3.1b is merged |
+| 3.1d The distribution report | AFK, Opus | 3.1c merged | **Opus-ready** once 3.1c is merged |
+| 3.1e Per-hex hazards and where points are drawn | AFK, Opus | 3.1c merged | **Opus-ready** once 3.1c is merged |
+| 3.1f Terrain | AFK, Opus | 3.1e merged; Renzo's two Köppen grids and the unpacked forest raster | **Opus-ready** once those are in place |
+| 4.1 Visual direction | Fable gate | Nothing | **Done** 2026-11-28, merged (PR #9): direction C, [DESIGN.md](DESIGN.md), [ADR-0013](decisions/0013-visual-direction-and-place-names.md) |
+| 3.2 Scoring calibration | Fable gate | 3.1d merged | Not checked yet |
+| 3.3, phases 5 and 6 | | | Not checked yet. Each gets its readiness pass before it starts |
 
 ---
 
@@ -167,7 +173,7 @@ May fan out up to 4 Sonnet subagents by source family (ABS, Geoscience Australia
 
 - Choosing the hex width, tuning the cost weights or adding real overrides. Build what is specified and report the numbers. If a soft target is missed, report it; session 2.2 decides what to do.
 - Writing anything under `data/frozen/`. Freezing is session 2.2.
-- Terrain, hazards or any metric per hex (3.1b), site artifacts such as `hexes.v1.json` (3.3), and any file under `src/`.
+- Terrain, hazards or any metric per hex (3.1e and 3.1f), site artifacts such as `hexes.v1.json` (3.3), and any file under `src/`.
 - Placing the inset hexes, and naming landmasses other than the mainland and Tasmania.
 - Any dependency beyond `ortools`, `rasterio`, `matplotlib` and `jsonschema` (PLAN §4.4). `hypothesis` is not on the list, so write sample-based tests with a seeded random generator.
 
@@ -274,7 +280,7 @@ tier-tagged hand-off list.
 
 **Carried from session 2.2.** These change what later tickets must say. Each goes into that session's readiness pass:
 
-- **3.1b:** the grid has 11,329 land hexes, not about 5,550. The four inset hexes are not in `grid.v1.json`, so their terrain comes from each island's own boundary, not from the sea cell they are drawn on. A wonder or facility on land with no hex (nine islands of 200 km² or more, and every smaller one) needs a rule; the nearest hex of its own region is the obvious one.
+- **3.1b:** the grid has 11,329 land hexes, not about 5,550. The four inset hexes are not in `grid.v1.json`, so their terrain comes from each island's own boundary, not from the sea cell they are drawn on. A wonder or facility on land with no hex (nine islands of 200 km² or more, and every smaller one) needs a rule; the nearest hex of its own region is the obvious one. (Done in the readiness pass of 2026-11-28: 3.1e, ruling 3. The inset hexes' terrain is set by hand in DESIGN.md §4.3.)
 - **3.3:** the export reads `insets.json`, checks that each cell is open sea at least three cells clear of the coast ring, and writes it with `kind` 3 (PLAN §7). It also carries each region's hex count and true area, which is all the panel needs to show a region's own enlargement factor.
 - **4.1 and 5.x:** the on-map note and the "Where the map bends the truth" tab list the eleven enlarged cities, not only capital cities, and the other distortions that ADR-0012 lists under "What the map still gets wrong". 4.1 also decides how an inset hex is framed and whether traditional island names are shown. (Done in session 4.1: [DESIGN.md](DESIGN.md) §6.)
 - **4.2 and 6.1:** 12,059 cells are drawn, about twice what PLAN §11.2 assumed. Measure the redraw after a gesture settles against PLAN §13.4 before anything else.
@@ -310,7 +316,7 @@ tier-tagged hand-off list.
 **Out of scope**
 
 - Yields, deciles and badges (3.2 and 3.3).
-- Facilities, hazards, terrain and anything per hex (3.1b).
+- Facilities, hazards, terrain and anything per hex (3.1c to 3.1f).
 - Writing `public/data/` (3.3), and any new top-level `ozciv` command.
 - Any dependency beyond PLAN §4.4. `pyarrow` is approved if a cache of the mesh-block table is wanted.
 
@@ -376,44 +382,542 @@ uv run --project scripts ozciv audit
 
 **Session 3.1a result (2026-11-28).** `scripts/ozciv/metrics.py` gives 60 metrics, plus `state` and `in_capital_city`, for the 340 regions. `scripts/ozciv/bridge.py` covers council editions 2021 to 2025 and postcodes for 2021. `ozciv audit` fills the Joins and Metrics tables and exits 1 when a spot value, the `INCOME_2` cross-check or a bridge total fails. Every metric has a value for at least 334 regions except the three known gaps: house price and house sales 331, `price_to_income` 330. The Metrics table names every flagged region. The ten spot values are in `data/curated/spot_values.csv`; the national employed count is derived from QuickStats (DATA_AUDIT field note of this date). Columns follow the ticket, with one addition: the flag for metric `x` is the column `flag_x`. The bridge functions take the mesh-block table as a keyword-only `mesh_blocks=` argument, so tests can pass in made-up mesh blocks.
 
-### Session 3.1b — Points, hazards, curated lists · Opus · effort medium
+### Sessions 3.1b to 3.1f — what changed in the readiness pass
+
+The plan had one session, 3.1b, for facilities, hazards, curated lists, terrain and the report. The readiness pass of 2026-11-28 split it into five, because an independent read as the builder found it to be more than one session's work. Each is one ticket.
+
+| Session | What | Waits for |
+|---|---|---|
+| 3.1b | Curated lists | Nothing |
+| 3.1c | Hazards and facilities, by region | 3.1b |
+| 3.1d | The distribution report | 3.1c |
+| 3.1e | Per-hex hazards, and the hex each point is drawn on | 3.1c |
+| 3.1f | Terrain | 3.1e, and three files from Renzo |
+
+Session 3.2 needs 3.1d. Session 3.3 needs 3.1e, 3.1f and 3.2.
+
+In these five tickets, "measured" means read on 2026-11-28 from the live source with the honest client, in memory, with nothing saved. Three arguments mean the same thing wherever they appear:
+
+- `regions`: a GeoDataFrame of the 340 regions in EPSG:9473, with the columns `sa3_code` and `geometry`. It is the `a1-sa3-boundaries` parse, kept where `has_geometry` is true and projected.
+- `grid`: the document that `ozciv.grid.gridfile.load` returns for `data/frozen/grid.v1.json`. A hex id is an index into its `hexes` arrays. The lattice origin in metres is `landmask.origin(i, j, w)` with the document's `origin` and `hex_width_m`. A land hex has `kind` 0.
+- `tables`: the parsed table of each source, by source id.
+
+Every distance and area is measured in EPSG:9473. As in 3.1a, ruling 11, `pytest` uses made-up inputs only, and every check against real files runs inside `ozciv audit`, which exits 1 if one fails. The one exception is 3.1b, whose tests also read the committed curated lists, which every clone has. Each expected value in an acceptance table was measured in the readiness pass by a separate script, or is a fact from outside the data, so none comes from the code under test. A source can change between the pass and the build: if a check misses by a little and the source's own date has moved, say so in `HANDOFF.md` and do not loosen the check.
+
+### Session 3.1b — Curated lists · Opus · effort low
 
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|
-| 1 | Mines and power stations: point-in-region on true geography, then per-hex placement | Opus | Ingestion | `tdd` | region and hex tables |
-| 2 | Hazards: cyclone tracks per hex, disaster declarations through the bridge, the Black Summer extent | Opus | Ingestion | `tdd` | hazard tables |
-| 3 | Curated CSVs: wonders (PLAN §10), universities and research sites (PLAN §6.2); every row cites its source | Opus **S** | Careful transcription with citations | `verification-discipline` | `data/curated/*.csv` |
-| 4 | Terrain per hex | Opus | Raster summary | `tdd` | hex terrain table |
-| 5 | Distribution report: per metric the min, p10, median, p90, max, the top and bottom five regions, and the null count; plus the litmus regions from PLAN §9.4 | Opus | Prepares exactly what the Fable gate needs and nothing more | — | `reports/distribution_report.md` |
+| 1 | The wonders list | Opus **S** | Careful transcription with citations | `verification-discipline` | `data/curated/wonders.csv` |
+| 2 | The universities list | Opus **S** | Same | `verification-discipline` | `data/curated/universities.csv` |
+| 3 | The research facilities list | Opus **S** | Same | `verification-discipline` | `data/curated/research_facilities.csv` |
+| 4 | A loader that checks the three files, with tests | Opus | Small module | `tdd` | `scripts/ozciv/curated.py`, `scripts/tests/test_curated.py` |
 
 - **Type:** AFK
-- **Blocked by:** 4.1 merged (the terrain rules); and Renzo, for the Köppen file and its terms, for the unpacked forest raster (item 9) and for the FIRMS decision. 2.2 is merged.
-- **Readiness: not Opus-ready.** It still needs a short Fable pass to write its out-of-scope list and its finish line, and to fold in "Carried from session 2.2" (§4) and "Carried from session 4.1" (§6). What is already settled:
+- **Blocked by:** nothing.
+- **Branch:** `p3/3.1b-curated-lists`, from `main`.
+- **Readiness:** Opus-ready. Checked against the ship-loop checklist on 2026-11-28.
 
-1. **Drought is cut** (source C1, session 1.2). Build no drought table, layer or panel line.
-2. **Fire hotspots** (source C2) have no layer or metric in PLAN §8. The recommendation is to cut them, and the decision is Renzo's (see HANDOFF.md). Build nothing from them until then.
-3. **Power stations.** Use `attribute_source_date` as the record's date, because `feature_source_date` is mostly empty. Drop the 10 decommissioned stations.
-4. **Curated lists.** Universities: one row for the main campus of each provider that TEQSA registers in its "Australian University" category. Research facilities: draft the list from the kinds named in PLAN §6.2. Session 3.2 reviews that list, because the Science Campus badge depends on it.
-5. **Disaster declarations.** Keep council rows only. Match each council code against the council editions from 2025 back to 2021 and use the newest edition that contains it; log any code that matches none. A declaration counts for a region when the councils it names hold at least 25% of the region's population, through the bridge.
-6. **Hazard and facility metrics.**
+**User stories**
 
-   | Id | Definition |
+- As session 3.1c, I can load three lists of points whose columns are already checked.
+- As a visitor, I can follow any wonder, campus or research facility back to a page that shows where it is.
+
+**Out of scope**
+
+- Matching a point to a region, and any metric (3.1c).
+- A wonder's one-line description. It is public copy, so Fable writes it in the 5.1 readiness pass.
+- Adding or removing a wonder, and adding a research facility.
+- Any new dependency.
+
+**Rulings**
+
+1. **Files.** Three CSVs in `data/curated/`, UTF-8, sorted by `id`. An `id` is the name in lower case, with every run of characters other than a to z and 0 to 9 turned into one hyphen, and no hyphen at either end: "Three Sisters (Blue Mountains)" becomes `three-sisters-blue-mountains`, and "K'gari" becomes `k-gari`. `read_on` is the date the row's pages were read.
+
+   | File | Columns |
    |---|---|
-   | `declared_disasters`, and one count per type | Declarations that count for the region, September 2017 to June 2026 |
-   | `cyclones_100km` | Distinct storms since 1980 whose track passes within 100 km of the region's polygon. Per hex: within 100 km of the hex's centre |
-   | `black_summer_share` | Burnt area inside the region ÷ the region's true land area. Per hex: the share of the hex's land that burnt |
-   | `coastal` | The region's polygon lies within 1 km of the outer edge of true land |
-   | `generation_mw`, `renewable_share` | Installed capacity of the stations inside the region's polygon; wind, solar and hydro ÷ the total |
-   | `mines`, `campuses`, `research_facilities` | Counts of the points inside the region's polygon; mines also by commodity group |
-   | `agricultural_value_2020_21` | Gross value of agricultural production, 2020–21, summed from SA2 to the region (source B10) and flagged `aggregated_from_sa2` |
+   | `wonders.csv` | `id`, `name`, `kind` (`natural` or `built`), `state`, `at_sea`, `lon`, `lat`, `wikidata_id`, `source_url`, `name_source_url`, `name_source_kind`, `read_on` |
+   | `universities.csv` | `id`, `name`, `go8`, `lon`, `lat`, `wikidata_id`, `source_url`, `read_on` |
+   | `research_facilities.csv` | `id`, `name`, `operator`, `kind` (`reactor`, `synchrotron`, `supercomputer`, `observatory` or `laboratory`), `lon`, `lat`, `wikidata_id`, `coordinates_from` (`facility` or `locality`), `source_url`, `read_on` |
 
-   A displaced hex takes its region's value for the per-hex hazards (PLAN §6.4).
-7. **Terrain** is [DESIGN.md](DESIGN.md) §4: six terrain classes, four terrain features, the three measures, the four inset hexes set by hand, and five checks that must pass (§4.4). A failed check stops the session.
-8. **The Köppen file is NetCDF.** Try to read it with `rasterio`. If its build cannot read NetCDF, stop and ask: `netCDF4` was listed only for the drought layer. The Bureau's page offers it as "Download: Grid" under product IDCJCM0006, with the choices "Köppen – major zones" and "Köppen – minor zones", each for "1991–2020". Renzo downloads both. Their numeric codes have not been seen; DESIGN.md §4.4 check 3 says which to use and when to stop.
-9. **The forest raster's zip cannot be unpacked by Python.** `geo_tiff.zip` (71 MB) is compressed with Deflate64, which `zipfile` refuses, and the raster inside is 3.1 GB. Renzo unpacks `aus_for23.tif` once by hand, and the manifest records it as a manual step; or he approves a package that reads Deflate64. The attribute table is a separate 45 KB CSV, `aus_for23_attributes.csv`, on the same data.gov.au record, and the honest client fetches it.
-10. **Elevation** is one OPeNDAP request to NCEI for the ETOPO 2022 60 arc-second surface grid, about 22 MB (DESIGN.md §4.2 gives the rows and columns). The server answered 503 once and then worked: retry before ruling it down.
+2. **Coordinates come from Wikidata, read by script.** Read `https://www.wikidata.org/wiki/Special:EntityData/<id>.json` with the honest client (`ozciv.fetch.USER_AGENT`) from a scratch script. Take the item's coordinate location (property P625): the preferred-rank value, or else the first. Round to five decimals. Never type a coordinate by hand and never use a geocoding service. Pin each Wikidata id by hand, after reading the item: never take the first search result by its label. `source_url` for a wonder is the item's page, `https://www.wikidata.org/wiki/<id>`.
+3. **Wonders.** Exactly the 40 below, with `name` exactly as written here, which is how PLAN §10 writes them. The name never changes in this session. "Pin" says which item is meant where the name alone could mean several. Where it is blank, pin the item for the place or structure itself. `state` is copied from this table. `at_sea` is `true` for the two reefs and `false` for the rest. If a pinned item has no coordinate, use the stand-in the table names; if it names none, stop and list the wonder in `HANDOFF.md`.
 
-- **Acceptance (3.1a + 3.1b):** every metric in PLAN §8 is present for at least 98% of regions or its gap is explained in `DATA_AUDIT.md`; ten spot values match the ABS website (list in PLAN §13.1); every curated row has a source URL; a full rebuild is deterministic.
+   | Name | Kind | State | Pin |
+   |---|---|---|---|
+   | Great Barrier Reef | natural | QLD | Q7343 (confirmed in session 1.2). At sea |
+   | Uluru | natural | NT | Q33910 (confirmed in session 1.2) |
+   | Kata Tjuta | natural | NT | The rock formation |
+   | Daintree Rainforest | natural | QLD | The rainforest, not the national park or the village |
+   | Ningaloo Reef | natural | WA | The reef. At sea |
+   | Cradle Mountain | natural | TAS | The mountain |
+   | Kakadu | natural | NT | Kakadu National Park |
+   | Twelve Apostles | natural | VIC | The rock stacks on the Victorian coast |
+   | Three Sisters (Blue Mountains) | natural | NSW | The rock formation at Katoomba |
+   | K'gari | natural | QLD | The island |
+   | Shark Bay | natural | WA | The bay in Western Australia |
+   | Purnululu | natural | WA | Purnululu National Park |
+   | Kati Thanda–Lake Eyre | natural | SA | The lake |
+   | Wilpena Pound (Ikara) | natural | SA | The landform |
+   | The Pinnacles | natural | WA | The Pinnacles of Nambung National Park |
+   | Mount Kosciuszko | natural | NSW | The mountain |
+   | Karijini | natural | WA | Karijini National Park |
+   | Nitmiluk Gorge | natural | NT | The gorge. Stand-in: Nitmiluk National Park |
+   | Kings Canyon | natural | NT | The canyon in Watarrka National Park |
+   | Whitehaven Beach | natural | QLD | |
+   | Wineglass Bay | natural | TAS | |
+   | Horizontal Falls | natural | WA | |
+   | Bunda Cliffs (Nullarbor) | natural | SA | The cliffs. Stand-in: the Head of Bight |
+   | Karlu Karlu (Devils Marbles) | natural | NT | The conservation reserve or the rocks |
+   | Bay of Fires | natural | TAS | |
+   | Franklin–Gordon Wild Rivers | natural | TAS | The national park |
+   | Sydney Opera House | built | NSW | |
+   | Sydney Harbour Bridge | built | NSW | |
+   | Melbourne Cricket Ground | built | VIC | |
+   | Parliament House | built | ACT | The present Parliament House in Canberra, not Old Parliament House |
+   | Royal Exhibition Building | built | VIC | |
+   | Port Arthur | built | TAS | The historic site in Tasmania |
+   | Fremantle Prison | built | WA | |
+   | Budj Bim eel traps | built | VIC | The Budj Bim Cultural Landscape |
+   | Brewarrina fish traps | built | NSW | The Brewarrina Aboriginal Fish Traps |
+   | Murujuga rock art | built | WA | Murujuga, the Burrup Peninsula. Stand-in: Murujuga National Park |
+   | Snowy Mountains Scheme | built | NSW | The scheme. Stand-in: Lake Eucumbene |
+   | Parkes radio telescope | built | NSW | Parkes Observatory |
+   | Kalgoorlie Super Pit | built | WA | The Fimiston Open Pit |
+   | MONA | built | TAS | The Museum of Old and New Art |
+
+4. **Names with official standing (ADR-0013).** Eleven of the names are traditional or dual names: Uluru, Kata Tjuta, K'gari, Purnululu, Kati Thanda–Lake Eyre, Wilpena Pound (Ikara), Karijini, Nitmiluk Gorge, Karlu Karlu (Devils Marbles), Murujuga rock art and Budj Bim eel traps. For each, `name_source_url` links to a page that shows the name's standing, and `name_source_kind` says which sort of page it is. Prefer `gazetteer`: the place's entry in the state or territory's place names register or in the Composite Gazetteer of Australia. If the honest client cannot read those, use `agency`: a page on a `.gov.au` address, or the UNESCO World Heritage list, where the body that manages the place uses the name as its official name. Both columns are empty for the other 29. A name with no such page keeps its row with both columns empty. List in `HANDOFF.md` every one of the eleven that did not get a `gazetteer` link: checking those in a browser stays an open chore.
+5. **Universities.** One row for each provider that TEQSA's National Register lists in the category "Australian University" on the day it is read. `name` is the register's name and `source_url` is the provider's register entry. `go8` is `true` for the eight members named on the Group of Eight's own members page, and `false` for the rest. Coordinates are those of the university's own Wikidata item. If that item has no coordinate, use the item named as its headquarters location (property P159); if there is none, stop and list it. Write the number of providers and the date into `HANDOFF.md`.
+6. **Research facilities.** The 23 below, and no others. `name`, `operator` and `kind` are copied from the table's Facility, Operator and Kind cells, word for word. `source_url` is the operator's own page for the facility. Leave out any that its operator's page does not show as open, and list it in `HANDOFF.md`. Coordinates are those of the facility's own Wikidata item, with `coordinates_from` set to `facility`. If the facility has no item, or its item has no coordinate, use the Wikidata item of the suburb or locality in the address on the operator's page, put that item's id in `wikidata_id`, and set `coordinates_from` to `locality`. Session 3.2 reviews the list.
+
+   | Operator | Facility | Kind |
+   |---|---|---|
+   | ANSTO | The OPAL reactor, Lucas Heights | `reactor` |
+   | ANSTO | The Australian Synchrotron, Clayton | `synchrotron` |
+   | Pawsey | The Pawsey Supercomputing Research Centre, Perth | `supercomputer` |
+   | The Australian National University | The National Computational Infrastructure, Canberra | `supercomputer` |
+   | CSIRO | Parkes Observatory (Murriyang) | `observatory` |
+   | CSIRO | The Australia Telescope Compact Array, Narrabri | `observatory` |
+   | CSIRO | Inyarrimanha Ilgari Bundara, the Murchison Radio-astronomy Observatory | `observatory` |
+   | The Australian National University | Siding Spring Observatory | `observatory` |
+   | The Australian National University | Mount Stromlo Observatory | `observatory` |
+   | CSIRO | The Canberra Deep Space Communication Complex, Tidbinbilla | `observatory` |
+   | The Australian Institute of Marine Science | Cape Cleveland, near Townsville | `laboratory` |
+   | CSIRO | Black Mountain, Canberra | `laboratory` |
+   | CSIRO | Clayton, Melbourne | `laboratory` |
+   | CSIRO | The Australian Centre for Disease Preparedness, Geelong | `laboratory` |
+   | CSIRO | The Marine Laboratories, Hobart | `laboratory` |
+   | CSIRO | Marsfield, Sydney | `laboratory` |
+   | CSIRO | Lindfield, Sydney | `laboratory` |
+   | CSIRO | The Waite Campus, Adelaide | `laboratory` |
+   | CSIRO | Kensington, Perth | `laboratory` |
+   | CSIRO | Pullenvale, Brisbane | `laboratory` |
+   | CSIRO | St Lucia, Brisbane | `laboratory` |
+   | CSIRO | The Energy Centre, Newcastle | `laboratory` |
+   | CSIRO | Werribee | `laboratory` |
+
+   The list was written from memory in the readiness pass, which is why each row must be confirmed.
+7. **If a site refuses the honest client.** Wikidata accepted it in session 1.2. If TEQSA, the Group of Eight or an operator's page refuses it, do not change the client name. Stop that list and write what Renzo needs to read in a browser into `HANDOFF.md`.
+8. **Subagents.** The three lists may go to up to three Sonnet subagents, one per list, about US$3 in all. Each returns its CSV and the pages it read. The Opus session then re-reads every row's Wikidata item by script and confirms that `lon` and `lat` match it, and opens every `source_url`.
+9. **The loader.** `scripts/ozciv/curated.py` has `load(name)`, where `name` is `wonders`, `universities` or `research_facilities`. It returns a DataFrame with `lon` and `lat` as numbers and `at_sea` and `go8` as booleans. It raises on a missing column, a repeated `id`, an empty `source_url`, or a `source_url` that does not start with `https://`. Curated lists are not sources: they have no module under `sources/` and no manifest entry.
+10. **A last look on the map.** `data/raw/` holds the boundary file on this machine. Before hand-off, check with a scratch script that each wonder falls in a region of its `state` (for the two reefs, that the nearest region is in it), and put the result in `HANDOFF.md`. Session 3.1c makes this a check in `ozciv audit`.
+
+**Finish line**
+
+```
+uv sync --project scripts --locked
+uv run --project scripts pytest scripts/tests
+npm run format:check
+```
+
+Then session rule 5 applies, and the test suite runs once more in a fresh clone.
+
+**Acceptance.** These run in `pytest` on the committed files, which need no raw data.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | Wonders are the 40 of ruling 3 | The 40 names, `kind` and `state` of the table, each once; exactly two `at_sea` | A wonder is renamed, dropped or added |
+| 2 | Wonders are in Australia | Every `lon` from 112 to 154 and every `lat` from −44 to −10 | Longitude and latitude are swapped; Kings Canyon is California's |
+| 3 | Names with standing | `name_source_url` is empty for the 29 other names; where it is set, `name_source_kind` is `gazetteer` or `agency` | A link is put on the wrong row |
+| 4 | Universities | 38 to 46 rows; exactly eight `go8`; every `lon` from 113 to 154 and every `lat` from −44 to −12 | A defunct college is listed; a university takes an overseas campus |
+| 5 | Research facilities | Every `name` is one of the 23 of ruling 6; `coordinates_from` is `facility` or `locality` | A facility is added |
+| 6 | Every row cites its source | `source_url` starts with `https://` in all three files; every `id` is unique | A row has no citation |
+
+### Session 3.1c — Hazards and facilities, by region · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | Six source modules: mines, power stations, cyclone tracks, disaster declarations, the 2019–20 fire extent, agricultural value | Opus | Ingestion | `tdd` | `scripts/ozciv/sources/b*.py`, `scripts/ozciv/fetch.py`, manifest entries |
+| 2 | Per-region metrics from them and from the curated lists, and each point matched to its region | Opus | Joins on true geography | `tdd` | `scripts/ozciv/places.py` |
+| 3 | Audit tables and real-data checks | Opus | Mechanical | `verification-discipline` | `scripts/ozciv/audit.py`, `DATA_AUDIT.md` |
+
+- **Type:** AFK
+- **Blocked by:** 3.1b merged. It does not wait for Renzo's terrain files.
+- **Branch:** `p3/3.1c-hazards-facilities`, from `main`.
+- **Readiness:** Opus-ready once 3.1b is merged. Checked against the ship-loop checklist on 2026-11-28.
+
+**User stories**
+
+- As session 3.1d, I can report every metric the yields, badges and traits use.
+- As a visitor, I can trust the hazard labels: a cyclone count counts cyclones, and "Black Summer" does not include the Top End's yearly burning.
+- As session 3.1e, I get every facility and wonder with its region already decided.
+
+**Out of scope**
+
+- The distribution report and `reports/region_metrics.csv` (3.1d).
+- Anything per hex: the per-hex cyclone and fire values, the hex a point is drawn on (3.1e), and terrain (3.1f).
+- Yields, deciles, badges and traits (3.2 and 3.3).
+- Writing `public/data/`, a region's nearest wonders, and Receipts entries for the curated lists (3.3).
+- Fire hotspots (C2) and drought (C1). Both are cut.
+- Any new dependency, and any new top-level `ozciv` command. `pyarrow` is approved if a cache is wanted.
+
+**Rulings where PLAN is silent or superseded**
+
+1. **Sources.** One module per source in `scripts/ozciv/sources/`, each a `Source`, registered in `SOURCES`. `key` names the column the audit profiles as the source's code; in a table of tracks, events or SA2 rows it repeats. These sources are not keyed by region, so add one class attribute to `Source`, `region_keyed`, `True` by default and `False` for these six.
+
+   | Source id | Download | `key` | Measured |
+   |---|---|---|---|
+   | `b1-operating-mines` | The GeoJSON query in PLAN §6.2, row B1 | `objectid` | 347 points. Fields `name`, `state`, `status` (always "Operating mine"), `commodity_group` (18 values) |
+   | `b2-power-stations` | `https://services.ga.gov.au/gis/rest/services/Electricity_Infrastructure/MapServer/1/query?where=1=1&outFields=*&outSR=4326&f=geojson` | `objectid` | 430 points. Fields used: `feature_name`, `status`, `primary_fuel_type`, `primary_fuel_type_descriptor`, `generation_capacity_mw`, `state`, `attribute_source_date` |
+   | `b6-cyclone-tracks` | The two IBTrACS "lines" zips in PLAN §6.2 and §6.9 (South Pacific 5.3 MB, South Indian 11.0 MB) | `SID` | Each row is one track segment with the attributes of its fix. Fields used: `SID`, `ISO_TIME`, `TRACK_TYPE`, `BOM_WIND`, `WMO_WIND`, `USA_WIND` |
+   | `b7-disaster-declarations` | The one CSV resource of the data.gov.au package `drfa-activation-history-by-lga` (ruling 2) | `agrn` | 2,475 rows. Columns used: `Location_Type` (`LGA` 2,305, `SAL` 170), `Location_code`, `agrn` (378 events), `hazard_type`, `disaster_start_date` |
+   | `b8-fire-extent-2019-20` | `https://services1.arcgis.com/gtRkYQyUQLMTM1uS/arcgis/rest/services/NIAFED_v20200623/FeatureServer/0/query?where=1=1&outFields=*&outSR=4326&maxAllowableOffset=0.01&f=geojson` | `FID` | One multipolygon of 24,559 parts, 13.8 MB, with the properties `FID`, `Id`, `Shape__Area` and `Shape__Length`. An offset of 0.005 gives the same shares to three decimals, so 0.01 is fine enough |
+   | `b10-agricultural-value` | The workbook in PLAN §6.2, row B10 | `region_code` | Sheet "Table 1", header on the seventh row. Region codes have 1, 3 or 9 digits |
+
+2. **A file whose name changes.** The declarations CSV carries a date in its name. Add one optional field to `Download`, `ckan_package`. When it is set, `url` holds `https://data.gov.au/data/api/3/action/package_show?id=<package>`; `ozciv.fetch` reads that, takes the one resource whose format is CSV, downloads it to the fixed filename, and records the resource's own address in the manifest. No CSV resource, or more than one, is an error. Source modules still never touch the network.
+3. **The audit's tables.** In the Sources table a source that is not keyed by region fills every column as now, over all its rows, except "Rows kept", "Regions matched" and "Codes outside the 340", which show a dash. The Joins table keeps its five columns and gains one row for each of the six sources and each of the three curated lists. "Left rows" is the rows read. "Matched" is the rows used and "Unmatched" the rows not used: for a list of points, those given a region and those not; for the cyclone tracks, the segments at cyclone strength that were kept and the segments dropped; for the declarations, the council rows whose code is in an edition and the rest; for the fire extent, the one polygon; for agricultural value, the SA2 totals with a number and those withheld. The last column gives the reason for every row not used. It names them when there are 20 or fewer, and otherwise gives a count for each reason (repeated in both files, before 1980, a "spur" track, no wind value, under 34 knots; a suburb row, a code in no edition; withheld). For the fire extent it gives the area kept south of 20°S and the area cut.
+4. **One module.** `scripts/ozciv/places.py` holds the arithmetic, behind two functions that `ozciv audit` calls.
+   - `points(tables, regions)` returns one row per facility and wonder: `id`, `kind` (`mine`, `power_station`, `campus`, `research_facility`, `wonder`), `name`, `lon`, `lat`, `region` (the SA3 code), `outside_km`, `group`, `mw` and `at_sea`. `id` is `mine-<objectid>` or `power-<objectid>`, and the curated list's `id` for the rest. `group` is a mine's commodity group or a power station's fuel, and empty otherwise. `mw` is set for power stations only. Power stations that are not operational get no row.
+   - `place_metrics(tables, regions)` returns one row for each of the 340 regions: `sa3_code`, one column per metric id below, and `flag_<id>` for each. It has no `state` or `in_capital_city`; those stay in `metrics.region_metrics`. It gives the bridge the mesh blocks it already has, `mesh_blocks=tables["a3-mesh-blocks"]`, so they are not parsed a second time.
+
+   Here `tables` also holds the three curated lists, from `curated.load`, under `wonders`, `universities` and `research_facilities`.
+5. **Which region a point belongs to.** The region whose true polygon contains it. A point inside no polygon goes to the nearest polygon, and `outside_km` records how far away it is. A facility more than 5 km outside keeps its row with an empty `region`, is not counted, and is listed in the Joins table. A wonder is always attached, at any distance. Measured: all 347 mines and all 412 operational power stations fall inside a region, so expect none outside.
+6. **Mines.** `mines` counts them. `mines_<group>` counts them by group, from the exact `commodity_group` value. A value not in this table fails the audit.
+
+   | Group | `commodity_group` values | Measured |
+   |---|---|---|
+   | `coal` | "Coal" | 99 |
+   | `gold` | "Precious metals - Au, Ag" | 96 |
+   | `iron_ore` | "Iron ore" | 60 |
+   | `base_metals` | "Base metals - Cu (Zn, Pb, Mo, Ag, Au)", "Base metals - Zn, Pb (Cu, Ag)", "Base metals - Cu, Au, U, Ag" | 34 |
+   | `mineral_sands` | "Heavy mineral sands - Ti, Zr", "Heavy mineral sands - Ti, Zr, REE" | 13 |
+   | `bauxite` | "Bauxite" | 9 |
+   | `battery_minerals` | "Battery/alloy metals - Li, Ta", "Battery/alloy metals - Ni (Co, Cu, PGE, Sc)" | 8 |
+   | `other` | "High-purity elements - Al, Si", "Fertiliser elements - P,K", "Magnesium", "Tin, Tungsten", "Manganese", "Uranium", "Rare earth elements" | 28 |
+
+7. **Power stations.** Keep the stations whose `status` is "Operational": 412 of 430. That drops 10 decommissioned, 5 non-operational and 3 under construction, and replaces the earlier ruling that dropped only the decommissioned ones. A station with no capacity (21 of the 412) still counts as a station and adds 0 MW. The record's date is `attribute_source_date`, because `feature_source_date` is mostly empty. The fuel comes from `primary_fuel_type` and, for "Fossil", from the start of `primary_fuel_type_descriptor`. A `primary_fuel_type` not in this table fails the audit.
+
+   | Fuel | Rule | Measured, operational MW |
+   |---|---|---|
+   | `coal` | "Fossil", descriptor starts with "Coal" | The three fossil fuels together: 47,196.0 |
+   | `gas` | "Fossil", descriptor starts with "Natural Gas" | |
+   | `other_fossil` | Any other "Fossil", including the one with no descriptor | |
+   | `hydro` | "Water" | 8,487.3 |
+   | `wind` | "Wind", and "Wind/solar" (one station, King Island, 8.6 MW) | 7,373.5 |
+   | `solar` | "Solar" | 7,300.7 |
+   | `biomass` | "Biomass Or Waste" | 685.6 |
+   | `other` | No fuel type (one station, with no capacity) | 0.0 |
+
+8. **Cyclones.** Read both files and drop rows that repeat the same `SID`, `ISO_TIME` and `TRACK_TYPE`: a storm that crosses basins is in both files. Keep fixes on or after 1 January 1980. Drop rows whose `TRACK_TYPE` starts with "spur". A segment's wind is `BOM_WIND`, or else `WMO_WIND`, or else `USA_WIND`, in knots. A segment is **at cyclone strength** when its wind is 34 knots or more. A segment with no wind value does not count. `cyclones_100km` is the number of distinct `SID` with at least one segment at cyclone strength that passes within 100 km of the region's polygon. This replaces "whose track passes within 100 km": most of a track is a tropical low before or after the cyclone. Measured: counting every segment gives Alice Springs 28 storms and Darwin City 28; at cyclone strength they have 3 and 7. Only 0.7% of the segments near Australia have no wind value (four storms). `USA_WIND` is a one-minute mean and reads a little higher than the Bureau's ten-minute mean; that is accepted, and the field note says so. The period shown is January 1980 to the month of the newest fix in the files. The cyclone-strength segments are needed again in 3.1e, so keep the step that selects them as its own function, `places.cyclone_segments(tables)`.
+9. **Disaster declarations.** Keep the rows whose `Location_Type` is `LGA`. An event is one `agrn`. Match each `Location_code` against the council editions from 2025 back to 2021 and use the newest edition that contains it; log any code that matches none (measured: 442 codes match 2025, one matches 2024, none is left over). For an event and a region, add up the people the region shares with each of the event's councils (`bridge.weights("lga", edition)`), and divide by the region's people: everyone in the region's mesh blocks, which is the same number in every edition. The event counts for the region when that share is 0.25 or more. `declared_disasters` is the number of events that count. An event's hazards are the words in `hazard_type`, split on ", ", over all its council rows. Map them: "Flood" and "Rainfall" to `flood`; "Storm", "Storm surge" and "Tornado" to `storm`; "Bushfire" to `bushfire`; "Cyclone", "Low/tropical low" and "Tropical low" to `cyclone`; "Earthquake" and an empty value to `other`. `declared_<hazard>` counts the events with that hazard, so an event with two hazards is in both counts and once in `declared_disasters`. A word not in this list fails the audit. The period shown is the first to the last `disaster_start_date`.
+10. **The 2019–20 fire extent.** Before projecting, cut the polygon to the part south of latitude 20°S, then repair it with `buffer(0)`. `black_summer_share` is the area of the region's polygon that the cut extent covers, divided by the polygon's area. Measured: the national extent covers 409,537 km², and 280,664 km² of that is north of 20°S. The Northern Territory has about 112,000 km² of it and New South Wales about 57,000. The northern part is the yearly dry-season burning of the tropical savanna, not Black Summer. Uncut, four of the 28 regions at 20% or more would be in the Top End and Cape York (Daly – Tiwi – West Arnhem at 0.48). Each two-degree band of latitude between 28°S and 20°S holds under 9,000 km² of burnt land; the next two bands north hold 15,000 and 62,000. So the cut sits at the data's own step. The metric's label is "Share of land burnt, July 2019 to June 2020, south of 20°S". The limit is one constant, `FIRE_NORTH_LIMIT = -20.0`. The cut extent is needed again in 3.1e, so keep the step that makes it as its own function, `places.fire_extent(tables)`.
+11. **Coastal.** Take the union of the 340 regions' polygons. Its **outer edge** is the exterior ring of each polygon of that union. A region is `coastal` when its polygon lies within 1 km of the outer edge. Measured: 186 regions, 94 of them in capital cities. The union has 6,625 polygons and no holes. Use a spatial index: a plain distance to the whole edge did not finish in five minutes, and an index of the edge cut into pieces took twelve seconds.
+12. **Agricultural value.** Use the rows whose `Commodity description` is "Total agriculture" and whose region code has nine digits. Those are SA2s of the 2021 edition (measured: all 1,111 are in the 2021 list), and the region is the first five digits. `agricultural_value_2020_21` is the sum of `Gross value ($)` over the region's SA2s that have a number; "np" is skipped. Every value is flagged `aggregated_from_sa2`. A region is missing, flagged `not_published`, when it has no SA2 in the table or when all of its SA2s are "np" (measured: one such region, Belmont – Victoria Park).
+13. **Zeros and missing values.** A count is a true zero when nothing is there: `mines`, `power_stations`, `generation_mw`, `campuses`, `research_facilities`, `wonders`, `cyclones_100km`, `black_summer_share` and the declaration counts. `renewable_share` is missing where `generation_mw` is 0, with the flag `not_applicable` (added to PLAN §7 and the glossary in the readiness pass).
+
+**Metric definitions.** There are 33.
+
+| Id | Definition | Source |
+|---|---|---|
+| `mines`, and `mines_<group>` for the eight groups of ruling 6 | Operating mines inside the region | B1 |
+| `power_stations` | Operational power stations inside the region | B2 |
+| `generation_mw`, and `generation_mw_<fuel>` for the eight fuels of ruling 7 | Their installed capacity in MW | B2 |
+| `renewable_share` | (`hydro` + `wind` + `solar`) ÷ `generation_mw` | B2 |
+| `cyclones_100km` | Storms since 1980 that passed within 100 km of the region at cyclone strength (ruling 8) | B6 |
+| `declared_disasters`, `declared_flood`, `declared_storm`, `declared_bushfire`, `declared_cyclone`, `declared_other` | Declared disasters that count for the region, and by hazard (ruling 9) | B7 |
+| `black_summer_share` | Share of the region's land burnt, July 2019 to June 2020, south of 20°S (ruling 10) | B8 |
+| `coastal` | The region is within 1 km of the outer edge of the land (ruling 11) | A1 |
+| `agricultural_value_2020_21` | Gross value of agricultural production, 2020–21, in dollars (ruling 12) | B10 |
+| `campuses` | University main campuses inside the region | B3 |
+| `research_facilities` | Research facilities inside the region | B4 |
+| `wonders` | Wonders attached to the region (ruling 5) | B5 |
+
+**Finish line**
+
+```
+uv sync --project scripts --locked
+uv run --project scripts pytest scripts/tests
+uv run --project scripts ozciv fetch b1-operating-mines b2-power-stations b6-cyclone-tracks b7-disaster-declarations b8-fire-extent-2019-20 b10-agricultural-value
+uv run --project scripts ozciv audit
+uv run --project scripts ozciv audit
+npm run format:check
+```
+
+`ozciv audit` must exit 0, and the second run must leave `DATA_AUDIT.md` unchanged. Then session rule 5 applies, and the test suite runs once more in a fresh clone.
+
+**Acceptance.** Each check runs in `ozciv audit` on the real files.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | Mines read and matched | Between 312 and 382 mines (347 measured); every one inside a region; each mine's `state` matches its region's state, except Christmas Island (`IOT`); Goldfields (51103) has 63 and Bowen Basin – North (31201) has 33, each within 2 | The file is truncated; a join uses the wrong projection |
+| 2 | Power stations | Operational capacity by `primary_fuel_type` within 2% of the figures in ruling 7; Latrobe Valley (20504) within 5% of 5,456 MW; Tumut – Tumbarumba (11302) within 5% of 4,058 MW with `renewable_share` at least 0.99; 16 to 20 regions at 1,000 MW or more (18 measured) | Decommissioned stations are counted; hydro is not counted as renewable |
+| 3 | Cyclone rows | After the repeated rows are dropped the two files hold 229,949 rows, within 2% (244,242 before) | Rows that are in both files are kept twice |
+| 4 | Cyclone counts | `cyclones_100km` within 2 of: Alice Springs (70201) 3, Darwin City (70101) 7, Brisbane Inner (30501) 3, Coffs Harbour (10402) 1, Townsville (31802) 12, Cairns – South (30602) 15. Within 10% of: Outback – North (31502) 41, East Pilbara (51002) 62, West Pilbara (51003) 62, Kimberley (51001) 88 | Every segment is counted (Alice Springs gives 28); "spur" rows are kept |
+| 5 | Fire extent | The cut extent covers 128,873 km² within 1%. `black_summer_share` within 0.02 of: Blue Mountains – South (12402) 0.86, Fleurieu – Kangaroo Island (40701) 0.30, Gosford (10201) 0.29, Redcliffe (31305) 0.27, Wanneroo (50503) 0.15. Daly – Tiwi – West Arnhem (70203) and Far North (31501) are 0. 23 to 25 regions are at 0.20 or more | The cut at 20°S is skipped (70203 gives 0.48); areas are taken in degrees |
+| 6 | Declarations | `declared_disasters` is exactly 0 in Sydney Inner City (11703), 9 in Inverell – Tenterfield (11002), 13 in Richmond Valley – Hinterland (11202), 12 in Shoalhaven (11401) and 10 in Townsville (31802). In Richmond Valley – Hinterland the hazards are flood 6, storm 4, bushfire 2, cyclone 1. Of the 378 events, 323 count for at least one region | An event counts wherever a council touches the region (Sydney Inner City gives 10, Inverell – Tenterfield 36); suburb rows are kept |
+| 7 | Agricultural value | The values sum to within 1% of the workbook's own "Total agriculture" row for Australia, $70,856,911,397 (measured: 0.74% under); 264 regions have a value; Wheat Belt – North (50902) is the highest, within 1% of $2,796 million | State or SA4 rows are added in; a region whose SA2s are all withheld is given 0 |
+| 8 | Coastal | 184 to 188 coastal regions (186 measured); none of the ten ACT regions; Alice Springs (70201) is not; Jervis Bay (90103), Surfers Paradise (30910), Port Douglas – Daintree (30604), Whitsunday (31203), Great Lakes (10801) and Bribie – Beachmere (31301) are | Lakes or state borders are treated as coast |
+| 9 | Wonders on the map | Every wonder's region is in the wonder's `state` (for the two reefs, the nearest region is); the Sydney Opera House is in Sydney Inner City (11703), Uluru in Alice Springs (70201) and Purnululu in Kimberley (51001); summed over the regions, `wonders` is 40 | A Wikidata id points at the wrong thing |
+| 10 | Campuses and research facilities | The University of Sydney is in Sydney Inner City (11703), Monash University in Monash (21205) and the Australian National University in North Canberra (80105); the Australian Synchrotron is in Monash (21205); Ryde – Hunters Hill (12602) has `campuses` of at least 1 | A university takes the coordinates of a regional campus |
+
+Coverage: every metric has a value for all 340 regions, except `renewable_share` (only where a station has capacity) and `agricultural_value_2020_21` (264). The Metrics table gives the reason for both gaps.
+
+### Session 3.1d — The distribution report · Opus · effort medium · short
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The region table: every metric of 3.1a and 3.1c for every region | Opus | Mechanical | `tdd` | `reports/region_metrics.csv` |
+| 2 | The distribution report: the figures, the draft rules' pass counts and the litmus regions | Opus | Prepares exactly what the Fable gate needs and nothing more | `tdd` | `scripts/ozciv/report.py`, `reports/distribution_report.md` |
+
+- **Type:** AFK
+- **Blocked by:** 3.1c merged.
+- **Branch:** `p3/3.1d-distribution-report`, from `main`.
+- **Readiness:** Opus-ready once 3.1c is merged. Checked against the ship-loop checklist on 2026-11-28.
+
+**User stories**
+
+- As Fable at the 3.2 gate, I can read the distribution of every metric, see how many regions each draft rule catches, and try a different threshold on one table without opening raw data.
+
+**Out of scope**
+
+- Choosing a region's primary badge: margins, spread units, tie-breaks and fallback order (3.3).
+- Deciles and yields (3.2 and 3.3). The report uses percentiles of raw metrics only.
+- Changing any threshold. The draft values of PLAN §9.2 are copied as they are.
+- Any new dependency, and any new top-level `ozciv` command.
+
+**Rulings**
+
+1. **Where it runs.** The same `ozciv audit` run writes both files under `reports/`, after the checks. `scripts/ozciv/report.py` has two functions: `region_table(metrics, names)` and `render(metrics, names)`, where `metrics` is the 3.1a table joined to the 3.1c table on the region code, and `names` gives each code its region's name.
+2. **`region_metrics.csv`.** One row per region, sorted by code: `code`, `name`, `state`, `in_capital_city`, then each of the 93 metrics followed by its flag (60 from 3.1a, 33 from 3.1c). Write a number with `repr` of a Python float rounded to 10 significant digits, a missing value as an empty cell, and a boolean as `true` or `false`, so that two runs give the same bytes.
+3. **Two draft quantities.** `production_share` is `industry_share_b` + `industry_share_c` + `industry_share_d`. `science_draft` is the mean of `degree_share`, `stem_share` and `industry_share_m` after each is standardised: the value minus the median, divided by the median absolute deviation, both taken over the regions that have a value, with no scaling factor. Either quantity is missing for a region where any of its parts is missing. They are columns of the report only: they are not metrics and are not in the CSV.
+4. **Percentile conditions.** "Top tenth" means at or above the 90th percentile of the regions with a value, and "top 15%" the 85th. Percentiles use linear interpolation, NumPy's default.
+5. **The draft rules.** They live in one table in `report.py`, `DRAFT_RULES`, copied from this table. A rule passes for a region when every one of its conditions passes; where a row says "or", either part is enough. A condition on a missing value does not pass.
+
+   | Rule | Kind | Conditions |
+   |---|---|---|
+   | FIFO Outpost | badge | `industry_share_b` ≥ 0.20; `jobs_per_employed_resident` ≥ 1.25; `visitor_share` ≥ 0.10 |
+   | Mining Hub | badge | `industry_share_b` ≥ 0.10 |
+   | Ag Heartland | badge | `industry_share_a` ≥ 0.15 |
+   | Finance District | badge | `industry_lq_k` ≥ 2.5; `jobs_per_employed_resident` ≥ 1.5 |
+   | Government Town | badge | `industry_share_o` ≥ 0.18 |
+   | Science Campus | badge | `science_draft` in the top 15%; `campuses` + `research_facilities` ≥ 1 |
+   | Factory Belt | badge | `industry_share_c` ≥ 0.13 |
+   | Powerhouse | badge | `generation_mw` ≥ 1,000 |
+   | Renewable Powerhouse | badge | `generation_mw` ≥ 1,000; `renewable_share` ≥ 0.60 |
+   | Tourism Coast | badge | `coastal`; `industry_lq_h` ≥ 1.6; `unoccupied_dwelling_share` ≥ 0.15 |
+   | Retirement Coast | badge | `coastal`; `median_age` ≥ 48 |
+   | Boomtown | badge | `population_growth_5y` ≥ 0.15 |
+   | Freight Hub | badge | `industry_lq_i` ≥ 2.0 |
+   | Knowledge Suburb | badge | `in_capital_city`; `science_draft` in the top 15% |
+   | Commuter Belt | badge | `in_capital_city`; `jobs_per_employed_resident` ≤ 0.45 |
+   | Inner City | fallback | `in_capital_city`; `density` ≥ 2,500 |
+   | Suburbia | fallback | `in_capital_city` |
+   | Remote Country | fallback | `density` < 0.1 |
+   | Regional City | fallback | `density` ≥ 20 |
+   | Wonder Host | trait | `wonders` ≥ 1 |
+   | Housing Squeeze | trait | `price_to_income` in the top tenth, or `rent_stress_share` in the top tenth |
+   | Cyclone Alley | trait | `cyclones_100km` in the top tenth |
+   | Black Summer | trait | `black_summer_share` ≥ 0.20 |
+   | Disaster-Prone | trait | `declared_disasters` in the top tenth |
+   | Solar Rooftops | trait | `solar_installations_per_1000_dwellings` in the top tenth |
+   | High Income | trait | `median_household_income_weekly` in the top tenth. PLAN writes this as "Gold 10"; the two are the same thing |
+   | Young | trait | `median_age` ≤ 32 |
+
+   Country Shire, the last fallback, has no condition and is not in the table. Each rule is counted on its own: a fallback is counted as if no badge had passed.
+6. **The litmus regions**, by code, with the rule the report shows for each. Match them by code: PLAN §9.4 writes the names with a different dash from the boundary file.
+
+   | Code | Region | Rules to show |
+   |---|---|---|
+   | 51002, 51003 | East Pilbara, West Pilbara | FIFO Outpost |
+   | 31201, 51103 | Bowen Basin – North, Goldfields | Mining Hub, FIFO Outpost |
+   | 11703, 20604 | Sydney Inner City, Melbourne City | Finance District |
+   | 80105, 80106 | North Canberra, South Canberra | Government Town |
+   | 50902 | Wheat Belt – North | Ag Heartland |
+   | 21204 | Dandenong | Factory Belt |
+   | 20504 | Latrobe Valley | Powerhouse |
+   | 30910, 30604, 31203 | Surfers Paradise, Port Douglas – Daintree, Whitsunday | Tourism Coast |
+   | 10801, 31301 | Great Lakes, Bribie – Beachmere | Retirement Coast |
+   | 21304, 21305 | Melton – Bacchus Marsh, Wyndham | Boomtown |
+   | 11701 | Botany | Freight Hub |
+   | 12602, 21205 | Ryde – Hunters Hill, Monash | Science Campus |
+   | 51001, 70201 | Kimberley, Alice Springs | Remote Country, Wonder Host |
+
+7. **`distribution_report.md`**, in this order:
+   - For each of the 93 metrics and the two draft quantities: how many regions have a value; how many are missing under each flag; the minimum, the 10th, 25th, 50th, 75th and 90th percentiles and the maximum; and the five highest and five lowest regions by name. A true-or-false metric shows only how many regions are true.
+   - For each rule of ruling 5: the threshold each percentile condition works out to; how many regions pass each condition; how many pass the rule; and their names when there are 60 or fewer.
+   - For each litmus region of ruling 6 and each rule shown for it: every condition's value beside its threshold, and whether the rule passes.
+   - The coastal regions that are in a capital city, by name. Session 3.2 wants to see them (see "Carried from the 3.1b readiness pass").
+
+   Print a number to four significant digits.
+
+**Finish line**
+
+```
+uv sync --project scripts --locked
+uv run --project scripts pytest scripts/tests
+uv run --project scripts ozciv audit
+uv run --project scripts ozciv audit
+npm run format:check
+```
+
+`ozciv audit` must exit 0, and the second run must leave `DATA_AUDIT.md` and both files under `reports/` unchanged. Then session rule 5 applies, and the test suite runs once more in a fresh clone.
+
+**Acceptance.** Each check runs in `ozciv audit` on the real files. The pass counts were measured in the readiness pass from the merged 3.1a metrics.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The table is whole | 340 rows and 190 columns: four, then 93 metrics each with its flag | A metric is in the code but not in the table |
+| 2 | The report is whole | 95 sections of figures, 27 rules, and all 23 litmus codes found | A litmus region is matched by name and not found |
+| 3 | The draft quantities | `science_draft` has 338 values, and its 85th percentile is 2.235 within 0.005; `production_share` has a median of 0.0774 within 0.0005 | The deviation is scaled; a mean is used in place of the median |
+| 4 | Pass counts of rules that use only 3.1a metrics | FIFO Outpost 8, Mining Hub 22, Ag Heartland 40, Finance District 4, Government Town 12, Factory Belt 25, Boomtown 35, Freight Hub 21, Knowledge Suburb 51, Commuter Belt 22, Inner City 49, Remote Country 11, Regional City 228, Young 15, High Income 34, Housing Squeeze 63, Solar Rooftops 34, each exactly | "≥" is read as ">"; a missing value is counted as passing; "or" is read as "and" |
+| 5 | Litmus values | Sydney Inner City's `industry_lq_k` is 5.763, Dandenong's `industry_share_c` 0.210, North Canberra's `industry_share_o` 0.413 and East Pilbara's `industry_share_b` 0.553, each within 0.001 | The wrong industry letter is used for a rule |
+| 6 | Rebuild is deterministic | Two runs give the same bytes in both files | Numbers are written at full float precision |
+
+### Session 3.1e — Per-hex hazards and where points are drawn · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The per-hex cyclone and fire values | Opus | The joins of 3.1c, per hex | `tdd` | `scripts/ozciv/hexes.py` |
+| 2 | The hex each facility and wonder is drawn on | Opus | A rule on the frozen grid | `tdd` | same module |
+| 3 | Audit table and checks | Opus | Mechanical | `verification-discipline` | `scripts/ozciv/audit.py`, `DATA_AUDIT.md` |
+
+- **Type:** AFK
+- **Blocked by:** 3.1c merged. It needs none of Renzo's files, and it does not wait for 3.1d or 3.2.
+- **Branch:** `p3/3.1e-hexes`, from `main`.
+- **Readiness:** Opus-ready once 3.1c is merged. Checked against the ship-loop checklist on 2026-11-28.
+
+**User stories**
+
+- As session 3.3, I can export the two per-hex hazard arrays and every point's hex from functions that already exist.
+- As a visitor, I see a facility or a wonder on a tile of the region that truly holds it.
+
+**Out of scope**
+
+- Terrain (3.1f).
+- Writing `public/data/` or any committed per-hex file (3.3).
+- Changing `grid.v1`, the overrides or the landmass names.
+- Any new dependency.
+
+**Rulings**
+
+1. **One module**, `scripts/ozciv/hexes.py`, with two functions that `ozciv audit` calls.
+2. **`hex_hazards(grid, tables, regions, region_values)`** returns one row per land hex: `hex`, `cyclones`, `black_summer`, and `black_summer_drawn`. `region_values` is the table from `places.place_metrics`, which `ozciv audit` has already worked out.
+   - **True land** is the union of the seated regions' polygons: the regions that are not in the grid's `inset_regions`. Build it with `landmask.true_land`, which takes a list of those regions' polygons. `landmask.overlaps` then gives the area of each piece of true land inside each hex; add them up per hex.
+   - `black_summer_drawn` is measured where the hex is drawn: the area of the hex that is both true land and inside the cut extent (`places.fire_extent`), divided by the area of the hex that is true land. It is 0 where the hex has no true land.
+   - `cyclones`, for a hex that is not displaced, is the number of distinct storms with a segment at cyclone strength (`places.cyclone_segments`) within 100 km of the hex's centre.
+   - A displaced hex takes its region's values (PLAN §6.4): `cyclones` is the region's `cyclones_100km`, and `black_summer` is the region's `black_summer_share`. For every other hex `black_summer` equals `black_summer_drawn`.
+3. **`point_hexes(grid, points, regions)`**, where `points` is `places.points`, returns one row per point that has a region: `id`, `hex`, `inset`, `q`, `r` and `cell_kind`. This settles the item carried from session 2.2.
+   - A facility or wonder is drawn on the hex of its own region whose centre is nearest the point's true position. Ties go to the lower hex id. Land with no hex of its own (the nine islands of 200 km² or more, and every smaller one) is covered by the same rule. `hex` is that hex's id, `q` and `r` are its coordinates, and `cell_kind` is 0.
+   - A point in one of the four inset regions has no hex in `grid.v1`. `inset` is `true`, `hex` is −1, and `q`, `r` and `cell_kind` are empty. Session 3.3 puts it on the inset hex.
+   - A wonder that is `at_sea` is drawn on the lattice cell that contains its true position, found with `hexmath.to_hex` and the grid's origin. If that cell is a land hex, use the nearest cell that is not, by centre distance, ties to the lower `q` and then the lower `r`. A coast-ring cell is allowed. `q` and `r` are the cell's coordinates; `cell_kind` is 1 for a coast-ring cell and −1 for open sea beyond the grid; `hex` is the coast-ring cell's id, or −1. Session 3.3 writes the cell with `kind` 2. The wonder stays attached to its region from 3.1c.
+   - Several points may share a hex.
+4. **Audit.** The generated section gains a Hexes table: how many land hexes have a `cyclones` above 0 and a `black_summer` above 0; the largest of each; how many points landed on a land hex, on an inset hex and at sea; and two sha256 hashes, one for each function's output written as CSV: `hex_hazards` sorted by `hex`, `point_hexes` sorted by `id`, with numbers, missing values and booleans written as 3.1d, ruling 2, says. The hashes are what make a rebuild checkable, and they give session 3.3 something to pin.
+
+**Finish line**
+
+```
+uv sync --project scripts --locked
+uv run --project scripts pytest scripts/tests
+uv run --project scripts ozciv audit
+uv run --project scripts ozciv audit
+npm run format:check
+```
+
+`ozciv audit` must exit 0, and the second run must leave `DATA_AUDIT.md` unchanged. Then session rule 5 applies, and the test suite runs once more in a fresh clone.
+
+**Acceptance.** Each check runs in `ozciv audit` on the real files. A place's hex is the land hex whose cell contains the place.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | Fire, hex by hex | `black_summer_drawn` within 0.03 of: Flinders Chase on Kangaroo Island (136.70, −35.95; hex 11356) 0.985, the Batemans Bay hinterland (150.05, −35.60; hex 11523) 0.988, Mallacoota (149.75, −37.55; hex 11826) 0.877, Corryong (147.90, −36.20; hex 11586) 0.859, Cobargo (149.89, −36.39; hex 11664) 0.580, the Stirling Range (118.05, −34.37; hex 11114) 0.139. It is 0 at Alice Springs (hex 4638), Melbourne (hex 11780) and Jabiru in Kakadu (132.83, −12.67; hex 161) | Fire is not cut to true land; the 20°S cut is skipped (Jabiru is above 0) |
+| 2 | Fire, in total | Burnt true land summed over all land hexes (`black_summer_drawn` × the hex's true land) is 126,325 km² within 1%, which is 98% of the regions' total; `black_summer_drawn` is 0.5 or more in 134 hexes, within 3; no hex whose centre is north of 19.5°S has a `black_summer_drawn` above 0 | A hex's whole area is used in place of its true land |
+| 3 | The displaced-hex rule | The hex at Wollemi (150.25, −33.00; hex 10872) is displaced: its `black_summer_drawn` is 0.438 within 0.03, and its `black_summer` equals its region's `black_summer_share`. All 187 displaced hexes carry their region's two values | A displaced hex is measured where it is drawn |
+| 4 | Cyclones, hex by hex | `cyclones` within 2 of: Karratha (116.85, −20.74; hex 3285) 19, Exmouth (114.13, −21.93; hex 4164) 18, Broome (122.23, −17.96; hex 1755) 17, Cairns (145.77, −16.92; hex 1567) 11, Townsville (146.80, −19.26; hex 2608) 9, Darwin (130.84, −12.46; hex 153) 7, Brisbane (153.03, −27.47; hex 8037) 3, Perth (115.86, −31.95; hex 10232) 2, Alice Springs (133.88, −23.70; hex 4638) 0 | Every segment is counted; the distance is taken from a corner |
+| 5 | Cyclones against the region | No hex whose centre lies inside its region's true polygon has more storms than the region's `cyclones_100km` | A different strength rule is used for hexes |
+| 6 | Every point has a home | Every point with a region is on a hex of that region, or `inset`, or at sea on a cell that is not a land hex; all 40 wonders are placed, two of them at sea; the Christmas Island mine is `inset` | A point is drawn on the nearest hex of any region |
+| 7 | Rebuild is deterministic | Two runs print the same two hashes | Rows are written in an unsorted order |
+
+### Session 3.1f — Terrain · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | Three terrain sources: elevation, the Köppen grids, the forest raster and its attribute table | Opus | Ingestion, two of them by hand | `tdd` | `scripts/ozciv/sources/b9*.py`, `scripts/ozciv/fetch.py`, manifest entries |
+| 2 | Terrain class and features for the 11,329 land hexes | Opus | Raster summary to a written rule | `tdd` | `scripts/ozciv/terrain.py` |
+| 3 | The five checks of DESIGN.md §4.4, and the audit table | Opus | Mechanical | `verification-discipline` | `scripts/ozciv/audit.py`, `DATA_AUDIT.md` |
+
+- **Type:** AFK
+- **Blocked by:** 3.1e merged, because both add to `ozciv audit`; and Renzo, for three files placed by hand (ruling 1). His reading of the Bureau's terms is not needed to run this session. It is needed before session 3.3 exports terrain.
+- **Branch:** `p3/3.1f-terrain`, from `main`.
+- **Readiness:** Opus-ready once 3.1e is merged and the three files are on disk. Checked against the ship-loop checklist on 2026-11-28.
+
+**User stories**
+
+- As session 3.3, I can export `terrain` and `feature` for every land hex from one function.
+- As a visitor, I see mountains, forest and desert where they are.
+
+**Out of scope**
+
+- The four inset hexes' terrain: session 3.3 writes it from the table in DESIGN.md §4.3.
+- Writing `public/data/`, or committing any per-hex value. The Terrain table's counts and its hash are committed; nothing else derived from the Köppen grid is.
+- Drawing Lake Torrens or Lake Gairdner; any new source.
+- Any new dependency. `rasterio` in this project reads NetCDF, GeoTIFF and ASCII grids (checked in the readiness pass). If it cannot read a Köppen file, stop and ask.
+
+**Rulings**
+
+1. **Sources.** Three source modules, registered in `SOURCES`, with `region_keyed` false.
+
+   | Source id | Files | How they arrive |
+   |---|---|---|
+   | `b9-etopo-elevation` | `etopo_2022_60s_au.dods`, about 22 MB, from `https://www.ngdc.noaa.gov/thredds/dodsC/global/ETOPO2022/60s/60s_surface_elev_netcdf/ETOPO_2022_v1_60s_N90W180_surface.nc.dods?z[2700:1:4860][17520:1:20100]` | By script |
+   | `b9-koppen-climate` | The Bureau's Köppen grids for 1991–2020, "major zones" and "minor zones" (product IDCJCM0006) | By hand. Renzo saves both, under their own names, in `data/raw/b9-koppen-climate/`. Read the folder, name the two files in the module's `Download` entries with `manual=True`, and stop if it does not hold exactly those two |
+   | `b9-forests` | `aus_for23.tif` (3.1 GB), and `aus_for23_attributes.csv` (45 KB) from `https://data.gov.au/data/dataset/c426860e-9b55-404e-9892-e975794018d5/resource/849a0d00-577a-4eb2-b77f-4d63264201ae/download/aus_for23_attributes.csv` | The raster by hand: Renzo unpacks the whole of `geo_tiff.zip` into `data/raw/b9-forests/`, because the zip is Deflate64, which Python cannot read. The attribute table by script |
+
+2. **The elevation answer.** After the line `Data:` the response holds the number of cells as a 4-byte big-endian integer, twice, and then the cells as big-endian 32-bit floats, row by row from south to north. The two axis vectors follow and are not needed. That is how session 4.1 read it. The grid has 2,161 rows and 2,581 columns. NOAA publishes this grid as cell-registered: the centre of row `i` of the whole grid is at latitude −90 + (`i` + 0.5) ÷ 60, and the centre of column `j` at longitude −180 + (`j` + 0.5) ÷ 60, so this subset runs from 44.99°S to 8.99°S and from 112.01°E to 155.01°E. A file with any other number of cells is an error. `fetch` cannot open a `.dods` file to check it, so the module's `parse` is the check.
+3. **A server that answers 503.** NOAA's server did so once in session 4.1 and then worked. `ozciv.fetch` retries a file that arrives broken, but an HTTP error ends the download at once. Extend the one retry to an answer of 500 or above, after a pause of ten seconds.
+4. **What a raster source's `parse` returns.** One row per file: `file`, `width`, `height`, `crs` and `nodata`; `key` is `file`. The `.dods` file states no CRS and no nodata value, so its row has `EPSG:4326`, written in the module, and an empty `nodata`. For `b9-forests` it returns the attribute table (`VALUE`, `COUNT`, `FOR_TYPE`, `COVER_CODE`), and `key` is `VALUE`. No `parse` reads a raster's cells, apart from counting the elevation file's.
+5. **One module.** `scripts/ozciv/terrain.py` reads the cells. `terrain(grid, regions, raw_dir)` returns one row per land hex: `hex`, `terrain`, `feature`, and the measures behind them (`high_ground`, `relief`, `mean_elevation`, `forest_share`, and the number of cells of each climate class: `cells_desert`, `cells_grassland`, `cells_tropical`, `cells_subtropical` and `cells_temperate`). The rules are DESIGN.md §4 in full: six terrain classes, four terrain features, the three measures, and the displaced-hex rule (a one-hex footprint at the region's true place). Keep the arithmetic in functions that take arrays, so `pytest` can drive them with small made-up rasters.
+6. **Testing a cell's centre against true land.** DESIGN.md §4.2 counts a cell only when its centre is inside true land. For the forest raster, project true land to the raster's own CRS and rasterise it onto the raster's own grid, a window at a time, with `rasterio.features.rasterize` and `all_touched=False`, which marks a cell when its centre is inside. That is a mask on the source's grid; it does not resample the source. For elevation and climate, whose grids are small, test the centres as points.
+7. **The forest raster is large.** It has about 769 million cells. Read it in windows. Keep the per-hex counts (dense-forest cells and all cells) under `data/interim/terrain/`. Name the file for four things, so that a change in any of them makes a new one: the raster's sha256 and the attribute table's, both taken from the manifest and not worked out again; the sha256 of `grid.v1.json`; and a version number in `terrain.py` that goes up whenever the dense-forest rule changes. `ozciv audit` prints one line saying whether the forest counts came from the cache or from the raster. That line goes to the screen only, never into `DATA_AUDIT.md`. `data/interim/` is ignored by git.
+8. **The Köppen grids.** Read them with `rasterio`. Their numeric codes have not been seen; DESIGN.md §4.4 check 3 says which grid to use and when to stop.
+9. **Audit.** The generated section gains a Terrain table: hexes per class and per feature; each of the five checks with its numbers; and the sha256 of the function's output written as CSV with the columns `hex`, `terrain` and `feature`, sorted by `hex`. A failed check stops the session: hand off with the numbers.
+
+**Finish line**
+
+```
+uv sync --project scripts --locked
+uv run --project scripts pytest scripts/tests
+uv run --project scripts ozciv fetch b9-etopo-elevation b9-koppen-climate b9-forests
+uv run --project scripts ozciv audit
+uv run --project scripts ozciv audit
+npm run format:check
+```
+
+`ozciv audit` must exit 0, and the second run must leave `DATA_AUDIT.md` unchanged. Then session rule 5 applies, and the test suite runs once more in a fresh clone.
+
+**Acceptance.** Each check runs in `ozciv audit` on the real files.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The five checks of DESIGN.md §4.4 | All pass, with their numbers in the Terrain table | The displaced-hex rule is skipped (22 mountains among displaced hexes, not 5 to 11); the forest threshold counts woodland; a climate code is put in the wrong class |
+| 2 | Every land hex has a class | 11,329 rows, and `terrain` is from 0 to 5 in every one | A hex with no climate cell is left empty |
+| 3 | The elevation grid is the right way up | 2,161 rows by 2,581 columns; the cell nearest Mount Kosciuszko (148.26, −36.46) is above 1,800 m, and the cell nearest Kati Thanda–Lake Eyre North (137.37, −28.37) is below 0 m | Rows are read from north to south; rows and columns are swapped |
+| 4 | Rebuild is deterministic | Two runs print the same hash, and the second prints that the forest counts came from the cache | The cache is keyed by file name alone |
+
+**Carried from the 3.1b readiness pass.** Each goes into that session's readiness pass:
+
+- **3.2:** `coastal` is judged on the ABS boundary. That boundary leaves tidal rivers and harbours outside the polygons in Sydney, Brisbane and Perth, but not in Melbourne: Parramatta counts as touching the sea and Melbourne City does not. The report lists the coastal regions in capital cities; decide whether the two coast badges need a stricter test. Review the list of research facilities, because Science Campus depends on it. The fire limit at 20°S, the 34-knot rule, the hazard grouping of declarations and the groups of mines and fuels are Fable rulings from the readiness pass, not plan decisions: change them here if the distributions say so. At the draft thresholds every region in the top 15% for science is in a capital city, so Knowledge Suburb and "science in the top 15%" catch the same 51 regions.
+- **3.3:** the export takes the per-hex hazards and each point's hex from 3.1e, and terrain from 3.1f. It writes a wonder that is at sea with `kind` 2, on a coast-ring cell if 3.1e put it there, and a point in an inset region on the inset hex. The flag `not_applicable` is new. The curated lists cite Wikidata, TEQSA and operators' pages, which are not in the manifest, so the Receipts need a row for each. It does not export terrain until Renzo has confirmed the Bureau's terms for the Köppen grid. Labels: "Share of land burnt, July 2019 to June 2020, south of 20°S" and "Cyclones that passed within 100 km at cyclone strength, since 1980".
+- **5.1:** Fable writes each wonder's one-line description in the readiness pass: one plain line of at most 120 characters saying what the place is, never what to do there (ADR-0009). The legend's small print for the Black Summer choice says that fire north of 20°S is left out and why, and the "Where the map bends the truth" tab lists it. On the fire layer a displaced hex shows its region's share, not the ground it is drawn on: the hex drawn at Wollemi is a Sydney district.
 
 ### Session 3.2 — Scoring calibration · **Fable** · effort high · short
 
@@ -423,7 +927,8 @@ uv run --project scripts ozciv audit
 | 2 | Set the composite weights for Science and Production; confirm the yield scale | Fable | Same | `fable-orchestration` | `data/frozen/yields.config.json` |
 | 3 | Check the litmus regions and the coverage limits (PLAN §9.3–9.4); write down every threshold changed from the PLAN draft and why | Fable | The honesty of the map depends on these being defensible | — | `docs/decisions/<next number>-scoring-calibration.md` |
 
-- Input is `reports/distribution_report.md` and PLAN §8–§9 only. Fable does not open raw data; that is how the session stays short.
+- Input is `reports/distribution_report.md`, `reports/region_metrics.csv` and PLAN §8–§9 only. The table is there so a different threshold can be tried in a few lines. Fable does not open raw data; that is how the session stays short.
+- **Blocked by:** 3.1d merged. It does not wait for 3.1e or 3.1f.
 - **Acceptance:** all litmus regions land on their expected badge or the miss is explained; coverage limits hold; both config files frozen with hashes.
 
 ```
@@ -474,7 +979,7 @@ static mock (design/mock.html) and one share card. End with the tier-tagged hand
 
 **Carried from session 4.1.** Each goes into that session's readiness pass:
 
-- **3.1b:** terrain is DESIGN.md §4, with its five checks, for the 11,329 land hexes only. A displaced hex is measured over a one-hex footprint at its region's true place, not where it is drawn. Items 8 to 10 of the 3.1b ticket say how each terrain file arrives.
+- **3.1f** (it was part of 3.1b): terrain is DESIGN.md §4, with its five checks, for the 11,329 land hexes only. A displaced hex is measured over a one-hex footprint at its region's true place, not where it is drawn. (Folded into the 3.1f ticket.)
 - **3.2:** each badge needs the template of its one-sentence reason (DESIGN.md §5.2), written beside its thresholds. The cyclone layer's breaks (DESIGN.md §2.2) can move once the distribution is known. "Renewable Powerhouse" is a second name and icon for Powerhouse, not a twentieth colour.
 - **3.3:** the export writes `terrain` and `feature` as PLAN §7 now defines them, and the four inset hexes' terrain from the table in DESIGN.md §4.3; a list of the twelve cities with region codes, hexes drawn, true area in hexes and factor; the sentence saying where each inset region truly is; the landmass names; and each badge's name, icon id, colour and sentence template. The full list is DESIGN.md §9.
 - **4.2:** match `design/mock.html`; do not import it, and do not treat its drawing code as a performance reference: it redraws everything on every frame. The settlement core is a second fill on every hex with people. Zoom tiers, label rules and line widths are DESIGN.md §3. Take screenshots at the mock's three views (`#view=national`, `#view=sydney`, `#view=insets`) for Renzo's comparison. There are three layouts by width (DESIGN.md §8): check the map at 390, 1,024 and 1,440 px, and at the two edges, 899 to 900 px and 1,279 to 1,280 px.

@@ -13,7 +13,7 @@ The proposed rule: a source ships only if its licence lets anyone redistribute t
 ## Consequences
 
 - C1 stays cut. Its files also stop at 2020.
-- This is the test for the two terms pages Renzo has to read in a browser: the Bureau of Meteorology's (Köppen climate file) and NASA FIRMS (fire hotspots).
+- This is the test for the terms page Renzo has to read in a browser: the Bureau of Meteorology's (Köppen climate file). NASA FIRMS (fire hotspots) was the second, until Renzo cut that source on 2026-11-28.
 - The ABS, Geoscience Australia, Wikidata and data.gov.au sources already ruled "go" pass: they are CC BY or CC0.
 - IBTrACS (cyclone tracks) is the edge case. It states no licence and asks only for a citation. The rulings treat it as public; if this rule is accepted, that reading should be checked once against NOAA's own terms.
 

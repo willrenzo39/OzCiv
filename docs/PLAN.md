@@ -83,6 +83,12 @@ OzCiv/
       fetch.py         download, checksum, manifest
       sources/         one module per source, all implementing the same interface
       bridge.py        mesh-block lookup: LGA or postcode → region
+      metrics.py       per-region ABS metrics
+      curated.py       loads and checks the curated lists
+      places.py        per-region metrics from points, tracks and polygons; each point's region
+      terrain.py       terrain class and features per hex
+      hexes.py         per-hex hazards; the hex each point is drawn on
+      report.py        the distribution report for the scoring gate
       grid/            landmask.py  seating.py  overrides.json
       hexmath.py
       score.py         yields and badges from the frozen configs
@@ -262,11 +268,11 @@ One API dataflow (A6) supplies ten metrics at SA3 with a single fetcher. It is t
 | B1 | Geoscience Australia, Australian Operating Mines 2025 | 347 operating mines with commodity group | `https://services.ga.gov.au/gis/rest/services/AustralianOperatingMines/MapServer/0/query?where=1=1&outFields=*&outSR=4326&f=geojson` ✔ | 129 KB GeoJSON | 2025 | CC BY 4.0 |
 | B2 | Geoscience Australia, Major Power Stations | 430 stations, all states and territories, fuel and MW | `https://services.ga.gov.au/gis/rest/services/Electricity_Infrastructure/MapServer/1` ✔ or `https://d28rz98at9flks.cloudfront.net/151179/151179_01_1.zip` ✔ | 3 MB | edited to Apr 2026 | CC BY 4.0 |
 | B3 | Universities (curated) | About 43 main campuses, Group of Eight flag | `data/curated/universities.csv`, coordinates from Wikidata, one Wikidata id per row | — | 2026 | CC0 |
-| B4 | Research sites (curated) | About 25: CSIRO sites, ANSTO, the Synchrotron, Pawsey, NCI, the radio observatories, AIMS | `data/curated/research_sites.csv`, a source link per row | — | 2026 | — |
+| B4 | Research facilities (curated) | About 25: CSIRO laboratories, ANSTO, the Synchrotron, Pawsey, NCI, the observatories, AIMS (the list is in PHASES 3.1b, ruling 6) | `data/curated/research_facilities.csv`, a source link per row | — | 2026 | — |
 | B5 | Wonders (curated) | The 40 in §10 | `data/curated/wonders.csv`, coordinates from Wikidata | — | — | CC0 |
-| B6 | NOAA IBTrACS v04r01, South Pacific and South Indian basins | Cyclone tracks since 1980 | `https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.SP.list.v04r01.lines.zip` ✔ and the matching `.SI.` file (to confirm) | 5 MB each | to Nov 2026 | Public, citation requested |
+| B6 | NOAA IBTrACS v04r01, South Pacific and South Indian basins | Cyclone tracks since 1980, counted only where the storm was at cyclone strength (PHASES 3.1c, ruling 8) | `https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.SP.list.v04r01.lines.zip` ✔ and the matching `.SI.` file (to confirm) | 5 MB each | to Nov 2026 | Public, citation requested |
 | B7 | NEMA disaster funding activations by council area | Declared disasters by type | `https://data.gov.au/data/dataset/drfa-activation-history-by-lga` ✔ | 368 KB CSV, 2,475 rows | Sep 2017 – Jun 2026 | CC BY 2.5 AU |
-| B8 | National Indicative Aggregated Fire Extent 2019–20 | Share of each hex burnt in Black Summer | `https://services1.arcgis.com/gtRkYQyUQLMTM1uS/arcgis/rest/services/NIAFED_v20200623/FeatureServer/0` ✔ | one polygon, ~123 MB | Jul 2019 – Jun 2020 | CC BY 3.0 AU |
+| B8 | National Indicative Aggregated Fire Extent 2019–20 | Share of each region and hex burnt in 2019–20, south of 20°S. North of that the same extent maps the yearly burning of the savanna (PHASES 3.1c, ruling 10) | `https://services1.arcgis.com/gtRkYQyUQLMTM1uS/arcgis/rest/services/NIAFED_v20200623/FeatureServer/0` ✔ | one polygon, ~123 MB | Jul 2019 – Jun 2020 | CC BY 3.0 AU |
 | B9 | Terrain: NOAA ETOPO 2022 elevation, BOM Köppen climate classes, ABARES Forests of Australia 2023 | Hills and mountains; climate zone; forest fraction per hex | ETOPO by a subset request to NOAA ✔ (about 22 MB at 60 arc-seconds, measured in session 4.1) · Köppen 1991–2020 grid from BOM, to be downloaded by hand (§6.6); it is not on disk yet · forests `https://data.gov.au/data/dataset/c426860e-9b55-404e-9892-e975794018d5/resource/ccf1bac2-6a1a-415b-9dec-01f607b8b8f3/download/geo_tiff.zip` ✔ (71 MB, a Deflate64 zip that Python cannot unpack; the raster inside is 3.1 GB) | — | — | Public domain · BOM terms to confirm · CC BY 4.0 |
 | B10 | ABS Value of Agricultural Commodities Produced 2020–21 | Gross value of agriculture at SA2, summed to SA3 | `https://www.abs.gov.au/statistics/industry/agriculture/value-agricultural-commodities-produced-australia/2020-21/VACPDCASGS202021.xlsx` ✔ | 1.4 MB | 2020–21 | CC BY 4.0 |
 
@@ -275,15 +281,15 @@ One API dataflow (A6) supplies ten metrics at SA3 with a single fetcher. It is t
 | Id | Dataset | Use | Why optional |
 |---|---|---|---|
 | C1 | BOM AGCD monthly rainfall grids, from the NCI server (no login ✔) | Drought: years since 2000 that were among the driest tenth of the twentieth century, per hex | **Cut in session 1.2:** the licence is CC BY-NC 4.0 and the files stop at 2020. (Was: about 125 yearly files; needs two more Python libraries; licence to confirm) |
-| C2 | NASA FIRMS yearly fire-hotspot files for Australia ✔ | Satellite-detected fire activity per hex, 2001–2025 | Dominated by routine savanna burning in the north; must be labelled "fire activity", never "bushfire disasters" |
+| C2 | NASA FIRMS yearly fire-hotspot files for Australia ✔ | Satellite-detected fire activity per hex, 2001–2025 | **Cut by Renzo on 2026-11-28:** nothing in §8 uses it. A candidate for a later version. (Was: dominated by routine savanna burning in the north; must be labelled "fire activity", never "bushfire disasters") |
 
 ### 6.4 How things are joined
 
 - **Already at SA3** (A4–A8): join on the SA3 code, always read as text.
 - **Published by council area or postcode** (B7, and anything similar later): through the **bridge**. ABS publishes no postcode-to-SA3 or council-to-SA3 table. It does publish which SA3, council and postcode every mesh block belongs to, so the bridge builds any conversion from mesh blocks, weighted by population. One tested module replaces every ad-hoc lookup. (Where the mesh-block population counts live is to confirm in session 1.2.)
 - **Published at SA2** (B10): SA2s nest exactly inside SA3s, so values are summed; the result is flagged `aggregated_from_sa2`.
-- **Points** (B1–B5): matched to the region whose *true* boundary contains them, then drawn on that region's hex nearest the true position. Counting happens on real geography, never on the distorted map.
-- **Grids and polygons** (B6, B8, B9, C1, C2): summarised per hex on true geography. Displaced city hexes take the value at their region's true location.
+- **Points** (B1–B5): matched to the region whose *true* boundary contains them, then drawn on that region's hex nearest the true position. Counting happens on real geography, never on the distorted map. PHASES 3.1e, ruling 3, covers land with no hex, the inset regions and wonders at sea.
+- **Grids and polygons** (B6, B8, B9): summarised per hex on true geography. Displaced city hexes take the value at their region's true location.
 
 ### 6.5 Vintage and the refresh path
 
@@ -338,7 +344,7 @@ Everything marked "to confirm" above was checked in session 1.2 on 2026-11-28. T
 - **Geoscience Australia** (§6.7) accepts the honest client, so B1 and B2 come from the planned services.
 - **IBTrACS** (B6): the South Indian file exists as `IBTrACS.SI.list.v04r01.lines.zip`.
 - **Drought** (C1) is cut. §4.4, §6.3, §7 and §8 have been updated to match.
-- **Still open, with Renzo:** the terms for the Köppen climate file (B9) and for FIRMS (C2). Both terms pages refuse script clients.
+- **Still open, with Renzo:** the terms for the Köppen climate file (B9), whose page refuses script clients. FIRMS (C2) was cut on 2026-11-28, so its terms no longer need reading.
 
 The readiness check before session 2.1 also measured the estimates in §5.4 and found one region the grid could not seat as specified: Lord Howe Island. Renzo made it a fourth inset hex on 2026-11-28. See the `DATA_AUDIT.md` field note of that date and [ADR-0006](decisions/0006-off-map-inset-hexes.md).
 
@@ -378,7 +384,7 @@ type Region = {
   hexCount: number;
   areaKm2: number;                   // true area, not drawn area
   metrics: Record<MetricId, number | null>;
-  flags: Partial<Record<MetricId, "not_published" | "low_count" | "estimate" | "aggregated_from_sa2">>;
+  flags: Partial<Record<MetricId, "not_published" | "low_count" | "estimate" | "aggregated_from_sa2" | "not_applicable">>;
   yields: Record<YieldId, number | null>;   // 1–10
   badge: BadgeResult;
   traits: string[];                  // at most three
@@ -440,9 +446,9 @@ Production and Food use jobs counted at the workplace, because that is where thi
 | Work | Employed residents, local jobs, jobs per employed resident, top three industries with their share and location quotient |
 | Money | Median household income (2021), median employee income (2023–24), businesses per 1,000 people (2025) |
 | Housing | Median house price and number of sales (year to June 2025), price-to-income, median weekly rent (2021), share of renting households paying over 30% of income (2021) |
-| Knowledge | Degree share, science/IT/engineering share, university students, campuses and research sites |
+| Knowledge | Degree share, science/IT/engineering share, university students, campuses and research facilities |
 | Resources | Operating mines by commodity, installed generation by fuel, rooftop solar installations per 1,000 dwellings |
-| Hazards | Declared disasters by type, cyclones within 100 km since 1980, share burnt in 2019–20 |
+| Hazards | Declared disasters by hazard, cyclones that passed within 100 km at cyclone strength since 1980, share of land burnt in 2019–20 south of 20°S |
 
 A **location quotient** is a region's share of jobs in an industry divided by the national share. A value of 5 means five times the national concentration.
 
@@ -485,7 +491,7 @@ The whole procedure is a pure function of `regions metrics + badges.config.json`
 | 3 | **Ag Heartland** | Agriculture, forestry and fishing ≥ 15% of local jobs |
 | 4 | **Finance District** | Finance and insurance LQ ≥ 2.5 **and** local jobs ÷ employed residents ≥ 1.5 |
 | 5 | **Government Town** | Public administration and safety ≥ 18% of local jobs |
-| 6 | **Science Campus** | Science quantity in the top 15% **and** at least one university main campus or major research site |
+| 6 | **Science Campus** | Science quantity in the top 15% **and** at least one university main campus or research facility |
 | 7 | **Factory Belt** | Manufacturing ≥ 13% of local jobs |
 | 8 | **Powerhouse** | Installed generation ≥ 1,000 MW. Shown as *Renewable Powerhouse* when wind, solar and hydro are ≥ 60% of it |
 | 9 | **Tourism Coast** | Touches the sea **and** accommodation and food LQ ≥ 1.6 **and** ≥ 15% of private dwellings unoccupied on Census night |
