@@ -53,13 +53,13 @@ def test_cost_terms_follow_plan_5_4():
     # a hex wholly inside its region costs nothing
     assert st.cost(a=5.0, land=5.0, d=0.0, dc=0.0, w=W, weights=weights) == 0
     c = st.cost(a=2.0, land=8.0, d=15.0, dc=30.0, w=W, weights=weights)
-    assert c == pytest.approx((1 - 2 / 8) + (15 / 10) ** 2 + 0.05 * (30 / 10) ** 2)
+    assert c == pytest.approx((1 - 2 / 8) + (15 / 10) ** 2 + 0.0005 * (30 / 10) ** 2)
     # a forced-land hex has no true land: the first term is 1
     assert st.cost(a=0.0, land=0.0, d=0.0, dc=0.0, w=W, weights=weights) == pytest.approx(1.0)
 
 
 def test_weights_are_kept_as_decimal_strings():
-    assert st.COST_WEIGHTS == {"overlap": "1", "distance": "1", "centre": "0.05"}
+    assert st.COST_WEIGHTS == {"overlap": "1", "distance": "1", "centre": "0.0005"}
 
 
 def test_a_region_is_offered_a_hex_within_eight_hex_widths_of_its_centre():

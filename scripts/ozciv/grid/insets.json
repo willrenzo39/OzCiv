@@ -1,0 +1,30 @@
+[
+  {
+    "code": "90102",
+    "name": "Cocos (Keeling) Islands",
+    "lon": 114.312,
+    "lat": -15.59,
+    "reason": "Drawn in the open Indian Ocean off the north-west coast, inside the map's own extent. The islands truly lie about 2,100 km from the mainland and about 980 km west-south-west of Christmas Island, so this hex sits west and a little south of the Christmas Island hex."
+  },
+  {
+    "code": "90101",
+    "name": "Christmas Island",
+    "lon": 116.995,
+    "lat": -13.924,
+    "reason": "Drawn in the open Indian Ocean off the north-west coast, inside the map's own extent. The island truly lies about 1,500 km from the mainland, to the north-west."
+  },
+  {
+    "code": "10803",
+    "name": "Lord Howe Island",
+    "lon": 152.606,
+    "lat": -34.537,
+    "reason": "Drawn in the Tasman Sea off Sydney, inside the map's own extent. The island truly lies about 560 km from the mainland, east of Port Macquarie. At that latitude the map has no room between the coast and its eastern edge."
+  },
+  {
+    "code": "90104",
+    "name": "Norfolk Island",
+    "lon": 153.441,
+    "lat": -33.321,
+    "reason": "Drawn in the Tasman Sea off the Central Coast, inside the map's own extent, north-east of the Lord Howe Island hex as it truly is. The island truly lies about 1,400 km east of the mainland."
+  }
+]

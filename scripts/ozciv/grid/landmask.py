@@ -20,8 +20,26 @@ from shapely.geometry.base import BaseGeometry
 
 from ozciv import hexmath as hm
 
-LANDMASS_NAMES = ("Mainland", "Tasmania")
-"""Only the first two landmasses are named (ruling 7)."""
+LANDMASS_NAMES = (
+    "Mainland",
+    "Tasmania",
+    "Melville Island",
+    "Kangaroo Island",
+    "Groote Eylandt",
+    "Bathurst Island",
+    "K'gari",
+    "Flinders Island",
+    "King Island",
+    "Mornington Island",
+    "Tasman Peninsula",
+    "Dirk Hartog Island",
+    "Curtis Island",
+    "truwana / Cape Barren Island",
+    "Torres Strait Islands",
+)
+"""Names by landmass id, for the 28 km grid frozen in session 2.2 (docs/decisions/0012). Ids follow
+ruling 7: the mainland, Tasmania, then every other landmass that owns a hex, by falling true area.
+The order is only right for that grid: a different hex width or override list needs a new list."""
 
 LAND, COAST = 0, 1
 """`kind` codes of PLAN §7: 0 land hex, 1 coast-ring cell."""

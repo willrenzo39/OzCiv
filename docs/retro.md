@@ -25,6 +25,11 @@
 - **Worked:** the three reviewers ran in parallel with the first sweep, and the code reviewer predicted both failures before the sweep reached them. Independent checks also held up. Overlaying hexes on polygons directly confirmed the surprising displaced seats. The metrics reproduced the readiness note's figures.
 - **Rule change to propose:** before a long sweep, run one quick smoke test at the smallest candidate width with no pictures. Scale-dependent failures, such as solver ranges and lattice artefacts, sit at the small end.
 
+## 2026-11-28 — session 2.2, grid sign-off (Fable)
+- **Went wrong:** the grid that passed every check in session 2.1 drew state borders up to 150 km out of place, and the cause was a weight I wrote into the plan. The freeze brief also named three tests that pinned the old configuration when there were four, which cost one round trip.
+- **Worked:** splitting one headline number (displaced hexes) by size of region. Twenty lines of read-only script found what 136 tests and three reviewers had passed. The freeze subagent stopped at the fourth test and asked, as its brief told it to.
+- **Rule change to propose:** a gate reads the sweep's numbers split by where they fall (city or not, large region or small) before it looks at any total.
+
 ---
 
 # Ship-loop retro
@@ -86,3 +91,19 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Status:** proposed
 - **Evidence:** `docs/DATA_AUDIT.md`, field note "Readiness check before session 2.1"; `docs/decisions/0006-off-map-inset-hexes.md`
 - **Post seed:** Tried handing the hex-grid ticket to a builder as written. Broke on paper first: one island region sits 564 km out to sea, beyond the reach of the seating step. Fixed by measuring the real boundaries before the build. Would do differently: re-measure a plan's estimates the day the data lands.
+
+## 2026-11-28 — sessions 2.1 and 2.1b, grid generator: failures that only real data shows (Opus)
+- **What went wrong:** two failures appeared only on the real boundaries, one full sweep apart. OR-Tools rejected the ticket's "large negative cost" at 28 km. Then Shark Bay and the Cobourg Peninsula hit a case that ruling 13 called a bug, so the session had to stop and hand off. A second session, 2.1b, applied the amended ruling.
+- **Root cause in the setup:** the ticket's only run on real data was the full four-width sweep, which takes ten minutes and prints nothing until it ends. Its unit tests use made-up squares, and those cannot show a solver's number range or a peninsula the lattice cuts off. Ruling 13 was written by reasoning about geography; nobody had looked at a lattice.
+- **The fix:** one line in the ship-loop ticket template, under "Finish line": "A ticket whose finish line has a long run on real data names a short one to run first: the smallest size, no pictures."
+- **Status:** proposed
+- **Evidence:** `docs/handoff-archive/2026-11-28-after-2.1.md`, "Gotchas found this session"; `docs/DATA_AUDIT.md`, field note "Shark Bay and the Cobourg Peninsula stop the 28 and 32 km grids"; `docs/PHASES.md` session 2.1, ruling 13 and its amendment
+- **Post seed:** Tried sweeping four hex sizes in one ten-minute run. Broke twice at the smallest size, on things my toy test maps could never show. Fixed by ruling on the real case and running again. Would do differently: run the smallest size alone first, in two minutes.
+
+## 2026-11-28 — session 2.1, grid generator: every check passed and the borders were wrong (Opus; found by Fable at 2.2)
+- **What went wrong:** all four candidate grids passed their hard invariants and were handed to the gate with two soft-target misses. None of that showed the real defect. At 28 km, 1,109 of the 1,298 displaced hexes belonged to large outback regions, and the Northern Territory's borders were drawn as curves up to 150 km out of place. One term in the seating cost caused it. The builder built what the ticket said.
+- **Root cause in the setup:** the ticket took its metrics from the targets table in PLAN §5.6. PLAN §5.4 also says "away from the cities nothing moves", and that sentence had no metric, so nothing measured it. The readiness checklist asks for acceptance "written as behaviour". It does not ask that every promise in the plan has a check. The readiness pass measured the boundary file and never put the largest region into the cost formula, where plain arithmetic (0.05 × 35²) shows the problem.
+- **The fix:** one line in the ship-loop readiness checklist: "Each thing the plan says the build will do, or will not do, has a check in the ticket's acceptance."
+- **Status:** proposed
+- **Evidence:** `docs/decisions/0012-hex-width-and-grid-freeze.md`, "The centre weight"; `docs/DATA_AUDIT.md`, field note "The first grids bent the state borders"; the swept grids in commit `a4735e0`, `reports/grid/`
+- **Post seed:** Tried trusting a hex map that passed 136 tests and every invariant. Broke on a ruler: the Northern Territory's straight borders were curves, 150 km out. Fixed by cutting one weight a hundredfold. Would do differently: turn every promise in the plan into a number before the build starts.

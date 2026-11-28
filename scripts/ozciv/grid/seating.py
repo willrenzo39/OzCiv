@@ -18,7 +18,7 @@ import shapely
 from ozciv import hexmath as hm
 from ozciv.grid.inputs import PopulationGrid
 
-COST_WEIGHTS = {"overlap": "1", "distance": "1", "centre": "0.05"}
+COST_WEIGHTS = {"overlap": "1", "distance": "1", "centre": "0.0005"}
 """PLAN §5.4: cost = overlap·(1 − a/land) + distance·(d/W)² + centre·(d_centre/W)². Kept as
 decimal strings so the grid file stays byte-identical between runs."""
 OFFER_RADIUS = 8

@@ -78,9 +78,9 @@ Order is strict, with two exceptions:
 | Session | Type | Blocked by | Readiness |
 |---|---|---|---|
 | 2.1 Grid generator | AFK, Opus | Nothing | **Opus-ready** |
-| 2.2 Grid sign-off | Fable gate | 2.1 merged | Ready to run once unblocked |
+| 2.2 Grid sign-off | Fable gate | 2.1 merged | **Done** 2026-11-28: 28 km, `grid.v1` frozen ([ADR-0012](decisions/0012-hex-width-and-grid-freeze.md)) |
 | 3.1a ABS core | AFK, Opus | 2.1 merged (both sessions change `scripts/uv.lock`) | **Opus-ready** |
-| 3.1b Points, hazards, curated lists | AFK, Opus | 2.2; 4.1; Renzo's Köppen file and FIRMS decision | Not ready: see the session |
+| 3.1b Points, hazards, curated lists | AFK, Opus | 2.2 merged; 4.1; Renzo's Köppen file and FIRMS decision | Not ready: see the session, and "Carried from session 2.2" in §4 |
 | 4.1 Visual direction | Fable gate | Nothing | Ready to run |
 | 3.2, 3.3, phases 5 and 6 | | | Not checked yet. Each gets its readiness pass before it starts |
 
@@ -182,7 +182,7 @@ May fan out up to 4 Sonnet subagents by source family (ABS, Geoscience Australia
    - Origin: try `x0 = i × W/8` and `y0 = j × (√3/2) × W/8` for `i` and `j` from 0 to 7, with the land rule at 40%. Keep the offset with the highest overlap (intersection over union) between hex land and true land. Break ties by the smallest `i + j`, then the smallest `j`.
    - Threshold: at that origin, try each whole percentage from 35 to 50. Keep the one whose total land-hex area is closest to the true land area. Break ties towards 40.
    - Then apply the overrides. Record the offset and the threshold in the metrics.
-7. **Landmasses.** Dissolve true land into separate landmasses. A land hex belongs to the landmass that supplies most of the land inside it. Id 0 is the largest landmass (the mainland) and 1 is the second largest (Tasmania). Every other landmass that owns at least one hex follows, by falling true area. A forced-land hex with no land inside it takes the nearest landmass. The grid file lists each landmass with its id, its true area and the longitude and latitude of its centre. Only the first two get names.
+7. **Landmasses.** Dissolve true land into separate landmasses. A land hex belongs to the landmass that supplies most of the land inside it. Id 0 is the largest landmass (the mainland) and 1 is the second largest (Tasmania). Every other landmass that owns at least one hex follows, by falling true area. A forced-land hex with no land inside it takes the nearest landmass. The grid file lists each landmass with its id, its true area and the longitude and latitude of its centre. Only the first two get names. (Session 2.2 then named all fifteen landmasses of the frozen grid.)
 8. **Coast ring.** Every lattice cell that is not land and touches a land hex is a coast-ring cell, with no region.
 9. **Overrides.** Create `scripts/ozciv/grid/overrides.json` with an empty list. Implement forced land and forced water, and test them with made-up points. Add no real overrides.
 10. **Seating inputs.** `a(h, r)` is the area of hex `h` inside region `r`'s polygon. `land(h)` is the area of true land inside the hex; when it is zero (a forced-land hex) the first cost term is 1. A region is offered a hex when its polygon is within 8 hex widths of the hex's centre. The population-weighted centre is the mean position of the grid cells whose centres fall inside the region, weighted by population. If the region has no grid population, use the polygon's centroid, or its `representative_point()` if the centroid falls outside the polygon.
@@ -270,7 +270,18 @@ and the other tasks, and freeze grid.v1. Delegate re-runs to an Opus subagent. E
 tier-tagged hand-off list.
 ```
 
+**Session 2.2 result (2026-11-28).** Hex width 28 km. The centre weight in the seating cost went from 0.05 to 0.0005 (one re-run), and `overrides.json` holds eight overrides. The four inset hexes are placed in `scripts/ozciv/grid/insets.json`, and all fifteen landmasses are named. Every ruling and number is in [ADR-0012](decisions/0012-hex-width-and-grid-freeze.md).
+
+**Carried from session 2.2.** These change what later tickets must say. Each goes into that session's readiness pass:
+
+- **3.1b:** the grid has 11,329 land hexes, not about 5,550. The four inset hexes are not in `grid.v1.json`, so their terrain comes from each island's own boundary, not from the sea cell they are drawn on. A wonder or facility on land with no hex (nine islands of 200 km² or more, and every smaller one) needs a rule; the nearest hex of its own region is the obvious one.
+- **3.3:** the export reads `insets.json`, checks that each cell is open sea at least three cells clear of the coast ring, and writes it with `kind` 3 (PLAN §7). It also carries each region's hex count and true area, which is all the panel needs to show a region's own enlargement factor.
+- **4.1 and 5.x:** the on-map note and the "Where the map bends the truth" tab list the eleven enlarged cities, not only capital cities, and the other distortions that ADR-0012 lists under "What the map still gets wrong". 4.1 also decides how an inset hex is framed and whether traditional island names are shown.
+- **4.2 and 6.1:** 12,059 cells are drawn, about twice what PLAN §11.2 assumed. Measure the redraw after a gesture settles against PLAN §13.4 before anything else.
+
 **HANDOFF gate, Phase 2 → 3:** `grid.v1.json` frozen with hash; the hex-width decision record written in `docs/decisions/`; the "cities enlarged" factors recorded for every city the map enlarges (the UI must disclose them).
+
+**Gate status: passed, 2026-11-28, subject to Renzo's merge.** `data/frozen/grid.v1.json` has sha256 `b90e3f54a1ff5cda50a8516a0976d55deb3cdb3b6d9113812be2edea3ef670a3`, and `ozciv grid --width 28` rebuilds it byte for byte. The decision record is ADR-0012, and it lists the factor for each of the eleven enlarged cities. Renzo confirmed the width, the inset placement, the landmass names and the Torres Strait hex on 2026-11-28.
 
 ---
 

@@ -1,1 +1,50 @@
-[]
+[
+  {
+    "lon": 144.83,
+    "lat": -38.4,
+    "force": "land",
+    "reason": "Rye, at the toe of the Mornington Peninsula. The cell is 14% land, so the land rule drops it and seating put the Mornington Peninsula region across the bay near Torquay. With this hex the region sits on its own side, and Port Phillip is drawn as a bay with a narrow mouth."
+  },
+  {
+    "lon": 145.37,
+    "lat": -38.35,
+    "force": "water",
+    "reason": "French Island, in Western Port. The cell is 50% land, made of French Island, Phillip Island and slivers of the mainland shore. As water it draws Western Port as a bay, so the Mornington Peninsula reads as a peninsula. Without it the cell is an island hex that a Melbourne district is seated on."
+  },
+  {
+    "lon": 147.745,
+    "lat": -43.098,
+    "force": "land",
+    "reason": "Nubeena, on the Tasman Peninsula (657 km², 0.97 of a hex). The peninsula straddles two cells, 43% and 24% land, so neither passes the land rule. Port Arthur is here."
+  },
+  {
+    "lon": 113.68,
+    "lat": -26.08,
+    "force": "land",
+    "reason": "The base of the Peron Peninsula, Shark Bay. The cell is 35% land. Without it the peninsula's one hex is cut off by sea cells and Gascoyne (51102) is split by water."
+  },
+  {
+    "lon": 113.58,
+    "lat": -26.64,
+    "force": "land",
+    "reason": "The base of Edel Land, Shark Bay, near Tamala. The cell is 30% land. Without it Edel Land's two hexes are cut off by sea cells and Gascoyne (51102) is split by water."
+  },
+  {
+    "lon": 113.08,
+    "lat": -25.8,
+    "force": "land",
+    "reason": "Dirk Hartog Island (629 km², 0.93 of a hex). It straddles three cells, each under 30% land, so none passes the land rule. It is the western edge of Shark Bay."
+  },
+  {
+    "lon": 142.39,
+    "lat": -10.89,
+    "force": "land",
+    "reason": "Bamaga, at the tip of Cape York. The cell is 46% land and the land rule for this grid is 49%, so the cape was drawn one hex short."
+  },
+  {
+    "lon": 142.17,
+    "lat": -10.15,
+    "force": "land",
+    "reason": "Badu, in the Torres Strait. The cell is 40% land (Moa and Badu islands). No Torres Strait island passes the land rule; this hex puts the Torres Strait Islands on the map."
+  }
+]

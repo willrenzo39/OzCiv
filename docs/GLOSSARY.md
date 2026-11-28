@@ -13,7 +13,7 @@ One cell of the grid, with a position, a terrain and exactly one region.
 _Avoid_: cell, tile (in code)
 
 **Hex width**:
-The distance between the centres of two neighbouring hexes, written `W`. A "40 km hex" has a hex width of 40 km.
+The distance between the centres of two neighbouring hexes, written `W`. A "40 km hex" has a hex width of 40 km. The frozen grid's hex width is 28 km, so a hex covers 679 km².
 _Avoid_: hex size, diameter
 
 **Lattice cell**:
@@ -29,13 +29,13 @@ A lattice cell that passes the land rule, or that an override forces to be land.
 The single ring of sea cells next to land, kept for appearance. A coast-ring cell has no region and carries no data.
 
 **Landmass**:
-A body of land on true geography: the mainland, Tasmania or an island. Each land hex belongs to one landmass.
+A body of land on true geography: the mainland, Tasmania or an island. Each land hex belongs to one landmass. The frozen grid has fifteen landmasses, each with a name.
 
 **Coast edge**:
 The line drawn between two neighbouring hexes that belong to different landmasses.
 
 **Override**:
-A point in `overrides.json` that forces a lattice cell to be land or water, with a reason. There are at most 25.
+A point in `overrides.json` that forces a lattice cell to be land or water, with a reason. There are at most 25. The frozen grid has eight.
 
 **Territory**:
 All the hexes belonging to one region.
@@ -71,7 +71,7 @@ A region placed on the main grid by seating. Every region is either seated or in
 The step after seating that makes each territory one connected piece.
 
 **Split by water**:
-A seated region whose territory is more than one piece on one landmass, because sea cells separate the pieces on the drawn grid. The repair pass works the list out; nobody keeps it by hand.
+A seated region whose territory is more than one piece on one landmass, because sea cells separate the pieces on the drawn grid. The repair pass works the list out; nobody keeps it by hand. On the frozen grid the list is empty.
 
 **True** (boundary, area, position):
 As it is on real geography. Its opposite is **drawn**: where the map puts it. Statistics are always counted on true geography.
@@ -81,10 +81,14 @@ _Avoid_: real, actual
 A hex lying outside its region's true boundary because of seating.
 
 **Enlargement factor**:
-A capital city's drawn area divided by its true area.
+Drawn area divided by true area, for one region or for a group of regions. Sydney's is 2.6: its 47 regions hold 47 hexes, and their true area is worth 18.
+
+**Enlarged city**:
+A capital city or city group that the frozen grid draws at 1.5 times its true area or more. There are eleven: every capital city except Darwin, and four groups outside the capital cities, each one ABS SA4: the Gold Coast, the Sunshine Coast, Newcastle and Lake Macquarie, and Illawarra (Wollongong). The on-map note lists all eleven with their enlargement factors.
+_Avoid_: using "capital city" to mean every city the map enlarges
 
 **Inset hex**:
-One of the four hexes drawn off the mainland grid for Christmas Island, the Cocos (Keeling) Islands, Norfolk Island and Lord Howe Island.
+One of the four hexes drawn off the mainland grid for Christmas Island, the Cocos (Keeling) Islands, Norfolk Island and Lord Howe Island. Each sits on a lattice cell in open sea; `insets.json` says which.
 
 **Inset region**:
 A region shown as an inset hex.
@@ -249,7 +253,8 @@ _Avoid_: OG image, social card
 
 - A **Region** has exactly one **Territory**; a **Territory** has one or more **Hexes** and exactly one **Seat hex**.
 - A **Region** whose **Territory** is one **Hex** is a **District**; its only hex is also its **Seat hex**.
-- **Seating** produces **Displaced hexes**, and these give each **Capital city** its **Enlargement factor**.
+- **Seating** produces **Displaced hexes**, and these give each **Enlarged city** its **Enlargement factor**.
+- Every **Enlarged city** is a **Capital city** or one of the four city groups. Darwin is a **Capital city** and not an **Enlarged city**.
 - A **Yield** comes from one or more **Metrics**; a **Layer** shows one **Metric**.
 - A **Region** has exactly one **Badge** and up to three **Traits**.
 - **Wonders** and **Facilities** each sit in one **Hex**. Several may share a hex.
@@ -274,7 +279,7 @@ _Avoid_: OG image, social card
 - "Capital city" had no test for which regions are in one. Resolved (retrofit, 2026-11-28): membership follows the ABS Greater Capital City Statistical Areas. The Gold Coast, the Sunshine Coast, Newcastle and Wollongong are therefore not capital cities, although their regions are also smaller than a hex.
 - "District" said almost all districts sit inside capital cities. Measured on the boundary file (retrofit, 2026-11-28): at a 40 km hex width, 216 regions are smaller than one hex, and 35 of them are outside the capital cities and the Other Territories. The definition now says so.
 - "Displaced hex" needed a test. Resolved (retrofit, 2026-11-28): a hex is displaced when it shares no land with its region's true boundary.
-- "Enlargement factor" is defined for capital cities only, but seating also enlarges the four city groups named above. **Open**: session 2.2 decides whether the term and the on-map note widen to cover them.
+- "Enlargement factor" was defined for capital cities only, but seating also enlarges the four city groups named above. Resolved (session 2.2, 2026-11-28): the factor is drawn area over true area for any region or group, and the eleven places drawn at 1.5 times or more are the **Enlarged cities**. The on-map note covers all eleven. Darwin is drawn at 0.9 times and is not one.
 - "The four external territories" (session 1.2 field notes) means the ABS **Other Territories**. Only three are external; Jervis Bay is on the NSW coast.
 - "Fallback" has three uses. Write **Fallback badge**, "fallback ruling" (for a source) or "renderer fallback" in full.
 - "Tier" has three uses. Write **Source tier**, **Tier tag** or "model tier" in full.

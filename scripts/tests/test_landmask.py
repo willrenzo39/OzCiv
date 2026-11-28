@@ -171,6 +171,10 @@ def test_load_overrides_reads_points_and_enforces_the_cap(tmp_path):
         lm.load_overrides(path)
 
 
-def test_the_committed_overrides_file_is_an_empty_list():
-    assert json.loads(lm.OVERRIDES_PATH.read_text()) == []
-    assert lm.load_overrides(lm.OVERRIDES_PATH) == []
+def test_the_committed_overrides_file_loads_and_every_override_has_a_reason():
+    raw = json.loads(lm.OVERRIDES_PATH.read_text())
+    assert isinstance(raw, list) and 1 <= len(raw) <= 25
+    for item in raw:
+        assert item["force"] in ("land", "water")
+        assert isinstance(item["reason"], str) and item["reason"].strip()
+    assert len(lm.load_overrides(lm.OVERRIDES_PATH)) == len(raw)

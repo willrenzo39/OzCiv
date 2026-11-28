@@ -1,32 +1,35 @@
 # Task Progress Checkpoint
 
-**Last Updated:** 2026-11-28 (session 2.1, with the 2.1b continuation)
+**Last Updated:** 2026-11-28 (session 2.2, grid sign-off)
 **Project:** OzCiv
-**Branch:** p2/2.1-grid-generator. PR #6 is open; the 2.1b commit is local and not pushed.
+**Branch:** p2/2.2-grid-sign-off, cut from `main` at `a4735e0`. Pushed; PR #7 is open.
 
 ---
 
 ## Current Task Understanding
 
-Session 2.1 (PHASES §4) builds the hex-grid generator and sweeps four candidate widths (28, 32, 40, 48 km) into `reports/grid/`. It chooses nothing and freezes nothing; that is session 2.2 (Fable). The first sweep failed 28 and 32 km on lattice-isolated peninsulas. Fable then amended ruling 13 (Q1, option a) and confirmed six interpretations (Q2). The 2.1b continuation applied both, and session 2.1's acceptance now holds at all four widths.
+Session 2.2 (PHASES §4) is the Fable gate for the hex grid. It chooses the hex width from the session 2.1 sweep, rules on the soft-target misses, the overrides, the enlarged city groups, the inset hexes and the landmass names, and freezes `data/frozen/grid.v1.json`. It changes configuration only; code changes go on the tier-tagged list.
 
 ---
 
 ## Progress Made This Session
 
-- Hex maths, land mask, seating (min-cost flow plus repair pass), metrics, the grid file with its JSON Schema, contact sheets, and the CLI. 136 tests, with no network and no data files.
-- 2.1b: `seating.repair` keeps a leftover stray piece that touches no other region and lists its region as split by water. `metrics.unexcused_splits` checks that independently. The summary has a "capacity-1 arc cost capped" column.
-- Sweep: all four widths pass every hard invariant. Two runs are byte-identical. The 40 and 48 km grids are unchanged by 2.1b.
-- Reviews: three subagents (quality, security, spec), plus Codex on PR #6. All findings are fixed or listed in `HANDOFF.md`. `uvx pip-audit`: no known vulnerabilities.
+- Chose **28 km** (11,329 land hexes). Decision record: `docs/decisions/0012-hex-width-and-grid-freeze.md`.
+- Found that the swept grids moved outback borders by up to 150 km (1,109 displaced hexes in large regions at 28 km). Cause: the centre weight in the seating cost. Changed it from 0.05 to 0.0005; one re-run. Displaced hexes are now 187, all city districts.
+- Wrote eight overrides and named fifteen landmasses. Placed the four inset hexes in `scripts/ozciv/grid/insets.json`.
+- Froze the grid: sha256 `b90e3f54a1ff5cda50a8516a0976d55deb3cdb3b6d9113812be2edea3ef670a3`. Two builds were byte-identical.
+- Updated PLAN, PHASES, the glossary, DATA_AUDIT and the retro. Rewrote `HANDOFF.md`.
 
 ---
 
 ## What's Left To Do
 
-- [x] Q1 and Q2 ruled by Fable and implemented (2.1b).
-- [ ] Renzo: push the 2.1b commit to PR #6 and merge it.
-- [ ] Fable 2.2: grid sign-off from `reports/grid/summary.md`.
-- [ ] Opus 3.1a: after PR #6 is merged.
+- [x] Renzo confirmed 28 km and the inset placement (2026-11-28).
+- [x] Renzo confirmed the names and the Torres Strait hex (2026-11-28). PR #7 is open.
+- [ ] Renzo: merge PR #7.
+- [ ] Opus 3.1a: ABS core. Already unblocked.
+- [ ] Fable 4.1: visual direction, any time before 3.1b.
+- [ ] Opus chore: a test that pins the frozen grid's hash and schema.
 
 ---
 
@@ -34,10 +37,11 @@ Session 2.1 (PHASES §4) builds the hex-grid generator and sweeps four candidate
 
 | Decision | Rationale |
 |----------|-----------|
-| Split by water is judged on the drawn grid (Fable, Q1) | Shark Bay and the Cobourg Peninsula are cut off by sea cells at 28 and 32 km; the list stays derived |
-| Big negative cost capped at the solver's limit (Fable, Q2) | OR-Tools rejects larger costs; the "every capacity-1 arc is used" assertion keeps the solve exact |
-| `--sweep` carries on past a failed width and exits 1 | 2.2 still gets every width that works |
-| `reports/grid/` is committed | Renzo reads the summary and contact sheets at 2.2 without running anything |
+| Hex width 28 km, not D3's 40 km | The only width that keeps Adelaide east of the gulf, meets the city displacement target and draws Sydney at 2.6× instead of 5.3× |
+| Centre weight 0.05 → 0.0005 | At 0.05 the term outweighed everything in large regions and bent state borders; at 0.0005 it stays under 1 everywhere and only breaks ties |
+| Eight overrides | Port Phillip and Western Port as bays, Shark Bay whole, Tasman Peninsula, Dirk Hartog Island, the tip of Cape York, the Torres Strait |
+| "Enlarged city": eleven places drawn at 1.5× or more | The note must cover the Gold Coast, Sunshine Coast, Newcastle and Wollongong as well as seven capital cities; Darwin is at 0.9× |
+| Inset placement is config, not frozen | Where the insets sit is a look-and-feel choice for Renzo and session 4.1 |
 
 ---
 
@@ -45,26 +49,16 @@ Session 2.1 (PHASES §4) builds the hex-grid generator and sweeps four candidate
 
 | File | Changes |
 |------|---------|
-| `scripts/ozciv/hexmath.py`, `scripts/ozciv/grid/*` | The generator; 2.1b changed `seating.py`, `metrics.py` and `build.py` |
-| `scripts/tests/test_{hexmath,landmask,seating,grid_metrics,grid_build}.py` | Tests |
-| `reports/grid/` | All four candidates and the summary |
-| `docs/PHASES.md`, `docs/GLOSSARY.md`, `docs/PLAN.md` | Fable's ruling (committed with 2.1b) |
-| `HANDOFF.md`, `docs/DATA_AUDIT.md`, `docs/retro.md` | Session end |
+| `data/frozen/grid.v1.json` | New: the frozen grid |
+| `scripts/ozciv/grid/seating.py`, `landmask.py`, `overrides.json`, `grid.schema.json`, `insets.json` | Configuration: weight, landmass names, overrides, a description, inset placement |
+| `scripts/tests/test_seating.py`, `test_landmask.py`, `test_grid_build.py` | Five tests that depended on the old state |
+| `reports/grid/28/`, `reports/grid/summary.md` | The frozen grid's metrics and contact sheet |
+| `docs/decisions/0012-…md`, `docs/PLAN.md`, `docs/PHASES.md`, `docs/GLOSSARY.md`, `docs/DATA_AUDIT.md`, `docs/retro.md`, `HANDOFF.md` | The rulings and the hand-off |
 
 ---
 
 ## Notes for Next Session
 
-- A sweep takes about 10.5 minutes, and its log only appears at the end. Run it in the background.
-- Fresh clone of `c1e87a4`: `uv sync --locked` then pytest, 136 passed. Its `data/raw/` holds only `manifest.json`.
-
----
-
-## Commands to Resume
-
-```bash
-cd C:/Users/RenzoWill/Documents/OzCiv
-git switch p2/2.1-grid-generator
-uv run --project scripts pytest scripts/tests
-uv run --project scripts ozciv grid --sweep     # ~10.5 min, exits 0
-```
+- One 28 km build takes about three minutes, and its log only appears at the end.
+- `reports/grid/32/`, `40/` and `48/` are still the session 2.1 sweep (old weight, no overrides).
+- Fresh clone of `6ec050e`: the frozen file has the same sha256 there, `uv sync --locked` passes, and pytest gives 136 passed. Its `data/raw/` holds only `manifest.json`, so the build itself was not re-run in the clone.
