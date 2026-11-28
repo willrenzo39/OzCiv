@@ -271,8 +271,9 @@ Hover draws the territory's outer edge once in `select` at half the selection wi
 - The legend is a card at the bottom left of the map (desktop). Terrain: six class swatches, then forest, hills and mountains, salt lake, and "Where people live". Data layer: the yield's name, quantity and period; the ten-step ramp; the lowest and highest values under its ends; a 2 px tick at the middle marked with the national median; one line of small print naming the source and saying that colour fades where few people live.
 - The legend ends with the on-map note (§6): its first line, then in small print all eleven enlarged cities with their factors and "Darwin is drawn at about true size".
 - The Hazards layer has three choices. They sit at the top of the legend card as three buttons in a row, the chosen one `ink`: Cyclones, Black Summer, Declared disasters. The card is 318 px wide and 14 px from the map's edges.
-- Desktop: a layer rail 172 px wide at the left, one row per layer with icon, name and its number key; the active row has a 4 px `accent` edge. Zoom buttons at the bottom right. "Data & Sources" at the foot of the rail.
+- Desktop (§8): a layer rail 172 px wide at the left, one row per layer with icon, name and its number key; the active row has a 4 px `accent` edge. Zoom buttons at the bottom right. "Data & Sources" at the foot of the rail.
 - Phone: the layers are a row of chips under the search field, scrolling sideways; the active chip is `ink`. The legend shrinks to one pill above the sheet: a strip of the layer's colours and the first line of the on-map note. Tapping the strip opens the full legend as a card above the pill; tapping the note opens "Where the map bends the truth". At the sheet's full height the pill is hidden. There are no zoom buttons.
+- Compact (§8): the phone's chips and pill, and the desktop's zoom buttons.
 - Zoom buttons are 34 px square and each press changes `s` by a factor of 1.5.
 
 ### 3.7 Small measures
@@ -433,7 +434,7 @@ In this order:
 
 A yield with no value shows an en dash for the number, ten empty pips and "no data".
 
-### 5.5 Desktop
+### 5.5 Desktop and compact
 
 The panel is a column 404 px wide at the right, full height, `panel` ground with a 2 px `ink` edge. It is there only while a region is selected; `Esc`, or a click on the sea, closes it and the map takes the width. Its body scrolls; the footer with Compare and Copy link does not. At 1,440 × 900 everything in §5.2 is visible without scrolling.
 
@@ -458,7 +459,7 @@ As PLAN §11.1: each metric becomes one percentile track with three marks. The n
 The map draws eleven cities larger than life, and it says so in four places. All four are built from the same list of enlarged cities ([ADR-0012](decisions/0012-hex-width-and-grid-freeze.md)).
 
 1. **On the city itself: the enlargement chip.** At national and state zoom every enlarged city's label ends in a chip, `accent` ground and `ink` text: "×2.6". Darwin's label has no chip. The distortion is disclosed exactly where it is. In running text (the on-map note, the share card) the same mark is an outlined box in the text's own colour, with a 1.5 px edge (2 px on the share card), so it never competes with the map.
-2. **In the legend: the on-map note.** It closes the legend, always visible on desktop. Its first line changes with the view. When an enlarged city is in view past national zoom, it names the one nearest the middle of the map: "×2.6 Sydney is drawn 2.6 times its true area, so each district gets a tile. All 11 enlarged cities". Otherwise: "Eleven cities are drawn larger than life, so every region gets a tile. Where the map bends". Either link opens the next item. Under that line the note lists all eleven with their factors and says Darwin is drawn at about true size, as ADR-0012 requires. On a phone the pill carries the first line, and the full list is in the legend card that the pill opens.
+2. **In the legend: the on-map note.** It closes the legend, always visible on desktop. Its first line changes with the view. When an enlarged city is in view past national zoom, it names the one nearest the middle of the map: "×2.6 Sydney is drawn 2.6 times its true area, so each district gets a tile. All 11 enlarged cities". Otherwise: "Eleven cities are drawn larger than life, so every region gets a tile. Where the map bends". Either link opens the next item. Under that line the note lists all eleven with their factors and says Darwin is drawn at about true size, as ADR-0012 requires. On a phone and in the compact layout the pill carries the first line, and the full list is in the legend card that the pill opens.
 3. **In Receipts: "Where the map bends the truth"**, the second tab of the Data & Sources drawer. It has one paragraph, then a table of the eleven cities with regions, factor, and a pair of bars: true area in hexes (solid) over hexes drawn (outlined), on one scale. Then the other distortions, one sentence each: Darwin at about true size (0.9×); a district can land on the wrong side of a harbour (Bondi, St Kilda); regions beside an enlarged city are drawn smaller than life (Ipswich Hinterland: nine hexes of land, one hex drawn); a hex is the smallest thing the map can draw (Jervis Bay at ten times its area); nine islands of 200 km² or more are not drawn; the four inset hexes are not in their true positions. It ends with the caveats that are not about the grid (the 2021 lockdowns, and the quirks in `DATA_AUDIT.md`). The mock shows the tab as a card over the map.
 4. **In the panel: "On this map"**, a block with a dashed `ink` edge, for every region. "Drawn as 1 hex of 679 km². Its true area is 25 km², so this tile is drawn 27 times its true size. It is one of 47 districts of Greater Sydney, which is drawn at 2.6× so each one gets a tile. This tile sits inside its true boundary." The region's own factor is hex count × 679 ÷ true area. When the factor is between 0.8 and 1.25 the block says "drawn at about its true size". When any hex of the territory is displaced it says "This tile sits outside its true boundary" in place of the last sentence. It ends with the link to item 3.
 
@@ -489,9 +490,15 @@ The four inset hexes stay on the lattice cells that `scripts/ozciv/grid/insets.j
 
 ## 8. Layout
 
-**Desktop**, from 761 px wide: a top bar 52 px high (wordmark, search field up to 380 px, then About, All regions, Share); the layer rail at the left (§3.6); the map; the panel column when a region is selected. Legend at the bottom left of the map, zoom at the bottom right.
+There are three layouts, chosen by the window's width alone.
 
-**Phone**, up to 760 px wide: the map fills the screen. A 48 px bar at the top holds the wordmark's hexagon, the search field and a menu button. The menu opens a short list: About, All regions, Data & Sources, Share this map. The layer chips sit under the bar. The pill sits above the sheet. The sheet is §5.6.
+**Desktop**, from 1,280 px wide: a top bar 52 px high (wordmark, search field up to 380 px, then About, All regions, Share); the layer rail at the left (§3.6); the map; the panel column when a region is selected. Legend at the bottom left of the map, zoom at the bottom right.
+
+**Compact**, from 900 to 1,279 px wide: the desktop layout with the phone's controls over the map. The panel is the desktop panel column in every respect (§5.5): its sizes, its padding, "Why this badge" open. The top bar holds the wordmark, the search field and the menu button, and the menu opens the phone's list. There is no layer rail and no legend card: the layer chips sit 10 px under the top bar, and the pill sits 14 px from the map's foot, ending 62 px short of its right edge to leave room for the zoom buttons, which stay. Tapping the pill's strip opens the legend card above it. The national view is fitted to the space between the chips and the pill (48 px at the top, 52 px at the foot).
+
+**Phone**, up to 899 px wide: the map fills the screen. A 48 px bar at the top holds the wordmark's hexagon, the search field and a menu button. The menu opens a short list: About, All regions, Data & Sources, Share this map. The layer chips sit under the bar. The pill sits above the sheet. The sheet is §5.6.
+
+Compact exists because neither of the other two works between those widths. At 1,024 px the desktop layout leaves the map 448 px, and the legend card then covers Victoria and Tasmania; the phone's sheet at half height leaves a landscape window a map about 200 px tall. The mock was checked at 390, 809, 900, 1,024, 1,279, 1,280 and 1,440 px wide.
 
 Keys are as PLAN §11.1. Every control is a real button with a text name; the layer rail and the chips are radio groups.
 
@@ -532,6 +539,7 @@ For the readiness passes of sessions 3.1b, 3.2 and 3.3:
 - The panel's order (§5), including "Why this badge" directly under the badge, and a phone peek without yields.
 - The settlement core, so cities show on the terrain view.
 - An inset hex is framed by a dashed ring and a label, with no box.
+- Three layouts by width (§8). The compact one was added on the session's pull request, after the mock was opened at 800 and 1,024 px and neither the desktop nor the phone layout held.
 
 **Not verified in session 4.1:**
 

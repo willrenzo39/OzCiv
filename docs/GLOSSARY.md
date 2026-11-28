@@ -263,8 +263,11 @@ _Avoid_: site (for a point feature; say facility)
 ## Interface
 
 **Panel**:
-The view of one region's numbers: a side panel on desktop and a bottom sheet on a phone.
+The view of one region's numbers: a side panel in the desktop and compact layouts, and a bottom sheet on a phone.
 _Avoid_: sidebar, drawer (the drawer is Receipts)
+
+**Compact layout**:
+The layout for windows from 900 to 1,279 px wide: the desktop's side panel, with the phone's layer chips and legend pill over the map. Desktop starts at 1,280 px; phone ends at 899 px.
 
 **Compare**:
 The mode that puts a second region beside the first.

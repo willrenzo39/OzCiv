@@ -13,6 +13,7 @@
       Direction C, "Screenprint", picked by Renzo on 2026-11-28. Views: add #view=national,
       #view=sydney or #view=insets to the address; #layer=gold shows the data layer; #notes=1
       opens "Where the map bends the truth"; #sheet=peek|half|full sets the phone sheet.
+      Three layouts by window width: phone to 899 px, compact 900 to 1279 px, desktop from 1280 px.
       Real: the frozen grid (grid.v1), ABS metrics from session 3.1a, relief from ETOPO 2022.
       Illustrative: climate classes and forest (their sources are not on disk yet), badge
       thresholds (PLAN drafts, calibrated in session 3.2), facility and wonder positions.
@@ -893,7 +894,7 @@
       .pill {
         display: none;
       }
-      @media (max-width: 760px) {
+      @media (max-width: 899px) {
         .app {
           display: block;
           position: relative;
@@ -1105,6 +1106,118 @@
           width: auto;
           bottom: 8px;
           z-index: 9;
+        }
+      }
+
+      /* ---------- compact: 900 to 1279 px (DESIGN.md §8) ----------
+         The desktop panel column stays. The layer rail and the legend card give way
+         to the phone's chips, pill and menu, so the map keeps its width. */
+      @media (min-width: 900px) and (max-width: 1279px) {
+        .app {
+          position: relative;
+          grid-template: var(--bar-h) 1fr / 1fr var(--panel-w);
+          grid-template-areas: "bar panel" "map panel";
+        }
+        .rail,
+        .bar nav,
+        .mark small,
+        .legend {
+          display: none;
+        }
+        .chips {
+          display: flex;
+          position: absolute;
+          top: 10px;
+          left: 0;
+          right: 0;
+          gap: 6px;
+          padding: 0 14px;
+          overflow-x: auto;
+          z-index: 3;
+          scrollbar-width: none;
+        }
+        .chip {
+          flex: none;
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          height: 30px;
+          padding: 0 11px 0 9px;
+          border-radius: 99px;
+          background: var(--panel);
+          color: var(--ink);
+          border: 1px solid var(--card-rule);
+          font-size: 13px;
+          box-shadow: var(--shadow);
+        }
+        .chip svg {
+          width: 14px;
+          height: 14px;
+        }
+        .chip[aria-checked="true"] {
+          background: var(--ink);
+          color: var(--panel);
+          font-weight: 700;
+        }
+        .pill {
+          display: flex;
+          left: 14px;
+          right: 62px;
+          bottom: 14px;
+          z-index: 3;
+          gap: 8px;
+          align-items: center;
+          padding: 6px 10px;
+          font-size: 11.5px;
+          line-height: 1.25;
+        }
+        .pill .x {
+          flex: none;
+          font: 700 11px var(--font-display);
+          border: 1.5px solid currentColor;
+          border-radius: 2px;
+          padding: 0 4px;
+        }
+        .pill .mini {
+          flex: none;
+          display: grid;
+          grid-template-columns: repeat(10, 6px);
+          height: 10px;
+        }
+        .menu {
+          display: grid;
+          place-items: center;
+          flex: none;
+          width: 34px;
+          height: 32px;
+          margin-left: auto;
+          border: 1px solid var(--chrome-rule);
+          border-radius: var(--radius);
+        }
+        .menulist:not([hidden]) {
+          display: grid;
+          position: absolute;
+          top: 54px;
+          right: calc(var(--panel-w) + 10px);
+          z-index: 9;
+          min-width: 190px;
+        }
+        .menulist a {
+          padding: 11px 14px;
+          color: inherit;
+          text-decoration: none;
+          border-top: 1px solid var(--rule);
+        }
+        .menulist a:first-child {
+          border-top: 0;
+        }
+        .app.legend-open .legend {
+          display: block;
+          bottom: 62px;
+          z-index: 4;
+        }
+        .mockbar {
+          top: 50px;
         }
       }
     </style>
@@ -4288,7 +4401,12 @@
         ctx = cv.getContext("2d");
       const mapEl = document.getElementById("map"),
         app = document.getElementById("app");
-      const phone = () => innerWidth <= 760;
+      const phone = () => innerWidth <= 899;
+      const compact = () => innerWidth >= 900 && innerWidth <= 1279;
+      // Space the map gives up to what floats over it. Compact: 48 px for the chips and
+      // 36 px for this mock's own view switch at the top, 52 px for the pill at the foot.
+      const topPad = () => (phone() ? 96 : compact() ? 84 : 0);
+      const footPad = () => (compact() ? 52 : 0);
       let W = 0,
         H = 0,
         dpr = 1;
@@ -4379,19 +4497,19 @@
       const fitScale = () =>
         Math.min(
           (W - (phone() ? 16 : 150)) / (BOUNDS[2] - BOUNDS[0] + 2),
-          (H - sheetPx() - (phone() ? 96 : 0) - 40) /
+          (H - sheetPx() - topPad() - footPad() - 40) /
             (BOUNDS[3] - BOUNDS[1] + 2),
         );
       function setView(v) {
         st.view = v;
-        const freeH = H - sheetPx() - (phone() ? 96 : 0),
-          top = phone() ? 96 : 0;
+        const freeH = H - sheetPx() - topPad() - footPad(),
+          top = topPad();
         if (v === "national") {
           st.s = fitScale();
           st.cx = (BOUNDS[0] + BOUNDS[2]) / 2;
           st.cy = (BOUNDS[1] + BOUNDS[3]) / 2;
         } else if (v === "insets") {
-          st.s = phone() ? 15 : 27;
+          st.s = phone() ? 15 : W < 700 ? 18 : 27;
           st.cx = -60;
           st.cy = 61;
         } else {
