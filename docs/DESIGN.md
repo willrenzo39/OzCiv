@@ -105,7 +105,7 @@ A data layer colours each region by its **yield**: step `n` of the ramp is yield
 
 This is the "fading by population" of PLAN §8.3. The value is never varied inside a region; only the strength of the ink changes.
 
-**Per-hex layers** have no fade. Population, people in the hex: step 1 is 0 to 9, then breaks at 10, 30, 100, 300, 1,000, 3,000, 10,000, 30,000 and 100,000. Cyclones within 100 km since 1980: 0 draws as `muted`; steps 1 to 10 are 1, 2, 3, 4–5, 6–7, 8–10, 11–14, 15–19, 20–29, 30 or more. Black Summer, share of the hex's land burnt: 0 draws as `muted`; steps 1 to 10 are each ten percentage points. Session 3.2 may move the cyclone breaks once it has the distribution; the colours stay.
+**Per-hex layers** have no fade. Population, people in the hex: step 1 is 0 to 9, then breaks at 10, 30, 100, 300, 1,000, 3,000, 10,000, 30,000 and 100,000. Cyclones that passed within 100 km at cyclone strength since 1980 (PHASES 3.1c, ruling 8): 0 draws as `muted`; steps 1 to 10 are 1, 2, 3, 4–5, 6–7, 8–10, 11–14, 15–19, 20–29, 30 or more. Black Summer, share of the hex's land burnt in 2019–20 south of 20°S (PHASES 3.1c, ruling 10): 0 draws as `muted`; steps 1 to 10 are each ten percentage points. Session 3.2 may move the cyclone breaks once it has the distribution; the colours stay.
 
 **A name inside a hex**, on any layer, is `ink` where the ground under it has a WCAG relative luminance above 0.19, and `#fff7e6` where it is darker. That is the colour with the higher contrast. The ground is the hex's own fill, fade included; on the terrain view it is the settlement core where the core's opacity is above 0.37. On an unfaded Gold hex this gives `ink` up to step 7 and `#fff7e6` from step 8. The contrast is about 4:1 at worst, on a fill right at the threshold.
 
@@ -270,7 +270,7 @@ Hover draws the territory's outer edge once in `select` at half the selection wi
 
 - The legend is a card at the bottom left of the map (desktop). Terrain: six class swatches, then forest, hills and mountains, salt lake, and "Where people live". Data layer: the yield's name, quantity and period; the ten-step ramp; the lowest and highest values under its ends; a 2 px tick at the middle marked with the national median; one line of small print naming the source and saying that colour fades where few people live.
 - The legend ends with the on-map note (§6): its first line, then in small print all eleven enlarged cities with their factors and "Darwin is drawn at about true size".
-- The Hazards layer has three choices. They sit at the top of the legend card as three buttons in a row, the chosen one `ink`: Cyclones, Black Summer, Declared disasters. The card is 318 px wide and 14 px from the map's edges.
+- The Hazards layer has three choices. They sit at the top of the legend card as three buttons in a row, the chosen one `ink`: Cyclones, Black Summer, Declared disasters. The small print under Black Summer says that fire north of 20°S is left out, because there the same source maps the yearly burning of the savanna. The card is 318 px wide and 14 px from the map's edges.
 - Desktop (§8): a layer rail 172 px wide at the left, one row per layer with icon, name and its number key; the active row has a 4 px `accent` edge. Zoom buttons at the bottom right. "Data & Sources" at the foot of the rail.
 - Phone: the layers are a row of chips under the search field, scrolling sideways; the active chip is `ink`. The legend shrinks to one pill above the sheet: a strip of the layer's colours and the first line of the on-map note. Tapping the strip opens the full legend as a card above the pill; tapping the note opens "Where the map bends the truth". At the sheet's full height the pill is hidden. There are no zoom buttons.
 - Compact (§8): the phone's chips and pill, and the desktop's zoom buttons.
@@ -298,7 +298,7 @@ Terrain is the board, not a metric. It never appears in the panel.
 
 Each land hex and each inset hex has exactly one **terrain class** and any of four **terrain features**. In `hexes.v1.json` (PLAN §7): `terrain` is the class index 0 to 5, and −1 on coast-ring cells and sea wonders; `feature` is a sum of bits, and 0 on those cells.
 
-Session 3.1b computes terrain for the 11,329 land hexes of `grid.v1`, keyed by hex id. It does not handle inset hexes: the session 3.3 export writes theirs from the table in §4.3, by region code.
+Session 3.1f computes terrain for the 11,329 land hexes of `grid.v1`, keyed by hex id. (This document was written when that work was part of session 3.1b.) It does not handle inset hexes: the session 3.3 export writes theirs from the table in §4.3, by region code.
 
 | `terrain` | Class | Rule |
 |---|---|---|
@@ -345,7 +345,7 @@ No source above covers them all, so they are set by hand:
 | 10803 Lord Howe Island | Subtropical | Forest, mountains | Mount Gower rises 875 m from the sea; most of the island is forested |
 | 90104 Norfolk Island | Subtropical | none | Farmland and pine; the highest point is about 320 m |
 
-### 4.4 What was measured, and the checks 3.1b runs
+### 4.4 What was measured, and the checks session 3.1f runs
 
 The elevation rules were calibrated in session 4.1 on the real ETOPO subset and the frozen grid. Every land hex has at least 34 elevation cells; the median is 219.
 
@@ -358,9 +358,9 @@ The elevation rules were calibrated in session 4.1 on the real ETOPO subset and 
 
 Australia's other large salt lakes sit above sea level, so this rule does not draw them. Drawing Lake Torrens or Lake Gairdner would need a lake-outline source, which is a new source and Renzo's call; version 1 does without.
 
-Session 3.1b computes terrain and then checks it. A check that fails means the method or the file differs: stop and hand off.
+Session 3.1f computes terrain and then checks it. A check that fails means the method or the file differs: stop and hand off.
 
-1. **Elevation:** over all land hexes, 18 alpine and 15 salt lake exactly, and within 2% of 198 mountains and 863 hills. Among the 187 displaced hexes alone, 5 to 11 mountains and 45 to 63 hills. (Session 4.1 measured 8 and 54. Measuring displaced hexes where they are drawn gives 22 and 103, so this part fails if the displaced-hex rule was skipped.)
+1. **Elevation:** over all land hexes, 17 to 19 alpine and 14 to 16 salt lake (session 4.1 measured 18 and 15; the readiness pass of 2026-11-28 allowed one either way, because that session's exact handling of cell centres was not recorded), and within 2% of 198 mountains and 863 hills. Among the 187 displaced hexes alone, 5 to 11 mountains and 45 to 63 hills. (Session 4.1 measured 8 and 54. Measuring displaced hexes where they are drawn gives 22 and 103, so this part fails if the displaced-hex rule was skipped.)
 2. **Climate, share of land hexes** (alpine hexes counted under their climate class): Desert 30–50%, Grassland 20–40%, Tropical 8–20%, Subtropical 3–12%, Temperate 6–16%. And the land hex whose centre is nearest each place in the table below has the class given.
 3. **Climate, the file:** its values must sort into the six major classes by the file's own legend. The grid's numeric codes were not seen in session 4.1 (§11). If the file carries no legend, the Bureau's published index groups for its Köppen grids are expected to be 1–9 Temperate, 11–15 Grassland, 21–24 Desert, 31–34 Subtropical, 35–37 Tropical, 41–42 Equatorial; use them only if every value on land falls in one of those groups and check 2 then passes. If the "major zones" grid does not pass, use the "minor zones" grid for the same period and group its classes into the six major ones the same way. If neither passes, or a legend names other classes, stop.
 4. **Forest, the table:** the attribute table must have the columns `VALUE`, `COUNT`, `FOR_TYPE` and `COVER_CODE`, and by its `COUNT` column dense-forest cells must come to between 4.5% and 5.5% of all cells. (The 2023 table gives 5.0%: 38.6 million of 768.9 million one-hectare cells.)
@@ -504,7 +504,7 @@ Keys are as PLAN §11.1. Every control is a real button with a text name; the la
 
 ## 9. What the design needs from the pipeline
 
-For the readiness passes of sessions 3.1b, 3.2 and 3.3:
+For the readiness passes of sessions 3.1b to 3.1f, 3.2 and 3.3:
 
 1. `terrain` and `feature` in `hexes.v1.json` as §4.1 defines them; the four inset hexes from §4.3.
 2. **The enlarged cities** in a site artifact: for each of the twelve cities its name, short name, region codes, hexes drawn, true area in hexes (true area ÷ 679 km²) and factor to one decimal. The factors are the ones in ADR-0012.
@@ -524,7 +524,7 @@ For the readiness passes of sessions 3.1b, 3.2 and 3.3:
 | Forest | Placeholder: guessed from relief and position |
 | The badge, its conditions, runner-up and traits | The draft rules of PLAN §9.2 run on real figures. Session 3.2 calibrates them |
 | The places inside the region, markers, nearest wonders and their distances | Placed by hand |
-| Hazard | Shown as "no data": its source is built in session 3.1b |
+| Hazard | Shown as "no data": its source is built in session 3.1c |
 | Layers other than Terrain and Gold | Not built; every layer button but Terrain shows Gold |
 
 ## 11. Decisions and open ends

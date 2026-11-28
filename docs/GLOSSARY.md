@@ -141,7 +141,13 @@ A 1–10 decile score derived from one metric or a stated composite.
 _Avoid_: rating, power score
 
 **Metric flag**:
-A marker that explains a metric's value: `not_published`, `low_count`, `estimate` or `aggregated_from_sa2`. A missing value is shown as "no data", never as zero.
+A marker that explains a metric's value: `not_published`, `low_count`, `estimate`, `aggregated_from_sa2` or `not_applicable`. A missing value is shown as "no data", never as zero. `not_applicable` marks a ratio with nothing underneath it, such as the renewable share of a region with no power station.
+
+**Cyclone strength**:
+A wind of 34 knots or more on a storm's track. A cyclone count includes a storm only where its track was at cyclone strength, not where it was a tropical low.
+
+**Outer edge**:
+The outside boundary of the land that the 340 regions cover together. A region within 1 km of it is coastal.
 
 **Layer**:
 A map view coloured by one metric.
@@ -191,7 +197,7 @@ Up to three well-known place names inside a region, shown under its name and mat
 ## Sources
 
 **Source**:
-One public dataset the pipeline uses. It has an id (A1 to A8, B1 to B10, C1, C2) and one module that fetches and parses it.
+One public dataset the pipeline uses. It has an id (A1 to A8, B1 to B10, C1, C2) and one module that fetches and parses it. B3, B4 and B5 are the exception: they are curated lists.
 _Avoid_: feed, dataset (in code)
 
 **Source tier**:
@@ -210,7 +216,7 @@ A raw file fetched by hand because its publisher refuses script clients. The man
 The name the pipeline gives when it downloads: its own name and the repository address, never a browser's.
 
 **Curated list**:
-A hand-built CSV in `data/curated/` in which every row cites its source.
+A hand-built CSV in `data/curated/` in which every row cites its source. It is not a Source: it has no module and no manifest entry.
 
 ## Points
 

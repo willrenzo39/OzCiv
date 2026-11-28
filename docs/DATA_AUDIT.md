@@ -179,7 +179,7 @@ Flags: `not_published` means ABS publishes no value for the region; `low_count` 
 | B9 Forests of Australia 2023 | go | data.gov.au zip 71.4 MB, 200; CC BY 4.0 in the catalogue | https://data.gov.au/data/dataset/c426860e-9b55-404e-9892-e975794018d5 | 2026-11-28 |
 | B10 Agricultural commodities 2020–21 | go | VACPDCASGS202021.xlsx 1.39 MB, 200 with the honest client; ABS CC BY 4.0 | https://www.abs.gov.au/statistics/industry/agriculture/value-agricultural-commodities-produced-australia/2020-21 | 2026-11-28 |
 | C1 AGCD rainfall | cut | Licence is CC BY-NC 4.0, which conflicts with an openly licensed map, and the monthly files stop at 2020 (121 files, 1900–2020). PLAN names no fallback | https://thredds.nci.org.au/thredds/fileServer/zv2/agcd/license.txt | 2026-11-28 |
-| C2 FIRMS hotspots | go | Yearly MODIS country files for Australia download with no key (2001 to 2025, 10–32 MB each); NASA terms page refuses script clients, so terms are to confirm before shipping. Label as fire activity | https://firms.modaps.eosdis.nasa.gov/country/ | 2026-11-28 |
+| C2 FIRMS hotspots | cut | Cut by Renzo on 2026-11-28: no layer, badge or panel line uses fire activity, and Black Summer (B8) and disaster declarations (B7) carry the bushfire story. The yearly MODIS files download with no key (2001 to 2025, 10–32 MB each), so it can return in a later version; NASA's terms were never read | https://firms.modaps.eosdis.nasa.gov/country/ | 2026-11-28 |
 <!-- AUTO:END -->
 
 ---
@@ -187,6 +187,25 @@ Flags: `not_published` means ABS publishes no value for the region; `low_count` 
 ## Part 2 — Field notes
 
 One entry per surprise: what we expected, what we found, what we did. Newest first.
+
+### 2026-11-28 — The 3.1b readiness pass
+
+These come from reading each Tier B source before writing its rule. The files were read in memory with the honest client and not saved; session 3.1c fetches them properly. That pass also split the old session 3.1b into five, 3.1b to 3.1f, so older notes that say "3.1b" for terrain mean 3.1f.
+
+**The 2019–20 fire map is mostly the north's yearly burning.**
+Expected the national fire extent for July 2019 to June 2020 to be Black Summer. Found 409,537 km² of burnt land, of which 280,664 km² is north of 20°S: the dry-season burning of the tropical savanna, which happens every year. Left as it was, the map would have given the Black Summer trait to Arnhem Land (Daly – Tiwi – West Arnhem at 48% burnt) and Cape York. *Action:* count only fire south of 20°S, where the burnt area drops to a few thousand km² per two degrees of latitude. That leaves 128,873 km² and 24 regions at 20% or more, the northernmost near Brisbane. The label says "south of 20°S".
+
+**Most of a cyclone's track is not a cyclone.**
+Expected "storms whose track passes within 100 km" to count cyclones. Found that the best-track files follow each storm as a tropical low before and after it is a cyclone, often far inland. Counting every segment gives Alice Springs 28 storms since 1980 and Darwin City 28. Counting only segments with a wind of 34 knots or more gives 3 and 7. *Action:* a storm counts for a place only where it was at cyclone strength. Only 0.7% of the segments near Australia have no wind value, and those do not count.
+
+**Sydney's rivers are coast and Melbourne's are not.**
+Expected "touches the sea" to be clear from the boundary file. Found that the boundaries leave tidal rivers and harbours outside the regions in Sydney, Brisbane and Perth, so Parramatta and Brisbane Inner touch the outer edge, while Melbourne City does not. By the 1 km rule, 186 of the 340 regions are coastal, 94 of them in capital cities. *Action:* the rule stands for session 3.1c, the distribution report lists the coastal regions in capital cities, and session 3.2 decides whether the coast badges need a stricter test.
+
+**The farm-output table uses the 2021 areas.**
+Expected to need a conversion, because the 2020–21 release predates most 2021-edition data. Found all 1,111 SA2 codes in the 2021 list, in 265 of the 340 regions. The SA2 totals add to 0.74% under the national row, because 20 of them are withheld; one region, Belmont – Victoria Park, has every SA2 withheld. *Action:* sum the "Total agriculture" rows by the first five digits of the code, and leave a region with no number missing.
+
+**Fire hotspots are cut.**
+Expected to decide on FIRMS (C2) once its terms had been read in a browser. Found that nothing needs it: the Hazards layer has three choices (cyclones, Black Summer, declared disasters), no badge, trait or panel line reads fire activity, and session 4.1 designed no ramp or legend for it. The hotspots also mostly show routine burning across the north, not the fires a visitor expects. *Action:* Renzo cut C2 from version 1 on 2026-11-28. Its terms page no longer needs reading. It stays a candidate for a later version as a "fire activity" choice under Hazards.
 
 ### 2026-11-28 — Session 4.1, visual direction
 

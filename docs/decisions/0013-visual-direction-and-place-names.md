@@ -25,6 +25,6 @@ The reason is the rule the whole map runs on: nothing is shown without a source 
 
 - The four inset hexes are labelled with their ABS names. None of the four islands has a gazetted traditional name.
 - The landmass names in `grid.v1` already follow this rule, so nothing in the frozen grid changes. Checking them against the gazetteer is an open chore in `HANDOFF.md`.
-- The wonders keep the names in PLAN §10. "Uluru" there is one name of the gazetted dual name, which this rule allows. Session 3.1b checks every wonder's name against the gazetteer when it builds the list.
+- The wonders keep the names in PLAN §10. "Uluru" there is one name of the gazetted dual name, which this rule allows. Session 3.1b records, for each of the eleven wonders with a traditional or dual name, a link that shows the name's standing: a gazetteer entry where the pipeline's client can read one, and otherwise the managing agency's own use of the name (PHASES 3.1b, ruling 4). Any name left without a gazetteer link is listed for a check in a browser.
 - A later version can add non-gazetted names. It should be done with the communities whose names they are, and it needs its own decision record.
 - Changing the direction after session 4.2 means redrawing the renderer's colours and every share image. Changing a token inside the direction does not need a new record; changing the direction does.
