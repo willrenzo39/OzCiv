@@ -1,7 +1,7 @@
 # HANDOFF — 2026-11-28 — after session 1.1
 
 ## State now
-- Public repo at https://github.com/willrenzo39/OzCiv, with `main` as the default branch. `main` is protected: every change needs a pull request (0 approvals, so Renzo can merge his own), the rule applies to admins too, and force-push and deletion are blocked. So each session pushes its branch and opens a PR, and Renzo merges it.
+- Public repo at https://github.com/willrenzo39/OzCiv, with `main` as the default branch. `main` is protected: every change needs a pull request (0 approvals, so Renzo can merge his own) with the CI checks "Site" and "Pipeline" passing, the rule applies to admins too, and force-push and deletion are blocked. So each session pushes its branch and opens a PR, and Renzo merges it.
 - Repo settings done 2026-11-28: private vulnerability reporting is on; labels `data` and `idea` exist alongside `bug`; the account's email privacy and "block pushes that expose my email" are on. Personal-account repos have no "Reported content" setting, so `CODE_OF_CONDUCT.md` points to GitHub's own reporting instead.
 - The repo is ready to go public: MIT `LICENSE`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, and issue and PR templates in `.github/`. Every commit's author and committer email is Renzo's GitHub noreply address, set in this repo's `user.email`. History was rewritten before any push, and the old SHAs are gone.
 - The Next.js 16.4.6 static export is at the repo root, with TypeScript strict, Tailwind 4, ESLint, Prettier, Vitest and Playwright, plus one placeholder page. `npm run build` writes `out/`.
@@ -20,7 +20,7 @@ None yet. First freeze is `data/frozen/grid.v1.json` at session 2.2.
 - **Still-needs-Fable:** nothing.
 - **Renzo-only:**
   - Merge each session's PR into `main`.
-  - CI is `.github/workflows/ci.yml`, added 2026-11-28. It has two jobs, "Site" (format, lint, typecheck, Vitest, build, Playwright) and "Pipeline" (uv sync --locked, CLI help, pytest), and runs on every PR and every push to `main`. Its actions are pinned to commit SHAs. Making both jobs required checks on `main` is Renzo's call.
+  - CI is `.github/workflows/ci.yml`, added 2026-11-28. It has two jobs, "Site" (format, lint, typecheck, Vitest, build, Playwright) and "Pipeline" (uv sync --locked, CLI help, pytest), and runs on every PR and every push to `main`. Its actions are pinned to commit SHAs. Since 2026-11-28 both jobs are required checks on `main`: they must come from GitHub Actions, but the branch doesn't have to be up to date with `main` before merging.
 
 ## Gate status
 Session 1.1 acceptance, all run from the fresh clone on 2026-11-28:
