@@ -24,7 +24,8 @@ Session 2.2 (PHASES §4) is the Fable gate for the hex grid. It chooses the hex 
 
 ## What's Left To Do
 
-- [ ] Renzo: look at `reports/grid/28/`, confirm 28 km, the inset placement and the names; push the branch, open the PR and merge.
+- [x] Renzo confirmed 28 km and the inset placement (2026-11-28).
+- [ ] Renzo: confirm the names and the Torres Strait hex; push the branch, open the PR and merge.
 - [ ] Opus 3.1a: ABS core. Already unblocked.
 - [ ] Fable 4.1: visual direction, any time before 3.1b.
 - [ ] Opus chore: a test that pins the frozen grid's hash and schema.

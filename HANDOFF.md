@@ -23,12 +23,13 @@
 
 ## Tier-tagged open items
 - **Renzo-only:**
-  1. **Look at the frozen grid, then say yes or no to 28 km.** Open `reports/grid/28/national.png`, `national_silhouette.png`, `melbourne.png` and `sydney.png`. Recommended: yes. What you give up is in the decision record under "The width": twice the hexes of the 40 km default, and a hex is about 10 px wide on a desktop at national zoom and under 3 px on a phone. If it reads too fine for a strategy board, say so before merging. The fallback is 32 km, where two Adelaide districts cross the gulf.
-  2. **Where the four inset hexes sit** (`scripts/ozciv/grid/insets.json`). Cocos and Christmas Island are off the north-west coast; Lord Howe and Norfolk are in the Tasman Sea off Sydney. All are inside the map's own extent, so the map is no wider. Recommended: accept. The file is not frozen, so a later change is cheap.
-  3. **Names and the Torres Strait hex.** Landmass names follow the gazetteer, with two gazetted dual names (K'gari; truwana / Cape Barren Island). One hex stands for the Torres Strait Islands although no island there passes the land rule. Recommended: accept both, and have the names checked against the gazetteer once before launch.
-  4. **Push `p2/2.2-grid-sign-off`, open the PR and merge it.** Merging is your sign-off on the freeze.
-  5. **Retro fixes.** `docs/retro.md` now has nine ship-loop entries marked `proposed`; the two new ones are for sessions 2.1 and 2.1b. Approve or reject each. None is committed.
-  6. Items 2 to 5 and 7 to 9 of `docs/handoff-archive/2026-11-28-after-ship-loop-retrofit.md` still stand: the licence rule, FIRMS, Köppen, the retro fixes, two decision records to read, `ruff`, and two stale lines. Its item 6, the 28 km candidate, is settled by this session.
+  1. **Names and the Torres Strait hex.** Landmass names follow the gazetteer, with two gazetted dual names (K'gari; truwana / Cape Barren Island). One hex stands for the Torres Strait Islands although no island there passes the land rule. Recommended: accept both, and have the names checked against the gazetteer once before launch.
+  2. **Push `p2/2.2-grid-sign-off`, open the PR and merge it.** Merging is your sign-off on the freeze.
+  3. **Retro fixes.** `docs/retro.md` now has nine ship-loop entries marked `proposed`; the two new ones are for sessions 2.1 and 2.1b. Approve or reject each. None is committed.
+  4. Items 2 to 5 and 7 to 9 of `docs/handoff-archive/2026-11-28-after-ship-loop-retrofit.md` still stand: the licence rule, FIRMS, Köppen, the retro fixes, two decision records to read, `ruff`, and two stale lines. Its item 6, the 28 km candidate, is settled by this session.
+- **Decided by Renzo on 2026-11-28**, after seeing the frozen map beside the 40 km sweep at phone and desktop sizes, and the inset placement drawn:
+  - **28 km stays.**
+  - **The four inset hexes stay where `insets.json` puts them.** The file is still not frozen, so session 4.1 can adjust the framing.
 - **Opus-ready:**
   - Session 3.1a.
   - A small chore, with 3.1a or on its own: a test that loads `data/frozen/grid.v1.json`, validates it against `grid.schema.json` and checks its sha256 against the hash above. It needs no data files, so it runs in CI.
