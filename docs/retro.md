@@ -19,3 +19,65 @@
 - **Went wrong:** filling the source registry silently turned an old CLI test into a 200 MB download, and it was only caught because the suite got slower; the first rulings table also collapsed A1–A8 into one row until the spec review flagged it.
 - **Worked:** three Sonnet probes by source family ran while the Tier A fetchers were built, and every decisive claim (licences, coverage, counts) was re-checked by hand before ruling; the two-axis review found real gaps (no failing exit code, unvalidated merges) that were fixed test-first.
 - **Rule change to propose:** pipeline tests that call the CLI must run with an empty or fake `SOURCES` registry, enforced by a pytest fixture that blocks real HTTP, so a test can never reach the network.
+
+---
+
+# Ship-loop retro
+
+Run by Fable on 2026-11-28, after session 1.2. The short entries above are each session's own notes and stay as written. The entries below put the same events into the ship-loop template: one root cause in the setup and one fix each. Every fix is `proposed` until Renzo approves it, and none has been committed.
+
+## 2026-11-28 — planning session, plan and architecture (Fable)
+- **What went wrong:** dataset addresses and table numbers were first written from memory, and several were stale. Two research agents then got past hosts that refuse script clients by sending a browser's client name, which nobody asked for.
+- **Root cause in the setup:** the research brief said what to find and nothing about how to behave when a host says no. No standing rule covers the client name an agent gives.
+- **The fix:** one line in the global `CLAUDE.md`, under Compute budget, that every research or fetch brief must carry: "Identify yourself honestly. If a host refuses, report it and stop."
+- **Status:** proposed
+- **Evidence:** `docs/DATA_AUDIT.md`, field note "Some government hosts refuse script clients" (planning reconnaissance); `docs/decisions/0010-honest-client.md`
+- **Post seed:** Tried sending four agents to test every dataset link. Broke when two of them posed as a browser to get past a block. Fixed by writing the rule into the project and taking the slow route. Would do differently: put the rule in the brief before the first fetch.
+
+## 2026-11-28 — session 1.0, ratify decisions (Opus)
+- **What went wrong:** `grill-with-docs` tells the agent to call a `grilling` skill that is not installed, and it writes to `CONTEXT.md` and `docs/adr/` when this project uses `docs/GLOSSARY.md` and `docs/decisions/`. The interview ran inline and the paths were corrected by hand.
+- **Root cause in the setup:** the skill hard-codes its file paths and depends on a second skill, and nothing checks that the second skill exists.
+- **The fix:** edit `grill-with-docs` so it runs the interview itself (or points to `grill-me`) and takes the glossary and decision paths from the project, as the ship-loop paths table already does.
+- **Status:** proposed
+- **Evidence:** `~/.claude/skills/grill-with-docs/SKILL.md` line 10 (the call to `grilling`) and lines 28–52 (the fixed paths); there is no `grilling` folder in `~/.claude/skills/`
+- **Post seed:** Tried running a decision interview from a packaged skill. Broke because the skill called a helper that wasn't there. Fixed by running the questions inline. Would do differently: test a skill's dependencies before a session leans on it.
+
+## 2026-11-28 — session 1.1, scaffold: template defaults (Opus)
+- **What went wrong:** the Next.js 16 template added Google Fonts (a network call at build time), two experimental flags and five packages that were not on the approved list. The packages needed a round trip to Renzo in the middle of the session.
+- **Root cause in the setup:** the constraints lived in prose (PLAN §4.1 "no network calls", the §4.4 dependency list), and the list was written before the generator had ever been run. The ticket had no step that compared what the generator produced with those constraints.
+- **The fix:** one line in the ship-loop readiness checklist: "A ticket that runs a generator lists what the generator adds (dependencies, flags, network calls) and checks it against the approved list before the first commit."
+- **Status:** proposed
+- **Evidence:** `docs/handoff-archive/2026-11-28-after-1.1.md`, "Gotchas found this session" and "Dependency audit"; commit `9f18bbb`
+- **Post seed:** Tried scaffolding a static site from the standard template. Broke the "no network at build" rule on line one, because the template pulls a web font. Fixed by removing it and using system fonts. Would do differently: read what a generator adds before trusting it.
+
+## 2026-11-28 — session 1.1, scaffold: works on my tree (Opus)
+- **What went wrong:** the template's typecheck fails on a fresh tree, because it needs a type that Next generates. The Playwright browser cache was also behind the pinned version.
+- **Root cause in the setup:** the acceptance commands ran only in the working copy, which carries generated files and caches that a fresh checkout does not have.
+- **The fix:** one session rule in `docs/PHASES.md` §1: "Run the finish line in a fresh clone of the branch before writing Gate status." Sessions 1.1 and 1.2 both did this by choice.
+- **Status:** proposed
+- **Evidence:** `docs/handoff-archive/2026-11-28-after-1.1.md`, "Verified by a fresh clone" and the `next typegen` gotcha; commit `4da9171`
+- **Post seed:** Tried the template's typecheck as it came. Broke on a fresh tree, where a generated type was missing. Fixed by making the typecheck generate it first. Would do differently: always run the checks from a clean clone.
+
+## 2026-11-28 — session 1.2, source recon: a test reached the network (Opus)
+- **What went wrong:** once the source registry was filled, an old test that runs `fetch` with no source ids began downloading about 200 MB on every run. It was noticed only because the suite got slower.
+- **Root cause in the setup:** tests stay offline by convention only. Nothing fails when a test opens a connection, and there is no shared test setup (`scripts/tests/conftest.py` does not exist).
+- **The fix:** one autouse fixture in `scripts/tests/conftest.py` that makes any real network connection fail the test. It needs no new dependency.
+- **Status:** proposed
+- **Evidence:** `docs/DATA_AUDIT.md`, field note "A test was downloading 200 MB"; `scripts/tests/test_cli.py` lines 35–36; commit `ee3d0e7`
+- **Post seed:** Tried registering eight real data sources. Broke an old test, which quietly started downloading 200 MB each run. Fixed by emptying the registry in that test. Would do differently: block the network in tests from day one.
+
+## 2026-11-28 — session 1.2, source recon: licence checks that a script cannot do (Opus)
+- **What went wrong:** three licence questions ended the session unresolved. The rainfall grids were cut as "not open" under a rule nobody had written. Two terms pages (Bureau of Meteorology, NASA FIRMS) refuse script clients, so their checks landed on Renzo at the end.
+- **Root cause in the setup:** PLAN §6 says "openly licensed" without a test, and the plan assumed a script could read every terms page.
+- **The fix:** accept `docs/decisions/0011-data-licence-rule.md`, which states the test: anyone may reuse the derived data, commercially included.
+- **Status:** proposed
+- **Evidence:** `data/curated/source_rulings.csv`, rows C1, C2 and "B9 Köppen climate classes"; `docs/handoff-archive/2026-11-28-after-1.2.md`, Renzo-only items
+- **Post seed:** Tried confirming every data licence by script. Broke on two government sites that block scripts, their copyright pages included. Fixed by reading those two by hand and writing down what "open" means. Would do differently: define the licence test before the first download.
+
+## 2026-11-28 — ship-loop retrofit, readiness check before session 2.1 (Fable)
+- **What went wrong:** the plan could not seat one region. Lord Howe Island is its own region, 564 km offshore, and seating only reaches 8 hex widths. The plan also said about half the regions are smaller than a hex, nearly all in capital cities. Measured: 64% at 40 km, with 35 of them outside the capital cities.
+- **Root cause in the setup:** the plan was written before any data was on disk, so its geometry figures were estimates. No step re-checked them once the boundary file had been downloaded.
+- **The fix:** one line in the ship-loop readiness checklist: "Figures a ticket depends on are measured from the data on disk, not carried over from the plan."
+- **Status:** proposed
+- **Evidence:** `docs/DATA_AUDIT.md`, field note "Readiness check before session 2.1"; `docs/decisions/0006-off-map-inset-hexes.md`, open amendment
+- **Post seed:** Tried handing the hex-grid ticket to a builder as written. Broke on paper first: one island region sits 564 km out to sea, beyond the reach of the seating step. Fixed by measuring the real boundaries before the build. Would do differently: re-measure a plan's estimates the day the data lands.

@@ -1,65 +1,61 @@
-# HANDOFF — 2026-11-28 — after session 1.2
+# HANDOFF — 2026-11-28 — after the ship-loop retrofit (Phase 1 merged)
 
 ## State now
-- Branch `p1/1.2-source-recon` holds code commit `ee3d0e7` plus the session-end docs commit. It is not pushed and there is no PR yet: both wait for Renzo.
-- All eight Tier A sources (A1–A8) are registered in `SOURCES`, fetched by `ozciv fetch`, opened and checksummed. `data/raw/manifest.json` has 17 entries, and all 17 checksums match the files on disk.
-- `fetch` now checks that each file opens as its type, retries once, sends per-download headers (the ABS API's Accept header), and names the repository in the client name (PLAN §6.7–6.8).
-- Each source's `parse()` returns one tidy table with text codes. Session 3.1a narrows those tables to metrics.
-- `ozciv audit` rewrites the generated section of `docs/DATA_AUDIT.md`: files, a per-source profile (key, code format, rows, regions matched, nulls), the reconciliation, Data by Region coverage, and the go/fallback/cut table. The rulings come from `data/curated/source_rulings.csv`, one row per source, each with a source link. It exits 1 if the reconciliation fails, and takes about 3 minutes.
-- New pipeline dependencies, all on the PLAN §4.4 list: `pandas`, `openpyxl`, `geopandas`. Their transitive dependencies are numpy, pyogrio, pyproj, shapely, python-dateutil, tzdata and et-xmlfile. `pip-audit` found no known vulnerabilities in the 23 locked packages, and all of them resolve from pypi.org.
-- Verified from a fresh clone of the branch: `uv sync --locked`, `ozciv --help` lists `audit`, and pytest passes 64/64 with no network. The site is untouched; Prettier ignores `docs/`, `data/` and `scripts/`.
-- The previous handoff is in `docs/handoff-archive/2026-11-28-after-1.1.md`.
+- Phase 1 is complete and merged. PRs #1, #2 and #3 are on `main` (`6077bba`); both CI checks passed on #3 and the Codex review found nothing.
+- This pass was Fable, docs only, following `docs/ship-loop-retrofit-prompt.md`. No application code changed.
+- Its edits are committed on branch `p1/1.3-ship-loop-retrofit`, cut from `origin/main`. The branch is not pushed; pushing and the PR wait for Renzo. Local `main` is behind `origin/main`.
+- What the pass wrote:
+  - `docs/GLOSSARY.md`: 46 terms added, a Sources and an Interface section, and ten more flagged ambiguities.
+  - `docs/decisions/0002` to `0010`: decision records for D1 and D4 to D10, and for the honest-client rule. `0011` (data licence rule) is `proposed`.
+  - `docs/retro.md`: seven ship-loop entries, all `proposed`.
+  - `docs/PHASES.md`: session 2.1 and 3.1a tightened to Opus-ready; 2.2, 3.1b and 4.1 updated; a readiness table in §2; the Phase 1 gate marked passed.
+  - `docs/PLAN.md`: drought removed, the A8 table corrected, decision-record links in §1, and a new §6.9 "What session 1.2 settled".
+  - `docs/DATA_AUDIT.md`: one field note, "Readiness check before session 2.1".
+- Checked in this pass against the files on disk: 17 of 17 manifest checksums; 340 SA3s with geometry; Census total 25,422,730; and the geometry figures in the field note. Not re-run, because no code changed: pytest, `ozciv audit` and the site checks.
+- `ship-loop-retrofit-prompt.md` was moved from the repo root into `docs/`, as the first prompt was. Prettier flagged it at the root, which would have failed the format check.
+- The previous handoff is in `docs/handoff-archive/2026-11-28-after-1.2.md`. Its "not pushed, no PR" line is out of date.
 
 ## Frozen artifacts
 None yet. The first freeze is `data/frozen/grid.v1.json`, at session 2.2.
 
 ## Next session
 **2.1 — Grid generator** · Opus · effort high. The kickoff is the default prompt in `docs/PHASES.md` §1; the spec is in §4.
-- It reads A1 (`a1-sa3-boundaries` parse: 340 rows with `has_geometry`) and the A7 1 km grid (`apgr25_1_0_0.tif` inside `data/raw/a7-regional-population/population_grid_geotiff.zip`).
-- It will add `ortools`, `rasterio` and `matplotlib`, all on PLAN §4.4.
-- Run `ozciv fetch` first if `data/raw/` is empty.
+- The tightened ticket is on this branch. Merge the branch first, then cut `p2/2.1-grid-generator` from `main`.
+- It adds `ortools`, `rasterio`, `matplotlib` and `jsonschema`, all on PLAN §4.4.
+- It runs four candidate widths (28, 32, 40, 48 km) and seats 336 regions, with Lord Howe Island as a provisional fourth inset region.
+
+**4.1 — Visual direction** (Fable) can run at any time. It must finish before 3.1b.
 
 ## Tier-tagged open items
 - **Opus-ready:**
-  - Session 2.1.
-  - For 3.1a: choose between the A8 Table 1 and Table 5 columns (field notes), and build the bridge on `a3-mesh-blocks` parse (`persons` is the weight).
-  - For 3.1b: drop the drought item from layers and panel. C1 is cut, and PLAN marks drought "if kept", except in the §8.3 Hazards sub-choice line.
-  - For 3.1b: B2 uses `attribute_source_date`, because `feature_source_date` is mostly null. Filter out the 10 decommissioned stations.
-- **Still-needs-Fable:** nothing. No decision was overturned. C1 was cut by rule: Tier C is optional and PLAN names no fallback.
+  - Session 2.1, once this branch is merged.
+  - Session 3.1a, once 2.1 is merged. It does not need the frozen grid.
+- **Still-needs-Fable:**
+  - Session 2.2, the grid gate. It now also rules on the four enlarged city groups outside the capital cities and places the inset hexes.
+  - Session 4.1. It now also defines the terrain classes that 3.1b computes.
+  - A readiness pass for 3.1b, after 2.2 and 4.1. It still needs an out-of-scope list and a finish line.
+  - A readiness pass for 3.2 onward, each before it starts. None of those has been checked.
+  - A retro entry after each build session hands off.
 - **Renzo-only:**
-  - Push the branch, open the PR, and merge once "Site" and "Pipeline" pass. This also lifts the 1.0 licence gate on pushing derived data for every source except the two below.
-  - **BOM Köppen (B9):** BOM refuses script clients, including its copyright page. Read https://www.bom.gov.au/other/copyright.shtml in a browser and confirm reuse is allowed. Then download the Köppen 1991–2020 NetCDF by hand before session 3.1b.
-  - **NASA FIRMS (C2):** confirm the terms. Its terms page also refuses script clients. Until then, no derived fire-activity data ships.
+  1. **This branch.** It is committed and not pushed. Say the word and it is pushed and opened as a PR for you to merge. It is docs only.
+  2. **Lord Howe Island.** It is a region 564 km offshore, and seating cannot reach it. Recommended: a fourth inset hex. The alternative is a forced-land hex at its true position, which widens the map about 13%. Needed before 2.2 can freeze the grid. See `docs/decisions/0006-off-map-inset-hexes.md`.
+  3. **Data licence rule** (`docs/decisions/0011-data-licence-rule.md`, proposed). Recommended: accept. It is the test for items 4 and 5.
+  4. **NASA FIRMS (C2).** Recommended: cut it. No layer or metric in PLAN §8 uses fire hotspots. Otherwise, read its terms in a browser; nothing built from it ships until then.
+  5. **BOM Köppen (B9).** Read https://www.bom.gov.au/other/copyright.shtml in a browser and check it against the licence rule. Then download the Köppen 1991–2020 NetCDF by hand before session 3.1b.
+  6. **Retro fixes.** Seven are proposed in `docs/retro.md`. Approve or reject each; none is committed.
+  7. **The 28 km candidate.** Session 2.1 runs it in addition to D3's 32, 40 and 48 km. Say no to drop it.
+  8. **Two decision records to read.** `0009` (tone): its reason is new wording, because PLAN §2.3 gave none. `0010` (honest client): it was in the plan but was never a numbered decision.
+  9. **`ruff` for the pipeline.** The ship-loop finish line is tests, lint and typecheck, and the Python side has tests only. `ruff` is not on PLAN §4.4. Recommended: approve it as a dev dependency; a small Opus chore then adds it with a CI step.
+  10. **Two stale lines.** `CLAUDE.md` still says pushing derived data waits for session 1.2; only Köppen and FIRMS wait now. PHASES §1 rule 3 asks for three retro lines, and the ship-loop template is longer. Both are rule text, so they are left for your yes.
 
 ## Gate status
-Session 1.2 acceptance (PHASES §3), checked on 2026-11-28:
-- **Every Tier A source is in the manifest with a checksum: pass.** 17 entries cover all 8 source ids and every declared file. Each sha256 is 64 hex characters and was recomputed from the file on disk, 17/17.
-- **SA3s with geometry equal PLAN §5.1 (340): pass.** `ozciv audit` reports "SA3s with geometry: 340" from the A1 shapefile.
-- **Census population within 0.05% of the national count: pass.** G01 `Tot_P_P` summed over all 358 codes gives 25,422,730. ABS QuickStats 2021 AUS gives 25,422,788. The difference is −58 (−0.0002%). The 18 non-spatial codes hold 52,920 people. All of this is logged in DATA_AUDIT.
-- **Every source has a row in DATA_AUDIT.md: pass.** A1–A8 appear in Files, Sources and the rulings table. B1–B10 (B9 split three ways), C1 and C2 appear in the rulings table: 22 rows.
-- **Failed sources swapped to their PLAN fallback and logged: pass.**
-  - B9 Köppen falls back to the manual download PLAN §6.6 planned; the file itself waits on Renzo.
-  - C1 is cut, because the licence is CC BY-NC 4.0 and the data stops at 2020.
-  - Every other source is go.
-- **Phase 1 → 2 HANDOFF gate: pass.** The manifest is complete, `DATA_AUDIT.md` has real row counts, the go/no-go table is filled, and nothing is still-needs-Fable.
-
-Reviews: a two-axis review (code quality, security and spec, on Sonnet subagents) ran on the diff.
-- **Fixed:**
-  - Audit now exits non-zero on a failed reconciliation.
-  - Mesh-block merges validate that each side is unique.
-  - Data by Region refuses a unit multiplier or status flag rather than dropping it.
-  - A missing Census table gets a clear error.
-  - The rulings file is read BOM-safe.
-  - Spec gaps: the profile now has key, code format and null rate; rulings are one row per Tier A source; every ruling has a source link.
-- **Accepted, not fixed:**
-  - The parsers assume fixed sheet layouts. They fail loudly but don't say which sheet moved.
-  - `render` is over the 50-line function limit.
-  - A gzip-encoded response skips the length check.
-  - No size limit on downloads or archives. Zip-bomb risk is low: the URLs are hard-coded HTTPS government hosts.
-  - Checksums are recorded but not pinned. A changed upstream file shows up as a manifest diff in review.
+- **Phase 1 → 2 gate: pass**, 2026-11-28. Session 1.2 is merged with both checks passing. The manifest, geometry count and Census total were re-checked in this pass. The rulings table has 22 rows. No decision was overturned.
+- **Session 2.1 against the ship-loop checklist: pass.** Terms defined; decisions recorded; user stories, out of scope, finish line and blocked-by written; UI none; type AFK. Seventeen rulings fill the places where PLAN §5 was silent.
+- **Session 3.1a against the checklist: pass**, with twelve rulings and a metric definition for every ABS-based metric. The reviewer confirmed against the raw files that every Census column the definitions need exists.
+- **Independent check.** Two Opus subagents read the two tickets cold, as the builder would. They found twelve gaps in 2.1 and about a dozen in 3.1a; one was a design choice (the grid file's schema) and the rest were contradictions or under-specified steps. All were closed in the tickets. The tickets were not re-read by a fresh agent after those fixes.
+- **Session 3.1b: not ready.** Blocked by 2.2, 4.1 and items 4 and 5 above.
 
 ## Gotchas found this session
-- Data quirks are in the DATA_AUDIT field notes for 2026-11-28, session 1.2.
-- Once `SOURCES` is filled, any test that runs `fetch` without ids downloads everything. Monkeypatch `cli.SOURCES` in such tests.
-- `ozciv audit` spends about 2.5 minutes in openpyxl reading the mesh-block workbooks. Cache it if that starts to hurt.
-- Bash-tool heredocs with nested quotes failed twice. Write edit scripts to the scratchpad and run them (papercuts log).
+- PLAN §5.4 estimated that half the regions are smaller than a hex. Measured: 64% at 40 km, and 35 of them are outside the capital cities. Details are in the DATA_AUDIT field note.
+- CI's "Site" job runs Prettier over the repo root. Session 2.1 must add `reports/` to `.prettierignore`.
+- Bash-tool heredocs with nested quotes failed again. Write edit scripts to the scratchpad with the Write tool and run them (papercuts log).

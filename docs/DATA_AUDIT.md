@@ -112,6 +112,25 @@ Missing values and why: see the field notes for each source below.
 
 One entry per surprise: what we expected, what we found, what we did. Newest first.
 
+### 2026-11-28 — Readiness check before session 2.1
+
+Measured by Fable on the SA3 boundary file (A1) and the allocation file (A2), in the Albers projection the grid will use. Session 2.1 will reproduce these figures in its `metrics.json`.
+
+**Two-thirds of the regions are smaller than one hex, not half.**
+The plan expected roughly half. At a 40 km hex width (1,386 km² per hex), 216 of the 340 regions are smaller than one hex: 64%. At 32 km it is 204 (60%), and at 48 km it is 225 (66%). *Action:* session 2.1 also runs a 28 km candidate, and the 2.2 gate has the figures in front of it.
+
+**Thirty-five of the small regions are not in a capital city.**
+The plan expected nearly all of them to be inside the eight capital cities. Of the 216, 177 are in capital cities, 4 are the Other Territories, and 35 are elsewhere. Most of the 35 are in four city groups: Gold Coast (10 regions in 1.3 hexes of true area), Sunshine Coast (6 of its 7), Illawarra (4) and Newcastle and Lake Macquarie (3). *Action:* the map's "cities enlarged" note was planned for capital cities only; session 2.2 decides how it covers these four.
+
+**Every capital city has a floor on how far it must be enlarged.**
+A city needs at least one hex per region. At 40 km that makes Adelaide at least 8.1 times its true area (19 regions in 2.4 hexes), Canberra 5.9, Melbourne 5.5, Sydney 5.3 (47 regions in 8.9 hexes), Hobart 4.9, Perth 4.5, Brisbane 3.4 and Darwin 1.7. At 32 km Adelaide's floor is 5.2 and Sydney's is 3.4. At 48 km they are 11.6 and 7.6. *Action:* recorded for the 2.2 gate. The plan's "Sydney about 5×" is the floor, not the likely result.
+
+**Lord Howe Island is a region, and the grid cannot seat it.**
+Expected the only far-offshore regions to be the three external territories. Found a fourth: Lord Howe Island (SA3 10803, in NSW, 16 km²), 564 km from the mainland. Seating only offers a hex to regions within 8 hex widths, and 564 km is 14 widths at 40 km. The other three are 1,376 km (Norfolk Island), 1,531 km (Christmas Island) and 2,108 km (Cocos (Keeling) Islands) away. No other region is more than 5 km from the mainland or Tasmania. *Action:* session 2.1 treats Lord Howe Island as a fourth inset region for now; Renzo decides (ADR-0006).
+
+**"The four external territories" are three, plus Jervis Bay.**
+The session 1.2 notes below use that phrase for the ABS "Other Territories" group. Jervis Bay is one of the four, and it is on the NSW coast. *Action:* glossary entry added; the notes below are left as written.
+
 ### 2026-11-28 — Session 1.2, source recon
 
 Every Tier A file was fetched by the pipeline under its own name, opened and checksummed. Tier B and C were probed the same way. The generated tables above hold the numbers; these notes are what surprised us.
