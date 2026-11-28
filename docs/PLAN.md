@@ -18,7 +18,7 @@ These are the calls that shape everything else. Each was a recommendation; all t
 | D4 | Web stack | **Next.js static site, TypeScript, Tailwind, and a Canvas 2D renderer with no map library** | deck.gl or MapLibre: unneeded at this scale. Karpathy's map runs the same hex count on plain Canvas 2D. §11.2 | **Accepted** 2026-11-28 (session 1.0), see [ADR-0003](decisions/0003-static-site-canvas-renderer.md) |
 | D5 | Pipeline | **Python in `scripts/`, outputs committed to the repo.** Vercel builds the site only | TypeScript pipeline: the geometry, raster and network-flow tooling is far stronger in Python | **Accepted** 2026-11-28 (session 1.0), see [ADR-0004](decisions/0004-python-pipeline-committed-outputs.md) |
 | D6 | Data vintage | **2021 Census on 2021 boundaries, plus the latest annual series (to 2025)** | Waiting for the 2026 Census: first results are due June 2027, on new boundaries, without DataPacks. §6.5 | **Accepted** 2026-11-28 (session 1.0), see [ADR-0005](decisions/0005-2021-boundaries-and-census.md) |
-| D7 | Off-map territories | Christmas Island, Cocos (Keeling) Islands and Norfolk Island as three labelled inset hexes; Jervis Bay seated on the mainland | Dropping them: they are populated and part of Australia | **Accepted** 2026-11-28 (session 1.0), see [ADR-0006](decisions/0006-off-map-inset-hexes.md) |
+| D7 | Off-map territories | Christmas Island, Cocos (Keeling) Islands and Norfolk Island as three labelled inset hexes; Jervis Bay seated on the mainland. Amended 2026-11-28: Lord Howe Island is a fourth inset hex | Dropping them: they are populated and part of Australia | **Accepted** 2026-11-28 (session 1.0), see [ADR-0006](decisions/0006-off-map-inset-hexes.md) |
 | D8 | Scoring | **Yields are 1–10 decile scores with the raw value always beside them. Badges come from a frozen rule file; the panel shows the rule, the threshold and the tile's own numbers** | Weighted "power scores": unexplainable, and the first thing a critic attacks | **Accepted** 2026-11-28 (session 1.0), see [ADR-0007](decisions/0007-explainable-scoring.md) |
 | D9 | Build or fork | **Build our own; read the open-source EarthCiv fork of Karpathy's code for rendering technique; credit Karpathy by name** | Forking usaciv: about 45,000 lines generated in seven hours around US county data. Auditing it costs more than writing the 15% we need | **Accepted** 2026-11-28 (session 1.0), see [ADR-0008](decisions/0008-build-not-fork.md) |
 | D10 | Tone | Guardrails in §2.3: no badge keyed to Indigenous population share, an Acknowledgement of Country, dual place names, no "frontier" language, original artwork only | — | **Accepted** 2026-11-28 (session 1.0), see [ADR-0009](decisions/0009-tone-guardrails.md) |
@@ -152,7 +152,7 @@ No map library, no chart library, no state library, no analytics.
 
 SA3 wins on data reliability and comparability, which is what the badges stand on. The recognisability gap is closed in the interface: every region lists the three best-known places inside it (`aka`, taken from its largest SA2 names), and search matches those names.
 
-Of the 340, **337 are seated on the map** and three external territories are inset tiles (D7). Lord Howe Island may become a fourth inset, which would make it 336 and four; that is open in [ADR-0006](decisions/0006-off-map-inset-hexes.md).
+Of the 340, **336 are seated on the map** and four far-offshore regions are inset tiles: the three external territories and Lord Howe Island (D7, as amended on 2026-11-28; see [ADR-0006](decisions/0006-off-map-inset-hexes.md)).
 
 ### 5.2 Projection and lattice
 
@@ -339,7 +339,7 @@ Everything marked "to confirm" above was checked in session 1.2 on 2026-11-28. T
 - **Drought** (C1) is cut. §4.4, §6.3, §7 and §8 have been updated to match.
 - **Still open, with Renzo:** the terms for the Köppen climate file (B9) and for FIRMS (C2). Both terms pages refuse script clients.
 
-The readiness check before session 2.1 also measured the estimates in §5.4 and found one region the grid cannot seat as specified. See the `DATA_AUDIT.md` field note of 2026-11-28 and [ADR-0006](decisions/0006-off-map-inset-hexes.md).
+The readiness check before session 2.1 also measured the estimates in §5.4 and found one region the grid could not seat as specified: Lord Howe Island. Renzo made it a fourth inset hex on 2026-11-28. See the `DATA_AUDIT.md` field note of that date and [ADR-0006](decisions/0006-off-map-inset-hexes.md).
 
 ---
 
@@ -372,7 +372,7 @@ type Region = {
   aka: string[];                     // up to three well-known places inside
   state: "NSW" | "VIC" | "QLD" | "SA" | "WA" | "TAS" | "NT" | "ACT" | "OT";
   capitalCity: string | null;        // "Greater Sydney" etc., or null
-  inset: boolean;                    // true for the three external territories
+  inset: boolean;                    // true for the four inset regions
   seatHex: number;
   hexCount: number;
   areaKm2: number;                   // true area, not drawn area
@@ -603,7 +603,7 @@ The file is seeded today with the findings from this planning session.
 
 ### 13.1 Data
 
-- All 340 regions present; 337 seated and 3 inset.
+- All 340 regions present; 336 seated and 4 inset.
 - The Census population summed over every SA3 code in the pack, including the non-spatial ones, is within 0.05% of the published national count. The difference is logged, and so is the number of people in non-spatial codes, who appear on no tile. ABS adjusts small cells at random, so totals never match to the person.
 - Ten spot values match the ABS website exactly: median household income, median rent, population and (where published) median house price for one metropolitan and one remote region, plus the national median age and the national count of employed persons.
 - Every metric is present for at least 98% of regions, or its gap is explained in the audit.

@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-11-28 13:25
 **Project:** OzCiv
-**Branch:** p1/1.3-ship-loop-retrofit (committed, not pushed; cut from origin/main at `6077bba`)
+**Branch:** p1/1.3-ship-loop-retrofit (PR #4 is merged; one follow-up commit for the Lord Howe ruling is pushed and needs its own PR)
 
 ---
 
@@ -25,7 +25,7 @@ Phase 1 of OzCiv is merged. This session was a Fable, docs-only pass that retrof
 
 ## What's Left To Do
 
-- [ ] Renzo: the ten Renzo-only items in `HANDOFF.md`. The ones that block work are the branch merge (blocks 2.1) and Lord Howe Island (blocks 2.2).
+- [ ] Renzo: the nine Renzo-only items in `HANDOFF.md`. The one that blocks work is the Lord Howe follow-up PR (blocks 2.1).
 - [ ] Session 2.1: grid generator (PHASES §4), after this branch is merged.
 - [ ] Session 4.1: visual direction (Fable). It can run now.
 - [ ] Fable: readiness pass for 3.1b after 2.2 and 4.1, and for each later session before it starts.
@@ -37,7 +37,7 @@ Phase 1 of OzCiv is merged. This session was a Fable, docs-only pass that retrof
 | Decision | Rationale |
 |----------|-----------|
 | Rulings for session 2.1 live in PHASES §4, not in PLAN §5 | The retrofit prompt limits ticket tightening to PHASES; PLAN was changed only where session 1.2 made it false |
-| Lord Howe Island is a provisional fourth inset region in 2.1 | The seating step cannot reach it, and 2.1's output is not frozen, so 2.1 is not blocked while Renzo decides |
+| Lord Howe Island is a fourth inset region (Renzo, 2026-11-28) | The seating step cannot reach it, 564 km offshore; see `docs/decisions/0006-off-map-inset-hexes.md` |
 | A 28 km candidate was added to the 2.1 sweep | Measured figures favour smaller hexes; it adds a candidate and overturns nothing in D3 |
 | The whitelist of split regions is derived from landmasses | PLAN §5.4 named a whitelist without saying who writes it; a derived rule leaves no hand-kept list |
 | 3.1a may run before 2.2 | It needs no grid; only the shared lockfile ties it to 2.1 |
@@ -61,7 +61,7 @@ Phase 1 of OzCiv is merged. This session was a Fable, docs-only pass that retrof
 
 ## Notes for Next Session
 
-- The retrofit is one commit on its branch. It is not pushed.
+- PR #4 is merged. The Lord Howe ruling is a follow-up commit on the same branch and needs a PR and a merge before 2.1 starts.
 - Session 2.1 must branch from a `main` that includes this branch, or it will read the old ticket.
 - The measurement scripts were scratch files and are not in the repo. Session 2.1's `metrics.json` is meant to reproduce the figures.
 
@@ -80,7 +80,7 @@ Phase 1 of OzCiv is merged. This session was a Fable, docs-only pass that retrof
 ```bash
 cd C:/Users/RenzoWill/Documents/OzCiv
 git log --oneline -1                # the retrofit commit, on p1/1.3-ship-loop-retrofit
-# after Renzo's yes: push and open the PR; after the merge:
+# after Renzo merges the Lord Howe follow-up PR:
 git switch main && git pull
 git switch -c p2/2.1-grid-generator
 uv run --project scripts ozciv fetch   # refills data/raw if it is empty
