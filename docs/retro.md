@@ -161,3 +161,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the fire polygon is invalid as served, so the first real run crashed in a union; the ruling's "cut, then repair" order only works with a cut that tolerates invalid input. One ruling (3) defines the agricultural Joins row two ways that cannot both hold.
 - **Worked:** every acceptance value was measured outside the code, so the first real run could be checked number by number; all ten rows matched, most exactly, with no tuning.
 - **Rule change to propose:** a readiness pass that measures a polygon should note whether it is valid as served, and how it was repaired to get the number.
+
+## 2026-11-29 — session 3.1d, the distribution report (Opus)
+- **Went wrong:** the first draft of the checks took their expected counts from the code (190 columns, 95 sections), so a dropped metric would have shrunk the expectation with it; the spec review caught it.
+- **Worked:** every acceptance value was measured outside the code, so the first real run matched all six rows and all 17 pass counts exactly, with no tuning.
+- **Rule change to propose:** an audit check states its expected count as a literal from the ticket, never as `len()` of the thing it checks.
