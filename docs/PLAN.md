@@ -394,8 +394,8 @@ type Region = {
 
 type BadgeResult = {
   id: string;
-  margin: number;                    // how far past its threshold, in spread units
-  checks: { metric: MetricId; op: ">=" | "<="; threshold: number; value: number | null; pass: boolean }[];
+  margin: number | null;             // how far past its threshold, in spread units; null for a fallback badge
+  checks: { metric: MetricId; op: ">=" | "<=" | "<" | "is"; threshold: number | boolean; value: number | boolean | null; pass: boolean }[];
   runnerUp: string | null;
 };
 
@@ -421,14 +421,14 @@ Other files: `points.v1.json` (wonders and facilities with their hex), `sources.
 
 ### 8.1 Yields
 
-Every yield is the decile (1–10) of a stated quantity across the regions that have a value. The raw figure, its year and the national median always appear beside it. Composite weights and the final choice of quantities are frozen at session 3.2; these are the drafts.
+Every yield is the decile (1–10) of a stated quantity across the regions that have a value: 1 plus the number of decile breaks the quantity is above, where the nine breaks are its 10th to 90th percentiles. Equal values get equal yields. The raw figure, its year and the national median always appear beside it. The quantities, the weights and the scale were frozen at session 3.2 in `data/frozen/yields.config.json` ([ADR-0014](decisions/0014-scoring-calibration.md)).
 
 | Yield | Quantity | Counted where | Source |
 |---|---|---|---|
 | **Gold** | Median weekly household income | People live | Census G02 |
 | **Food** | Agriculture, forestry and fishing share of local jobs; gross value of agricultural production shown where published | Jobs are | Census WPP W09; Data by Region |
 | **Production** | Mining + manufacturing + utilities share of local jobs | Jobs are | Census WPP W09 |
-| **Science** | Mean of three standardised shares: adults with a bachelor degree or higher; qualifications in science, IT or engineering; professional, scientific and technical jobs | People live (first two), jobs are (third) | Census G49, G50, WPP W09 |
+| **Science** | Mean of three percentile ranks, each out of 100: adults with a bachelor degree or higher; qualifications in science, IT or engineering; professional, scientific and technical jobs | People live (first two), jobs are (third) | Census G49, G50, WPP W09 |
 | **Housing pressure** | Median house price divided by median annual employee income, both for 2023–24 | — | Data by Region; Personal Income in Australia |
 | **Hazard** | Count of declared disasters, 2017–2026 | — | NEMA activations (B7) |
 
@@ -436,7 +436,7 @@ A declared disaster counts for a region when the council areas it was declared i
 
 Production and Food use jobs counted at the workplace, because that is where things are made; it is also what makes fly-in fly-out regions show up. Karpathy's map counts jobs where people live. The 2021 Census ran during lockdowns in Sydney, Melbourne and Canberra, which affects workplace counts there; the About page says so.
 
-"Standardised" means distance from the median in units of the median absolute deviation, which a few extreme regions cannot distort.
+A region's **percentile rank** on a measure is 100 times the share of the regions with a value whose value is at or below its own. The three ranks have equal weight, so no one measure can carry the yield. The draft used shares standardised by the median absolute deviation; on the real data the professional-jobs share ran to 16 where the other two stopped near 5, so it was dropped (ADR-0014).
 
 ### 8.2 Metrics shown in the panel
 
@@ -473,16 +473,16 @@ On the yield layers a region's colour is its yield: one step of a ten-step ramp 
 ### 9.1 How a badge is decided
 
 1. Every rule below is evaluated for every region. A rule passes only if all of its conditions pass.
-2. Each passing rule gets a **margin**: how far its first condition is past the threshold, in spread units of that metric.
-3. The primary badge is the passing rule with the largest margin. Ties go to the rule listed first. FIFO Outpost replaces Mining Hub whenever both pass.
+2. Each passing rule gets a **margin**: how far one named condition, its first with a number, is past the threshold, in spread units of that metric. A **spread unit** is the distance from the metric's median to its 90th percentile, or to its 10th percentile for a "≤" condition.
+3. The primary badge is the passing rule with the largest margin. Ties go to the rule listed first. FIFO Outpost replaces Mining Hub whenever both pass, and Finance District replaces Science Campus and Knowledge Suburb.
 4. If nothing passes, the first matching fallback applies.
 5. Traits are evaluated separately; at most three are shown, in the listed order.
 
 The whole procedure is a pure function of `regions metrics + badges.config.json`. The panel prints each condition with its threshold, the region's value, and a tick or cross, and names the runner-up.
 
-### 9.2 Rules (draft thresholds; frozen at session 3.2)
+### 9.2 Rules (frozen at session 3.2)
 
-"Local jobs" means jobs counted at the workplace (WPP). LQ is the location quotient. "Touches the sea" is judged on the region's true boundary, not on its hexes.
+"Local jobs" means jobs counted at the workplace (WPP). LQ is the location quotient. "Touches the sea" is judged on the region's true boundary, not on its hexes. These are the thresholds in `data/frozen/badges.config.json`; [ADR-0014](decisions/0014-scoring-calibration.md) lists what changed from the draft and why.
 
 | # | Badge | Conditions |
 |---|---|---|
@@ -491,25 +491,27 @@ The whole procedure is a pure function of `regions metrics + badges.config.json`
 | 3 | **Ag Heartland** | Agriculture, forestry and fishing ≥ 15% of local jobs |
 | 4 | **Finance District** | Finance and insurance LQ ≥ 2.5 **and** local jobs ÷ employed residents ≥ 1.5 |
 | 5 | **Government Town** | Public administration and safety ≥ 18% of local jobs |
-| 6 | **Science Campus** | Science quantity in the top 15% **and** at least one university main campus or research facility |
+| 6 | **Science Campus** | Science quantity of 80 or more, out of 100 **and** at least one university main campus or research facility |
 | 7 | **Factory Belt** | Manufacturing ≥ 13% of local jobs |
-| 8 | **Powerhouse** | Installed generation ≥ 1,000 MW. Shown as *Renewable Powerhouse* when wind, solar and hydro are ≥ 60% of it |
+| 8 | **Powerhouse** | Installed generation ≥ 1,000 MW. Shown as *Renewable Powerhouse* when wind, solar and hydro are ≥ 50% of it |
 | 9 | **Tourism Coast** | Touches the sea **and** accommodation and food LQ ≥ 1.6 **and** ≥ 15% of private dwellings unoccupied on Census night |
 | 10 | **Retirement Coast** | Touches the sea **and** median age ≥ 48 |
-| 11 | **Boomtown** | Population growth ≥ 15% over five years |
-| 12 | **Freight Hub** | Transport, postal and warehousing LQ ≥ 2.0 |
-| 13 | **Knowledge Suburb** | In a capital city **and** science quantity in the top 15% (no campus needed) |
+| 11 | **Boomtown** | Population growth ≥ 15% over five years **and** at least 10,000 people |
+| 12 | **Freight Hub** | Transport, postal and warehousing LQ ≥ 2.0 **and** at least 1,000 local jobs |
+| 13 | **Knowledge Suburb** | In a capital city **and** science quantity of 80 or more, out of 100 (no campus needed) |
 | 14 | **Commuter Belt** | In a capital city **and** local jobs ÷ employed residents ≤ 0.45 |
 
-Fallbacks, in order: **Inner City** (capital city, density ≥ 2,500 per km²) → **Suburbia** (capital city) → **Remote Country** (density < 0.1 per km²) → **Regional City** (density ≥ 20 per km²) → **Country Shire**.
+Fallbacks, in order: **Remote Country** (density < 0.5 per km²) → **Inner City** (capital city, density ≥ 4,000 per km²) → **Suburbia** (capital city, density ≥ 100 per km²) → **Regional City** (at least 50,000 people) → **Country Shire**.
 
-Traits: *Wonder Host* · *Housing Squeeze* (price-to-income or rent stress in the top tenth) · *Cyclone Alley* (cyclone count in the top tenth) · *Black Summer* (≥ 20% burnt in 2019–20) · *Disaster-Prone* (declarations in the top tenth) · *Solar Rooftops* (installations per dwelling in the top tenth) · *High Income* (Gold 10) · *Young* (median age ≤ 32).
+Traits: *Wonder Host* · *Housing Squeeze* (price-to-income ≥ 26, or ≥ 41% of renting households paying over 30% of income) · *Cyclone Alley* (7 or more cyclones since 1980) · *Black Summer* (≥ 20% burnt in 2019–20) · *Disaster-Prone* (13 or more declarations) · *Solar Rooftops* (44 or more installations per 1,000 dwellings in the latest year) · *High Income* (Gold 10) · *Young* (median age ≤ 32).
 
 ### 9.3 Coverage limits (checked at session 3.2)
 
 - Every non-fallback badge lands on between 3 and 60 regions.
 - Plain Suburbia covers no more than 25% of regions. Roughly half the regions are in capital cities, so the rules must tell suburbs apart; that is what badges 13 and 14 and the traits are for.
 - No rule depends on a metric missing for more than 5% of regions.
+
+Checked on 2026-11-29: all three hold. Badges land on 3 to 29 regions, Suburbia covers 15%, and the most a rule's metric is missing is 2.9% (ADR-0014).
 
 ### 9.4 Litmus regions
 
@@ -525,8 +527,10 @@ Expected outcomes, used to catch a miscalibrated rule. If one fails, session 3.2
 | Dandenong | Factory Belt |
 | Latrobe Valley | Powerhouse |
 | Surfers Paradise, Port Douglas – Daintree, Whitsunday | Tourism Coast |
-| Great Lakes, Bribie – Beachmere | Retirement Coast |
-| Melton – Bacchus Marsh, Wyndham | Boomtown |
+| Bribie – Beachmere | Retirement Coast |
+| Great Lakes | Retirement Coast or Tourism Coast (it passes both, almost equally) |
+| Melton – Bacchus Marsh | Boomtown |
+| Wyndham | Boomtown or Freight Hub (it passes both) |
 | Botany | Freight Hub |
 | Ryde – Hunters Hill, Monash | Science Campus |
 | Kimberley, Alice Springs | Remote Country, with Wonder Host |
