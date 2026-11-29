@@ -1,62 +1,83 @@
-# HANDOFF — 2026-11-29 — after session 3.2 (Fable) — scoring calibrated, waiting for Renzo's review
+# HANDOFF — 2026-11-29 — after the 3.3 readiness pass (Fable) — 3.3 is five tickets; 3.3a can start once this branch is merged
 
 ## State now
-- **`data/frozen/badges.config.json`** and **`data/frozen/yields.config.json`** are written. They become frozen when this branch is merged. [ADR-0014](docs/decisions/0014-scoring-calibration.md) lists every change from the PLAN draft and why; its status is `proposed` until Renzo approves.
-- **`reports/scoring_calibration.csv`**: the badge, margin, runner-up, passing rules, traits and six yields of all 340 regions, worked out by `reports/scoring_calibration.py`, a one-off script outside the pipeline that also wrote the two configs. The CSV is session 3.3's golden test.
-- **Docs brought into line:** PLAN §7, §8.1 and §9; the glossary (spread unit, percentile rank); the 3.2 ticket's outcome and the carried lines for 3.3 in `docs/PHASES.md`.
-- **No code changed.** Tests: 295 passed. Branch `p3/3.2-scoring-calibration`, from `main` at `2ccdfdd`. Committed. Not pushed. The previous handoff is `docs/handoff-archive/2026-11-29-after-3.1e.md`.
+- **Session 3.3 is now 3.3a to 3.3e** in `docs/PHASES.md`, each one ticket to the standard of 3.1c to 3.1e. 3.3a to 3.3d need no terrain. Only 3.3e does, and it also waits for the Bureau's terms.
+- **Every expected value was measured in this pass**, from the committed files and from the pipeline's merged functions run once on the raw files. That run's region table, distribution report and both hex hashes matched the committed ones byte for byte. Each site file was mocked from the real data before its shape was ruled.
+- **Docs changed:** `docs/PHASES.md` (the five tickets, §2, the carried lines); PLAN §7 and §4.2; DESIGN.md §2.1, §4.1 and §9; four glossary terms; a `DATA_AUDIT.md` field note; ADR-0014's status; `docs/retro.md`.
+- **No code or data changed.** Nothing under `data/frozen/`, `data/curated/`, `scripts/` or `public/`. Tests: 295 collected, `pytest` exits 0. `npm run format:check` passes. Branch `p3/3.3-readiness`, from `main` at `a7ee680`. Committed and pushed; PR #18 is open and waits for Renzo's merge. The previous handoff is `docs/handoff-archive/2026-11-29-after-3.2.md`.
 
 ## Frozen artifacts
 | File | Hash (sha256) | Frozen in |
 |---|---|---|
 | `data/frozen/grid.v1.json` | `b90e3f54a1ff5cda50a8516a0976d55deb3cdb3b6d9113812be2edea3ef670a3` | session 2.2, 2026-11-28 |
-| `data/frozen/badges.config.json` | `0038e2e995391b6eabe60b22454ae1e6d5623961f18cf24991901c96e2035bc3` | session 3.2, 2026-11-29, on merge |
-| `data/frozen/yields.config.json` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` | session 3.2, 2026-11-29, on merge |
+| `data/frozen/badges.config.json` | `0038e2e995391b6eabe60b22454ae1e6d5623961f18cf24991901c96e2035bc3` | session 3.2, merged as PR #17 on 2026-11-29 |
+| `data/frozen/yields.config.json` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` | session 3.2, merged as PR #17 on 2026-11-29 |
 
-`grid.v1.json` was not touched.
+None was touched. All three hashes were taken again in this session.
 
 ## Next session
-- **3.1f** (Opus, effort medium): terrain. It waits only for Renzo's three files.
-- **The 3.3 readiness pass** (Fable): 3.3 is not Opus-ready. Its ticket is three lines; the carried items in `docs/PHASES.md` (search "3.3, from session 3.2") are what the pass must fold in. 3.3 itself needs 3.1f and this branch merged.
+- **3.3a** (Opus, effort medium): scoring. It can start once this branch is merged, because the branch carries its ticket. Kickoff: `docs/PHASES.md` §1.
+- Then **3.3b**, **3.3c** and **3.3d**, in that order, each after the one before is merged.
+- **3.1f** (Opus, effort medium) when Renzo's three files are in place. **3.3e** after 3.1f, 3.3d and the Bureau's terms.
 
 ## Tier-tagged open items
-- **Still-needs-Fable:**
-  - The 3.3 readiness pass, including how the three universities that do not count are marked, and the re-measured values for 3.1c's check 10 and 3.1d's table.
-  - A wonder at sea whose cell is a land hex: answered in the 3.1e ticket (distance from the true position).
-  - Carried: readiness passes for phases 5 and 6; ship-loop retro entries; DESIGN.md compare mode and search results; the fidelity pass after 4.2; the B8 provider credits and the other licence notes for 3.3.
 - **Opus-ready:**
+  - 3.3a once this branch is merged. 3.3b, 3.3c and 3.3d as each one before it is merged. 3.3e when its three blockers clear.
   - 3.1f, once the three files are in place.
-  - Carried: caching in `ozciv audit` (the cyclone selection, the fire repair and the true-land overlay; about two of its six minutes); the place checks exercised only by the real-data audit; the names against the gazetteers; a test pinning `grid.v1.json`'s hash; long functions; input hashes against `manifest.json`.
+  - Carried: caching in `ozciv audit`; the place checks exercised only by the real-data audit; the names against the gazetteers; a test pinning `grid.v1.json`'s hash; long functions; input hashes against `manifest.json`.
+- **Still-needs-Fable:**
+  - 4.2's readiness pass, which must say what the terrain view draws if 3.3e is still blocked.
+  - 5.1's readiness pass: how "higher than N% of regions" is worked out, which metrics the panel shows, each wonder's description. The items are under "Carried from the 3.3 readiness pass" in `docs/PHASES.md`.
+  - 3.3e, only if 3.1f is built differently from its ticket.
+  - Carried: readiness passes for phases 5 and 6; ship-loop retro entries; DESIGN.md compare mode and search results; the fidelity pass after 4.2.
 - **Renzo-only:**
-  1. Review this branch, then say whether to push it and open the PR. Merging it freezes the two configs.
-  2. **Calls in this session you may want to overrule.** Each is argued in ADR-0014.
-     - Science is now an average of three ranks, not of three standardised shares. It moves nine inner-city regions, such as Yarra and Port Phillip, from Knowledge Suburb to Inner City or Suburbia.
-     - Finance District replaces the two knowledge badges, and lands on three regions. Brisbane Inner passes it and is a Boomtown.
-     - Regional City is "at least 50,000 people". The Blue Mountains, the Yarra Ranges and the Adelaide Hills come out as Regional City.
-     - Inner City needs 4,000 people per km², so it is nearly all Sydney and Melbourne: Canterbury, Hurstville and Kogarah – Rockdale are in; inner Adelaide, Perth and Brisbane are not.
-     - Great Lakes is a Tourism Coast and Wyndham a Freight Hub; both litmus expectations were widened.
-     - Three universities stop counting as campuses (the two Adelaide ones that merged, and the Australian University of Theology).
-  3. Carried from earlier handoffs: three files for 3.1f; the Bureau's terms; salt lakes; ADR-0011; retro fixes in `docs/retro.md`; `ruff`; two stale rule lines; ADR 0009 and 0010; the **Look** line for `CLAUDE.md`; the builders' judgment calls of 3.1b to 3.1e.
+  1. Review and merge PR #18 (https://github.com/willrenzo39/OzCiv/pull/18). 3.3a waits for it.
+  2. **A frozen sentence reads wrongly.** Remote Country's sentence is "{density|dp2} people live on each square kilometre here." Filled for all eight Remote Country regions it gives "0.00 people live on each square kilometre here" for Blue Mountains – South and "0.01" for the Illawarra Catchment Reserve. It is in `data/frozen/badges.config.json`, so I did not touch it.
+     - **Recommended:** change the sentence to "{population|int} people live here: fewer than one for every two square kilometres." It is true of every region the rule can catch, because the rule is a density under 0.5, and it needs no small decimal.
+     - **What it needs:** your yes; one line in the config; its new hash here and in ADR-0014. The golden file does not change, because no score reads a sentence.
+     - **When:** before session 5.1 fills the sentences. 3.3c copies whatever the frozen file holds, and a later change is a rebuild.
+     - Every other sentence reads as meant. One to know about: Tumut – Tumbarumba's reads "100% of it from wind, solar and hydro", and the share is 99.5%.
+  3. **Public wording to read on two pull requests.** I wrote it; it is yours to change, and a change is an edit to a CSV and a rebuild.
+     - 3.3c, ruling 7: the 97 metric labels, units and periods.
+     - 3.3d, ruling 3: each source's title, credit and notes.
+     - Not checked in this pass: the periods of the Data by Region measures ("30 June 2025", "Year to June 2025") follow 3.1a's ruling 6 and were not read again from the ABS metadata. The ABS, Geoscience Australia and NEMA credits are each record's own copyright line, not a wording the publisher prescribes.
+  4. **Calls in this pass you may want to overrule.** Each is argued in the ticket it sits in.
+     - Terrain is its own site file, `terrain.v1.json`, and `map.v1.json` and `yields.v1.json` are new (PLAN §7).
+     - A metric's entry lost `direction` and gained `sourceIds`, `table` and `counted`. A badge result gained `variant`.
+     - The evaluator scores the region table as written, with ten significant digits, so the golden test runs in `pytest` and in CI.
+     - The three universities are marked in a `counted` column, and they get no marker on the map.
+     - Nearest wonders are measured along the ellipsoid, not in the map's projection.
+     - `aka` is a mechanical rule on SA2 names. 17 regions get no name, and some results are dull.
+     - A burnt share is held in thousandths, so 178 hexes with under 0.05% burnt read as 0.
+     - ADR-0014 now says `accepted`, on the strength of your merge of PR #17.
+  5. **The Bureau's terms** now hold up only 3.3e. When you have read them, the ticket needs three things in a field note in `docs/DATA_AUDIT.md` headed "The Bureau's terms for the Köppen grid": the licence wording, the credit the Bureau asks for, and the address of the page a visitor can open. Tell any session and it will file the note. It is a field note and not a line here because this file is overwritten every session.
+  6. Carried from earlier handoffs: three files for 3.1f; salt lakes; ADR-0011; retro fixes in `docs/retro.md`; `ruff`; two stale rule lines; ADR 0009 and 0010; the **Look** line for `CLAUDE.md`; the builders' judgment calls of 3.1b to 3.1e.
 
 ## Gate status
-3.2: **passed, subject to Renzo's review.**
+The 3.3 readiness pass: **done.** Not a phase gate.
 
 | # | Check | Result | Evidence |
 |---|---|---|---|
-| 1 | Litmus regions | pass: 23 of 23 on an expected badge; two expectations widened and explained | scratch evaluator over `reports/region_metrics.csv`, this session |
-| 2 | Every badge on 3 to 60 regions | pass: 3 to 29 | same |
-| 3 | Suburbia on at most 25% | pass: 51 regions, 15% | same |
-| 4 | No rule on a metric missing for over 5% | pass: at most 10 regions, 2.9% | same |
-| 5 | Both configs written, with hashes | done | `sha256sum`, this session |
+| 1 | Is 3.3 one session's work | no: five tickets, cut so only the last needs terrain | `docs/PHASES.md`, "Sessions 3.3a to 3.3e" |
+| 2 | Every acceptance value measured, with its source | done | scratch scripts on the committed files and on one cached run of the pipeline; the field note of this date in `DATA_AUDIT.md` |
+| 3 | The configs alone reproduce the golden file | pass: 5,100 of 5,100 cells | a second evaluator written from the two configs, this session |
+| 4 | Every formula run once on the real data | done: quantities, yield breaks, margins (0.000 to 9.147), the twelve spread units (12 of 12 reproduce), sentences for all 340 regions, `aka`, top industries, nearest wonders (1 to 2,128 km), the twelve cities' factors (ADR-0012's, to the decimal), the number format, file sizes | this session |
+| 5 | The tickets' own tables read back | pass: the label table expands to the 97 ids in order; the Receipts table covers the 14 manifest sources and three curated lists | a script that parsed `docs/PHASES.md`, this session |
+| 6 | Every page a row cites opened with the honest client | 25 pages, all 200; TEQSA's register not requested, read from the saved copy | this session |
+| 7 | Ship-loop checklist | all ten boxes for each ticket | `docs/PHASES.md` §2 |
+| 8 | An independent read as the builder | done, twice. The first read found one acceptance row that failed on correct output (a figure rounded twice, in seven regions), four rulings with two readings and five checks that could not fail; every one was fixed. The second read, of the fixed text, found them all closed and two smaller slips, also fixed. Its spot checks of over twenty figures all matched | one Opus subagent, this session |
 | — | `pytest` (295), `format:check` | pass | this session |
 
 **Not checked:**
-- The scratch evaluator is the only implementation so far. Nothing has checked it against a second one; that is 3.3's golden test, run the other way.
-- I did not open raw data, as the ticket says. Every figure comes from `reports/region_metrics.csv` as merged in PR #15.
-- No second agent has read the configs as the 3.3 builder. The 3.3 readiness pass does that.
-- `docs/` and `data/` are in `.prettierignore`, so the format check does not cover these files.
+- No ticket has been built. The mocks in this pass followed the rulings, but they are not `score.py` or `export.py`.
+- The two pages for 3.3e's Receipts rows that the honest client can open were opened (ETOPO and the forests dataset, both 200). The Bureau's page was not requested: it refuses the client.
+- 3.3e's expected values are the Terrain table that 3.1f will write. They do not exist yet.
+- `ozciv audit` was not run in this pass. No code changed, and the cached run matched its committed outputs.
+- The label periods against the ABS metadata, as item 3 says.
+- `docs/` is in `.prettierignore`, so the format check does not cover these files.
 
 ## Gotchas found this session
-- A median absolute deviation is 0 for any metric where more than half the regions are zero: generation, cyclones, wonders, campuses. Do not divide by it.
-- "Top tenth" of a count with ties can catch far more than a tenth: 40 regions for cyclones, 45 for declarations.
-- A bash heredoc holding Python with quotes failed again; use the Write tool for a script.
+- `in_capital_city` is a lead column of `reports/region_metrics.csv`, not one of its 93 metrics. The 97 exported ids put it 94th.
+- A power station's `attribute_source_date` is a count of milliseconds.
+- A scratch script that prints "≥" to Git Bash on Windows dies under cp1252. Prefix the command with `PYTHONUTF8=1`.
+- A script can read a ticket's own tables back out of `docs/PHASES.md`. Doing so found two numbers I had quoted without measuring them.

@@ -1,7 +1,7 @@
 ---
-status: proposed
+status: accepted
 date: 2026-11-29
-decided-in: session 3.2 (Fable gate). Waiting for Renzo's review; the two config files are frozen when this is merged
+decided-in: session 3.2 (Fable gate). Renzo merged it as PR #17 on 2026-11-29, which froze the two config files
 ---
 
 # Scoring calibration: thresholds, margins, fallbacks and yields, frozen

@@ -93,6 +93,7 @@ OzCiv/
       hexmath.py
       score.py         yields and badges from the frozen configs
       export.py        writes and validates public/data
+      schemas/         one JSON Schema per site file
       audit.py         writes the generated part of DATA_AUDIT.md
     tests/
   data/
@@ -361,14 +362,20 @@ type HexFile = {
   widthKm: number;
   count: number;
   q: number[]; r: number[];          // axial coordinates
-  region: number[];                  // index into regions.v1.json; -1 for coast-ring cells and sea wonders
+  region: number[];                  // region index (position among the 340 regions sorted by code); -1 for coast-ring cells and sea wonders
   kind: number[];                    // 0 land, 1 coast ring, 2 sea wonder, 3 inset hex
-  landmass: number[];                // 0 mainland, 1 Tasmania, 2+ named islands; -1 where kind is not 0
-  terrain: number[];                 // terrain class: 0 desert, 1 grassland, 2 tropical, 3 subtropical, 4 temperate, 5 alpine; -1 where kind is 1 or 2
-  feature: number[];                 // terrain features, summed: 1 forest, 2 hills, 4 mountains, 8 salt lake (rules: DESIGN.md §4)
+  landmass: number[];                // index into map.v1.json's landmasses; -1 where kind is not 0
   pop: number[];                     // persons; sums to the region's population
   displaced: number[];               // 0 or 1
-  hazard: { cyclones: number[]; blackSummer: number[] };
+  hazard: { cyclones: number[]; blackSummer: number[] };   // blackSummer in thousandths, 0 to 1000; both -1 where kind is 1 or 2
+};
+
+// terrain.v1.json — two arrays aligned with hexes.v1.json (session 3.3e)
+type TerrainFile = {
+  version: 1;
+  count: number;
+  terrain: number[];                 // terrain class: 0 desert, 1 grassland, 2 tropical, 3 subtropical, 4 temperate, 5 alpine; -1 where kind is 1 or 2
+  feature: number[];                 // terrain features, summed: 1 forest, 2 hills, 4 mountains, 8 salt lake (rules: DESIGN.md §4)
 };
 
 // regions.v1.json
@@ -380,10 +387,10 @@ type Region = {
   state: "NSW" | "VIC" | "QLD" | "SA" | "WA" | "TAS" | "NT" | "ACT" | "OT";
   capitalCity: string | null;        // "Greater Sydney" etc., or null
   inset: boolean;                    // true for the four inset regions
-  seatHex: number;
+  seatHex: number;                   // index into hexes.v1.json; an inset region's is its inset hex
   hexCount: number;
   areaKm2: number;                   // true area, not drawn area
-  metrics: Record<MetricId, number | null>;
+  metrics: Record<MetricId, number | boolean | null>;   // 97 ids: the 93 metrics, in_capital_city and the three quantities
   flags: Partial<Record<MetricId, "not_published" | "low_count" | "estimate" | "aggregated_from_sa2" | "not_applicable">>;
   yields: Record<YieldId, number | null>;   // 1–10
   badge: BadgeResult;
@@ -393,27 +400,32 @@ type Region = {
 };
 
 type BadgeResult = {
-  id: string;
+  id: string;                        // the badge or fallback badge
+  variant: string | null;            // e.g. "renewable_powerhouse" where the badge's variant applies
   margin: number | null;             // how far past its threshold, in spread units; null for a fallback badge
   checks: { metric: MetricId; op: ">=" | "<=" | "<" | "is"; threshold: number | boolean; value: number | boolean | null; pass: boolean }[];
   runnerUp: string | null;
 };
 
-// national.v1.json — one entry per metric
+// national.v1.json — one entry per metric id
 type MetricMeta = {
   id: MetricId; label: string; unit: string;
-  sourceId: string; period: string;  // sourceId points into sources.v1.json
-  direction: "higher_better" | "higher_worse" | "neutral";
-  median: number; deciles: number[]; min: number; max: number;
+  sourceIds: string[];               // ids of sources.v1.json; a metric built from two sources lists both
+  table: string; period: string;
+  counted: "residence" | "workplace" | "";   // where the count is taken
   published: number;                 // how many regions have a value
+  median: number | null; deciles: number[] | null; min: number | null; max: number | null;   // null for a true-or-false id
+  trueCount?: number;                // a true-or-false id only
 };
 ```
 
 The four inset hexes are not in `grid.v1.json`. The export step places each on the lattice cell that `scripts/ozciv/grid/insets.json` names and writes it with `kind` 3, its own region and landmass −1.
 
-Other files: `points.v1.json` (wonders and facilities with their hex), `sources.v1.json` (the Receipts, generated from the manifest), `badges.v1.json` (the frozen rule file, so the panel renders the same rules the pipeline ran).
+Other files: `points.v1.json` (wonders and facilities with their hex), `map.v1.json` (the twelve cities with their enlargement factors, the landmass names and the four insets), `sources.v1.json` (the Receipts, generated from the manifest and a hand-written table of titles and credits), and `badges.v1.json` and `yields.v1.json` (byte copies of the two frozen configs, so the panel renders the same rules the pipeline ran).
 
-**Size budget:** everything needed for first paint of the map under 500 KB compressed. Hexes are columnar because that compresses to a fraction of an array of objects.
+The readiness pass of 2026-11-29 changed this section, and the full contract of each file is in its ticket (PHASES, sessions 3.3b to 3.3e). Terrain moved out of `hexes.v1.json` into its own file, so that everything else can ship before the Bureau's terms for the Köppen grid are read and one file holds everything derived from it. `direction` was dropped from a metric's entry: the panel never colours a number as good or bad (DESIGN.md §5.4). A whole number is written as an integer and any other to six significant digits.
+
+**Size budget:** everything needed for first paint of the map under 500 KB compressed. Hexes are columnar because that compresses to a fraction of an array of objects. Measured in the readiness pass on files mocked from the real data, with gzip at level 9: about 245 KB for every site file together, 21 KB of it the hexes (58 KB as an array of objects).
 
 ---
 

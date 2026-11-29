@@ -184,3 +184,16 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Status:** proposed
 - **Evidence:** `docs/decisions/0014-scoring-calibration.md`, "What the draft rules did on the real data"; `reports/distribution_report.md` has no margin or spread unit in it.
 - **Post seed:** Tried to score 340 regions by how far past a threshold each one is. Broke: the yardstick was zero for power stations, so every power region won. Fixed with a yardstick that cannot be zero. Would do differently: run the formula on real numbers before the day it is frozen.
+
+## 2026-11-29 — readiness pass for 3.3 (Fable)
+- **Went wrong:** my first draft of the five tickets failed the independent read as the builder. One acceptance row would have failed on correct output, because it compared a figure rounded twice (seven regions). Four rulings had two readings: where a broken config raises, which files have a schema, which ids a cross-file check covers, and how a credit is split. Five checks could not fail, the fault I have now written into a draft twice. I had also quoted two numbers without measuring them, and found them only by re-measuring everything the tables state. The pass ran to about 60% of its context, past the 50% line; the natural stop was after the measuring, with the tickets written in a second session.
+- **Worked:** one cached run of the pipeline's own functions made every later measurement take seconds, and it matched the committed outputs byte for byte before anything was built on it. A second evaluator written from the two configs alone. Mocking every site file from the real data before ruling its shape. Reading the tickets' own tables back out of the page by script. The independent read re-derived twenty figures and all matched.
+- **Rule change to propose:** below, in the ship-loop template.
+
+## 2026-11-29 — ship-loop, after the 3.3 readiness pass (Fable)
+- **What went wrong:** a sentence frozen at the 3.2 gate prints "0.00 people live on each square kilometre here" for a real region, Blue Mountains – South. The gate wrote 20 sentence templates and six number formats and froze them without filling one for every region. This pass found it by filling all 340.
+- **Root cause in the setup:** the fix proposed after 3.2 says a gate runs every formula it will freeze on the real data. A sentence with a placeholder and a format is a formula too, and nobody read it that way: the 3.2 acceptance checked badges, coverage and litmus regions, and no row asked for the wording to be filled and read. The gate was Fable's.
+- **The fix:** one line in the ship-loop readiness checklist, beside the one proposed after 3.2: "Public wording with placeholders is filled for every case it will be shown for, and its lowest and highest outputs are read, before it is frozen."
+- **Status:** proposed
+- **Evidence:** `docs/DATA_AUDIT.md`, field note "A frozen sentence that reads wrongly"; `data/frozen/badges.config.json`, the `remote_country` fallback badge; `HANDOFF.md` of this date, Renzo-only item 2.
+- **Post seed:** Tried freezing one plain sentence per badge to say why a place earned it. Broke on the emptiest region in the country: "0.00 people live on each square kilometre here". Fix proposed: a sentence that needs no tiny decimal. Would do differently: fill every sentence with every real value before freezing a word.
