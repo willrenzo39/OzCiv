@@ -4,7 +4,7 @@
 - **Session 3.3 is now 3.3a to 3.3e** in `docs/PHASES.md`, each one ticket to the standard of 3.1c to 3.1e. 3.3a to 3.3d need no terrain. Only 3.3e does, and it also waits for the Bureau's terms.
 - **Every expected value was measured in this pass**, from the committed files and from the pipeline's merged functions run once on the raw files. That run's region table, distribution report and both hex hashes matched the committed ones byte for byte. Each site file was mocked from the real data before its shape was ruled.
 - **Docs changed:** `docs/PHASES.md` (the five tickets, §2, the carried lines); PLAN §7 and §4.2; DESIGN.md §2.1, §4.1 and §9; four glossary terms; a `DATA_AUDIT.md` field note; ADR-0014's status; `docs/retro.md`.
-- **No code or data changed.** Nothing under `data/frozen/`, `data/curated/`, `scripts/` or `public/`. Tests: 295 collected, `pytest` exits 0. `npm run format:check` passes. Branch `p3/3.3-readiness`, from `main` at `a7ee680`. Committed. Not pushed. The previous handoff is `docs/handoff-archive/2026-11-29-after-3.2.md`.
+- **No code or data changed.** Nothing under `data/frozen/`, `data/curated/`, `scripts/` or `public/`. Tests: 295 collected, `pytest` exits 0. `npm run format:check` passes. Branch `p3/3.3-readiness`, from `main` at `a7ee680`. Committed and pushed; PR #18 is open and waits for Renzo's merge. The previous handoff is `docs/handoff-archive/2026-11-29-after-3.2.md`.
 
 ## Frozen artifacts
 | File | Hash (sha256) | Frozen in |
@@ -31,7 +31,7 @@ None was touched. All three hashes were taken again in this session.
   - 3.3e, only if 3.1f is built differently from its ticket.
   - Carried: readiness passes for phases 5 and 6; ship-loop retro entries; DESIGN.md compare mode and search results; the fidelity pass after 4.2.
 - **Renzo-only:**
-  1. Review this branch, then say whether to push it and open the PR.
+  1. Review and merge PR #18 (https://github.com/willrenzo39/OzCiv/pull/18). 3.3a waits for it.
   2. **A frozen sentence reads wrongly.** Remote Country's sentence is "{density|dp2} people live on each square kilometre here." Filled for all eight Remote Country regions it gives "0.00 people live on each square kilometre here" for Blue Mountains – South and "0.01" for the Illawarra Catchment Reserve. It is in `data/frozen/badges.config.json`, so I did not touch it.
      - **Recommended:** change the sentence to "{population|int} people live here: fewer than one for every two square kilometres." It is true of every region the rule can catch, because the rule is a density under 0.5, and it needs no small decimal.
      - **What it needs:** your yes; one line in the config; its new hash here and in ADR-0014. The golden file does not change, because no score reads a sentence.
