@@ -15,8 +15,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ozciv import bridge, curated, places, report
+from ozciv import bridge, curated, hexes, places, report
+from ozciv import hexmath as hm
 from ozciv.fetch import MANIFEST_NAME, Manifest
+from ozciv.grid import gridfile
+from ozciv.grid.landmask import LAND
 from ozciv.metrics import G, LOW_COUNT, METRIC_IDS, region_metrics
 from ozciv.sources import SOURCES
 
@@ -30,6 +33,7 @@ NATIONAL_CENSUS_COUNT = 25_422_788
 TOLERANCE_PCT = 0.05  # PHASES §3, session 1.2 acceptance
 DEFAULT_SPOTS = Path(__file__).resolve().parents[2] / "data" / "curated" / "spot_values.csv"
 DEFAULT_REPORTS = Path(__file__).resolve().parents[2] / "reports"
+DEFAULT_GRID = Path(__file__).resolve().parents[2] / "data" / "frozen" / "grid.v1.json"
 JOINED_SOURCES = (
     "a2-sa3-allocation", "a4-census-gcp", "a5-census-wpp", "a6-data-by-region",
     "a7-regional-population", "a8-personal-income",
@@ -170,6 +174,8 @@ class AuditResult:
     recon: Reconciliation
     failures: list[str]
     """Real-data checks that failed: spot values, the income cross-check, bridge totals."""
+    hex_hashes: tuple[str, str] = ("", "")
+    """sha256 of `hex_hazards` and `point_hexes` as CSV (PHASES 3.1e, ruling 4)."""
 
     @property
     def passed(self) -> bool:
@@ -322,6 +328,7 @@ def render(
     joins: Sequence[list[str]] = (),
     metrics: Sequence[list[str]] = (),
     notes: Sequence[str] = (),
+    hex_table: Sequence[list[str]] = (),
 ) -> str:
     lines = ["", "### Files", ""]
     lines += _table(
@@ -398,6 +405,16 @@ def render(
         "| Hex width | Land hexes | Land overlap | Regions seated | Districts | Displaced hexes "
         "| Repair-pass changes | Enlargement by capital |",
         "|---|---|---|---|---|---|---|---|",
+        "",
+        "### Hexes",
+        "",
+    ]
+    lines += _table(["Measure", "Value"], list(hex_table))
+    lines += [
+        "",
+        "Per land hex of `grid.v1` (PHASES 3.1e): `cyclones` counts storms within 100 km of the hex's centre and "
+        "`black_summer` is the burnt share of its true land; a displaced hex takes its region's values. A point is "
+        "drawn on its own region's nearest hex, on an inset hex, or at sea.",
         "",
         "### Go / fallback / cut",
     ]
@@ -801,12 +818,230 @@ def check_report(combined: pd.DataFrame, written: tuple[str, str], again: tuple[
     ]
 
 
+# --- session 3.1e: per-hex hazards and where points are drawn (PHASES 3.1e, acceptance) ---
+
+# The ticket's own values, measured in the readiness pass of 2026-11-28 (PHASES 3.1e, acceptance).
+HEX_PLACES = {
+    "Flinders Chase": (136.70, -35.95, 11356), "Batemans Bay hinterland": (150.05, -35.60, 11523),
+    "Mallacoota": (149.75, -37.55, 11826), "Corryong": (147.90, -36.20, 11586), "Cobargo": (149.89, -36.39, 11664),
+    "Stirling Range": (118.05, -34.37, 11114), "Jabiru": (132.83, -12.67, 161), "Wollemi": (150.25, -33.00, 10872),
+    "Karratha": (116.85, -20.74, 3285), "Exmouth": (114.13, -21.93, 4164), "Broome": (122.23, -17.96, 1755),
+    "Cairns": (145.77, -16.92, 1567), "Townsville": (146.80, -19.26, 2608), "Darwin": (130.84, -12.46, 153),
+    "Brisbane": (153.03, -27.47, 8037), "Perth": (115.86, -31.95, 10232), "Alice Springs": (133.88, -23.70, 4638),
+}  # fmt: skip
+"""Lon, lat and hex of each place the checks name: a place's hex is the land hex whose cell contains it."""
+HEX_FIRE = {11356: 0.985, 11523: 0.988, 11826: 0.877, 11586: 0.859, 11664: 0.580, 11114: 0.139}
+HEX_UNBURNT = (4638, 11780, 161)
+FIRE_HEX_KM2, FIRE_HALF_HEXES, FIRE_HEX_NORTH = 126_325, 134, -19.5
+WOLLEMI, WOLLEMI_DRAWN, DISPLACED_HEXES = 10872, 0.438, 187
+HEX_CYCLONES = {3285: 19, 4164: 18, 1755: 17, 1567: 11, 2608: 9, 153: 7, 8037: 3, 10232: 2, 4638: 0}
+POINT_HOMES = {"wonders": 40, "at_sea": 2}
+
+
+def check_hex_values(hz: pd.DataFrame, column: str, expected: Mapping[int, float], *, plus: float) -> list[str]:
+    """Each hex's value within `plus` of the expected one; a hex that is not there fails."""
+    values = hz.set_index("hex")[column]
+    failures = []
+    for k, v in expected.items():
+        got = values.get(k)
+        if not within(got, v, plus=plus):
+            failures.append(f"hexes: {column} at hex {k} is {got}, expected {v:g} within {plus:g}")
+    return failures
+
+
+def check_place_cells(grid: Mapping) -> list[str]:
+    """Every place the checks name lies in the cell of the land hex the ticket gives it."""
+    from pyproj import Transformer
+
+    lattice = hexes.Lattice.of(grid)
+    index = lattice.index()
+    to_metres = Transformer.from_crs(4326, 9473, always_xy=True)
+    failures = []
+    for name, (lon, la, k) in HEX_PLACES.items():
+        x, y = to_metres.transform(lon, la)
+        got = index.get(hm.to_hex(x, y, lattice.w, lattice.x0, lattice.y0), -1)
+        if got != k or lattice.kind[k] != LAND:
+            failures.append(f"hexes: {name} is in the cell of hex {got}, expected land hex {k}")
+    return failures
+
+
+def check_hex_fire(hz: pd.DataFrame, land_km2: pd.Series, centre_lat: pd.Series) -> list[str]:
+    """Acceptance 1 and 2. `land_km2` and `centre_lat` are indexed by hex id."""
+    failures = check_hex_values(hz, "black_summer_drawn", HEX_FIRE, plus=0.03)
+    drawn = hz.set_index("hex")["black_summer_drawn"]
+    failures += [f"hexes: black_summer_drawn at hex {k} is {drawn.get(k)}, expected 0" for k in HEX_UNBURNT if drawn.get(k) != 0]
+    burnt = float((drawn * land_km2.reindex(drawn.index)).sum())
+    if not within(burnt, FIRE_HEX_KM2, pct=1):
+        failures.append(f"hexes: burnt true land over the land hexes is {burnt:,.0f} km², expected {FIRE_HEX_KM2:,} within 1%")
+    half = int((drawn >= 0.5).sum())
+    if not within(half, FIRE_HALF_HEXES, plus=3):
+        failures.append(f"hexes: {half} hexes have black_summer_drawn of 0.5 or more, expected {FIRE_HALF_HEXES} within 3")
+    north = drawn[(centre_lat.reindex(drawn.index) > FIRE_HEX_NORTH) & (drawn > 0)]
+    if len(north):
+        failures.append(
+            f"hexes: {len(north)} hexes north of {-FIRE_HEX_NORTH}°S have fire, the first {int(north.index[0])}"
+        )
+    return failures
+
+
+def check_displaced(hz: pd.DataFrame, grid: Mapping, pm: pd.DataFrame) -> list[str]:
+    """Acceptance 3. A hex or region that is missing is reported, not raised."""
+    h = hz.set_index("hex")
+    region = grid["hexes"]["region"]
+    moved = [k for k, d in enumerate(grid["hexes"]["displaced"]) if d]
+    values = pm.set_index("sa3_code")
+    failures = []
+    wollemi = h["black_summer_drawn"].get(WOLLEMI)
+    if WOLLEMI not in moved or not within(wollemi, WOLLEMI_DRAWN, plus=0.03):
+        failures.append(
+            f"hexes: Wollemi (hex {WOLLEMI}) displaced {WOLLEMI in moved}, black_summer_drawn {wollemi}, "
+            f"expected displaced and {WOLLEMI_DRAWN} within 0.03"
+        )
+    if len(moved) != DISPLACED_HEXES:
+        failures.append(f"hexes: {len(moved)} displaced hexes, expected {DISPLACED_HEXES}")
+    for k in moved:
+        code = region[k]
+        if k not in h.index or code not in values.index:
+            failures.append(f"hexes: displaced hex {k} or its region {code!r} has no values")
+            continue
+        want = (values.at[code, "cyclones_100km"], values.at[code, "black_summer_share"])
+        got = (h.at[k, "cyclones"], h.at[k, "black_summer"])
+        if got != want:
+            failures.append(f"hexes: displaced hex {k} carries {got}, its region {code} {want}")
+    return failures
+
+
+def check_cyclones_within_region(hz: pd.DataFrame, grid: Mapping, regions: pd.DataFrame, pm: pd.DataFrame) -> list[str]:
+    """Acceptance 5: a hex whose centre is inside its region's true polygon has no more storms than the region."""
+    import shapely
+
+    lattice = hexes.Lattice.of(grid)
+    polygon = regions.set_index("sa3_code").geometry
+    limit = pm.set_index("sa3_code")["cyclones_100km"]
+    failures = []
+    for k, n in zip(hz["hex"], hz["cyclones"], strict=True):
+        code = lattice.region[k]
+        if code not in polygon.index or code not in limit.index:
+            failures.append(f"hexes: hex {k}'s region {code!r} has no polygon or no cyclones_100km")
+        elif shapely.contains_xy(polygon[code], lattice.cx[k], lattice.cy[k]) and n > limit[code]:
+            failures.append(f"hexes: hex {k} has {n} storms, more than its region {code} ({limit[code]})")
+    return failures
+
+
+def check_point_homes(placed: pd.DataFrame, pts: pd.DataFrame, grid: Mapping, expected: Mapping) -> list[str]:
+    """Acceptance 6. `expected` holds the wonders placed, how many at sea, and the ids that must be inset."""
+    kind = grid["hexes"]["kind"]
+    region = grid["hexes"]["region"]
+    inset = set(grid["inset_regions"])
+    own = pts.set_index("id")
+    failures = []
+    for p in placed.itertuples():
+        code, at_sea = own.at[p.id, "region"], bool(own.at[p.id, "at_sea"])
+        if p.inset:
+            if code not in inset:
+                failures.append(f"hexes: {p.id} is inset but its region {code} is not an inset region")
+        elif at_sea:
+            if p.cell_kind == LAND or (p.hex >= 0 and kind[p.hex] == LAND):
+                failures.append(f"hexes: {p.id} is drawn at sea on land hex {p.hex}")
+        elif p.cell_kind != LAND:
+            failures.append(f"hexes: {p.id} is drawn at sea but is not a wonder at sea")
+        elif kind[p.hex] != LAND or region[p.hex] != code:
+            failures.append(f"hexes: {p.id} is on hex {p.hex} of region {region[p.hex]}, not of its own region {code}")
+    lost = sorted(set(pts.loc[pts["region"] != "", "id"]) - set(placed["id"]))
+    if lost:
+        failures.append(f"hexes: {len(lost)} points with a region have no row: {', '.join(lost[:10])}")
+    is_inset = placed.set_index("id")["inset"]
+    failures += [f"hexes: {pid} is not inset" for pid in expected["inset"] if not is_inset.get(pid, False)]
+    wonders = placed[placed["id"].map(own["kind"]) == "wonder"]
+    at_sea = int(((wonders["cell_kind"] != LAND) & ~wonders["inset"]).sum())
+    if (len(wonders), at_sea) != (expected["wonders"], expected["at_sea"]):
+        failures.append(f"hexes: {len(wonders)} wonders placed, {at_sea} at sea; expected {expected['wonders']} and {expected['at_sea']}")
+    return failures
+
+
+def check_hex_determinism(first: tuple[str, str], second: tuple[str, str]) -> list[str]:
+    """Acceptance 7, within one run: `point_hexes` rebuilt from the points in reverse order gives
+    the same hashes. The finish line's second `ozciv audit` checks both hashes across runs."""
+    return [] if first == second else ["hexes: a second build gives different hashes"]
+
+
+def check_sorted(hz: pd.DataFrame, placed: pd.DataFrame) -> list[str]:
+    """Acceptance 7: each function returns its rows sorted and unique, as ruling 4 hashes them."""
+    failures = []
+    for name, keys in (("hex_hazards", hz["hex"]), ("point_hexes", placed["id"])):
+        if not (keys.is_monotonic_increasing and keys.is_unique):
+            failures.append(f"hexes: {name} rows are not sorted and unique by {keys.name}")
+    return failures
+
+
+def hex_hashes(hz: pd.DataFrame, placed: pd.DataFrame) -> tuple[str, str]:
+    """sha256 of each function's output as CSV (ruling 4)."""
+    import hashlib
+
+    def digest(frame: pd.DataFrame, by: str) -> str:
+        return hashlib.sha256(hexes.csv_text(frame, by).encode("utf-8")).hexdigest()
+
+    return digest(hz, "hex"), digest(placed, "id")
+
+
+def hexes_table(hz: pd.DataFrame, placed: pd.DataFrame, hashes: tuple[str, str]) -> list[list[str]]:
+    """The Hexes table of the generated section (ruling 4)."""
+    n = len(hz)
+    on_land = int(((placed["cell_kind"] == LAND) & ~placed["inset"]).sum())
+    inset = int(placed["inset"].sum())
+    return [
+        ["Land hexes with `cyclones` above 0", f"{int((hz['cyclones'] > 0).sum()):,} of {n:,}"],
+        ["Land hexes with `black_summer` above 0", f"{int((hz['black_summer'] > 0).sum()):,} of {n:,}"],
+        ["Largest `cyclones`", str(int(hz["cyclones"].max()))],
+        ["Largest `black_summer`", f"{hz['black_summer'].max():.3f}"],
+        ["Points on a land hex", f"{on_land:,}"],
+        ["Points on an inset hex", f"{inset:,}"],
+        ["Points at sea", f"{len(placed) - on_land - inset:,}"],
+        ["sha256 of `hex_hazards` (CSV sorted by `hex`)", f"`{hashes[0]}`"],
+        ["sha256 of `point_hexes` (CSV sorted by `id`)", f"`{hashes[1]}`"],
+    ]
+
+
+def check_hexes(
+    grid: Mapping, tables: Mapping[str, pd.DataFrame], regions: pd.DataFrame, pts: pd.DataFrame, pm: pd.DataFrame
+) -> tuple[list[list[str]], tuple[str, str], list[str]]:
+    """Both functions of 3.1e on the real files: the Hexes table, the two hashes and every acceptance row.
+
+    `hex_hazards` takes over a minute, so it is built once here; acceptance 7 checks its rows are
+    sorted, and the finish line's second run checks its hash across runs."""
+    from pyproj import Transformer
+
+    hz = hexes.hex_hazards(grid, tables, regions, pm)
+    placed = hexes.point_hexes(grid, pts, regions)
+    hashes = hex_hashes(hz, placed)
+    again = hex_hashes(hz, hexes.point_hexes(grid, pts.iloc[::-1], regions))
+
+    lattice = hexes.Lattice.of(grid)
+    _, centre_lat = Transformer.from_crs(9473, 4326, always_xy=True).transform(lattice.cx[hz["hex"]], lattice.cy[hz["hex"]])
+    land_km2 = hexes.land_area(grid, regions) / 1e6
+    mines = tables["b1-operating-mines"]
+    christmas = ("mine-" + mines.loc[mines["state"] == "IOT", "objectid"]).tolist()
+    failures = [
+        *check_place_cells(grid),
+        *check_hex_fire(hz, land_km2, pd.Series(centre_lat, index=hz["hex"].to_numpy())),
+        *check_displaced(hz, grid, pm),
+        *check_hex_values(hz, "cyclones", HEX_CYCLONES, plus=2),
+        *check_cyclones_within_region(hz, grid, regions, pm),
+        *check_point_homes(placed, pts, grid, {**POINT_HOMES, "inset": christmas}),
+        *([] if len(christmas) == 1 else [f"hexes: {len(christmas)} mines on Christmas Island, expected 1"]),
+        *check_sorted(hz, placed),
+        *check_hex_determinism(hashes, again),
+    ]
+    return hexes_table(hz, placed, hashes), hashes, failures
+
+
 def run(
     raw_dir: Path,
     doc_path: Path,
     rulings_path: Path,
     spots_path: Path = DEFAULT_SPOTS,
     reports_dir: Path = DEFAULT_REPORTS,
+    grid_path: Path = DEFAULT_GRID,
 ) -> AuditResult:
     """Parse every registered source, run the real-data checks and rewrite the generated section."""
     manifest = Manifest.load(raw_dir / MANIFEST_NAME)
@@ -831,6 +1066,8 @@ def run(
     pts = places.points(tables, regions)
     pm = places.place_metrics(tables, regions)
     failures += check_places(tables, pts, pm, metrics.set_index("sa3_code")["state"])
+    hex_table, hashes, hex_failures = check_hexes(gridfile.load(grid_path), tables, regions, pts, pm)
+    failures += hex_failures
     notes = [
         f"Cyclones (`cyclones_100km`) cover {places.cyclone_period(tables)}. Declarations (`declared_*`) "
         f"cover disasters starting {places.declaration_period(tables)}. `black_summer_share` is the share of "
@@ -846,6 +1083,7 @@ def run(
         joins=[*join_rows(sorted(spatial), names, joined, coverages), *place_join_rows(tables, pts)],
         metrics=[*metric_rows(metrics, names, METRIC_IDS), *metric_rows(pm, names, places.METRIC_IDS)],
         notes=notes,
+        hex_table=hex_table,
     )
     doc = doc_path.read_text(encoding="utf-8")
     doc_path.write_text(replace_generated(doc, block), encoding="utf-8", newline="\n")
@@ -860,7 +1098,7 @@ def run(
         path.write_text(text, encoding="utf-8", newline="\n")
     written = tuple(path.read_bytes().decode("utf-8") for path in paths)
     failures += check_report(combined, written, again)
-    return AuditResult(recon, failures)
+    return AuditResult(recon, failures, hashes)
 
 
 def _table(header: list[str], rows: list[list[str]]) -> list[str]:

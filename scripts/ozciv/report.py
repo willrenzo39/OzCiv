@@ -205,10 +205,11 @@ def region_table(metrics: pd.DataFrame, names: Mapping[str, str]) -> pd.DataFram
     for m in METRIC_IDS:
         columns[m] = rows[m]
         columns[f"flag_{m}"] = rows[f"flag_{m}"]
-    return pd.DataFrame(columns).map(_cell).reset_index(drop=True)
+    return pd.DataFrame(columns).map(cell).reset_index(drop=True)
 
 
-def _cell(v: object) -> str:
+def cell(v: object) -> str:
+    """One CSV cell, written as ruling 2 says (also used for the 3.1e hashes)."""
     if isinstance(v, (bool, np.bool_)):
         return "true" if v else "false"
     if v is None or (not isinstance(v, str) and pd.isna(v)):
