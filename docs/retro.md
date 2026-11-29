@@ -212,3 +212,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the security reviewer subagent stalled on a Bash permission prompt that nobody was there to answer, so I had to stop it and do the security pass inline. A shell heredoc that appended the acceptance tests also failed, though it wrote nothing.
 - **Worked:** running the review before the finish line, not after. Its fixes (failure tests for the build, the SA2 join guard, all 97 ids and 19 division names as literals) went in while the code could still change, and the finish line ran once on frozen code. A script that expanded ruling 7 straight from PHASES.md confirmed the labels CSV with 0 differences.
 - **Rule change to propose:** in an unattended session, give review subagents only read tools (no Bash), or tell them in the brief to use Read and Grep only, so that none can block on a prompt.
+
+## 2026-11-29 — session 3.3d, Receipts (Opus) — status: proposed
+- **Went wrong:** two shell heredocs mangled my edits: one turned a `
+` in a test string into a real newline, and I first wrote a garbled assertion for the B8 note. Both were caught by the test run, not by reading.
+- **Worked:** caching `export.load` once and running `build_from` on the pickle; a script that diffed `receipts.csv` against the ticket's tables (0 differences); the read-only reviewer ran before the finish line, and its cheap fixes landed while the code could still change.
+- **Rule change to propose:** a ticket that sets a size limit should say "gzip -9" next to the number, not only by reference to another ticket's ruling (3.3d ruling 6 reads like raw bytes until you open 3.3b ruling 8).

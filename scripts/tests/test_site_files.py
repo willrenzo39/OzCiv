@@ -566,3 +566,134 @@ def test_3_3c_14_sizes():
     sizes = {name: _gz((DATA / f"{name}.v1.json").read_bytes()) for name in ("regions", "national", "badges", "yields")}
     assert sizes["regions"] < 200_000
     assert sum(sizes.values()) < 215_000
+
+
+# ============================== session 3.3d: Receipts ==============================
+
+MANIFEST = json.loads((REPO / "data" / "raw" / "manifest.json").read_text(encoding="utf-8"))["entries"]
+DATASET_IDS = [
+    "a1-sa3-boundaries", "a2-sa3-allocation", "a3-mesh-blocks", "a4-census-gcp", "a5-census-wpp",
+    "a6-data-by-region", "a7-regional-population", "a8-personal-income", "b1-operating-mines",
+    "b2-power-stations", "b6-cyclone-tracks", "b7-disaster-declarations", "b8-fire-extent-2019-20",
+    "b10-agricultural-value",
+]  # fmt: skip
+CURATED_IDS = ["b3-universities", "b4-research-facilities", "b5-wonders"]
+B8_PROVIDERS = [
+    "NSW Rural Fire Service",
+    "Northern Australian Fire Information (NAFI)",
+    "QLD Fire and Emergency Service",
+    "QLD Department of Environment and Science",
+    "SA Country Fire Service",
+    "SA Department for Environment and Water",
+    "Tasmanian Fire Service",
+    "TAS Department of Primary Industry, Parks, Water and Environment",
+    "VIC Department of Environment, Land, Water & Planning",
+    "WA Department of Biodiversity, Conservation and Attractions",
+]
+
+
+@pytest.fixture(scope="module")
+def src() -> dict:
+    return _load("sources.v1.json")
+
+
+@pytest.fixture(scope="module")
+def rows(src) -> dict[str, dict]:
+    return {s["id"]: s for s in src["sources"]}
+
+
+def test_3_3d_1_every_source_has_a_row(src, rows):
+    assert len(src["sources"]) == 17
+    assert sorted(rows) == sorted([*DATASET_IDS, *CURATED_IDS])
+    assert sorted({e["source_id"] for e in MANIFEST}) == sorted(DATASET_IDS)
+    assert [s["id"] for s in src["sources"]] == sorted(rows)
+    assert Counter(s["kind"] for s in src["sources"]) == {"dataset": 14, "curated": 3}
+    assert all(rows[i]["kind"] == "curated" for i in CURATED_IDS)
+
+
+def test_3_3d_2_the_files_are_the_manifests(rows):
+    assert sum(len(rows[i]["files"]) for i in DATASET_IDS) == 24
+    assert len(rows["a3-mesh-blocks"]["files"]) == 8
+    by_file = {(e["source_id"], e["file"].rsplit("/", 1)[-1]): e for e in MANIFEST}
+    listed = [(i, f) for i in DATASET_IDS for f in rows[i]["files"]]
+    assert len(listed) == len(by_file)
+    for sid, f in listed:
+        e = by_file[(sid, f["name"])]
+        assert (f["bytes"], f["sha256"], f["url"]) == (e["bytes"], e["sha256"], e["url"])
+
+
+def test_3_3d_3_licences(rows):
+    for sid in DATASET_IDS:
+        entries = [e for e in MANIFEST if e["source_id"] == sid]
+        for e in entries:
+            assert (rows[sid]["publisher"], rows[sid]["licence"], rows[sid]["period"]) == (
+                e["publisher"], e["licence"], e["reference_period"],
+            )  # fmt: skip
+    cc_by_4 = [i for i in DATASET_IDS if i.startswith("a")] + ["b1-operating-mines", "b2-power-stations", "b10-agricultural-value"]
+    assert len(cc_by_4) == 11
+    assert all(rows[i]["licence"] == "CC BY 4.0" for i in cc_by_4)
+    assert rows["b7-disaster-declarations"]["licence"] == "CC BY 2.5 AU"
+    assert rows["b8-fire-extent-2019-20"]["licence"] == "CC BY 3.0 AU"
+    assert rows["b6-cyclone-tracks"]["licence"].startswith("Citation requested")
+
+
+def test_3_3d_4_the_credits(src, rows):
+    b8 = rows["b8-fire-extent-2019-20"]["credit"]
+    assert all(p in b8 for p in B8_PROVIDERS)
+    b6 = rows["b6-cyclone-tracks"]["credit"]
+    assert "doi:10.1175/2009BAMS2755.1" in b6 and "doi:10.25921/82ty-9e16" in b6
+    assert all(s["credit"] for s in src["sources"])
+
+
+def test_3_3d_4_credits_and_titles_keep_their_characters(rows):
+    abs_credit = "© Commonwealth of Australia (Australian Bureau of Statistics)"
+    assert all(rows[i]["credit"] == abs_credit for i in [*DATASET_IDS[:8], "b10-agricultural-value"])
+    assert rows["b1-operating-mines"]["credit"] == "© Commonwealth of Australia (Geoscience Australia) 2026"
+    assert rows["b7-disaster-declarations"]["credit"] == "© Commonwealth of Australia (National Emergency Management Agency)"
+    assert all(rows[i]["credit"] == "List compiled by OzCiv. Coordinates from Wikidata." for i in CURATED_IDS)
+    assert rows["a7-regional-population"]["title"] == "Regional Population, 2024–25"
+    assert rows["b8-fire-extent-2019-20"]["notes"] == [
+        "Cut at latitude 20°S. North of it the same dataset maps the yearly dry-season burning of the savanna, not Black Summer."
+    ]
+    assert '"no usual address"' in rows["a1-sa3-boundaries"]["notes"][0]
+    assert rows["a3-mesh-blocks"]["url"] == rows["a2-sa3-allocation"]["url"]
+
+
+def test_3_3d_5_the_power_stations_dates(rows):
+    assert rows["b2-power-stations"]["notes"][-1] == "Station records are dated from June 2004 to March 2026."
+    assert len(rows["b2-power-stations"]["notes"]) == 3
+
+
+@pytest.mark.parametrize(("sid", "n"), [("b3-universities", 44), ("b4-research-facilities", 23), ("b5-wonders", 40)])
+def test_3_3d_6_curated_lists(rows, sid, n):
+    row = rows[sid]
+    assert (row["rows"], row["retrieved"], row["files"], row["method"]) == (n, "2026-11-29", [], "curated")
+    assert (row["publisher"], row["licence"], row["period"]) == ("OzCiv", "Coordinates: CC0 (Wikidata)", "November 2026")
+
+
+def test_3_3d_6_only_curated_rows_have_rows(rows):
+    assert all("rows" not in rows[i] for i in DATASET_IDS)
+
+
+def test_3_3d_7_metrics_point_at_real_rows(nat, rows):
+    named = {s for m in nat["metrics"] for s in m["sourceIds"]}
+    assert named <= set(rows)
+    assert set(CURATED_IDS) <= named
+
+
+def test_3_3d_9_the_file_validates():
+    export.validate("sources", _load("sources.v1.json"))
+
+
+def test_3_3d_9_the_file_is_written_as_export_writes_it():
+    assert (DATA / "sources.v1.json").read_bytes() == export.dumps(_load("sources.v1.json"))
+
+
+def test_3_3d_9_sizes():
+    assert _gz((DATA / "sources.v1.json").read_bytes()) < 8_000  # a size is gzip -9, by 3.3b ruling 8
+    assert sum(_gz(p.read_bytes()) for p in DATA.glob("*.json")) < 300_000
+
+
+def test_3_3d_9_site_files_lists_every_file():
+    assert "sources.v1.json" in export.SITE_FILES
+    assert sorted(export.SITE_FILES) == sorted(p.name for p in DATA.glob("*.json"))

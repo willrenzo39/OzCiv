@@ -1,4 +1,4 @@
-"""The site files in `public/data/` (PLAN §7; PHASES 3.3b and 3.3c).
+"""The site files in `public/data/` (PLAN §7; PHASES 3.3b to 3.3d).
 
 `load(raw_dir, grid_path)` gathers the inputs by calling what `ozciv audit` calls, in the same
 order. One function per site file takes those inputs and returns the document. `build` makes every
@@ -34,11 +34,15 @@ DEFAULT_FROZEN = REPO_ROOT / "data" / "frozen"
 DEFAULT_REPORT_TABLE = REPO_ROOT / "reports" / "region_metrics.csv"
 DEFAULT_INSETS = Path(__file__).resolve().parent / "grid" / "insets.json"
 DEFAULT_LABELS = curated.CURATED_DIR / "metric_labels.csv"
+DEFAULT_RECEIPTS = curated.CURATED_DIR / "receipts.csv"
+DEFAULT_MANIFEST = REPO_ROOT / "data" / "raw" / "manifest.json"
 SCHEMA_DIR = Path(__file__).resolve().parent / "schemas"
 CURATED_LISTS = ("wonders", "universities", "research_facilities")
 CONFIGS = {"badges.v1.json": "badges.config.json", "yields.v1.json": "yields.config.json"}
 """The two config copies (3.3c, ruling 9): site file, frozen file. Byte copies, with no schema."""
-SITE_FILES = ("hexes.v1.json", "points.v1.json", "map.v1.json", "regions.v1.json", "national.v1.json", *CONFIGS)
+SITE_FILES = (
+    "hexes.v1.json", "points.v1.json", "map.v1.json", "regions.v1.json", "national.v1.json", "sources.v1.json", *CONFIGS,
+)  # fmt: skip
 """Every file `build` writes, in the order it writes them."""
 HEX_COLUMNS = ("q", "r", "kind", "region", "landmass", "pop", "displaced")
 SEA_WONDER, INSET = 2, 3
@@ -706,6 +710,98 @@ def config_copies(frozen_dir: Path = DEFAULT_FROZEN) -> dict[str, bytes]:
     return {site: (frozen_dir / frozen).read_bytes() for site, frozen in CONFIGS.items()}
 
 
+# --- sources.v1.json (3.3d, rulings 1 to 5) ---
+
+RECEIPT_COLUMNS = ("id", "title", "url", "credit", "notes", "publisher", "licence", "period")
+CURATED_SOURCES = {"b3-universities": "universities", "b4-research-facilities": "research_facilities", "b5-wonders": "wonders"}
+"""The three curated lists' source ids, each tied to its list (ruling 3)."""
+NOTE_BAR = " | "
+SKIPPED_PREFIX = "b9-"
+"""The terrain sources, whose rows 3.3e adds; the first stop of ruling 5 skips them until then."""
+_MANIFEST_FIELDS = {"publisher": "publisher", "licence": "licence", "period": "reference_period"}
+
+
+def read_receipts(path: Path = DEFAULT_RECEIPTS) -> pd.DataFrame:
+    """The hand-written table, one row per source (ruling 3)."""
+    df = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8")
+    if tuple(df.columns) != RECEIPT_COLUMNS:
+        raise ValueError(f"{path.name}: columns {list(df.columns)}, expected {list(RECEIPT_COLUMNS)}")
+    repeated = sorted(set(df.loc[df["id"].duplicated(), "id"]))
+    if repeated:
+        raise ValueError(f"{path.name}: repeated id {repeated}")
+    datasets = ~df["id"].isin(list(CURATED_SOURCES))
+    filled = df.loc[datasets & (df[list(_MANIFEST_FIELDS)] != "").any(axis=1), "id"].tolist()
+    if filled:
+        raise ValueError(f"{path.name}: publisher, licence and period are the manifest's for datasets {filled}")
+    return df
+
+
+def station_dates(stations: pd.DataFrame) -> str:
+    """The sentence of ruling 4: the months of the earliest and latest `attribute_source_date` among the
+    operational stations, a count of milliseconds since 1970."""
+    on = stations.loc[stations["status"] == "Operational", "attribute_source_date"].dropna()
+    if on.empty:
+        raise ValueError("no operational power station has an attribute_source_date")
+    dates = on if pd.api.types.is_datetime64_any_dtype(on) else pd.to_datetime(on.astype("int64"), unit="ms")
+    return f"Station records are dated from {dates.min():%B %Y} to {dates.max():%B %Y}."
+
+
+def check_receipts(manifest_ids: Iterable[str], receipts: pd.DataFrame, national: Mapping) -> None:
+    """Raise ValueError if a manifest source has no row, a dataset row has no manifest entry, or a
+    metric names a source with no row (ruling 5)."""
+    ids = set(receipts["id"])
+    in_manifest = set(manifest_ids)
+    problems = [f"the manifest's source {s} has no row in receipts.csv" for s in sorted(in_manifest - ids) if not s.startswith(SKIPPED_PREFIX)]
+    problems += [f"receipts.csv's dataset row {s} has no entry in the manifest" for s in sorted(ids - in_manifest - set(CURATED_SOURCES))]
+    named = {s for m in national["metrics"] for s in m["sourceIds"]}
+    problems += [f"national.v1.json names the source {s}, which has no row in receipts.csv" for s in sorted(named - ids)]
+    if problems:
+        raise ValueError("; ".join(problems))
+
+
+def _dataset_fields(sid: str, entries: list[Mapping]) -> dict:
+    """What a dataset row takes from its manifest entries (ruling 2); raises if they disagree."""
+    fields = {}
+    for key, field in _MANIFEST_FIELDS.items():
+        values = {e[field] for e in entries}
+        if len(values) != 1:
+            raise ValueError(f"the manifest's entries of {sid} disagree on {field}: {sorted(values)}")
+        fields[key] = values.pop()
+    return {
+        **fields,
+        "retrieved": max(e["retrieved"] for e in entries),
+        "method": "manual" if any(e["method"] == "manual" for e in entries) else "script",
+        "files": [
+            {"name": e["file"].rsplit("/", 1)[-1], "url": e["url"], "bytes": int(e["bytes"]), "sha256": e["sha256"]}
+            for e in sorted(entries, key=lambda e: e["file"])
+        ],
+    }
+
+
+def sources_doc(manifest: Mapping, receipts: pd.DataFrame, tables: Mapping[str, pd.DataFrame], national: Mapping) -> dict:
+    """One row per source of the manifest and per curated list, sorted by id (rulings 1 to 4)."""
+    by_source: dict[str, list[Mapping]] = {}
+    for e in manifest["entries"]:
+        by_source.setdefault(e["source_id"], []).append(e)
+    check_receipts(by_source, receipts, national)
+    out = []
+    for r in sorted(receipts.to_dict("records"), key=lambda r: r["id"]):
+        sid = r["id"]
+        notes = r["notes"].split(NOTE_BAR)
+        row: dict = {"id": sid, "title": r["title"], "url": r["url"], "credit": r["credit"]}
+        if sid in CURATED_SOURCES:
+            df = tables[CURATED_SOURCES[sid]]
+            row |= {"kind": "curated", "publisher": r["publisher"], "licence": r["licence"], "period": r["period"],
+                    "retrieved": max(df["read_on"]), "method": "curated", "files": [], "rows": len(df)}  # fmt: skip
+        else:
+            row |= {"kind": "dataset", **_dataset_fields(sid, by_source[sid])}
+            if sid == "b2-power-stations":
+                notes.append(station_dates(tables[sid]))
+        row["notes"] = notes
+        out.append(row)
+    return {"version": 1, "sources": out}
+
+
 # --- build ---
 
 
@@ -728,6 +824,8 @@ def documents(
     insets_path: Path = DEFAULT_INSETS,
     frozen_dir: Path = DEFAULT_FROZEN,
     labels_path: Path = DEFAULT_LABELS,
+    manifest_path: Path = DEFAULT_MANIFEST,
+    receipts_path: Path = DEFAULT_RECEIPTS,
 ) -> dict[str, dict]:
     """Every site file that `write` writes, by file name, validated; raises on a failed check."""
     insets = placed_insets(inputs, insets_path)
@@ -746,6 +844,7 @@ def documents(
         "map.v1.json": map_doc(inputs, insets, hx),
         "regions.v1.json": regions,
         "national.v1.json": national,
+        "sources.v1.json": sources_doc(_json(manifest_path), read_receipts(receipts_path), inputs.tables, national),
     }
     for name, doc in docs.items():
         validate(name.split(".")[0], doc)
@@ -760,6 +859,8 @@ def build_from(
     insets_path: Path = DEFAULT_INSETS,
     frozen_dir: Path = DEFAULT_FROZEN,
     labels_path: Path = DEFAULT_LABELS,
+    manifest_path: Path = DEFAULT_MANIFEST,
+    receipts_path: Path = DEFAULT_RECEIPTS,
 ) -> list[str]:
     """Run every check and make every document; write the files only if nothing failed."""
     failures = check_region_table(inputs.table_text, report_table)
@@ -768,19 +869,37 @@ def build_from(
     import jsonschema
 
     try:
-        docs = documents(inputs, insets_path, frozen_dir, labels_path)
+        docs = documents(inputs, insets_path, frozen_dir, labels_path, manifest_path, receipts_path)
         copies = config_copies(frozen_dir)
-    except (ValueError, KeyError, OSError, jsonschema.ValidationError) as exc:
-        return [str(exc) if not isinstance(exc, jsonschema.ValidationError) else f"schema: {exc.message}"]
-    for name, doc in docs.items():
-        write(out_dir / name, doc)
-    for name, data in copies.items():
-        (out_dir / name).write_bytes(data)
+    except (ValueError, KeyError, TypeError, OSError, jsonschema.ValidationError) as exc:
+        return [_failure(exc)]
+    try:
+        for name, doc in docs.items():
+            write(out_dir / name, doc)
+        for name, data in copies.items():
+            (out_dir / name).write_bytes(data)
+    except OSError as exc:
+        return [f"writing {out_dir} failed part way, so its files may be mixed: {exc}"]
     return []
 
 
+def _failure(exc: Exception) -> str:
+    """One line for a failed build: a schema error's message, a missing key named as such."""
+    import jsonschema
+
+    if isinstance(exc, jsonschema.ValidationError):
+        return f"schema: {exc.message}"
+    if isinstance(exc, KeyError):
+        return f"missing key {exc}"
+    return str(exc)
+
+
 def build(raw_dir: Path, out_dir: Path) -> list[str]:
-    return build_from(load(raw_dir), out_dir)
+    try:
+        inputs = load(raw_dir)
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        return [f"reading the raw files failed: {_failure(exc)}"]
+    return build_from(inputs, out_dir, manifest_path=raw_dir / "manifest.json")
 
 
 def _codes(inputs: Inputs) -> list[str]:
