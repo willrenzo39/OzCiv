@@ -260,3 +260,74 @@ def test_numbers_never_print_in_exponent_form(value, text):
     from ozciv.audit import _number
 
     assert _number(value) == text
+
+
+# --- session 3.1c: sources not keyed by region, place joins and the acceptance checks ---
+
+
+def test_a_source_not_keyed_by_region_is_profiled_over_all_rows_with_dashes_for_region_columns():
+    from ozciv.audit import Profile
+
+    df = pd.DataFrame({"objectid": ["1", "2"], "name": ["A", None]})
+    p = profile("b1-operating-mines", df, "objectid", SPATIAL, region_keyed=False)
+    assert p == Profile("b1-operating-mines", "objectid", "1 digits", 25.0, 2, None, None, 1, None)
+    boundaries = pd.DataFrame({"sa3_code": ["10102"], "has_geometry": [True]})
+    census = pd.DataFrame({"sa3_code": ["10102"], "G01.Tot_P_P": [10]})
+    text = render(Manifest(()), [p], reconcile(boundaries, census, published=10), [], coverage=pd.DataFrame(
+        {"measure": [], "years": [], "regions": []}))  # fmt: skip
+    assert "| b1-operating-mines | `objectid` | 1 digits | 2 | — | — | 1 | 25.000% | — |" in text
+
+
+def test_reasons_name_up_to_20_rows_and_count_them_beyond():
+    from ozciv.audit import reasons
+
+    assert reasons([]) == "none"
+    assert reasons([("Old A", "Decommissioned"), ("Old B", "Under Construction")]) == (
+        "Old A (Decommissioned), Old B (Under Construction)"
+    )
+    many = [(f"s{i}", "before 1980") for i in range(20)] + [("x", "no wind value")]
+    assert reasons(many) == "before 1980 20; no wind value 1"
+    assert reasons({"before 1980": 3, "a spur track": 0}) == "before 1980 3"
+
+
+def place_points(**changes):
+    rows = [
+        {"id": "mine-1", "kind": "mine", "name": "Pit", "region": "51103", "outside_km": 0.0, "state": "WA"},
+        {"id": "mine-2", "kind": "mine", "name": "Christmas Island", "region": "90102", "outside_km": 0.0,
+         "state": "IOT"},
+    ]  # fmt: skip
+    for row in rows:
+        row.update(changes.get(row["id"], {}))
+    return pd.DataFrame(rows)
+
+
+def test_the_mines_check_compares_each_mines_state_with_its_regions_except_christmas_island():
+    from ozciv.audit import check_mines
+
+    states = pd.Series({"51103": "WA", "90102": "OT", "31201": "QLD"})
+    expected = {"count": (1, 3), "regions": {"51103": 1, "31201": 0}, "within": 0}
+    counts = pd.DataFrame({"sa3_code": ["51103", "31201", "90102"], "mines": [1, 0, 1]})
+    mines = place_points()
+    assert check_mines(mines, counts, states, expected) == []
+    wrong = place_points(**{"mine-1": {"state": "QLD"}})
+    assert check_mines(wrong, counts, states, expected) == ["mines: Pit is in QLD but its region 51103 is in WA"]
+    outside = place_points(**{"mine-1": {"outside_km": 1.5}})
+    assert "mines: Pit is 1.5 km outside every region" in check_mines(outside, counts, states, expected)
+    few = counts.assign(mines=[3, 0, 1])
+    assert check_mines(mines, few, states, expected) == ["mines: 51103 has 3, expected 1 within 0"]
+
+
+def test_within_accepts_a_value_inside_the_tolerance_and_rejects_a_missing_one():
+    from ozciv.audit import within
+
+    assert within(5456.5, 5456, pct=5) and within(3, 5, plus=2)
+    assert not within(5800, 5456, pct=5)
+    assert not within(float("nan"), 0, plus=0)
+
+
+def test_an_sa2_whose_region_is_not_one_of_the_340_fails_the_agriculture_check():
+    from ozciv.audit import unplaced_sa2
+
+    sa2 = pd.DataFrame({"region_code": ["101021007", "197971001"], "region_label": ["Braidwood", "Offshore"]})
+    assert unplaced_sa2(sa2, {"10102"}) == ["agriculture: SA2 197971001 Offshore is in no region of the 340"]
+    assert unplaced_sa2(sa2.iloc[:1], {"10102"}) == []

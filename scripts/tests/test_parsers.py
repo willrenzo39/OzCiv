@@ -261,8 +261,8 @@ def test_personal_income_keeps_sa3_rows_and_reads_text_numbers(tmp_path):
     assert out.loc["10102", "T5.Median income ($) 2023-24"] == 71234
 
 
-@pytest.mark.parametrize("source_id", sorted(SOURCES))
-def test_every_source_names_its_key_column(source_id):
+@pytest.mark.parametrize("source_id", sorted(s for s in SOURCES if SOURCES[s].region_keyed))
+def test_every_region_keyed_source_names_its_key_column(source_id):
     assert SOURCES[source_id].key in {"sa3_code", "mb_code"}
 
 
@@ -298,3 +298,101 @@ def test_a_missing_census_table_is_named_in_the_error(tmp_path):
     )
     with pytest.raises(KeyError, match="W09B"):
         parse("a5-census-wpp", tmp_path)
+
+
+# --- Tier B (PHASES 3.1c), laid out like the files fetched on 2026-11-29 ---
+
+
+def write_geojson(path, gdf):
+    gdf.to_file(path, driver="GeoJSON")
+
+
+def test_mines_keep_the_ruled_fields_with_the_object_id_as_text(tmp_path):
+    from shapely.geometry import Point
+
+    d = raw(tmp_path, "b1-operating-mines")
+    gdf = gpd.GeoDataFrame(
+        {"objectid": [520], "name": ["Anthill"], "state": ["QLD"], "status": ["Operating mine"],
+         "commodity_group": ["Base metals - Cu (Zn, Pb, Mo, Ag, Au)"], "extra": [1]},
+        geometry=[Point(140.1, -20.2)], crs="EPSG:4326",
+    )  # fmt: skip
+    write_geojson(d / "operating_mines.geojson", gdf)
+    out = parse("b1-operating-mines", tmp_path)
+    assert out.loc[0, "objectid"] == "520"
+    assert list(out.columns) == ["objectid", "name", "state", "status", "commodity_group", "geometry"]
+    assert out.crs.to_epsg() == 4326
+
+
+def test_power_stations_refuse_a_file_missing_a_ruled_field(tmp_path):
+    from shapely.geometry import Point
+
+    d = raw(tmp_path, "b2-power-stations")
+    gdf = gpd.GeoDataFrame({"objectid": [12], "feature_name": ["Gangarri"]}, geometry=[Point(150, -27)], crs="EPSG:4326")
+    write_geojson(d / "power_stations.geojson", gdf)
+    with pytest.raises(ValueError, match="status"):
+        parse("b2-power-stations", tmp_path)
+
+
+def test_cyclone_tracks_read_both_files_and_mark_which_basin(tmp_path):
+    from shapely.geometry import LineString
+
+    d = raw(tmp_path, "b6-cyclone-tracks")
+    for basin, sid in (("SP", "2000001S10150"), ("SI", "2000002S12110")):
+        gdf = gpd.GeoDataFrame(
+            {"SID": [sid], "ISO_TIME": ["2000-01-01 00:00:00"], "TRACK_TYPE": ["main"], "BOM_WIND": [45.0],
+             "WMO_WIND": [None], "USA_WIND": [50.0], "SEASON": [2000]},
+            geometry=[LineString([(150, -10), (150.5, -10.5)])], crs="EPSG:4326",
+        )  # fmt: skip
+        shp = tmp_path / basin
+        shp.mkdir()
+        gdf.to_file(shp / f"IBTrACS.{basin}.list.v04r01.lines.shp")
+        with zipfile.ZipFile(d / f"IBTrACS.{basin}.list.v04r01.lines.zip", "w") as z:
+            for f in shp.iterdir():
+                z.write(f, f.name)
+    out = parse("b6-cyclone-tracks", tmp_path)
+    assert list(out["file"]) == ["SP", "SI"]
+    assert out.loc[0, "BOM_WIND"] == 45.0 and pd.isna(out.loc[0, "WMO_WIND"])
+    assert "SEASON" not in out.columns
+
+
+def test_declarations_keep_codes_and_empty_hazards_as_text(tmp_path):
+    d = raw(tmp_path, "b7-disaster-declarations")
+    (d / "drfa_activation_history_by_lga.csv").write_text(
+        "Location_Name,Location_Type,Location_code,STATE,agrn,hazard_type,disaster_start_date\n"
+        "Albury,LGA,10050,New South Wales,1001,Flood,2022-01-05\n"
+        "Darwin,LGA,07310,Northern Territory,1002,,2022-02-01\n",
+        encoding="utf-8",
+    )
+    out = parse("b7-disaster-declarations", tmp_path)
+    assert out["Location_code"].tolist() == ["10050", "07310"]
+    assert out["hazard_type"].tolist() == ["Flood", ""]
+
+
+def test_fire_extent_is_read_whole(tmp_path):
+    d = raw(tmp_path, "b8-fire-extent-2019-20")
+    gdf = gpd.GeoDataFrame({"FID": [1], "Id": [0]}, geometry=[box(150, -35, 151, -34)], crs="EPSG:4326")
+    write_geojson(d / "niafed_2019_20.geojson", gdf)
+    out = parse("b8-fire-extent-2019-20", tmp_path)
+    assert len(out) == 1 and out.loc[0, "FID"] == "1"
+
+
+def test_agricultural_value_reads_table_1_below_its_title_rows(tmp_path):
+    d = raw(tmp_path, "b10-agricultural-value")
+    title = [["Australian Bureau of Statistics"], ["VACPDCASGS202021"], [], [], ["Table 1: ..."], []]
+    header = ["Region code", "Region label", "Commodity code", "Commodity description", "Gross value ($) ",
+              "Gross value - Relative Standard Errors (Percent) ", "Local value ($)",
+              "Local value - Relative Standard Errors (Percent) "]  # fmt: skip
+    body = [
+        [0, "Australia", 9019959, "Total agriculture", 70856911397, None, 1, None],
+        [101021007, "Braidwood", 9019959, "Total agriculture", 1234.5, 12.1, 1000, None],
+        [101021008, "Karabar", 9019959, "Total agriculture", "np", None, "np", None],
+        ["np not available for publication but included in totals where applicable", None],
+        ["© Commonwealth of Australia 2022"],
+    ]
+    write_sheet(d / "VACPDCASGS202021.xlsx", {"Contents": [["x"]], "Table 1": [*title, header, *body]})
+    out = parse("b10-agricultural-value", tmp_path)
+    assert out["region_code"].tolist() == ["0", "101021007", "101021008"]
+    assert out["commodity"].tolist() == ["Total agriculture"] * 3
+    assert out.loc[1, "gross_value"] == 1234.5
+    assert pd.isna(out.loc[2, "gross_value"])
+    assert out["withheld"].tolist() == [False, False, True]

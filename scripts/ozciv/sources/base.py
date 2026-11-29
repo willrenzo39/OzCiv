@@ -30,6 +30,12 @@ class Download:
     manual: bool = False
     headers: tuple[tuple[str, str], ...] = ()
     """Extra request headers, e.g. the Accept header the ABS Data API needs."""
+    ckan_package: str = ""
+    """A data.gov.au package whose one CSV resource is the file (PHASES 3.1c, ruling 2).
+
+    When set, `url` is the package's `package_show` address. Fetch reads it, downloads the one
+    CSV resource to `filename`, and records the resource's own address in the manifest.
+    """
 
 
 class Source(ABC):
@@ -42,7 +48,11 @@ class Source(ABC):
     reference_period: ClassVar[str]
     """The period the data describes, e.g. "2021" for the Census."""
     key: ClassVar[str]
-    """The column of `parse()` output holding the region (or mesh-block) code, always as text."""
+    """The column of `parse()` output holding the region (or mesh-block) code, always as text.
+
+    For a source not keyed by region it is the column the audit profiles as the source's code."""
+    region_keyed: ClassVar[bool] = True
+    """False for points, tracks, events and SA2 rows (PHASES 3.1c, ruling 1)."""
 
     @abstractmethod
     def downloads(self) -> Sequence[Download]:
