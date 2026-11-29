@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hexes.v1.schema.json",
+  "title": "hexes.v1.json: one entry per hex in each array; the index is the hex id (PHASES 3.3b, ruling 3)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "widthKm", "count", "q", "r", "kind", "region", "landmass", "pop", "displaced", "hazard"],
+  "properties": {
+    "version": { "const": 1 },
+    "widthKm": { "const": 28 },
+    "count": { "type": "integer", "minimum": 0 },
+    "q": { "$ref": "#/$defs/integers" },
+    "r": { "$ref": "#/$defs/integers" },
+    "kind": { "type": "array", "items": { "enum": [0, 1, 2, 3] } },
+    "region": { "type": "array", "items": { "type": "integer", "minimum": -1 } },
+    "landmass": { "type": "array", "items": { "type": "integer", "minimum": -1 } },
+    "pop": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+    "displaced": { "type": "array", "items": { "enum": [0, 1] } },
+    "hazard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cyclones", "blackSummer"],
+      "properties": {
+        "cyclones": { "type": "array", "items": { "type": "integer", "minimum": -1 } },
+        "blackSummer": { "type": "array", "items": { "type": "integer", "minimum": -1, "maximum": 1000 } }
+      }
+    }
+  },
+  "$defs": {
+    "integers": { "type": "array", "items": { "type": "integer" } }
+  }
+}
