@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -15,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ozciv import bridge, curated, hexes, places, report
+from ozciv import bridge, curated, hexes, places, report, score
 from ozciv import hexmath as hm
 from ozciv.fetch import MANIFEST_NAME, Manifest
 from ozciv.grid import gridfile
@@ -34,6 +35,8 @@ TOLERANCE_PCT = 0.05  # PHASES §3, session 1.2 acceptance
 DEFAULT_SPOTS = Path(__file__).resolve().parents[2] / "data" / "curated" / "spot_values.csv"
 DEFAULT_REPORTS = Path(__file__).resolve().parents[2] / "reports"
 DEFAULT_GRID = Path(__file__).resolve().parents[2] / "data" / "frozen" / "grid.v1.json"
+DEFAULT_BADGES = Path(__file__).resolve().parents[2] / "data" / "frozen" / "badges.config.json"
+DEFAULT_YIELDS = Path(__file__).resolve().parents[2] / "data" / "frozen" / "yields.config.json"
 JOINED_SOURCES = (
     "a2-sa3-allocation", "a4-census-gcp", "a5-census-wpp", "a6-data-by-region",
     "a7-regional-population", "a8-personal-income",
@@ -329,6 +332,7 @@ def render(
     metrics: Sequence[list[str]] = (),
     notes: Sequence[str] = (),
     hex_table: Sequence[list[str]] = (),
+    scoring: Sequence[str] = (),
 ) -> str:
     lines = ["", "### Files", ""]
     lines += _table(
@@ -415,6 +419,10 @@ def render(
         "Per land hex of `grid.v1` (PHASES 3.1e): `cyclones` counts storms within 100 km of the hex's centre and "
         "`black_summer` is the burnt share of its true land; a displaced hex takes its region's values. A point is "
         "drawn on its own region's nearest hex, on an inset hex, or at sea.",
+        "",
+        "### Scoring",
+        "",
+        *scoring,
         "",
         "### Go / fallback / cut",
     ]
@@ -516,8 +524,20 @@ def place_join_rows(tables: Mapping[str, pd.DataFrame], pts: pd.DataFrame) -> li
         [(f"{c} {n}", w) for c, n, w in zip(empty["region_code"], empty["region_label"], why, strict=True)])  # fmt: skip
     for name, kind in places.CURATED_KINDS.items():
         matched, unused = point_rows(kind)
+        if "counted" in tables[name].columns:
+            unused = [*uncounted_universities(tables[name]), *unused]
         add(f"{name} (curated) → regions", len(tables[name]), matched, unused)
     return rows
+
+
+UNCOUNTED_REASONS = {"replaced": "replaced by Adelaide University", "no_campus": "no campus of its own"}
+"""Why a university is not counted, as the Joins table names it (PHASES 3.3a, ruling 2)."""
+
+
+def uncounted_universities(universities: pd.DataFrame) -> list[tuple[str, str]]:
+    """Each row whose `counted` is not `yes`, with its reason."""
+    rows = universities[universities["counted"] != "yes"]
+    return [(n, UNCOUNTED_REASONS[c]) for n, c in zip(rows["name"], rows["counted"], strict=True)]
 
 
 def check_mines(mines: pd.DataFrame, counts: pd.DataFrame, states: pd.Series, expected: Mapping) -> list[str]:
@@ -670,8 +690,12 @@ def check_wonders(pts: pd.DataFrame, pm: pd.DataFrame, states: pd.Series, wonder
     return failures
 
 
+CAMPUS_TOTAL, CAMPUS_REGIONS = 41, {"40101": 1, "11703": 3}
+"""PHASES 3.3a, acceptance 2: the counted universities only."""
+
+
 def check_campuses(pts: pd.DataFrame, pm: pd.DataFrame) -> list[str]:
-    """Acceptance 10."""
+    """3.1c's acceptance 10, and 3.3a's acceptance 2."""
     failures = []
     where = pts.set_index("id")["region"]
     expected = {
@@ -683,8 +707,15 @@ def check_campuses(pts: pd.DataFrame, pm: pd.DataFrame) -> list[str]:
     for pid, code in expected.items():
         if where.get(pid) != code:
             failures.append(f"campuses: {pid} is in {where.get(pid)}, expected {code}")
-    if not pm.set_index("sa3_code").at["12602", "campuses"] >= 1:
+    by_code = pm.set_index("sa3_code")["campuses"]
+    if not by_code.get("12602", 0) >= 1:
         failures.append("campuses: Ryde – Hunters Hill (12602) has no campus")
+    total = int(by_code.sum())
+    if total != CAMPUS_TOTAL:
+        failures.append(f"campuses: {total} summed over the regions, expected {CAMPUS_TOTAL}")
+    for code, n in CAMPUS_REGIONS.items():
+        if by_code.get(code) != n:
+            failures.append(f"campuses: {code} has {by_code.get(code)}, expected exactly {n}")
     return failures
 
 
@@ -1035,6 +1066,39 @@ def check_hexes(
     return hexes_table(hz, placed, hashes), hashes, failures
 
 
+# --- session 3.3a: the spread units (PHASES 3.3a, ruling 9 and acceptance 7) ---
+
+MOVED = "the data moved; the calibration of ADR-0014 must be run again; do not edit the config"
+
+
+def check_spread_units(recomputed: Mapping[str, float], badges: Mapping) -> list[str]:
+    """Each recomputed unit must equal the frozen one."""
+    failures = []
+    for metric, entry in badges["spread_unit"]["units"].items():
+        got = recomputed.get(metric)
+        if got is None:
+            failures.append(f"scoring: the spread unit of {metric} was not recomputed")
+        elif got != entry["unit"]:
+            failures.append(f"scoring: the spread unit of {metric} is {got:g}, frozen {entry['unit']:g}: {MOVED}")
+    return failures
+
+
+def scoring_lines(recomputed: Mapping[str, float], badges: Mapping, rows: Sequence[Mapping]) -> list[str]:
+    """The Scoring table of the generated section, and how many regions hold a badge and a fallback badge."""
+    units = badges["spread_unit"]["units"]
+    lines = _table(
+        ["Metric", "Op", "Frozen unit", "Recomputed"],
+        [
+            [f"`{m}`", e["op"], f"{e['unit']:g}", DASH if recomputed.get(m) is None else f"{recomputed[m]:g}"]
+            for m, e in units.items()
+        ],
+    )
+    fallback = sum(1 for r in rows if r["margin"] is None)
+    badge = len(rows) - fallback
+    held = "region holds" if badge == 1 else "regions hold"
+    return [*lines, "", f"{badge} {held} a badge and {fallback} a fallback badge."]
+
+
 def run(
     raw_dir: Path,
     doc_path: Path,
@@ -1042,6 +1106,8 @@ def run(
     spots_path: Path = DEFAULT_SPOTS,
     reports_dir: Path = DEFAULT_REPORTS,
     grid_path: Path = DEFAULT_GRID,
+    badges_path: Path = DEFAULT_BADGES,
+    yields_path: Path = DEFAULT_YIELDS,
 ) -> AuditResult:
     """Parse every registered source, run the real-data checks and rewrite the generated section."""
     manifest = Manifest.load(raw_dir / MANIFEST_NAME)
@@ -1074,6 +1140,17 @@ def run(
         "land burnt, July 2019 to June 2020, south of 20°S."
     ]
 
+    # The region table can be built before anything is written; the evaluator reads it as written
+    # (PHASES 3.3a, rulings 5 and 9).
+    combined = metrics.merge(pm, on="sa3_code", how="inner", validate="one_to_one")
+    built = (report.to_csv(report.region_table(combined, names)), report.render(combined, names))
+    badges_cfg = json.loads(badges_path.read_text(encoding="utf-8"))
+    yields_cfg = json.loads(yields_path.read_text(encoding="utf-8"))
+    table = score.read_table(built[0])
+    recomputed = score.spread_units(score.quantities(table, yields_cfg), badges_cfg)
+    failures += check_spread_units(recomputed, badges_cfg)
+    scored = score.evaluate(table, badges_cfg, yields_cfg)
+
     block = render(
         manifest,
         profiles,
@@ -1084,13 +1161,12 @@ def run(
         metrics=[*metric_rows(metrics, names, METRIC_IDS), *metric_rows(pm, names, places.METRIC_IDS)],
         notes=notes,
         hex_table=hex_table,
+        scoring=scoring_lines(recomputed, badges_cfg, scored.rows),
     )
     doc = doc_path.read_text(encoding="utf-8")
     doc_path.write_text(replace_generated(doc, block), encoding="utf-8", newline="\n")
 
     # The distribution report (PHASES 3.1d, ruling 1): written after the checks, then checked as written.
-    combined = metrics.merge(pm, on="sa3_code", how="inner", validate="one_to_one")
-    built = (report.to_csv(report.region_table(combined, names)), report.render(combined, names))
     again = (report.to_csv(report.region_table(combined, names)), report.render(combined, names))
     reports_dir.mkdir(parents=True, exist_ok=True)
     paths = (reports_dir / REPORT_TABLE, reports_dir / REPORT_TEXT)

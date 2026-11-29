@@ -27,7 +27,7 @@ LISTS: dict[str, tuple[str, ...]] = {
         "name_source_kind",
         "read_on",
     ),
-    "universities": ("id", "name", "go8", "lon", "lat", "wikidata_id", "source_url", "read_on"),
+    "universities": ("id", "name", "go8", "lon", "lat", "wikidata_id", "source_url", "read_on", "counted"),
     "research_facilities": (
         "id",
         "name",
@@ -43,6 +43,8 @@ LISTS: dict[str, tuple[str, ...]] = {
 }
 
 _BOOLEANS = ("at_sea", "go8")
+COUNTED = ("yes", "replaced", "no_campus")
+"""A university's `counted` (PHASES 3.3a, ruling 1): only `yes` is a campus."""
 
 
 def make_id(name: str) -> str:
@@ -70,6 +72,10 @@ def load(name: str, folder: Path = CURATED_DIR) -> pd.DataFrame:
             if odd:
                 raise ValueError(f"{name}: {col} must be true or false, got {odd}")
             df[col] = df[col] == "true"
+    if "counted" in LISTS[name]:
+        odd = sorted(set(df["counted"]) - set(COUNTED))
+        if odd:
+            raise ValueError(f"{name}: counted must be one of {list(COUNTED)}, got {odd}")
     df["lon"] = df["lon"].astype(float)
     df["lat"] = df["lat"].astype(float)
     return df

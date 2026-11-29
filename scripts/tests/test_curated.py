@@ -94,8 +94,8 @@ FACILITIES = {
     "Werribee",
 }
 
-UNI_HEADER = "id,name,go8,lon,lat,wikidata_id,source_url,read_on\n"
-UNI_ROW = "a-uni,A Uni,true,151.2,-33.9,Q1,https://example.org/a,2026-11-29\n"
+UNI_HEADER = "id,name,go8,lon,lat,wikidata_id,source_url,read_on,counted\n"
+UNI_ROW = "a-uni,A Uni,true,151.2,-33.9,Q1,https://example.org/a,2026-11-29,yes\n"
 
 
 def _write(folder: Path, text: str) -> Path:
@@ -136,6 +136,25 @@ def test_load_rejects_bad_source_url(tmp_path, url):
     folder = _write(tmp_path, UNI_HEADER + UNI_ROW.replace("https://example.org/a", url))
     with pytest.raises(ValueError, match="source_url"):
         curated.load("universities", folder=folder)
+
+
+def test_load_rejects_a_university_without_counted(tmp_path):
+    folder = _write(tmp_path, UNI_HEADER.replace(",counted", "") + UNI_ROW.replace(",yes", ""))
+    with pytest.raises(ValueError, match="counted"):
+        curated.load("universities", folder=folder)
+
+
+@pytest.mark.parametrize("value", ["", "true", "Yes", "closed"])
+def test_load_rejects_an_unknown_counted_value(tmp_path, value):
+    folder = _write(tmp_path, UNI_HEADER + UNI_ROW.replace(",yes", f",{value}"))
+    with pytest.raises(ValueError, match="counted"):
+        curated.load("universities", folder=folder)
+
+
+def test_load_accepts_each_counted_value(tmp_path):
+    rows = "".join(UNI_ROW.replace("a-uni", f"{v}-uni").replace(",yes", f",{v}") for v in ("yes", "replaced", "no_campus"))
+    df = curated.load("universities", folder=_write(tmp_path, UNI_HEADER + rows))
+    assert df["counted"].tolist() == ["yes", "replaced", "no_campus"]
 
 
 def test_load_rejects_bad_boolean(tmp_path):
@@ -191,6 +210,15 @@ def test_4_universities(lists):
     assert not u["name"].str.contains(r"(?:Limited|Ltd|\))$").any()
     assert u["lon"].between(113, 154).all()
     assert u["lat"].between(-44, -12).all()
+
+
+def test_3_3a_1_the_universities_are_marked(lists):
+    """PHASES 3.3a, acceptance 1."""
+    u = lists["universities"].set_index("id")["counted"]
+    assert len(u) == 44
+    assert (u == "yes").sum() == 41
+    assert sorted(u[u == "replaced"].index) == ["the-university-of-adelaide", "university-of-south-australia"]
+    assert u[u == "no_campus"].index.tolist() == ["australian-university-of-theology"]
 
 
 def test_5_research_facilities(lists):

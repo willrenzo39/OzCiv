@@ -1622,9 +1622,9 @@ Regions with a value: 340. Missing: none.
 | Median | 0 |
 | P75 | 0 |
 | P90 | 1.000 |
-| Max | 4.000 |
+| Max | 3.000 |
 
-Highest: Sydney Inner City (4.000), Adelaide City (3.000), Melbourne City (2.000), Boroondara (2.000), Bathurst (1.000).
+Highest: Sydney Inner City (3.000), Melbourne City (2.000), Boroondara (2.000), Bathurst (1.000), Wollongong (1.000).
 
 Lowest: Queanbeyan (0), Snowy Mountains (0), South Coast (0), Goulburn - Mulwaree (0), Young - Yass (0).
 

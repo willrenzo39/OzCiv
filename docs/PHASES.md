@@ -88,7 +88,7 @@ Order is strict, with two exceptions:
 | 3.1f Terrain | AFK, Opus | Renzo's two Köppen grids and the unpacked forest raster | **Opus-ready** once those are in place; 3.1e is merged |
 | 4.1 Visual direction | Fable gate | Nothing | **Done** 2026-11-28, merged (PR #9): direction C, [DESIGN.md](DESIGN.md), [ADR-0013](decisions/0013-visual-direction-and-place-names.md) |
 | 3.2 Scoring calibration | Fable gate | 3.1d merged | **Done** 2026-11-29, merged (PR #17): both configs frozen, [ADR-0014](decisions/0014-scoring-calibration.md) |
-| 3.3a Scoring | AFK, Opus | Nothing | **Opus-ready** |
+| 3.3a Scoring | AFK, Opus | Nothing | **Done** 2026-11-29 on `p3/3.3a-scoring`: golden file 5,100 of 5,100 cells, all twelve spread units equal, all eight acceptance rows pass |
 | 3.3b The map files | AFK, Opus | 3.3a merged | **Opus-ready** once 3.3a is merged |
 | 3.3c The region files | AFK, Opus | 3.3b merged | **Opus-ready** once 3.3b is merged. Renzo reviews the 97 labels on its pull request |
 | 3.3d Receipts | AFK, Opus | 3.3c merged | **Opus-ready** once 3.3c is merged. Renzo reviews the titles, credits and notes on its pull request |

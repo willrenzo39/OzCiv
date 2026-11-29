@@ -124,7 +124,7 @@ def fuel(fuel_type: object, descriptor: object) -> str:
 
 
 def points(tables: Mapping[str, pd.DataFrame], regions: gpd.GeoDataFrame) -> pd.DataFrame:
-    """One row per mine, operational power station, campus, research facility and wonder."""
+    """One row per mine, operational power station, counted campus, research facility and wonder."""
     rows = pd.concat([_mine_rows(tables), _power_rows(tables), *_curated_rows(tables)], ignore_index=True)
     # Sorted, so a point on a shared border goes to the same region whatever order `regions` is in.
     located = _locate(rows, regions.sort_values("sa3_code").reset_index(drop=True))
@@ -175,6 +175,9 @@ def _curated_rows(tables: Mapping[str, pd.DataFrame]) -> list[pd.DataFrame]:
     frames = []
     for name, kind in CURATED_KINDS.items():
         df = tables[name]
+        if "counted" in df.columns:
+            # A university that is not counted gets no row (PHASES 3.3a, ruling 2).
+            df = df[df["counted"] == "yes"]
         at_sea = df["at_sea"].astype(bool) if "at_sea" in df.columns else False
         frames.append(
             pd.DataFrame(
