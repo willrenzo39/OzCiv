@@ -196,7 +196,7 @@ BADGES = [
 FALLBACKS = [
     dict(id="remote_country", name="Remote Country", icon="remote", colour="#e8e0cb",
          conditions=[C("density", "<", 0.5)],
-         sentence="{density|dp2} people live on each square kilometre here."),
+         sentence="{population|int} people live here: fewer than one for every two square kilometres."),
     dict(id="inner_city", name="Inner City", icon="inner_city", colour="#6c675d",
          conditions=[C("in_capital_city", "is", True), C("density", ">=", 4000)],
          sentence="{density|int} people live on each square kilometre here."),
