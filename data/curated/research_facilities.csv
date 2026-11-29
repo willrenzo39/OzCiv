@@ -1,0 +1,22 @@
+id,name,operator,kind,lon,lat,wikidata_id,coordinates_from,source_url,read_on
+black-mountain-canberra,"Black Mountain, Canberra",CSIRO,laboratory,149.11944,-35.27944,Q482055,locality,https://www.csiro.au/en/about/locations/state-locations/ACT/Black-Mountain,2026-11-29
+cape-cleveland-near-townsville,"Cape Cleveland, near Townsville",The Australian Institute of Marine Science,laboratory,147.0558,-19.2676,Q4824311,facility,https://www.aims.gov.au/about/contact-us,2026-11-29
+clayton-melbourne,"Clayton, Melbourne",CSIRO,laboratory,145.13,-37.915,Q5130161,locality,https://www.csiro.au/en/about/locations/state-locations/VIC/Clayton,2026-11-29
+inyarrimanha-ilgari-bundara-the-murchison-radio-astronomy-observatory,"Inyarrimanha Ilgari Bundara, the Murchison Radio-astronomy Observatory",CSIRO,observatory,116.67057,-26.70312,Q6937554,facility,https://www.csiro.au/en/about/locations/state-locations/WA/Murchison,2026-11-29
+kensington-perth,"Kensington, Perth",CSIRO,laboratory,115.88563,-31.99445,Q33121315,facility,https://www.csiro.au/en/about/locations/state-locations/WA/Kensington,2026-11-29
+marsfield-sydney,"Marsfield, Sydney",CSIRO,laboratory,151.10111,-33.765,Q6773288,locality,https://www.csiro.au/en/about/locations/state-locations/NSW/Marsfield,2026-11-29
+mount-stromlo-observatory,Mount Stromlo Observatory,The Australian National University,observatory,149.00694,-35.32028,Q1310548,facility,https://rsaa.anu.edu.au/observatories/mount-stromlo-observatory,2026-11-29
+parkes-observatory-murriyang,Parkes Observatory (Murriyang),CSIRO,observatory,148.26292,-32.99778,Q148044,facility,https://www.csiro.au/en/about/locations/state-locations/NSW/Parkes,2026-11-29
+pullenvale-brisbane,"Pullenvale, Brisbane",CSIRO,laboratory,152.891,-27.5171,Q7259439,locality,https://www.csiro.au/en/about/locations/state-locations/QLD/Pullenvale,2026-11-29
+siding-spring-observatory,Siding Spring Observatory,The Australian National University,observatory,149.0616,-31.272,Q930096,facility,https://rsaa.anu.edu.au/observatories/siding-spring-observatory,2026-11-29
+st-lucia-brisbane,"St Lucia, Brisbane",CSIRO,laboratory,153,-27.5,Q1802491,locality,https://www.csiro.au/en/about/locations/state-locations/QLD/St-Lucia,2026-11-29
+the-australia-telescope-compact-array-narrabri,"The Australia Telescope Compact Array, Narrabri",CSIRO,observatory,149.56444,-30.31278,Q781318,facility,https://www.csiro.au/en/about/locations/state-locations/NSW/Narrabri,2026-11-29
+the-australian-centre-for-disease-preparedness-geelong,"The Australian Centre for Disease Preparedness, Geelong",CSIRO,laboratory,144.389,-38.151,Q4823811,facility,https://www.csiro.au/en/about/locations/state-locations/VIC/Geelong-AAHL,2026-11-29
+the-australian-synchrotron-clayton,"The Australian Synchrotron, Clayton",ANSTO,synchrotron,145.14262,-37.91398,Q4056104,facility,https://www.ansto.gov.au/facilities/australian-synchrotron,2026-11-29
+the-canberra-deep-space-communication-complex-tidbinbilla,"The Canberra Deep Space Communication Complex, Tidbinbilla",CSIRO,observatory,148.98167,-35.40139,Q1032865,facility,https://www.csiro.au/en/about/locations/state-locations/ACT/Tidbinbilla,2026-11-29
+the-energy-centre-newcastle,"The Energy Centre, Newcastle",CSIRO,laboratory,151.72611,-32.89,Q6797203,locality,https://www.csiro.au/en/about/locations/state-locations/NSW/Newcastle,2026-11-29
+the-marine-laboratories-hobart,"The Marine Laboratories, Hobart",CSIRO,laboratory,147.33861,-42.88722,Q139758980,facility,https://www.csiro.au/en/about/locations/state-locations/TAS/Hobart,2026-11-29
+the-national-computational-infrastructure-canberra,"The National Computational Infrastructure, Canberra",The Australian National University,supercomputer,149.1149,-35.28152,Q6971742,facility,https://nci.org.au/contact,2026-11-29
+the-opal-reactor-lucas-heights,"The OPAL reactor, Lucas Heights",ANSTO,reactor,150.9788,-34.05134,Q989491,facility,https://www.ansto.gov.au/facilities/opal-multi-purpose-reactor,2026-11-29
+the-pawsey-supercomputing-research-centre-perth,"The Pawsey Supercomputing Research Centre, Perth",Pawsey,supercomputer,115.88362,-31.99265,Q19876890,facility,https://pawsey.org.au/about-us/the-pawsey-centre/,2026-11-29
+the-waite-campus-adelaide,"The Waite Campus, Adelaide",CSIRO,laboratory,138.636,-34.967,Q7901120,locality,https://www.csiro.au/en/about/locations/state-locations/SA/Urrbrae,2026-11-29

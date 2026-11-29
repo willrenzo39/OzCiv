@@ -151,3 +151,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Status:** proposed
 - **Evidence:** `docs/handoff-archive/2026-11-29-after-3.1b.md`, "Stopped by ruling 7"; PHASES, session 3.1b, ruling 7 as rewritten on 2026-11-29.
 - **Post seed:** Tried handing an agent a list to build from a public register. Broke on the first request: the register silently drops any client that names itself. Fixed with a page saved by hand and cited. Would open every cited page before calling a ticket ready.
+
+## 2026-11-29 — session 3.1b, second part (Opus)
+- **Went wrong:** the spec fixes 44 universities but ruling 5 also says to stop on a provider with no coordinate and no P159; one provider is exactly that, so check 4 cannot pass as written. Two facility rows hit the same kind of gap (a disambiguation item; two operator pages).
+- **Worked:** reading the saved register by script gave the 44 names in one pass, and CSIRO's own state-location index gave every lab's page and address, so 21 of 23 facilities were confirmed with the honest client.
+- **Rule change to propose:** a readiness pass that fixes an exact count should also confirm every row can meet the coordinate rule, or say what happens to a row that cannot.

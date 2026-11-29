@@ -155,14 +155,7 @@ def test_make_id():
 
 @pytest.fixture(scope="module")
 def lists():
-    return {name: curated.load(name) for name in curated.LISTS if (curated.CURATED_DIR / f"{name}.csv").exists()}
-
-
-def _need(lists, name):
-    # Universities and research facilities were stopped in session 3.1b by ruling 7 (HANDOFF.md).
-    if name not in lists:
-        pytest.skip(f"{name}.csv is not written yet: stopped by ruling 7, see HANDOFF.md")
-    return lists[name]
+    return {name: curated.load(name) for name in curated.LISTS}
 
 
 def test_1_wonders_are_the_forty(lists):
@@ -191,22 +184,24 @@ def test_3_names_with_standing(lists):
 
 
 def test_4_universities(lists):
-    u = _need(lists, "universities")
-    assert 38 <= len(u) <= 46
+    u = lists["universities"]
+    assert len(u) == 44
     assert int(u["go8"].sum()) == 8
+    assert "Adelaide University" in set(u.loc[u["go8"], "name"])
+    assert not u["name"].str.contains(r"(Limited|Ltd|\))$").any()
     assert u["lon"].between(113, 154).all()
     assert u["lat"].between(-44, -12).all()
 
 
 def test_5_research_facilities(lists):
-    r = _need(lists, "research_facilities")
+    r = lists["research_facilities"]
     assert set(r["name"]) <= FACILITIES
     assert r["coordinates_from"].isin(["facility", "locality"]).all()
     assert r["kind"].isin(["reactor", "synchrotron", "supercomputer", "observatory", "laboratory"]).all()
 
 
 def test_6_every_row_cites_its_source(lists):
-    assert "wonders" in lists
+    assert set(lists) == set(curated.LISTS)
     for name, df in lists.items():
         assert df["source_url"].str.startswith("https://").all(), name
         assert df["id"].is_unique, name
@@ -218,3 +213,11 @@ def test_wonders_cite_their_wikidata_item(lists):
     w = lists["wonders"]
     assert (w["source_url"] == "https://www.wikidata.org/wiki/" + w["wikidata_id"]).all()
     assert isinstance(w, pd.DataFrame)
+
+
+def test_7_bunda_cliffs_at_the_head_of_the_bight(lists):
+    w = lists["wonders"].set_index("name")
+    row = w.loc["Bunda Cliffs (Nullarbor)"]
+    assert row["wikidata_id"] == "Q5689386"
+    assert row["lon"] == pytest.approx(131.159)
+    assert row["lat"] == pytest.approx(-31.4936)
