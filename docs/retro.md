@@ -171,3 +171,16 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the first determinism check hashed the rows in reverse order through a function that sorts before hashing, so it could never fail; two reviewers caught it. The ticket's "nearest cell by centre distance" for wonders at sea does not say distance from what.
 - **Worked:** a probe script on the real files before wiring the audit showed every acceptance value matching the ticket (all nine cyclone counts exact, fire within 0.001), so the audit wiring needed no tuning.
 - **Rule change to propose:** a determinism check must be able to fail: state the bad output it would catch, and make sure no sort or normalisation sits between that output and the comparison.
+
+## 2026-11-29 — session 3.2, scoring calibration (Fable)
+- **Went wrong:** the plan's margin rule divided by a median absolute deviation that is 0 for power generation, and its Science formula let one of three parts run three times as far as the others. Neither had been run on a number before this gate.
+- **Worked:** the region table from 3.1d: every rule could be tried in a few lines, so the session opened no raw data. A scratch evaluator, outside the pipeline, now gives 3.3 a golden test for all 340 regions.
+- **Rule change to propose:** below, in the ship-loop template.
+
+## 2026-11-29 — ship-loop, after session 3.2 (Fable)
+- **What went wrong:** two formulas in the plan failed on real data at the gate that was meant to freeze them: a margin that divided by zero, and a composite that one part dominated. The gate caught both, but it had to redesign them instead of tuning thresholds.
+- **Root cause in the setup:** the 3.1d ticket asked for the distribution of every metric and each rule's pass count, but not for the plan's own formulas run on those metrics. The report showed every input to the margin and never the margin.
+- **The fix:** one line in the ship-loop readiness checklist: "A ticket that prepares a gate runs every formula the gate will freeze on the real data, and reports its range."
+- **Status:** proposed
+- **Evidence:** `docs/decisions/0014-scoring-calibration.md`, "What the draft rules did on the real data"; `reports/distribution_report.md` has no margin or spread unit in it.
+- **Post seed:** Tried to score 340 regions by how far past a threshold each one is. Broke: the yardstick was zero for power stations, so every power region won. Fixed with a yardstick that cannot be zero. Would do differently: run the formula on real numbers before the day it is frozen.

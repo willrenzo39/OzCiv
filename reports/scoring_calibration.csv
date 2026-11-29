@@ -1,0 +1,341 @@
+code,name,badge,margin,runner_up,passing,traits,yield_gold,yield_food,yield_production,yield_science,yield_housing,yield_hazard,production_share,science
+10102,Queanbeyan,regional_city,,,,black_summer,9,7,7,8,5,6,0.093400,69.5266
+10103,Snowy Mountains,country_shire,,,,wonder_host,5,8,4,5,4,8,0.066619,44.3787
+10104,South Coast,retirement_coast,0.556,tourism_coast,tourism_coast retirement_coast,black_summer disaster_prone,1,7,4,4,8,10,0.064276,38.3629
+10105,Goulburn - Mulwaree,country_shire,,,,,3,8,6,3,4,7,0.081707,27.2189
+10106,Young - Yass,ag_heartland,0.243,,ag_heartland,,5,10,5,4,4,9,0.070144,37.8698
+10201,Gosford,suburbia,,,,housing_squeeze black_summer,5,6,5,6,8,9,0.071621,55.3254
+10202,Wyong,powerhouse,2.162,,powerhouse,housing_squeeze,3,5,7,3,6,9,0.092223,28.5996
+10301,Bathurst,regional_city,,,,,5,7,7,4,4,5,0.100915,40.2367
+10302,Lachlan Valley,ag_heartland,0.245,,ag_heartland,wonder_host disaster_prone,2,10,7,1,1,10,0.106227,13.0178
+10303,Lithgow - Mudgee,powerhouse,2.851,mining_hub,mining_hub powerhouse,black_summer disaster_prone,3,8,10,4,4,10,0.214115,38.5602
+10304,Orange,regional_city,,,,,5,8,9,5,4,5,0.139572,41.9132
+10401,Clarence Valley,retirement_coast,0.111,,retirement_coast,housing_squeeze black_summer,1,8,4,2,5,9,0.066505,18.5404
+10402,Coffs Harbour,regional_city,,,,housing_squeeze black_summer,3,8,2,4,7,6,0.042796,39.5464
+10501,Bourke - Cobar - Coonamble,mining_hub,0.721,ag_heartland,mining_hub ag_heartland,wonder_host,2,10,9,1,1,8,0.166350,5.6213
+10502,Broken Hill and Far West,mining_hub,0.027,,mining_hub,,1,8,9,1,1,3,0.138068,11.8343
+10503,Dubbo,regional_city,,,,,4,9,5,2,2,6,0.070833,23.7673
+10601,Lower Hunter,mining_hub,1.442,,mining_hub,black_summer disaster_prone,5,7,10,4,4,10,0.245850,36.7850
+10602,Maitland,regional_city,,,,,6,5,6,6,4,7,0.083993,52.5641
+10603,Port Stephens,retirement_coast,0.000,,retirement_coast,housing_squeeze,3,6,9,6,7,9,0.137268,54.5365
+10604,Upper Hunter,powerhouse,7.790,mining_hub,mining_hub powerhouse,disaster_prone,4,9,10,3,2,10,0.311388,32.8402
+10701,Dapto - Port Kembla,factory_belt,0.602,,factory_belt,,4,3,10,4,6,5,0.220602,39.2505
+10702,Illawarra Catchment Reserve,remote_country,,,,high_income,10,,,,,8,,
+10703,Kiama - Shellharbour,regional_city,,,,,6,5,2,6,7,5,0.037714,50.8876
+10704,Wollongong,regional_city,,,,,6,1,2,9,8,5,0.034737,79.3886
+10801,Great Lakes,tourism_coast,0.910,retirement_coast,tourism_coast retirement_coast,housing_squeeze disaster_prone,1,7,3,2,8,10,0.053084,26.4300
+10802,Kempsey - Nambucca,retirement_coast,0.111,,retirement_coast,housing_squeeze black_summer,1,8,4,2,5,9,0.066646,15.2860
+10803,Lord Howe Island,tourism_coast,9.147,government_town,government_town tourism_coast,,6,6,1,5,,6,0.011673,48.1262
+10804,Port Macquarie,retirement_coast,0.111,,retirement_coast,housing_squeeze black_summer,2,6,5,4,7,9,0.071810,36.6864
+10805,Taree - Gloucester,retirement_coast,0.333,,retirement_coast,housing_squeeze black_summer disaster_prone,1,8,5,2,5,10,0.074913,24.1617
+10901,Albury,regional_city,,,,,3,7,5,4,3,3,0.074846,39.9408
+10902,Lower Murray,ag_heartland,0.734,,ag_heartland,,3,10,8,1,2,3,0.125349,3.8462
+10903,Upper Murray exc. Albury,ag_heartland,0.222,,ag_heartland,,1,10,8,1,2,3,0.122855,10.2564
+11001,Armidale,country_shire,,,,black_summer,3,9,2,5,3,9,0.039714,44.9704
+11002,Inverell - Tenterfield,ag_heartland,0.234,,ag_heartland,,1,10,6,1,2,7,0.085663,12.0316
+11003,Moree - Narrabri,ag_heartland,0.515,,ag_heartland,disaster_prone,4,10,6,2,1,10,0.082996,18.6391
+11004,Tamworth - Gunnedah,regional_city,,,,disaster_prone,3,8,8,2,2,10,0.125908,25.2465
+11101,Lake Macquarie - East,regional_city,,,,,5,2,4,7,6,7,0.065471,63.4122
+11102,Lake Macquarie - West,powerhouse,3.833,,powerhouse,,5,5,9,6,6,7,0.135743,54.8323
+11103,Newcastle,regional_city,,,,,6,5,6,8,6,5,0.079541,70.8087
+11201,Richmond Valley - Coastal,regional_city,,,,housing_squeeze,4,7,3,5,9,6,0.056466,49.0138
+11202,Richmond Valley - Hinterland,regional_city,,,,black_summer disaster_prone,2,8,6,3,3,10,0.083292,30.7692
+11203,Tweed Valley,regional_city,,,,housing_squeeze,2,7,3,4,8,5,0.053415,38.9546
+11301,Griffith - Murrumbidgee (West),factory_belt,0.538,ag_heartland,ag_heartland factory_belt,,4,9,10,2,2,4,0.183226,20.1183
+11302,Tumut - Tumbarumba,renewable_powerhouse,6.100,ag_heartland,ag_heartland factory_belt powerhouse,black_summer,2,9,9,2,2,7,0.171464,21.3018
+11303,Wagga Wagga,regional_city,,,,,4,8,5,3,3,4,0.074249,30.5720
+11401,Shoalhaven,retirement_coast,0.000,,retirement_coast,housing_squeeze black_summer,2,6,4,5,7,9,0.062542,45.3649
+11402,Southern Highlands,regional_city,,,,housing_squeeze black_summer disaster_prone,5,7,6,7,8,10,0.082949,60.6509
+11501,Baulkham Hills,knowledge_suburb,0.348,,knowledge_suburb,housing_squeeze high_income,10,2,4,10,10,5,0.062609,91.8146
+11502,Dural - Wisemans Ferry,country_shire,,,,housing_squeeze high_income,10,8,4,8,10,6,0.059701,70.8087
+11503,Hawkesbury,commuter_belt,0.131,,commuter_belt,black_summer,9,9,6,7,8,7,0.079328,59.1716
+11504,Rouse Hill - McGraths Hill,boomtown,4.513,knowledge_suburb,boomtown knowledge_suburb,solar_rooftops high_income,10,7,3,9,8,5,0.054707,81.5582
+11601,Blacktown,suburbia,,,,,7,1,7,8,8,5,0.100093,66.7653
+11602,Blacktown - North,boomtown,2.567,commuter_belt,boomtown knowledge_suburb commuter_belt,solar_rooftops high_income,10,5,4,10,8,5,0.062009,86.2919
+11603,Mount Druitt,freight_hub,1.789,,freight_hub,,5,4,9,3,7,5,0.139928,31.9527
+11701,Botany,freight_hub,7.661,,freight_hub,housing_squeeze,8,1,6,7,10,3,0.077660,64.8915
+11702,Marrickville - Sydenham - Petersham,inner_city,,,,,9,2,8,8,9,3,0.113687,67.0611
+11703,Sydney Inner City,finance_district,5.546,,finance_district science_campus knowledge_suburb,wonder_host housing_squeeze,9,1,1,10,10,1,0.022129,86.5878
+11801,Eastern Suburbs - North,inner_city,,,,housing_squeeze high_income,10,2,1,7,10,3,0.017800,65.3846
+11802,Eastern Suburbs - South,inner_city,,,,housing_squeeze,9,1,1,8,10,2,0.011455,74.7535
+11901,Bankstown,freight_hub,0.351,,freight_hub,housing_squeeze,5,2,9,5,9,4,0.145000,45.6607
+11902,Canterbury,inner_city,,,,housing_squeeze,4,1,5,6,10,4,0.069566,51.4793
+11903,Hurstville,inner_city,,,,housing_squeeze,7,2,3,9,10,3,0.051292,78.7968
+11904,Kogarah - Rockdale,inner_city,,,,housing_squeeze,7,1,2,8,10,3,0.028868,76.1341
+12001,Canada Bay,knowledge_suburb,0.098,,knowledge_suburb,housing_squeeze high_income,10,1,5,9,10,1,0.072609,83.3333
+12002,Leichhardt,inner_city,,,,high_income,10,2,2,8,9,3,0.038123,74.8521
+12003,Strathfield - Burwood - Ashfield,knowledge_suburb,0.098,,knowledge_suburb,housing_squeeze,8,3,2,9,10,4,0.035010,83.3333
+12101,Chatswood - Lane Cove,knowledge_suburb,0.433,,knowledge_suburb,housing_squeeze high_income,10,2,3,10,10,2,0.043697,94.6746
+12102,Hornsby,knowledge_suburb,0.290,,knowledge_suburb,,9,5,4,10,9,5,0.067458,89.8422
+12103,Ku-ring-gai,science_campus,0.386,knowledge_suburb,science_campus knowledge_suburb,housing_squeeze high_income,10,2,1,10,10,3,0.023662,93.0966
+12104,North Sydney - Mosman,finance_district,0.281,,finance_district knowledge_suburb,wonder_host housing_squeeze high_income,10,2,2,10,10,1,0.030709,84.4181
+12201,Manly,suburbia,,,,housing_squeeze high_income,10,2,1,9,10,7,0.022947,78.3037
+12202,Pittwater,suburbia,,,,housing_squeeze high_income,10,4,6,8,10,7,0.083909,71.9921
+12203,Warringah,suburbia,,,,housing_squeeze high_income,10,4,4,8,10,7,0.067187,75.3452
+12301,Camden,suburbia,,,,,9,4,6,6,7,6,0.088941,51.4793
+12302,Campbelltown (NSW),suburbia,,,,,6,4,8,5,6,5,0.124721,46.5483
+12303,Wollondilly,mining_hub,0.399,boomtown,mining_hub boomtown,black_summer solar_rooftops,8,7,10,6,7,6,0.213147,50.5917
+12401,Blue Mountains,regional_city,,,,housing_squeeze black_summer,6,5,2,8,6,5,0.030605,68.6391
+12402,Blue Mountains - South,remote_country,,,,wonder_host black_summer,1,,,,,6,,
+12403,Penrith,suburbia,,,,,8,5,4,5,6,4,0.064748,46.3511
+12404,Richmond - Windsor,suburbia,,,,,6,7,7,3,7,7,0.097170,35.7988
+12405,St Marys,freight_hub,1.966,factory_belt,factory_belt freight_hub,,6,4,10,3,7,4,0.187420,27.6134
+12501,Auburn,suburbia,,,,,7,4,8,7,9,4,0.128445,66.4694
+12502,Carlingford,factory_belt,0.243,knowledge_suburb,factory_belt knowledge_suburb,housing_squeeze,8,1,9,9,10,3,0.151494,83.3333
+12503,Merrylands - Guildford,freight_hub,0.634,factory_belt,factory_belt freight_hub,housing_squeeze,4,1,9,3,9,4,0.167840,34.6154
+12504,Parramatta,knowledge_suburb,0.276,,knowledge_suburb,,8,1,5,10,9,3,0.076044,89.3491
+12601,Pennant Hills - Epping,knowledge_suburb,0.497,commuter_belt,knowledge_suburb commuter_belt,housing_squeeze high_income,10,2,1,10,10,5,0.017564,96.8442
+12602,Ryde - Hunters Hill,science_campus,0.398,knowledge_suburb,science_campus knowledge_suburb,housing_squeeze,9,1,5,10,10,2,0.076404,93.4911
+12701,Bringelly - Green Valley,boomtown,1.809,commuter_belt,boomtown commuter_belt,solar_rooftops,9,7,1,4,7,7,0.027792,41.7160
+12702,Fairfield,suburbia,,,,housing_squeeze,3,5,9,2,9,3,0.140428,20.9073
+12703,Liverpool,suburbia,,,,housing_squeeze,6,2,8,5,8,5,0.112395,45.9566
+12801,Cronulla - Miranda - Caringbah,suburbia,,,,housing_squeeze,9,3,5,8,10,6,0.069137,71.7949
+12802,Sutherland - Menai - Heathcote,science_campus,0.092,knowledge_suburb,science_campus knowledge_suburb,high_income,10,1,2,9,8,6,0.041620,83.1361
+20101,Ballarat,regional_city,,,,,3,5,7,5,3,5,0.095211,47.7318
+20102,Creswick - Daylesford - Ballan,ag_heartland,0.020,,ag_heartland,,3,9,3,6,5,6,0.054307,53.3531
+20103,Maryborough - Pyrenees,country_shire,,,,,1,9,8,1,2,7,0.119064,13.1164
+20201,Bendigo,regional_city,,,,,3,5,6,4,3,5,0.084263,41.0256
+20202,Heathcote - Castlemaine - Kyneton,factory_belt,0.704,,factory_belt,disaster_prone,4,8,10,6,5,10,0.199561,55.1282
+20203,Loddon - Elmore,ag_heartland,1.263,mining_hub,mining_hub ag_heartland,,1,10,10,1,1,5,0.217901,7.6923
+20301,Barwon - West,ag_heartland,0.491,,ag_heartland,,8,10,6,6,5,7,0.088247,54.6351
+20302,Geelong,regional_city,,,,,5,5,6,7,4,7,0.081793,58.3826
+20303,Surf Coast - Bellarine Peninsula,tourism_coast,1.245,boomtown,tourism_coast boomtown,,6,6,2,7,7,7,0.040389,59.5661
+20401,Upper Goulburn Valley,regional_city,,,,,2,9,5,3,4,8,0.067900,29.4872
+20402,Wangaratta - Benalla,country_shire,,,,,2,8,8,3,2,9,0.122672,26.5286
+20403,Wodonga - Alpine,regional_city,,,,black_summer,4,8,7,4,3,7,0.107425,36.3905
+20501,Baw Baw,regional_city,,,,disaster_prone,4,9,5,5,4,10,0.070959,42.8994
+20502,Gippsland - East,retirement_coast,0.444,,retirement_coast,black_summer disaster_prone,1,8,6,2,4,10,0.089387,26.0355
+20503,Gippsland - South West,retirement_coast,0.222,,retirement_coast,disaster_prone,1,9,6,4,6,10,0.082738,37.2781
+20504,Latrobe Valley,powerhouse,8.890,,powerhouse,,2,6,9,3,1,7,0.143895,34.4181
+20505,Wellington,country_shire,,,,disaster_prone,2,9,6,3,2,10,0.091340,33.6292
+20601,Brunswick - Coburg,inner_city,,,,,8,2,3,9,8,1,0.052272,79.5858
+20602,Darebin - South,inner_city,,,,,9,3,4,8,9,1,0.060454,73.5700
+20603,Essendon,knowledge_suburb,0.017,,knowledge_suburb,,8,1,1,9,9,3,0.024697,80.5720
+20604,Melbourne City,finance_district,3.035,,finance_district science_campus knowledge_suburb,wonder_host housing_squeeze young,5,1,2,10,10,2,0.039015,98.3235
+20605,Port Phillip,inner_city,,,,housing_squeeze,8,3,4,9,10,3,0.065441,79.3886
+20606,Stonnington - West,inner_city,,,,housing_squeeze,9,2,1,9,10,2,0.019671,76.4300
+20607,Yarra,inner_city,,,,,9,2,3,9,8,2,0.051696,76.7258
+20701,Boroondara,science_campus,0.270,knowledge_suburb,science_campus knowledge_suburb,housing_squeeze high_income,10,3,1,10,10,3,0.027895,89.1519
+20702,Manningham - West,knowledge_suburb,0.156,,knowledge_suburb,,7,3,1,10,9,3,0.024994,85.3057
+20703,Whitehorse - West,knowledge_suburb,0.191,,knowledge_suburb,,6,1,2,10,9,3,0.029234,86.4892
+20801,Bayside,suburbia,,,,housing_squeeze high_income,10,2,2,9,10,3,0.042513,77.2189
+20802,Glen Eira,knowledge_suburb,0.267,,knowledge_suburb,,9,1,1,10,9,3,0.025053,89.0533
+20803,Kingston,factory_belt,0.397,,factory_belt,,8,5,9,8,8,4,0.163110,67.6529
+20804,Stonnington - East,suburbia,,,,housing_squeeze,9,3,1,9,10,2,0.017261,78.4024
+20901,Banyule,suburbia,,,,,8,2,3,9,7,3,0.049943,78.7968
+20902,Darebin - North,suburbia,,,,,5,5,6,7,7,1,0.083531,65.5819
+20903,Nillumbik - Kinglake,knowledge_suburb,0.023,commuter_belt,knowledge_suburb commuter_belt,high_income,10,7,2,9,8,7,0.042596,80.7692
+20904,Whittlesea - Wallan,suburbia,,,,,6,6,8,6,4,4,0.109641,51.1834
+21001,Keilor,freight_hub,0.784,,freight_hub,,7,4,8,6,7,3,0.123457,54.7337
+21002,Macedon Ranges,country_shire,,,,disaster_prone,9,7,3,8,5,10,0.046871,71.0059
+21003,Moreland - North,commuter_belt,0.060,,commuter_belt,,6,2,7,8,6,1,0.102183,72.3866
+21004,Sunbury,commuter_belt,0.033,boomtown,boomtown commuter_belt,solar_rooftops,7,6,4,6,3,3,0.059581,56.0158
+21005,Tullamarine - Broadmeadows,freight_hub,2.645,factory_belt,factory_belt boomtown freight_hub,,5,4,10,4,5,3,0.185884,38.0671
+21101,Knox,factory_belt,0.312,,factory_belt,,7,3,9,8,7,4,0.158124,74.7535
+21102,Manningham - East,commuter_belt,0.134,knowledge_suburb,knowledge_suburb commuter_belt,high_income,10,6,2,9,9,3,0.028620,82.8402
+21103,Maroondah,suburbia,,,,,7,3,9,8,7,4,0.137011,70.9073
+21104,Whitehorse - East,knowledge_suburb,0.217,,knowledge_suburb,,7,1,6,10,8,3,0.078632,87.3767
+21105,Yarra Ranges,regional_city,,,,disaster_prone,7,8,7,7,6,10,0.099887,57.1992
+21201,Cardinia,suburbia,,,,,7,7,6,6,4,7,0.091027,54.0434
+21202,Casey - North,suburbia,,,,,7,4,6,7,6,5,0.078024,60.2564
+21203,Casey - South,boomtown,0.622,commuter_belt,boomtown commuter_belt,solar_rooftops young,7,7,2,7,5,5,0.042763,56.5089
+21204,Dandenong,factory_belt,1.255,,factory_belt,,4,4,10,6,7,4,0.228362,53.6489
+21205,Monash,science_campus,0.276,knowledge_suburb,science_campus knowledge_suburb,,7,1,7,10,9,3,0.098986,89.3491
+21301,Brimbank,freight_hub,0.399,,freight_hub,,4,4,9,4,5,3,0.131609,36.1933
+21302,Hobsons Bay,freight_hub,0.646,,freight_hub,,8,3,8,7,5,2,0.117320,65.2860
+21303,Maribyrnong,suburbia,,,,,8,2,6,8,8,2,0.079601,71.0059
+21304,Melton - Bacchus Marsh,boomtown,1.614,,boomtown,solar_rooftops,7,6,3,5,3,3,0.051706,47.8304
+21305,Wyndham,freight_hub,1.159,boomtown,boomtown freight_hub,solar_rooftops young,8,6,6,8,4,2,0.084239,71.1045
+21401,Frankston,suburbia,,,,,5,5,7,5,5,4,0.093054,45.3649
+21402,Mornington Peninsula,retirement_coast,0.000,,retirement_coast,,4,7,5,6,8,6,0.074530,51.8738
+21501,Grampians,ag_heartland,0.143,,ag_heartland,,2,10,7,1,1,5,0.093029,13.8067
+21502,Mildura,regional_city,,,,,3,9,5,2,2,4,0.070893,21.4004
+21503,Murray River - Swan Hill,ag_heartland,0.499,,ag_heartland,,2,10,6,1,2,3,0.082892,9.1716
+21601,Campaspe,country_shire,,,,,2,9,8,2,2,5,0.117239,21.3018
+21602,Moira,ag_heartland,0.167,,ag_heartland,,1,10,8,1,3,3,0.125252,12.2288
+21603,Shepparton,regional_city,,,,,3,8,8,3,2,7,0.117426,28.7968
+21701,Glenelg - Southern Grampians,ag_heartland,0.160,retirement_coast,ag_heartland retirement_coast,,2,10,6,2,1,7,0.089806,17.3570
+21703,Colac - Corangamite,ag_heartland,0.282,,ag_heartland,wonder_host,2,10,9,2,2,8,0.141287,16.6667
+21704,Warrnambool,renewable_powerhouse,0.477,,powerhouse,wonder_host,3,9,7,3,4,5,0.097101,31.1637
+30101,Capalaba,suburbia,,,,,7,5,4,7,6,5,0.065832,60.3550
+30102,Cleveland - Stradbroke,suburbia,,,,,6,6,6,7,6,5,0.079420,58.6785
+30103,Wynnum - Manly,freight_hub,1.037,factory_belt,factory_belt freight_hub,,8,4,9,8,7,8,0.169820,70.6114
+30201,Bald Hills - Everton Park,commuter_belt,0.241,,commuter_belt,,9,2,1,8,7,8,0.017406,74.6548
+30202,Chermside,suburbia,,,,,7,1,5,8,7,8,0.068850,68.0473
+30203,Nundah,freight_hub,3.492,factory_belt,factory_belt freight_hub,,8,3,10,7,6,8,0.180244,63.1164
+30204,Sandgate,commuter_belt,0.054,,commuter_belt,,6,3,1,7,6,8,0.024144,61.3412
+30301,Carindale,suburbia,,,,,9,1,1,8,8,8,0.025165,75.2465
+30302,Holland Park - Yeronga,knowledge_suburb,0.107,,knowledge_suburb,,8,1,2,10,8,8,0.030240,83.6292
+30303,Mt Gravatt,knowledge_suburb,0.122,,knowledge_suburb,,8,3,3,10,9,8,0.057023,84.1223
+30304,Nathan,suburbia,,,,,8,1,8,9,8,8,0.115012,79.7830
+30305,Rocklea - Acacia Ridge,freight_hub,2.203,boomtown,factory_belt boomtown freight_hub,solar_rooftops,7,5,10,7,7,8,0.172576,57.1006
+30306,Sunnybank,commuter_belt,0.125,,commuter_belt,,6,3,1,8,9,8,0.018929,72.7811
+30401,Centenary,knowledge_suburb,0.238,,knowledge_suburb,,9,3,5,10,6,8,0.070308,88.0671
+30402,Kenmore - Brookfield - Moggill,science_campus,0.438,knowledge_suburb,science_campus knowledge_suburb commuter_belt,high_income,10,6,1,10,8,8,0.026685,94.8718
+30403,Sherwood - Indooroopilly,science_campus,0.270,knowledge_suburb,science_campus knowledge_suburb,,8,2,1,10,9,8,0.013490,89.1519
+30404,The Gap - Enoggera,government_town,1.852,,government_town,,9,1,1,8,6,8,0.014692,76.1341
+30501,Brisbane Inner,boomtown,0.653,finance_district,finance_district science_campus boomtown knowledge_suburb,housing_squeeze,7,2,3,10,10,8,0.052289,92.3077
+30502,Brisbane Inner - East,knowledge_suburb,0.069,,knowledge_suburb,high_income,10,4,6,9,9,8,0.086091,82.3471
+30503,Brisbane Inner - North,knowledge_suburb,0.066,,knowledge_suburb,,9,4,3,9,9,8,0.048660,82.2485
+30504,Brisbane Inner - West,knowledge_suburb,0.305,,knowledge_suburb,high_income,10,2,2,10,9,8,0.039790,90.3353
+30601,Cairns - North,freight_hub,0.238,,freight_hub,cyclone_alley solar_rooftops,7,7,2,7,4,6,0.039012,57.8895
+30602,Cairns - South,regional_city,,,,cyclone_alley,4,5,3,5,3,6,0.054637,44.6746
+30603,Innisfail - Cassowary Coast,ag_heartland,0.429,,ag_heartland,cyclone_alley,2,10,7,2,2,6,0.091430,15.1874
+30604,Port Douglas - Daintree,tourism_coast,4.596,,tourism_coast,wonder_host cyclone_alley,2,7,3,3,6,6,0.046031,35.4043
+30605,Tablelands (East) - Kuranda,country_shire,,,,cyclone_alley,2,9,5,3,4,9,0.067709,33.4320
+30701,Darling Downs (West) - Maranoa,renewable_powerhouse,1.999,ag_heartland,ag_heartland powerhouse,disaster_prone,3,10,9,1,1,10,0.135559,14.6943
+30702,Darling Downs - East,powerhouse,3.886,ag_heartland,ag_heartland powerhouse,disaster_prone,2,10,9,2,1,10,0.164770,17.6529
+30703,Granite Belt,ag_heartland,0.039,,ag_heartland,,1,9,7,2,3,8,0.097849,16.3708
+30801,Central Highlands (Qld),fifo_outpost,2.511,,fifo_outpost mining_hub,,8,9,10,3,1,8,0.366338,32.3471
+30803,Rockhampton,powerhouse,0.918,,powerhouse,cyclone_alley,4,6,7,4,1,6,0.095405,37.4753
+30804,Biloela,mining_hub,2.309,powerhouse,mining_hub ag_heartland powerhouse,,6,10,10,2,1,7,0.333493,22.1893
+30805,Gladstone,powerhouse,1.664,factory_belt,factory_belt powerhouse,cyclone_alley,5,6,10,5,1,6,0.198745,47.9290
+30901,Broadbeach - Burleigh,tourism_coast,0.919,,tourism_coast,housing_squeeze,6,3,4,6,10,9,0.060916,50.6903
+30902,Coolangatta,regional_city,,,,housing_squeeze,5,2,3,5,9,9,0.052087,49.2110
+30903,Gold Coast - North,retirement_coast,0.000,,retirement_coast,housing_squeeze,2,3,6,5,9,9,0.081415,45.3649
+30904,Gold Coast Hinterland,country_shire,,,,housing_squeeze disaster_prone,6,8,3,7,8,10,0.047027,59.1716
+30905,Mudgeeraba - Tallebudgera,country_shire,,,,solar_rooftops,9,6,1,7,9,9,0.026412,57.2978
+30906,Nerang,regional_city,,,,housing_squeeze,6,4,5,6,8,9,0.073850,51.1834
+30907,Ormeau - Oxenford,boomtown,0.408,,boomtown,,8,6,9,5,6,9,0.141702,45.2663
+30908,Robina,regional_city,,,,housing_squeeze,6,1,1,6,9,9,0.013226,53.7475
+30909,Southport,regional_city,,,,housing_squeeze,3,1,4,6,8,9,0.059685,50.4931
+30910,Surfers Paradise,tourism_coast,3.053,boomtown,tourism_coast boomtown,housing_squeeze,4,2,1,6,10,9,0.010982,54.4379
+31001,Forest Lake - Oxley,factory_belt,1.119,,factory_belt,,5,4,10,4,6,8,0.217473,40.7298
+31002,Ipswich Hinterland,government_town,0.775,,government_town,disaster_prone solar_rooftops,3,9,4,3,4,10,0.067492,32.2485
+31003,Ipswich Inner,boomtown,0.070,,boomtown,,4,3,8,4,3,8,0.108319,37.1795
+31004,Springfield - Redbank,boomtown,0.541,factory_belt,factory_belt boomtown freight_hub,young,7,5,9,5,4,8,0.148331,42.1105
+31101,Beaudesert,country_shire,,,,housing_squeeze disaster_prone solar_rooftops,1,8,6,1,5,10,0.089871,11.4398
+31102,Beenleigh,boomtown,0.147,,boomtown,,3,3,7,3,5,8,0.107495,28.9941
+31103,Browns Plains,boomtown,1.107,,boomtown,young,5,6,7,2,5,8,0.100070,22.3866
+31104,Jimboomba,boomtown,2.165,commuter_belt,boomtown commuter_belt,solar_rooftops,9,6,3,5,5,8,0.052105,42.5049
+31105,Loganlea - Carbrook,suburbia,,,,,5,5,5,3,5,8,0.072288,36.0947
+31106,Springwood - Kingston,suburbia,,,,,3,1,5,5,6,8,0.076733,45.5621
+31201,Bowen Basin - North,fifo_outpost,5.097,,fifo_outpost mining_hub,cyclone_alley,8,8,10,2,1,7,0.500776,24.7535
+31202,Mackay,regional_city,,,,cyclone_alley solar_rooftops,7,7,9,6,1,4,0.137716,55.5227
+31203,Whitsunday,tourism_coast,4.552,,tourism_coast,wonder_host cyclone_alley solar_rooftops,5,7,3,4,6,5,0.057761,38.2643
+31301,Bribie - Beachmere,retirement_coast,1.222,,retirement_coast,housing_squeeze,1,7,2,5,6,7,0.041546,42.6036
+31302,Caboolture,boomtown,0.554,,boomtown,solar_rooftops,3,8,4,1,5,7,0.061526,12.2288
+31303,Caboolture Hinterland,factory_belt,1.677,boomtown,factory_belt boomtown,solar_rooftops,4,9,10,1,6,9,0.248801,12.6233
+31304,Narangba - Burpengary,suburbia,,,,solar_rooftops,6,6,8,3,5,7,0.125007,31.1637
+31305,Redcliffe,retirement_coast,0.000,,retirement_coast,black_summer,2,3,4,3,6,7,0.060468,36.0947
+31401,The Hills District,commuter_belt,0.317,knowledge_suburb,knowledge_suburb commuter_belt,high_income,10,6,3,9,6,7,0.045719,80.9665
+31402,North Lakes,suburbia,,,,,7,4,1,7,5,7,0.021942,56.2130
+31403,Strathpine,suburbia,,,,,5,4,8,4,5,7,0.127460,40.8284
+31501,Far North,mining_hub,0.082,,mining_hub,cyclone_alley,3,9,9,1,2,8,0.137425,3.0572
+31502,Outback - North,fifo_outpost,1.955,,fifo_outpost mining_hub,cyclone_alley young,8,8,10,3,1,8,0.352228,31.3609
+31503,Outback - South,ag_heartland,0.581,,ag_heartland,,3,10,3,1,1,9,0.048093,8.1854
+31601,Buderim,regional_city,,,,,6,4,5,6,8,6,0.076778,55.7199
+31602,Caloundra,boomtown,0.070,,boomtown,,4,4,4,5,8,6,0.057886,49.1124
+31603,Maroochy,regional_city,,,,,4,4,2,6,9,6,0.037686,55.9172
+31605,Noosa,tourism_coast,1.784,retirement_coast,tourism_coast retirement_coast,housing_squeeze,5,3,2,6,10,5,0.034109,54.1420
+31606,Sunshine Coast Hinterland,boomtown,0.591,,boomtown,solar_rooftops,5,9,4,6,7,6,0.064989,56.0158
+31607,Nambour,regional_city,,,,solar_rooftops,4,7,7,4,7,6,0.093530,40.8284
+31608,Noosa Hinterland,retirement_coast,0.111,,retirement_coast,housing_squeeze solar_rooftops,4,7,4,7,9,5,0.067609,60.4536
+31701,Toowoomba,regional_city,,,,disaster_prone,4,7,6,5,4,10,0.080927,47.9290
+31801,Charters Towers - Ayr - Ingham,ag_heartland,0.071,,ag_heartland,cyclone_alley disaster_prone,2,10,9,2,1,10,0.164810,21.5976
+31802,Townsville,regional_city,,,,cyclone_alley,6,5,4,6,1,8,0.066031,51.2821
+31901,Bundaberg,regional_city,,,,,1,9,6,2,4,7,0.080149,23.3728
+31902,Burnett,powerhouse,2.615,ag_heartland,ag_heartland powerhouse,,1,10,9,1,2,9,0.136046,7.1006
+31903,Gympie - Cooloola,retirement_coast,0.000,,retirement_coast,housing_squeeze solar_rooftops,1,9,7,2,5,8,0.100078,20.9073
+31904,Hervey Bay,retirement_coast,0.333,,retirement_coast,housing_squeeze solar_rooftops,1,5,3,3,5,7,0.044490,26.9231
+31905,Maryborough,retirement_coast,0.333,,retirement_coast,wonder_host cyclone_alley solar_rooftops,1,7,8,1,3,7,0.116315,14.5957
+40101,Adelaide City,science_campus,0.139,knowledge_suburb,science_campus boomtown knowledge_suburb,housing_squeeze young,4,2,2,10,10,1,0.036540,84.7140
+40102,Adelaide Hills,regional_city,,,,solar_rooftops,7,8,8,7,5,2,0.108037,64.4970
+40103,Burnside,knowledge_suburb,0.028,,knowledge_suburb,,8,4,4,9,9,1,0.064084,80.9665
+40104,Campbelltown (SA),commuter_belt,0.153,,commuter_belt,,5,2,3,8,7,1,0.050499,68.4418
+40105,Norwood - Payneham - St Peters,suburbia,,,,,5,3,3,9,8,1,0.048316,78.0079
+40106,Prospect - Walkerville,suburbia,,,,,8,3,2,9,8,1,0.029671,77.7120
+40107,Unley,suburbia,,,,,8,3,2,9,9,1,0.035381,77.8107
+40201,Gawler - Two Wells,suburbia,,,,solar_rooftops,4,8,5,4,3,2,0.077086,37.7712
+40202,Playford,boomtown,0.254,,boomtown,solar_rooftops,2,8,4,1,3,2,0.065033,6.4103
+40203,Port Adelaide - East,suburbia,,,,,4,4,8,6,5,1,0.116952,55.6213
+40204,Salisbury,factory_belt,0.374,,factory_belt,,3,5,9,6,4,2,0.164160,49.5069
+40205,Tea Tree Gully,suburbia,,,,,5,4,3,7,4,2,0.048406,58.6785
+40301,Holdfast Bay,retirement_coast,0.000,,retirement_coast,,5,2,2,7,9,1,0.033078,62.8205
+40302,Marion,suburbia,,,,,4,3,3,7,6,1,0.057138,61.2426
+40303,Mitcham,suburbia,,,,,8,3,2,8,7,1,0.041292,74.3590
+40304,Onkaparinga,suburbia,,,,,3,6,8,4,5,1,0.114522,41.4201
+40401,Charles Sturt,suburbia,,,,,5,3,7,7,7,1,0.096235,57.1992
+40402,Port Adelaide - West,powerhouse,2.645,freight_hub,factory_belt powerhouse freight_hub,,3,5,10,4,5,1,0.250261,41.4201
+40403,West Torrens,freight_hub,0.475,,freight_hub,,5,3,8,7,7,1,0.128790,64.4970
+40501,Barossa,factory_belt,1.358,,factory_belt,,4,9,10,3,3,2,0.229668,33.3333
+40502,Lower North,ag_heartland,0.596,powerhouse,ag_heartland powerhouse retirement_coast,,1,10,8,2,2,2,0.123179,16.9625
+40503,Mid North,country_shire,,,,,1,9,9,1,1,2,0.141631,9.0730
+40504,Yorke Peninsula,retirement_coast,0.778,,retirement_coast,,1,9,3,1,3,2,0.056502,8.5799
+40601,Eyre Peninsula and South West,remote_country,,,,wonder_host,2,9,8,2,1,2,0.123482,20.8087
+40602,Outback - North and East,fifo_outpost,2.249,,fifo_outpost mining_hub,wonder_host,3,7,10,1,1,3,0.351042,14.7929
+40701,Fleurieu - Kangaroo Island,retirement_coast,0.778,tourism_coast,tourism_coast retirement_coast,housing_squeeze black_summer,1,9,5,3,6,2,0.067828,33.1361
+40702,Limestone Coast,ag_heartland,0.139,,ag_heartland,,2,10,8,1,2,1,0.126805,11.6371
+40703,Murray and Mallee,ag_heartland,0.336,,ag_heartland,,1,10,7,1,2,3,0.103359,5.3254
+50101,Augusta - Margaret River - Busselton,tourism_coast,1.148,,tourism_coast,,4,8,7,5,7,3,0.092549,47.8304
+50102,Bunbury,powerhouse,3.142,,powerhouse,,4,7,10,4,2,3,0.190024,41.6174
+50103,Manjimup,ag_heartland,0.466,retirement_coast,ag_heartland retirement_coast,,2,10,8,3,2,2,0.121372,29.1913
+50201,Mandurah,boomtown,0.254,,boomtown,,2,6,7,3,3,1,0.103704,33.1361
+50301,Cottesloe - Claremont,science_campus,0.200,knowledge_suburb,science_campus knowledge_suburb,housing_squeeze high_income,10,3,1,10,10,1,0.018190,86.7850
+50302,Perth City,knowledge_suburb,0.450,mining_hub,mining_hub knowledge_suburb,,8,2,9,10,9,1,0.135617,95.2663
+50401,Bayswater - Bassendean,suburbia,,,,,6,3,9,8,4,1,0.137783,69.4280
+50402,Mundaring,country_shire,,,,,7,5,7,7,3,3,0.107930,66.0750
+50403,Swan,boomtown,0.665,,boomtown,solar_rooftops,7,6,8,6,3,3,0.120305,51.1834
+50501,Joondalup,suburbia,,,,,9,2,1,8,5,1,0.022223,69.8225
+50502,Stirling,suburbia,,,,,6,4,5,9,4,1,0.071994,79.2899
+50503,Wanneroo,boomtown,0.058,,boomtown,,7,6,8,5,3,2,0.107981,49.5069
+50601,Armadale,boomtown,0.427,,boomtown,,6,6,4,6,2,1,0.066402,53.9448
+50602,Belmont - Victoria Park,freight_hub,1.557,,freight_hub,,6,2,8,9,4,1,0.121963,78.5996
+50603,Canning,suburbia,,,,,7,4,9,8,5,1,0.167753,74.4576
+50604,Gosnells,suburbia,,,,,5,4,6,7,3,1,0.080943,63.4122
+50605,Kalamunda,freight_hub,1.333,,freight_hub,,7,6,8,7,3,1,0.125916,59.0730
+50606,Serpentine - Jarrahdale,boomtown,1.044,commuter_belt,boomtown commuter_belt,solar_rooftops,8,8,4,5,3,2,0.063008,48.5207
+50607,South Perth,science_campus,0.319,knowledge_suburb,science_campus knowledge_suburb,,8,5,3,10,8,1,0.043623,90.8284
+50701,Cockburn,boomtown,0.269,factory_belt,factory_belt boomtown,,8,5,10,8,4,1,0.198926,72.8797
+50702,Fremantle,suburbia,,,,wonder_host,7,5,5,9,8,1,0.073563,77.9093
+50703,Kwinana,factory_belt,1.197,boomtown,factory_belt powerhouse boomtown,solar_rooftops,6,6,10,5,2,1,0.303998,44.7732
+50704,Melville,science_campus,0.040,knowledge_suburb,science_campus knowledge_suburb,,9,3,4,9,8,1,0.065590,81.3609
+50705,Rockingham,boomtown,0.102,,boomtown,,6,5,3,5,2,1,0.054423,43.0966
+50901,Albany,ag_heartland,0.005,,ag_heartland,,2,9,5,3,3,3,0.073698,28.3037
+50902,Wheat Belt - North,ag_heartland,0.609,,ag_heartland,wonder_host,3,10,8,2,1,2,0.127475,16.5680
+50903,Wheat Belt - South,mining_hub,1.421,ag_heartland,mining_hub ag_heartland,,3,10,10,1,1,2,0.236046,9.2702
+51001,Kimberley,remote_country,,,,wonder_host cyclone_alley,6,8,5,2,3,6,0.072050,17.4556
+51002,East Pilbara,fifo_outpost,6.550,,fifo_outpost mining_hub,cyclone_alley high_income,10,4,10,4,1,9,0.580993,37.8698
+51003,West Pilbara,fifo_outpost,4.739,powerhouse,fifo_outpost mining_hub powerhouse,wonder_host cyclone_alley high_income,10,4,10,5,1,5,0.486039,44.4773
+51101,Esperance,ag_heartland,0.173,,ag_heartland,,4,10,9,2,2,1,0.133761,19.8225
+51102,Gascoyne,tourism_coast,0.975,,tourism_coast,wonder_host cyclone_alley,4,9,7,5,3,7,0.092282,42.8994
+51103,Goldfields,fifo_outpost,4.495,,fifo_outpost mining_hub,wonder_host cyclone_alley,9,4,10,4,1,2,0.495292,41.0256
+51104,Mid West,mining_hub,1.211,,mining_hub,cyclone_alley,3,8,10,3,1,5,0.205018,27.0217
+60101,Brighton,freight_hub,1.939,commuter_belt,freight_hub commuter_belt,housing_squeeze,3,7,5,1,3,2,0.071813,8.3826
+60102,Hobart - North East,suburbia,,,,,5,6,6,6,5,2,0.090294,51.3807
+60103,Hobart - North West,factory_belt,0.052,,factory_belt,wonder_host,2,5,9,3,3,3,0.158751,31.4596
+60104,Hobart - South and West,knowledge_suburb,0.034,,knowledge_suburb,,6,7,5,9,6,2,0.069159,81.1637
+60105,Hobart Inner,science_campus,0.130,knowledge_suburb,science_campus knowledge_suburb,,7,5,2,10,7,2,0.039884,84.4181
+60106,Sorell - Dodges Ferry,country_shire,,,,,3,9,7,4,4,2,0.106918,37.3767
+60201,Launceston,regional_city,,,,,3,6,4,5,3,3,0.063677,47.9290
+60202,Meander Valley - West Tamar,ag_heartland,0.376,retirement_coast,ag_heartland retirement_coast,,2,10,8,3,4,4,0.116161,33.8264
+60203,North East,factory_belt,0.393,ag_heartland,ag_heartland factory_belt retirement_coast,wonder_host,1,10,10,2,4,3,0.178670,19.5266
+60301,Central Highlands (Tas.),ag_heartland,1.268,,ag_heartland,,2,10,5,1,2,4,0.074303,8.2840
+60302,Huon - Bruny Island,ag_heartland,0.506,,ag_heartland,,2,10,7,6,6,4,0.097605,52.7613
+60303,South East Coast,tourism_coast,3.745,retirement_coast,ag_heartland tourism_coast retirement_coast,wonder_host,1,9,4,2,6,4,0.062384,26.0355
+60401,Burnie - Ulverstone,regional_city,,,,,1,7,7,2,2,3,0.104746,26.2327
+60402,Devonport,regional_city,,,,,2,8,7,3,3,3,0.105727,27.2189
+60403,West Coast,mining_hub,1.374,ag_heartland,mining_hub ag_heartland,wonder_host,1,10,10,2,1,3,0.283305,18.2446
+70101,Darwin City,government_town,1.107,,government_town,cyclone_alley,9,5,4,9,5,3,0.065142,79.3886
+70102,Darwin Suburbs,suburbia,,,,cyclone_alley,9,4,2,7,2,3,0.038200,60.4536
+70103,Litchfield,government_town,2.039,,government_town,cyclone_alley,9,7,6,4,3,4,0.083485,38.0671
+70104,Palmerston,commuter_belt,0.031,,commuter_belt,cyclone_alley young,9,2,3,5,1,3,0.044732,42.2091
+70201,Alice Springs,remote_country,,,,wonder_host,7,6,5,4,2,7,0.076646,36.4892
+70202,Barkly,ag_heartland,0.136,,ag_heartland,wonder_host cyclone_alley young,4,10,5,1,1,5,0.070450,5.8185
+70203,Daly - Tiwi - West Arnhem,remote_country,,,,wonder_host cyclone_alley young,1,8,7,1,2,6,0.093405,1.5779
+70204,East Arnhem,fifo_outpost,1.279,,fifo_outpost mining_hub,cyclone_alley young,7,5,10,1,,6,0.290596,1.9724
+70205,Katherine,remote_country,,,,wonder_host cyclone_alley young,6,9,7,1,1,7,0.096504,9.5661
+80101,Belconnen,science_campus,0.299,knowledge_suburb,science_campus knowledge_suburb,,9,3,1,10,5,4,0.010198,90.1381
+80103,Canberra East,government_town,5.019,,government_town,solar_rooftops,1,4,3,4,,4,0.054320,41.5187
+80104,Gungahlin,knowledge_suburb,0.241,commuter_belt,knowledge_suburb commuter_belt,high_income young,10,1,2,10,6,4,0.042631,88.1657
+80105,North Canberra,government_town,3.610,science_campus,government_town science_campus knowledge_suburb,young,9,1,1,10,7,4,0.011865,92.5049
+80106,South Canberra,government_town,2.323,knowledge_suburb,government_town knowledge_suburb,wonder_host high_income,10,3,2,10,9,4,0.036050,85.6016
+80107,Tuggeranong,government_town,2.215,,government_town,,9,1,1,8,4,4,0.022245,71.6963
+80108,Weston Creek,commuter_belt,0.100,knowledge_suburb,knowledge_suburb commuter_belt,high_income,10,2,1,9,4,4,0.015250,82.8402
+80109,Woden Valley,government_town,1.770,,government_town,high_income,10,1,1,9,7,4,0.005122,76.8245
+80110,Molonglo,boomtown,8.138,commuter_belt,boomtown knowledge_suburb commuter_belt,solar_rooftops high_income young,10,1,1,10,7,4,0.009709,96.0552
+80111,Uriarra - Namadgi,remote_country,,,,black_summer solar_rooftops high_income,10,8,2,8,,4,0.030364,71.7949
+90101,Christmas Island,government_town,2.420,mining_hub,mining_hub government_town,cyclone_alley,9,1,9,2,,1,0.140515,21.4004
+90102,Cocos (Keeling) Islands,country_shire,,,,cyclone_alley high_income,10,6,3,1,,1,0.047826,1.8738
+90103,Jervis Bay,government_town,7.893,,government_town,,7,1,1,1,,1,0.006303,12.1302
+90104,Norfolk Island,tourism_coast,2.086,retirement_coast,tourism_coast retirement_coast,solar_rooftops,1,6,2,3,,1,0.035448,36.0947

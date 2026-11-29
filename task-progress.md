@@ -1,30 +1,32 @@
 # Task Progress Checkpoint
 
-**Last Updated:** 2026-11-29 (session 3.1e, per-hex hazards and where points are drawn, Opus)
+**Last Updated:** 2026-11-29 (session 3.2, scoring calibration, Fable)
 **Project:** OzCiv
-**Branch:** p3/3.1e-hexes, cut from `main` at `06e60aa`. Committed. Not pushed.
+**Branch:** p3/3.2-scoring-calibration, cut from `main` at `2ccdfdd`. Committed. Not pushed.
 
 ---
 
 ## Current Task Understanding
 
-Session 3.1e takes the 3.1c hazard joins down to each land hex of `grid.v1` and decides which hex each facility and wonder is drawn on, so session 3.3 can export both from functions that already exist. The full state and gate are in `HANDOFF.md`.
+Session 3.2 is the Fable gate that sets the badge rules and the yields against the real distributions and freezes them in two config files. The full state and gate are in `HANDOFF.md`; the decisions are in `docs/decisions/0014-scoring-calibration.md`.
 
 ---
 
 ## Progress Made This Session
 
-- `scripts/ozciv/hexes.py`: `hex_hazards` and `point_hexes`, test-first (21 new tests; 295 in all).
-- `ozciv audit` runs both, writes a Hexes table with two sha256 hashes into `DATA_AUDIT.md`, prints the hashes, and runs the seven acceptance rows: all pass on the real files.
-- Finish line green; two audit runs byte-identical. Review (quality, security, spec) done and fixes applied.
+- `data/frozen/badges.config.json` and `data/frozen/yields.config.json` written; frozen when the branch is merged.
+- `reports/scoring_calibration.csv`: the result for all 340 regions, from a scratch evaluator outside the pipeline.
+- All 23 litmus regions land on an expected badge; the three coverage limits hold.
+- PLAN §7, §8.1 and §9, the glossary and `docs/PHASES.md` brought into line. No code changed; 295 tests pass.
 
 ---
 
 ## What's Left To Do
 
-- [ ] Renzo: push `p3/3.1e-hexes`, open the PR, merge.
-- [ ] Fable: the wonder-at-sea distance reading (HANDOFF still-needs-Fable); session 3.2.
-- [ ] Opus: 3.1f after this merges and Renzo's terrain files are in place.
+- [ ] Renzo: review the branch and ADR-0014; say whether to push and open the PR; merge.
+- [ ] Renzo: the three terrain files for 3.1f.
+- [ ] Fable: the 3.3 readiness pass.
+- [ ] Opus: 3.1f, then 3.3.
 
 ---
 
@@ -32,13 +34,15 @@ Session 3.1e takes the 3.1c hazard joins down to each land hex of `grid.v1` and 
 
 | Decision | Rationale |
 |----------|-----------|
-| `hex_hazards` built once per audit; row order checked, cross-run hash by the finish line | It takes 72 s; a second build would push the audit past 7 minutes |
-| Antimeridian filter moved into `places.projected_segments` | Region and hex cyclone counts must use one segment set for acceptance 5 to hold |
-| At-sea fallback measured from the wonder's true position | Ticket silent on the origin; moot on today's data |
+| A spread unit is the median-to-90th-percentile distance | The median absolute deviation is 0 for generation, which gave every Powerhouse an infinite margin |
+| Science is the mean of three percentile ranks | Standardised, the professional-jobs share ran to 16 where the other two stopped near 5 |
+| Finance District replaces Science Campus and Knowledge Suburb | Without it the badge lands on two regions, under the limit of three |
+| Fallback badges reordered and re-thresholded | Wagga Wagga was Country Shire, Blacktown was Inner City, the Adelaide Hills were Suburbia |
+| Cyclone Alley and Disaster-Prone use numbers, not "top tenth" | Ties made the top tenth 40 and 45 regions |
 
 ---
 
-## Notes for Next Session
+## Not Verified
 
-- Session 3.3 can pin the two hashes in `HANDOFF.md` / `DATA_AUDIT.md`'s Hexes table.
-- `ozciv audit` now takes about 6 minutes.
+- The scratch evaluator is the only implementation; 3.3's evaluator is the second.
+- No second agent has read the configs as the 3.3 builder.

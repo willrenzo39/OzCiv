@@ -163,7 +163,10 @@ One of the five badges a region gets when no badge rule passes: Inner City, Subu
 How far a passing badge rule is past its threshold, measured in spread units. The rule with the largest margin gives the badge.
 
 **Spread unit**:
-One median absolute deviation of a metric across regions.
+The distance from a metric's median to its 90th percentile across regions, or to its 10th percentile for a "≤" condition. The frozen units are in `data/frozen/badges.config.json`.
+
+**Percentile rank**:
+100 times the share of the regions with a value whose value is at or below a region's own. The Science yield is the mean of three percentile ranks.
 
 **Trait**:
 A secondary tag; a region has at most three.

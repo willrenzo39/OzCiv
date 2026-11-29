@@ -84,10 +84,10 @@ Order is strict, with two exceptions:
 | 3.1b Curated lists | AFK, Opus | Nothing | **Done** 2026-11-29: wonders and the loader (PR #11), then the universities (44), the research facilities (23) and the Bunda Cliffs re-pin on `p3/3.1b-two-lists` |
 | 3.1c Hazards and facilities, by region | AFK, Opus | Nothing | **Done** 2026-11-29, merged (PR #14): all ten acceptance rows pass in `ozciv audit` |
 | 3.1d The distribution report | AFK, Opus | 3.1c merged | **Done** 2026-11-29, merged (PR #15): all six acceptance rows pass in `ozciv audit` |
-| 3.1e Per-hex hazards and where points are drawn | AFK, Opus | 3.1c merged | **Done** 2026-11-29 on `p3/3.1e-hexes`: all seven acceptance rows pass in `ozciv audit` |
-| 3.1f Terrain | AFK, Opus | 3.1e merged; Renzo's two Köppen grids and the unpacked forest raster | **Opus-ready** once those are in place |
+| 3.1e Per-hex hazards and where points are drawn | AFK, Opus | 3.1c merged | **Done** 2026-11-29, merged (PR #16): all seven acceptance rows pass in `ozciv audit` |
+| 3.1f Terrain | AFK, Opus | Renzo's two Köppen grids and the unpacked forest raster | **Opus-ready** once those are in place; 3.1e is merged |
 | 4.1 Visual direction | Fable gate | Nothing | **Done** 2026-11-28, merged (PR #9): direction C, [DESIGN.md](DESIGN.md), [ADR-0013](decisions/0013-visual-direction-and-place-names.md) |
-| 3.2 Scoring calibration | Fable gate | 3.1d merged | Not checked yet |
+| 3.2 Scoring calibration | Fable gate | 3.1d merged | **Done** 2026-11-29 on `p3/3.2-scoring-calibration`: both configs written, [ADR-0014](decisions/0014-scoring-calibration.md). They are frozen when the branch is merged |
 | 3.3, phases 5 and 6 | | | Not checked yet. Each gets its readiness pass before it starts |
 
 ---
@@ -954,6 +954,15 @@ npm run format:check
 
 - **3.2:** the universities list follows TEQSA's register, which on 2026-11-29 still lists The University of Adelaide and the University of South Australia beside Adelaide University, which replaced them. Decide whether `campuses` counts all three. The Australian University of Theology teaches through affiliated colleges and is pinned at Sydney's own point: decide whether it counts too.
 - **3.2:** `coastal` is judged on the ABS boundary. That boundary leaves tidal rivers and harbours outside the polygons in Sydney, Brisbane and Perth, but not in Melbourne: Parramatta counts as touching the sea and Melbourne City does not. The report lists the coastal regions in capital cities; decide whether the two coast badges need a stricter test. Review the list of research facilities, because Science Campus depends on it. The fire limit at 20°S, the 34-knot rule, the hazard grouping of declarations and the groups of mines and fuels are Fable rulings from the readiness pass, not plan decisions: change them here if the distributions say so. At the draft thresholds every region in the top 15% for science is in a capital city, so Knowledge Suburb and "science in the top 15%" catch the same 51 regions.
+- **3.3, from session 3.2 (ADR-0014):**
+  - `score.py` reads the two frozen configs and nothing else about the rules. `badges.config.json` states the procedure in its `procedure` list; `yields.config.json` defines the three derived quantities and the scale.
+  - The golden test is `reports/scoring_calibration.csv`: for each of the 340 regions its badge, margin to three decimals, runner-up, the rules that pass, its traits and its six yields. The evaluator must match every cell. The counts are in ADR-0014: 209 regions with a badge, 131 with a fallback badge.
+  - `ozciv audit` recomputes the twelve spread units from the metrics and compares each with the frozen number, to four significant figures. A difference means the data moved and the calibration must be run again; it is not a reason to edit the config.
+  - `campuses` counts a university only where it has a main campus of its own and has not been replaced. That leaves out The University of Adelaide, the University of South Australia and the Australian University of Theology: 41 of the 44 rows count. Adelaide City goes from 3 to 1 and Sydney Inner City from 4 to 3. The readiness pass says how the three rows are marked in `data/curated/universities.csv`, and re-measures 3.1c's check 10 and 3.1d's table. No badge, trait or yield changes.
+  - Each badge's `sentence` is a template: `{metric|format}`, with the formats listed in the config. `badges.v1.json` carries the templates; the site fills them in.
+  - A check's `op` can now be `<` or `is`, and its threshold can be true or false (PLAN §7).
+  - `reports/distribution_report.md` keeps the draft rules and the draft science quantity. It is the record of what the gate read; do not bring it into line with the configs.
+  - `solar_installations_per_1000_dwellings` counts the installations made in the latest year. The Solar Rooftops trait and its label must say so.
 - **3.3:** the two hashes of 3.1e (in the Hexes table of `DATA_AUDIT.md`) pin the functions' output in the 3.1d number format, where every number is written as a float ("11356.0"). That format is for the hashes only; the export writes whole numbers as integers.
 - **3.3:** the export takes the per-hex hazards and each point's hex from 3.1e, and terrain from 3.1f. It writes a wonder that is at sea with `kind` 2, on a coast-ring cell if 3.1e put it there, and a point in an inset region on the inset hex. The flag `not_applicable` is new. The curated lists cite Wikidata, TEQSA and operators' pages, which are not in the manifest, so the Receipts need a row for each. Two things 3.1c parsed and nothing shows yet, for this session's readiness pass to place: a power station's record date, `attribute_source_date`, which belongs in the Receipts entry for B2; and the fire metric's label, "Share of land burnt, July 2019 to June 2020, south of 20°S", which belongs in the metric's entry in `national.v1.json`. It does not export terrain until Renzo has confirmed the Bureau's terms for the Köppen grid. Labels: "Share of land burnt, July 2019 to June 2020, south of 20°S" and "Cyclones that passed within 100 km at cyclone strength, since 1980".
 - **5.1:** Fable writes each wonder's one-line description in the readiness pass: one plain line of at most 120 characters saying what the place is, never what to do there (ADR-0009). The legend's small print for the Black Summer choice says that fire north of 20°S is left out and why, and the "Where the map bends the truth" tab lists it. On the fire layer a displaced hex shows its region's share, not the ground it is drawn on: the hex drawn at Wollemi is a Sydney district.
@@ -969,6 +978,17 @@ npm run format:check
 - Input is `reports/distribution_report.md`, `reports/region_metrics.csv` and PLAN §8–§9 only. The table is there so a different threshold can be tried in a few lines. Fable does not open raw data; that is how the session stays short.
 - **Blocked by:** 3.1d merged. It does not wait for 3.1e or 3.1f.
 - **Acceptance:** all litmus regions land on their expected badge or the miss is explained; coverage limits hold; both config files frozen with hashes.
+- **Outcome, 2026-11-29.** Worked out by a scratch script from `reports/region_metrics.csv`, outside the pipeline; the result for all 340 regions is `reports/scoring_calibration.csv`.
+
+  | Check | Result |
+  |---|---|
+  | Litmus regions | 23 of 23 on an expected badge. Two expectations were widened, with the reason in ADR-0014: Great Lakes (Tourism Coast, runner-up Retirement Coast) and Wyndham (Freight Hub, runner-up Boomtown) |
+  | Every badge on 3 to 60 regions | Holds: 3 (Finance District) to 29 (Ag Heartland) |
+  | Suburbia on at most 25% | Holds: 51 regions, 15% |
+  | No rule on a metric missing for over 5% | Holds: at most 10 regions, 2.9% |
+  | `data/frozen/badges.config.json` | sha256 `0038e2e995391b6eabe60b22454ae1e6d5623961f18cf24991901c96e2035bc3` |
+  | `data/frozen/yields.config.json` | sha256 `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` |
+  | `reports/scoring_calibration.csv` | sha256 `9f793666a3398184f0e0b7dd56f5f55e74979f4801d995a058f6f73b399a881e` |
 
 ```
 Kickoff: Read docs/PLAN.md §8–§9 and reports/distribution_report.md. Calibrate badge thresholds and

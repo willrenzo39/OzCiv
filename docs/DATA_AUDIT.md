@@ -261,6 +261,25 @@ Per land hex of `grid.v1` (PHASES 3.1e): `cyclones` counts storms within 100 km 
 
 One entry per surprise: what we expected, what we found, what we did. Newest first.
 
+### 2026-11-29 — Session 3.2, scoring calibration
+
+Read from `reports/region_metrics.csv` and `reports/distribution_report.md` only. The decisions are in [ADR-0014](decisions/0014-scoring-calibration.md).
+
+**A median absolute deviation of zero.**
+Expected to measure a badge's margin in median absolute deviations. Found that the deviation is 0 for installed generation, because 219 of the 340 regions have no power station, so every Powerhouse had an infinite margin. *Action:* a spread unit is now the distance from the median to the 90th percentile.
+
+**"Science" was mostly office jobs.**
+Expected three standardised shares to weigh about the same. Found that the professional-jobs share, standardised, runs to 16.2, while degrees stop at 4.8 and science qualifications at 6.0. North Sydney – Mosman came first in the country with an average share of science qualifications. *Action:* the Science quantity is the mean of three percentile ranks.
+
+**Ties in the counts.**
+Expected "top tenth" to catch about 34 regions. Found 40 for cyclones (63 regions have exactly three) and 45 for declared disasters (20 have exactly twelve). *Action:* both traits now use a number: 7 cyclones, 13 declarations.
+
+**Regions too small for a rate.**
+Blue Mountains – South has 7 people and grew by one, which is 17%. The Cocos (Keeling) Islands have 230 jobs, 24 of them in transport, which is 2.3 times the national share. *Action:* Boomtown needs 10,000 people and Freight Hub 1,000 local jobs.
+
+**A regional city's density is low.**
+Expected a density of 20 per km² to pick out regional cities. Found Wagga Wagga at 5, Dubbo at 3 and Mackay at 17, because each region takes in the country around its city. *Action:* Regional City is "at least 50,000 people".
+
 ### 2026-11-29 — Session 3.1c, hazards and facilities
 
 All six Tier B sources were fetched with the honest client on 2026-11-29 and matched the readiness pass: 347 mines, 430 power stations (412 operational, 21 of them with no capacity), 2,475 declaration rows (378 events), one fire polygon, and 1,111 SA2 totals of agricultural value (20 withheld).

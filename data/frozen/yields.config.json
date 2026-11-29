@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "frozen": "2026-11-29",
+  "decided_in": "docs/decisions/0014-scoring-calibration.md",
+  "quantities": {
+    "production_share": {
+      "kind": "sum",
+      "of": [
+        "industry_share_b",
+        "industry_share_c",
+        "industry_share_d"
+      ]
+    },
+    "science": {
+      "kind": "mean_percentile_rank",
+      "of": [
+        "degree_share",
+        "stem_share",
+        "industry_share_m"
+      ],
+      "weights": [
+        1,
+        1,
+        1
+      ]
+    },
+    "campuses_and_facilities": {
+      "kind": "sum",
+      "of": [
+        "campuses",
+        "research_facilities"
+      ]
+    }
+  },
+  "quantity_rules": {
+    "sum": "The sum of the listed metrics. Missing if any of them is missing.",
+    "mean_percentile_rank": "For each listed metric, the region's percentile rank: 100 times the share of the regions with a value whose value is at or below this region's. The quantity is the weighted mean of those ranks. Missing if any listed metric is missing."
+  },
+  "scale": {
+    "levels": 10,
+    "rule": "A yield is 1 plus the number of decile breaks its quantity is above. The nine breaks are the 10th to 90th percentiles of the quantity over the regions that have a value, by linear interpolation. A region with no value has no yield.",
+    "comparison": ">"
+  },
+  "formats": {
+    "dollars": "whole dollars, with thousands separators",
+    "pct": "a share as a percentage",
+    "rank": "a whole number out of 100",
+    "times": "one decimal place, read as a multiple of income",
+    "count": "a whole number"
+  },
+  "yields": [
+    {
+      "id": "gold",
+      "name": "Gold",
+      "quantity": "median_household_income_weekly",
+      "label": "Median weekly household income",
+      "format": "dollars",
+      "ten_means_most_pressure": false
+    },
+    {
+      "id": "food",
+      "name": "Food",
+      "quantity": "industry_share_a",
+      "label": "Agriculture, forestry and fishing share of local jobs",
+      "format": "pct",
+      "ten_means_most_pressure": false
+    },
+    {
+      "id": "production",
+      "name": "Production",
+      "quantity": "production_share",
+      "label": "Mining, manufacturing and utilities share of local jobs",
+      "format": "pct",
+      "ten_means_most_pressure": false
+    },
+    {
+      "id": "science",
+      "name": "Science",
+      "quantity": "science",
+      "label": "Average rank, out of 100, on three knowledge measures",
+      "format": "rank",
+      "ten_means_most_pressure": false
+    },
+    {
+      "id": "housing",
+      "name": "Housing pressure",
+      "quantity": "price_to_income",
+      "label": "Median house price divided by median annual employee income",
+      "format": "times",
+      "ten_means_most_pressure": true
+    },
+    {
+      "id": "hazard",
+      "name": "Hazard",
+      "quantity": "declared_disasters",
+      "label": "Declared disasters, 2017 to 2026",
+      "format": "count",
+      "ten_means_most_pressure": true
+    }
+  ]
+}
