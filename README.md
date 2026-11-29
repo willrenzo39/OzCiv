@@ -43,7 +43,9 @@ Corrections are very welcome, especially data corrections backed by a source. Re
 ## Licence and data
 
 - **Code**: [MIT](LICENSE).
-- **Data**: every dataset keeps its publisher's licence, mostly Creative Commons Attribution 4.0. Each source, its licence and its retrieval date are listed in `data/raw/manifest.json` and in the site's Data & Sources drawer.
+- **Data**: every dataset keeps its publisher's licence, mostly Creative Commons Attribution 4.0. Each source, its licence and its retrieval date are listed in `data/raw/manifest.json` and in the site's Data & Sources drawer. The credit each publisher asks for is in `public/data/sources.v1.json`.
+
+OzCiv's figures are based on those datasets. OzCiv has aggregated, re-allocated and summarised them, so they are not the publishers' own figures, and no publisher endorses OzCiv. Each dataset remains the copyright of its publisher and is used under the licence shown for it, subject to that licence's disclaimer of warranties: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [CC BY 3.0 AU](https://creativecommons.org/licenses/by/3.0/au/) or [CC BY 2.5 AU](https://creativecommons.org/licenses/by/2.5/au/). The cyclone tracks carry no Creative Commons licence; their publisher asks for the citation shown with them.
 
 ## Credits
 

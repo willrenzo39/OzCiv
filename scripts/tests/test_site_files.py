@@ -650,7 +650,12 @@ def test_3_3d_4_credits_and_titles_keep_their_characters(rows):
     assert all(rows[i]["credit"] == abs_credit for i in [*DATASET_IDS[:8], "b10-agricultural-value"])
     assert rows["b1-operating-mines"]["credit"] == "© Commonwealth of Australia (Geoscience Australia) 2026"
     assert rows["b7-disaster-declarations"]["credit"] == "© Commonwealth of Australia (National Emergency Management Agency)"
-    assert all(rows[i]["credit"] == "List compiled by OzCiv. Coordinates from Wikidata." for i in CURATED_IDS)
+    assert rows["b3-universities"]["credit"] == (
+        "List compiled by OzCiv from the National Register of the Tertiary Education Quality and Standards Agency. "
+        "Coordinates from Wikidata."
+    )
+    own_lists = ["b4-research-facilities", "b5-wonders"]
+    assert all(rows[i]["credit"] == "List compiled by OzCiv. Coordinates from Wikidata." for i in own_lists)
     assert rows["a7-regional-population"]["title"] == "Regional Population, 2024–25"
     assert rows["b8-fire-extent-2019-20"]["notes"] == [
         "Cut at latitude 20°S. North of it the same dataset maps the yearly dry-season burning of the savanna, not Black Summer."
@@ -668,7 +673,11 @@ def test_3_3d_5_the_power_stations_dates(rows):
 def test_3_3d_6_curated_lists(rows, sid, n):
     row = rows[sid]
     assert (row["rows"], row["retrieved"], row["files"], row["method"]) == (n, "2026-11-29", [], "curated")
-    assert (row["publisher"], row["licence"], row["period"]) == ("OzCiv", "Coordinates: CC0 (Wikidata)", "November 2026")
+    # TEQSA's site is CC BY 3.0 Australia, and the universities come from its register.
+    licence = "Coordinates: CC0 (Wikidata)"
+    if sid == "b3-universities":
+        licence = "Register: CC BY 3.0 AU (TEQSA). Coordinates: CC0 (Wikidata)"
+    assert (row["publisher"], row["licence"], row["period"]) == ("OzCiv", licence, "November 2026")
 
 
 def test_3_3d_6_only_curated_rows_have_rows(rows):
