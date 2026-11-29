@@ -81,8 +81,8 @@ Order is strict, with two exceptions:
 | 2.1 Grid generator | AFK, Opus | Nothing | **Opus-ready** |
 | 2.2 Grid sign-off | Fable gate | 2.1 merged | **Done** 2026-11-28: 28 km, `grid.v1` frozen ([ADR-0012](decisions/0012-hex-width-and-grid-freeze.md)) |
 | 3.1a ABS core | AFK, Opus | 2.1 merged (both sessions change `scripts/uv.lock`) | **Done** 2026-11-28, merged (PR #8) |
-| 3.1b Curated lists | AFK, Opus | Nothing | **Part done** 2026-11-29, merged (PR #11): wonders and the loader. The second part (two lists, one re-pin) was ruled on 2026-11-29 and is **Opus-ready**: the three browser copies are in `data/interim/curated/` |
-| 3.1c Hazards and facilities, by region | AFK, Opus | 3.1b merged, with all three lists | **Opus-ready** once 3.1b's second part is merged |
+| 3.1b Curated lists | AFK, Opus | Nothing | **Done** 2026-11-29: wonders and the loader (PR #11), then the universities (44), the research facilities (23) and the Bunda Cliffs re-pin on `p3/3.1b-two-lists` |
+| 3.1c Hazards and facilities, by region | AFK, Opus | 3.1b merged, with all three lists | **Opus-ready** once `p3/3.1b-two-lists` is merged |
 | 3.1d The distribution report | AFK, Opus | 3.1c merged | **Opus-ready** once 3.1c is merged |
 | 3.1e Per-hex hazards and where points are drawn | AFK, Opus | 3.1c merged | **Opus-ready** once 3.1c is merged |
 | 3.1f Terrain | AFK, Opus | 3.1e merged; Renzo's two Köppen grids and the unpacked forest raster | **Opus-ready** once those are in place |
