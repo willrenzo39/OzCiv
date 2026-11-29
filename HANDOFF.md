@@ -1,8 +1,8 @@
-# HANDOFF — 2026-11-29 — after session 3.3d (Opus) — Receipts built; 3.3e and 3.1f still blocked on Renzo
+# HANDOFF — 2026-11-30 — after session 3.3d (Opus) and its review (Fable) — Receipts built; 3.1f is ready to start
 
 ## State now
 
-- **Session 3.3d is built** on branch `p3/3.3d-receipts`, from `main` at `9e7231f` (PR #22). One commit, not pushed; no pull request.
+- **Session 3.3d is merged** (PR #23, 2026-11-30): `main` is at `3f4f352`. This hand-off is on branch `p3/3.1f-readiness`, a docs-only branch from that commit which re-rules ticket 3.1f.
 - **`ozciv build`** now writes eight site files: the seven of 3.3b and 3.3c, byte for byte unchanged, plus `sources.v1.json`. As before, it makes every document and runs every check before it writes the first file. On any failure it writes no file and exits 1.
 - **`data/curated/receipts.csv`** (new): the 17 rows of ruling 3. A script parsed both tables of ruling 3 straight from `docs/PHASES.md` and found 0 differences in `title`, `url`, `notes`, `credit`, and the curated rows' `publisher`, `licence` and `period`.
 - **`scripts/ozciv/export.py`** gains `read_receipts`, `station_dates`, `check_receipts` (ruling 5's three stops), `_dataset_fields` and `sources_doc`, plus `_failure`. `documents` and `build_from` take `manifest_path` and `receipts_path`. `build` passes `raw_dir / "manifest.json"`. `SITE_FILES` lists eight files.
@@ -32,18 +32,19 @@ None was touched. `sha256sum` was run after the finish line over these, the gold
 
 ## Next session
 
-- **Nothing in phase 3 can start without Renzo.** **3.1f** waits for Renzo's three terrain files (two Köppen grids and the unpacked forest raster). **3.3e** waits for 3.1f and this branch merged. Its third blocker is cleared: Renzo read the Bureau's terms on 2026-11-30 (CC BY 4.0 on the Köppen page), and the field note "The Bureau's terms for the Köppen grid" is in `docs/DATA_AUDIT.md`. 3.1f reads the two grids' own headers; if one states different terms, stop before 3.3e.
-- What can start: Renzo's review and merge of this branch. Session 4.2 needs 3.3a to 3.3d, so after this merge it is blocked only by its own readiness pass (still-needs-Fable, below).
+- **3.1f is ready to start** once `p3/3.1f-readiness` is merged, so that its branch starts from a `main` that has the re-ruled ticket. Its three files have been on disk since 2026-11-30: the two Köppen grids in `data/raw/b9-koppen-climate/` (downloaded by Renzo) and the forest raster in `data/raw/b9-forests/`. The ticket and DESIGN.md §4.4 check 3 were re-ruled that day (Fable), because the grids hold the codes 0 to 5 and not the index groups the design expected; the field notes of 2026-11-30 in `docs/DATA_AUDIT.md` have what the files showed.
+- **3.3e** waits for 3.1f. Session 3.3d is merged. Its third blocker is cleared: Renzo read the Bureau's terms on 2026-11-30 (CC BY 4.0 on the Köppen page), and the field note "The Bureau's terms for the Köppen grid" is in `docs/DATA_AUDIT.md`. The grids' own headers carry no licence line.
+- What can start: Renzo's review and merge of `p3/3.1f-readiness`, then 3.1f. Session 4.2 needs 3.3a to 3.3d, which are all merged, so it is blocked only by its own readiness pass (still-needs-Fable, below).
 
 ## Tier-tagged open items
 
 - **Opus-ready:**
-  - 3.1f once its files are in place; 3.3e when its three blockers clear.
+  - 3.1f, once `p3/3.1f-readiness` is merged; 3.3e after 3.1f.
   - From this session's export review, not done: the eight files are not written atomically. A failed write (a file locked on Windows, a full disk) now returns a clean failure saying the folder may be mixed, but files written before it stay new. Writing to temp files and renaming at the end would fix it. `_dataset_fields` takes the file name after the last `/`; the manifest uses `/` today, so a backslash path would give a wrong name. `station_dates` casts to int64, so a fractional millisecond would be cut (the field is an integer today).
   - Carried: caching in `ozciv audit` and `ozciv build`; the place checks exercised only by the real-data audit; the names against the gazetteers; a test pinning `grid.v1.json`'s hash; long functions; input hashes against `manifest.json`; `ruff`; the 3.3c review items (a unit test of `regions_doc` and `national_doc`; `sa2_rows`'s bare `IndexError`; `pd.to_datetime` inferring the B7 format; error messages that name `metric_labels.csv` for any labels path).
 - **Still-needs-Fable:** new on 2026-11-30: 5.2's readiness pass must make Receipts and `/about` link each licence and carry the README's licence notice (Renzo-only item 4). Carried: 4.2's readiness pass (what the terrain view draws if 3.3e is still blocked); 5.1's; phases 5 and 6; ship-loop retro entries; DESIGN.md compare mode and search results; the fidelity pass after 4.2.
 - **Renzo-only:**
-  1. Review and merge the pull request for `p3/3.3d-receipts` when you want it pushed. **Read the titles, credits and notes** in `data/curated/receipts.csv` (or `public/data/sources.v1.json`): public wording, and the credits are what each publisher's licence asks for. They are transcribed exactly from ruling 3 (0 differences by script); I found none I think wrong.
+  1. Review and merge the pull request for `p3/3.1f-readiness` (docs only). The titles, credits and notes of Receipts were merged with PR #23; they stay yours to change in `data/curated/receipts.csv`.
   2. **Judgment calls in this session you may want to overrule:**
      - Ruling 6's 8,000-byte limit is read as **gzip -9** bytes, because it cites 3.3b's ruling 8, which defines a size that way. Raw, the file is 17,792 bytes and would fail. The "measured about 5,000" matches gzip.
      - The schema goes beyond "every property required except `rows`": a `curated` row must have `rows`, `method` `curated` and no files; a `dataset` row must not have `rows` and its `method` is `script` or `manual`. Also an id pattern, `https://` urls, an ISO `retrieved`, a 64-hex `sha256`.
@@ -51,7 +52,7 @@ None was touched. `sha256sum` was run after the finish line over these, the gold
      - The manifest is read from `raw_dir / "manifest.json"` in `ozciv build` (the committed `data/raw/manifest.json` by default).
      - A curated row's `rows` counts every row of its CSV: 44 universities, including the three not counted as a campus (acceptance 6).
      - `build` now returns a clean failure when a raw file cannot be read, and a `KeyError` is reported as "missing key …" (review fixes; before, both were tracebacks).
-  3. **Three files** hold up 3.1f. The Bureau's terms no longer hold up 3.3e (field note of 2026-11-30).
+  3. Nothing of yours holds up 3.1f or 3.3e any more: the three files are on disk and the Bureau's terms are read. One optional step: save the Bureau's legend file, `legend-mapping.csv`, from the Köppen page into `data/interim/curated/bureau/`. The six class meanings in DESIGN.md §4.4 check 3 were read from the grid at known places, not from that file.
   4. **Two licence items found on 2026-11-30, both decided by Renzo that day** (Fable checked each credit against its publisher's page; field notes of that date):
      - TEQSA's site is CC BY 3.0 Australia and asks to be named as author. Done: the `b3-universities` row names TEQSA in its credit and licence.
      - The credits match what each publisher asks, but three Creative Commons conditions were met nowhere in the public repo: a link to each licence, a statement that the figures are changed from the publishers' own, and a reference to the disclaimer of warranties (Geoscience Australia asks for all three by name). Done for the repo: the notice in `README.md`. **Still open, for 5.2's readiness pass (still-needs-Fable):** Receipts and `/about` must carry the same notice and link each licence, because `sources.v1.json` holds a licence's name and no address.
