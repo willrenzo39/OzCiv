@@ -19,10 +19,10 @@ Nothing under `data/frozen/` was touched.
 
 ## Tier-tagged open items
 - **Still-needs-Fable:**
-  1. **Agricultural Joins row, "Left rows".** Ruling 3 says "Left rows is the rows read" (25,053 for B10) but defines matched and unmatched as the SA2 totals with a number (1,091) and those withheld (20). Those only add up with Left = 1,111 SA2 totals, which is what the row shows. Field note says so. Confirm or rule.
-  2. **"Fails the audit" for an unknown value.** An unknown `commodity_group`, fuel type or hazard word raises `ValueError` in `places`, so `ozciv audit` stops with exit 1 and writes nothing, instead of adding a failure line. Acceptable?
-  3. **`attribute_source_date`.** Ruling 7 names it as a station's record date. It is parsed and kept, but nothing uses it yet; the spec doesn't say where it shows (3.3 Receipts?).
-  4. **The fire metric's label** ("Share of land burnt, July 2019 to June 2020, south of 20°S") is in the audit's note only; there is no label structure until 3.3's `national.v1.json`.
+  1. *Answered by Fable on 2026-11-29.* The agricultural Joins row: "Left rows" is the 1,111 SA2 totals, as built (3.1c, ruling 3).
+  2. *Answered.* An unknown commodity group, fuel type or hazard word stops `ozciv audit` with exit 1 and writes nothing. That is what "fails the audit" means (3.1c, ruling 6).
+  3. *Answered.* A power station's record date belongs in the Receipts entry for B2; carried to the 3.3 readiness pass.
+  4. *Answered.* The fire metric's label belongs in the metric's entry in `national.v1.json`; carried to the 3.3 readiness pass.
   - Carried: session 3.2; the University of Adelaide / UniSA / Adelaide University question and the research-facility list (ruling 6); readiness passes for 3.3 onward; ship-loop retro entries; DESIGN.md compare mode and search results; the fidelity pass after 4.2.
 - **Opus-ready:**
   - The nine place checks (`check_power` … `check_campuses`) and `place_join_rows` are exercised only by the real-data audit; only `check_mines`, `within`, `reasons` and `unplaced_sa2` have made-up tests.
@@ -56,6 +56,7 @@ Nothing under `data/frozen/` was touched.
 | — | Second `ozciv audit` leaves `DATA_AUDIT.md` unchanged | pass (sha256 compare) | this session |
 | — | Session rule 5: `review` (quality, security, spec) | done; fixes applied (CKAN host check, border order, SA2 placement check, unknown-code log) | this session |
 | — | Fresh clone of the branch | 249 passed (at `af1f232`) | this session |
+| — | Fable's check of this hand-off | 249 passed; `ozciv audit` exit 0 with `DATA_AUDIT.md` and the manifest unchanged; the audit's expected values are the ticket's | 2026-11-29, run again by Fable |
 
 ## Gotchas found this session
 - `gpd.read_file` + `union_all` on the NIAFED polygon raises a GEOS TopologyException; clip before repairing (field note).
