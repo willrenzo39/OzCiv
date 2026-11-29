@@ -7,6 +7,7 @@ file on every run. Field notes below the markers are never touched.
 from __future__ import annotations
 
 import csv
+import io
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -14,7 +15,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ozciv import bridge, curated, places
+from ozciv import bridge, curated, places, report
 from ozciv.fetch import MANIFEST_NAME, Manifest
 from ozciv.metrics import G, LOW_COUNT, METRIC_IDS, region_metrics
 from ozciv.sources import SOURCES
@@ -28,6 +29,7 @@ SPATIAL_COUNT = 340  # PLAN §5.1
 NATIONAL_CENSUS_COUNT = 25_422_788
 TOLERANCE_PCT = 0.05  # PHASES §3, session 1.2 acceptance
 DEFAULT_SPOTS = Path(__file__).resolve().parents[2] / "data" / "curated" / "spot_values.csv"
+DEFAULT_REPORTS = Path(__file__).resolve().parents[2] / "reports"
 JOINED_SOURCES = (
     "a2-sa3-allocation", "a4-census-gcp", "a5-census-wpp", "a6-data-by-region",
     "a7-regional-population", "a8-personal-income",
@@ -687,7 +689,125 @@ def check_places(tables: Mapping[str, pd.DataFrame], pts: pd.DataFrame, pm: pd.D
     ]
 
 
-def run(raw_dir: Path, doc_path: Path, rulings_path: Path, spots_path: Path = DEFAULT_SPOTS) -> AuditResult:
+# --- session 3.1d: the distribution report (PHASES 3.1d, acceptance) ---
+
+REPORT_TABLE, REPORT_TEXT = "region_metrics.csv", "distribution_report.md"
+# The ticket's own counts, not counts taken from the code (acceptance 1 and 2).
+REPORT_COLUMNS, FIGURE_SECTIONS, RULE_SECTIONS = 190, 95, 27
+# Measured in the readiness pass from the merged 3.1a metrics (PHASES 3.1d, acceptance 3 to 5).
+SCIENCE_VALUES, SCIENCE_P85, PRODUCTION_MEDIAN = 338, 2.235, 0.0774
+PASS_COUNTS = {
+    "FIFO Outpost": 8, "Mining Hub": 22, "Ag Heartland": 40, "Finance District": 4, "Government Town": 12,
+    "Factory Belt": 25, "Boomtown": 35, "Freight Hub": 21, "Knowledge Suburb": 51, "Commuter Belt": 22,
+    "Inner City": 49, "Remote Country": 11, "Regional City": 228, "Young": 15, "High Income": 34,
+    "Housing Squeeze": 63, "Solar Rooftops": 34,
+}  # fmt: skip
+LITMUS_VALUES = {
+    ("11703", "industry_lq_k"): 5.763, ("21204", "industry_share_c"): 0.210,
+    ("80105", "industry_share_o"): 0.413, ("51002", "industry_share_b"): 0.553,
+}  # fmt: skip
+LITMUS_CODES = 23
+
+
+def check_table(table: pd.DataFrame) -> list[str]:
+    """Acceptance 1."""
+    failures = []
+    if table.shape != (SPATIAL_COUNT, REPORT_COLUMNS):
+        failures.append(
+            f"report: the table has {table.shape[0]} rows and {table.shape[1]} columns, "
+            f"expected {SPATIAL_COUNT} and {REPORT_COLUMNS}"
+        )
+    for m in report.METRIC_IDS:
+        if m not in table.columns or f"flag_{m}" not in table.columns:
+            failures.append(f"report: {m} is in the code but not in the table")
+    return failures
+
+
+def check_report_text(text: str, combined: pd.DataFrame) -> list[str]:
+    """Acceptance 2."""
+    expected = {
+        "Figures": FIGURE_SECTIONS,
+        "Draft rules": RULE_SECTIONS,
+        "Litmus regions": LITMUS_CODES,
+    }
+    got = report.sections(text)
+    failures = [
+        f"report: {got.get(part)} sections under {part}, expected {n}" for part, n in expected.items() if got.get(part) != n
+    ]
+    return failures + [f"report: litmus region {code} not found" for code in report.litmus_missing(combined)]
+
+
+def check_drafts(combined: pd.DataFrame) -> list[str]:
+    """Acceptance 3."""
+    failures = []
+    drafts = report.with_drafts(combined)
+    science = drafts["science_draft"].dropna()
+    p85 = float(np.percentile(science, 85)) if len(science) else float("nan")
+    if len(science) != SCIENCE_VALUES or not within(p85, SCIENCE_P85, plus=0.005):
+        failures.append(
+            f"report: science_draft has {len(science)} values and an 85th percentile of {p85:.4f}, "
+            f"expected {SCIENCE_VALUES} and {SCIENCE_P85} within 0.005"
+        )
+    median = drafts["production_share"].median()
+    if not within(median, PRODUCTION_MEDIAN, plus=0.0005):
+        failures.append(f"report: production_share median {median:.5f}, expected {PRODUCTION_MEDIAN} within 0.0005")
+    return failures
+
+
+def check_pass_counts(combined: pd.DataFrame) -> list[str]:
+    """Acceptance 4."""
+    counts = report.pass_counts(combined)
+    return [
+        f"report: {name} passes for {counts[name]} regions, expected exactly {n}"
+        for name, n in PASS_COUNTS.items()
+        if counts[name] != n
+    ]
+
+
+def check_litmus_values(combined: pd.DataFrame) -> list[str]:
+    """Acceptance 5."""
+    by_code = combined.set_index("sa3_code")
+    failures = []
+    for (code, metric), expected in LITMUS_VALUES.items():
+        got = by_code.at[code, metric] if code in by_code.index else None
+        if not within(got, expected, plus=0.001):
+            failures.append(f"report: {code} {metric} is {got}, expected {expected} within 0.001")
+    return failures
+
+
+def check_determinism(table: pd.DataFrame, built: tuple[str, str], again: tuple[str, str]) -> list[str]:
+    """Acceptance 6: a second build gives the same bytes, and no number is written past 10 digits."""
+    failures = []
+    if built != again:
+        failures.append("report: a second build gives different bytes from the files written")
+    for m in report.METRIC_IDS:
+        cells = table[m] if m in table.columns else []
+        long = [c for c in cells if c not in ("", "true", "false") and repr(float(f"{float(c):.10g}")) != c]
+        if long:
+            failures.append(f"report: {m} is written past 10 significant digits ({long[0]})")
+    return failures
+
+
+def check_report(combined: pd.DataFrame, written: tuple[str, str], again: tuple[str, str]) -> list[str]:
+    """Every acceptance row of PHASES 3.1d, on the files as written and a second build."""
+    table = pd.read_csv(io.StringIO(written[0]), dtype=str, keep_default_na=False)
+    return [
+        *check_table(table),
+        *check_report_text(written[1], combined),
+        *check_drafts(combined),
+        *check_pass_counts(combined),
+        *check_litmus_values(combined),
+        *check_determinism(table, written, again),
+    ]
+
+
+def run(
+    raw_dir: Path,
+    doc_path: Path,
+    rulings_path: Path,
+    spots_path: Path = DEFAULT_SPOTS,
+    reports_dir: Path = DEFAULT_REPORTS,
+) -> AuditResult:
     """Parse every registered source, run the real-data checks and rewrite the generated section."""
     manifest = Manifest.load(raw_dir / MANIFEST_NAME)
     parsed = {sid: SOURCES[sid]().parse(raw_dir / sid) for sid in sorted(SOURCES)}
@@ -729,6 +849,17 @@ def run(raw_dir: Path, doc_path: Path, rulings_path: Path, spots_path: Path = DE
     )
     doc = doc_path.read_text(encoding="utf-8")
     doc_path.write_text(replace_generated(doc, block), encoding="utf-8", newline="\n")
+
+    # The distribution report (PHASES 3.1d, ruling 1): written after the checks, then checked as written.
+    combined = metrics.merge(pm, on="sa3_code", how="inner", validate="one_to_one")
+    built = (report.to_csv(report.region_table(combined, names)), report.render(combined, names))
+    again = (report.to_csv(report.region_table(combined, names)), report.render(combined, names))
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    paths = (reports_dir / REPORT_TABLE, reports_dir / REPORT_TEXT)
+    for path, text in zip(paths, built, strict=True):
+        path.write_text(text, encoding="utf-8", newline="\n")
+    written = tuple(path.read_bytes().decode("utf-8") for path in paths)
+    failures += check_report(combined, written, again)
     return AuditResult(recon, failures)
 
 

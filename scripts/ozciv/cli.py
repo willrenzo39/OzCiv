@@ -89,7 +89,7 @@ def _audit(args: argparse.Namespace) -> int:
         print(f"audit: FAILED {failure}", file=sys.stderr)
     if not result.passed:
         return 1
-    print("  spot values, income cross-check, bridge totals and the hazard and facility checks: pass")
+    print("  spot values, income cross-check, bridge totals, the hazard and facility checks and the report checks: pass")
     return 0
 
 

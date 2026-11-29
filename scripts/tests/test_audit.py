@@ -331,3 +331,37 @@ def test_an_sa2_whose_region_is_not_one_of_the_340_fails_the_agriculture_check()
     sa2 = pd.DataFrame({"region_code": ["101021007", "197971001"], "region_label": ["Braidwood", "Offshore"]})
     assert unplaced_sa2(sa2, {"10102"}) == ["agriculture: SA2 197971001 Offshore is in no region of the 340"]
     assert unplaced_sa2(sa2.iloc[:1], {"10102"}) == []
+
+
+# --- session 3.1d: the distribution report (PHASES 3.1d, acceptance) ---
+
+
+def report_table(columns=None, rows=340):
+    from ozciv.report import LEAD_COLUMNS, METRIC_IDS
+
+    columns = columns or [*LEAD_COLUMNS, *(c for m in METRIC_IDS for c in (m, f"flag_{m}"))]
+    return pd.DataFrame([["1.0"] * len(columns)] * rows, columns=columns)
+
+
+def test_the_table_check_wants_340_rows_and_every_metric_with_its_flag():
+    from ozciv.audit import check_table
+
+    assert check_table(report_table()) == []
+    short = report_table(rows=339)
+    assert check_table(short) == ["report: the table has 339 rows and 190 columns, expected 340 and 190"]
+    without = report_table().drop(columns=["coastal", "flag_coastal"])
+    failures = check_table(without)
+    assert "report: the table has 340 rows and 188 columns, expected 340 and 190" in failures
+    assert "report: coastal is in the code but not in the table" in failures
+
+
+def test_the_determinism_check_fails_on_a_changed_rebuild_or_a_number_past_10_digits():
+    from ozciv.audit import check_determinism
+
+    table = report_table(rows=2)
+    assert check_determinism(table, ("a", "b"), ("a", "b")) == []
+    assert check_determinism(table, ("a", "b"), ("a", "c")) == ["report: a second build gives different bytes from the files written"]
+    table.loc[1, "density"] = "0.30000000000000004"
+    assert check_determinism(table, ("a", "b"), ("a", "b")) == [
+        "report: density is written past 10 significant digits (0.30000000000000004)"
+    ]
