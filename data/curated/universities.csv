@@ -1,45 +1,45 @@
-id,name,go8,lon,lat,wikidata_id,source_url,read_on
-adelaide-university,Adelaide University,true,138.6068,-34.9204,Q123125135,https://www.teqsa.gov.au/provider/adelaide-university,2026-11-29
-australian-catholic-university,Australian Catholic University,false,153.089,-27.378,Q781371,https://www.teqsa.gov.au/provider/australian-catholic-university-limited,2026-11-29
-australian-national-university,Australian National University,true,149.1205,-35.2778,Q127990,https://www.teqsa.gov.au/provider/australian-national-university,2026-11-29
-australian-university-of-theology,Australian University of Theology,false,151.21,-33.86778,Q4824013,https://www.teqsa.gov.au/provider/australian-university-theology-limited,2026-11-29
-avondale-university,Avondale University,false,151.46111,-33.08694,Q2874477,https://www.teqsa.gov.au/provider/avondale-university-limited-formerly-avondale-university-college-limited,2026-11-29
-bond-university,Bond University,false,153.416,-28.074,Q892188,https://www.teqsa.gov.au/provider/bond-university-limited,2026-11-29
-central-queensland-university,Central Queensland University,false,150.51833,-23.31806,Q1053985,https://www.teqsa.gov.au/provider/central-queensland-university,2026-11-29
-charles-darwin-university,Charles Darwin University,false,130.88361,-12.37306,Q1064071,https://www.teqsa.gov.au/provider/charles-darwin-university,2026-11-29
-charles-sturt-university,Charles Sturt University,false,149.55989,-33.43128,Q1066188,https://www.teqsa.gov.au/provider/charles-sturt-university,2026-11-29
-curtin-university,Curtin University,false,115.89367,-32.00486,Q1145497,https://www.teqsa.gov.au/provider/curtin-university-formerly-curtin-university-technology,2026-11-29
-deakin-university,Deakin University,false,144.297,-38.19789,Q1180978,https://www.teqsa.gov.au/provider/deakin-university,2026-11-29
-edith-cowan-university,Edith Cowan University,false,115.7728,-31.7525,Q1284960,https://www.teqsa.gov.au/provider/edith-cowan-university,2026-11-29
-federation-university-australia,Federation University Australia,false,143.89111,-37.62639,Q1121200,https://www.teqsa.gov.au/provider/federation-university-australia-formerly-university-ballarat,2026-11-29
-flinders-university,Flinders University,false,138.573,-35.0208,Q15575,https://www.teqsa.gov.au/provider/flinders-university-formerly-flinders-university-south-australia,2026-11-29
-griffith-university,Griffith University,false,153.0539,-27.5526,Q1202292,https://www.teqsa.gov.au/provider/griffith-university,2026-11-29
-james-cook-university,James Cook University,false,146.757,-19.328,Q536512,https://www.teqsa.gov.au/provider/james-cook-university,2026-11-29
-la-trobe-university,La Trobe University,false,145.04791,-37.72179,Q1478723,https://www.teqsa.gov.au/provider/la-trobe-university,2026-11-29
-macquarie-university,Macquarie University,false,151.11291,-33.77526,Q741082,https://www.teqsa.gov.au/provider/macquarie-university,2026-11-29
-monash-university,Monash University,true,145.13806,-37.90833,Q598841,https://www.teqsa.gov.au/provider/monash-university,2026-11-29
-murdoch-university,Murdoch University,false,115.83583,-32.0675,Q1375146,https://www.teqsa.gov.au/provider/murdoch-university,2026-11-29
-queensland-university-of-technology,Queensland University of Technology,false,153.02806,-27.47694,Q1144750,https://www.teqsa.gov.au/provider/queensland-university-technology,2026-11-29
-royal-melbourne-institute-of-technology,Royal Melbourne Institute of Technology,false,144.96333,-37.80778,Q1057890,https://www.teqsa.gov.au/provider/royal-melbourne-institute-technology,2026-11-29
-southern-cross-university,Southern Cross University,false,153.30048,-28.81791,Q1278780,https://www.teqsa.gov.au/provider/southern-cross-university,2026-11-29
-swinburne-university-of-technology,Swinburne University of Technology,false,145.03833,-37.82111,Q787234,https://www.teqsa.gov.au/provider/swinburne-university-technology,2026-11-29
-the-university-of-adelaide,The University of Adelaide,false,138.60536,-34.92067,Q15574,https://www.teqsa.gov.au/provider/university-adelaide,2026-11-29
-the-university-of-melbourne,The University of Melbourne,true,144.9614,-37.7963,Q319078,https://www.teqsa.gov.au/provider/university-melbourne,2026-11-29
-the-university-of-notre-dame-australia,The University of Notre Dame Australia,false,115.74338,-32.05592,Q1887921,https://www.teqsa.gov.au/provider/university-notre-dame-australia,2026-11-29
-the-university-of-queensland,The University of Queensland,true,153.01306,-27.49722,Q866012,https://www.teqsa.gov.au/provider/university-queensland,2026-11-29
-the-university-of-sydney,The University of Sydney,true,151.19,-33.8875,Q487556,https://www.teqsa.gov.au/provider/university-sydney,2026-11-29
-the-university-of-western-australia,The University of Western Australia,true,115.81861,-31.98028,Q1517021,https://www.teqsa.gov.au/provider/university-western-australia,2026-11-29
-torrens-university-australia,Torrens University Australia,false,151.2094,-33.88394,Q7827033,https://www.teqsa.gov.au/provider/torrens-university-australia-ltd,2026-11-29
-university-of-canberra,University of Canberra,false,149.0875,-35.23889,Q1640648,https://www.teqsa.gov.au/provider/university-canberra,2026-11-29
-university-of-divinity,University of Divinity,false,145.03672,-37.80563,Q1467920,https://www.teqsa.gov.au/provider/university-divinity-formerly-melbourne-college-divinity,2026-11-29
-university-of-new-england,University of New England,false,151.643,-30.4867,Q1814435,https://www.teqsa.gov.au/provider/university-new-england,2026-11-29
-university-of-new-south-wales,University of New South Wales,true,151.23251,-33.91692,Q734764,https://www.teqsa.gov.au/provider/university-new-south-wales,2026-11-29
-university-of-newcastle,University of Newcastle,false,151.70444,-32.89278,Q531285,https://www.teqsa.gov.au/provider/university-newcastle,2026-11-29
-university-of-south-australia,University of South Australia,false,138.607,-34.9205,Q15576,https://www.teqsa.gov.au/provider/university-south-australia,2026-11-29
-university-of-southern-queensland,University of Southern Queensland,false,151.932,-27.6042,Q978124,https://www.teqsa.gov.au/provider/university-southern-queensland,2026-11-29
-university-of-tasmania,University of Tasmania,false,147.32278,-42.90472,Q962011,https://www.teqsa.gov.au/provider/university-tasmania,2026-11-29
-university-of-technology-sydney,University of Technology Sydney,false,151.20041,-33.88326,Q1145731,https://www.teqsa.gov.au/provider/university-technology-sydney,2026-11-29
-university-of-the-sunshine-coast,University of the Sunshine Coast,false,153.06222,-26.71694,Q1423677,https://www.teqsa.gov.au/provider/university-sunshine-coast,2026-11-29
-university-of-wollongong,University of Wollongong,false,150.87954,-34.40617,Q1350021,https://www.teqsa.gov.au/provider/university-wollongong,2026-11-29
-victoria-university,Victoria University,false,144.9,-37.79417,Q180514,https://www.teqsa.gov.au/provider/victoria-university,2026-11-29
-western-sydney-university,Western Sydney University,false,150.75403,-33.60925,Q1141452,https://www.teqsa.gov.au/provider/western-sydney-university-formerly-university-western-sydney,2026-11-29
+id,name,go8,lon,lat,wikidata_id,source_url,read_on,counted
+adelaide-university,Adelaide University,true,138.6068,-34.9204,Q123125135,https://www.teqsa.gov.au/provider/adelaide-university,2026-11-29,yes
+australian-catholic-university,Australian Catholic University,false,153.089,-27.378,Q781371,https://www.teqsa.gov.au/provider/australian-catholic-university-limited,2026-11-29,yes
+australian-national-university,Australian National University,true,149.1205,-35.2778,Q127990,https://www.teqsa.gov.au/provider/australian-national-university,2026-11-29,yes
+australian-university-of-theology,Australian University of Theology,false,151.21,-33.86778,Q4824013,https://www.teqsa.gov.au/provider/australian-university-theology-limited,2026-11-29,no_campus
+avondale-university,Avondale University,false,151.46111,-33.08694,Q2874477,https://www.teqsa.gov.au/provider/avondale-university-limited-formerly-avondale-university-college-limited,2026-11-29,yes
+bond-university,Bond University,false,153.416,-28.074,Q892188,https://www.teqsa.gov.au/provider/bond-university-limited,2026-11-29,yes
+central-queensland-university,Central Queensland University,false,150.51833,-23.31806,Q1053985,https://www.teqsa.gov.au/provider/central-queensland-university,2026-11-29,yes
+charles-darwin-university,Charles Darwin University,false,130.88361,-12.37306,Q1064071,https://www.teqsa.gov.au/provider/charles-darwin-university,2026-11-29,yes
+charles-sturt-university,Charles Sturt University,false,149.55989,-33.43128,Q1066188,https://www.teqsa.gov.au/provider/charles-sturt-university,2026-11-29,yes
+curtin-university,Curtin University,false,115.89367,-32.00486,Q1145497,https://www.teqsa.gov.au/provider/curtin-university-formerly-curtin-university-technology,2026-11-29,yes
+deakin-university,Deakin University,false,144.297,-38.19789,Q1180978,https://www.teqsa.gov.au/provider/deakin-university,2026-11-29,yes
+edith-cowan-university,Edith Cowan University,false,115.7728,-31.7525,Q1284960,https://www.teqsa.gov.au/provider/edith-cowan-university,2026-11-29,yes
+federation-university-australia,Federation University Australia,false,143.89111,-37.62639,Q1121200,https://www.teqsa.gov.au/provider/federation-university-australia-formerly-university-ballarat,2026-11-29,yes
+flinders-university,Flinders University,false,138.573,-35.0208,Q15575,https://www.teqsa.gov.au/provider/flinders-university-formerly-flinders-university-south-australia,2026-11-29,yes
+griffith-university,Griffith University,false,153.0539,-27.5526,Q1202292,https://www.teqsa.gov.au/provider/griffith-university,2026-11-29,yes
+james-cook-university,James Cook University,false,146.757,-19.328,Q536512,https://www.teqsa.gov.au/provider/james-cook-university,2026-11-29,yes
+la-trobe-university,La Trobe University,false,145.04791,-37.72179,Q1478723,https://www.teqsa.gov.au/provider/la-trobe-university,2026-11-29,yes
+macquarie-university,Macquarie University,false,151.11291,-33.77526,Q741082,https://www.teqsa.gov.au/provider/macquarie-university,2026-11-29,yes
+monash-university,Monash University,true,145.13806,-37.90833,Q598841,https://www.teqsa.gov.au/provider/monash-university,2026-11-29,yes
+murdoch-university,Murdoch University,false,115.83583,-32.0675,Q1375146,https://www.teqsa.gov.au/provider/murdoch-university,2026-11-29,yes
+queensland-university-of-technology,Queensland University of Technology,false,153.02806,-27.47694,Q1144750,https://www.teqsa.gov.au/provider/queensland-university-technology,2026-11-29,yes
+royal-melbourne-institute-of-technology,Royal Melbourne Institute of Technology,false,144.96333,-37.80778,Q1057890,https://www.teqsa.gov.au/provider/royal-melbourne-institute-technology,2026-11-29,yes
+southern-cross-university,Southern Cross University,false,153.30048,-28.81791,Q1278780,https://www.teqsa.gov.au/provider/southern-cross-university,2026-11-29,yes
+swinburne-university-of-technology,Swinburne University of Technology,false,145.03833,-37.82111,Q787234,https://www.teqsa.gov.au/provider/swinburne-university-technology,2026-11-29,yes
+the-university-of-adelaide,The University of Adelaide,false,138.60536,-34.92067,Q15574,https://www.teqsa.gov.au/provider/university-adelaide,2026-11-29,replaced
+the-university-of-melbourne,The University of Melbourne,true,144.9614,-37.7963,Q319078,https://www.teqsa.gov.au/provider/university-melbourne,2026-11-29,yes
+the-university-of-notre-dame-australia,The University of Notre Dame Australia,false,115.74338,-32.05592,Q1887921,https://www.teqsa.gov.au/provider/university-notre-dame-australia,2026-11-29,yes
+the-university-of-queensland,The University of Queensland,true,153.01306,-27.49722,Q866012,https://www.teqsa.gov.au/provider/university-queensland,2026-11-29,yes
+the-university-of-sydney,The University of Sydney,true,151.19,-33.8875,Q487556,https://www.teqsa.gov.au/provider/university-sydney,2026-11-29,yes
+the-university-of-western-australia,The University of Western Australia,true,115.81861,-31.98028,Q1517021,https://www.teqsa.gov.au/provider/university-western-australia,2026-11-29,yes
+torrens-university-australia,Torrens University Australia,false,151.2094,-33.88394,Q7827033,https://www.teqsa.gov.au/provider/torrens-university-australia-ltd,2026-11-29,yes
+university-of-canberra,University of Canberra,false,149.0875,-35.23889,Q1640648,https://www.teqsa.gov.au/provider/university-canberra,2026-11-29,yes
+university-of-divinity,University of Divinity,false,145.03672,-37.80563,Q1467920,https://www.teqsa.gov.au/provider/university-divinity-formerly-melbourne-college-divinity,2026-11-29,yes
+university-of-new-england,University of New England,false,151.643,-30.4867,Q1814435,https://www.teqsa.gov.au/provider/university-new-england,2026-11-29,yes
+university-of-new-south-wales,University of New South Wales,true,151.23251,-33.91692,Q734764,https://www.teqsa.gov.au/provider/university-new-south-wales,2026-11-29,yes
+university-of-newcastle,University of Newcastle,false,151.70444,-32.89278,Q531285,https://www.teqsa.gov.au/provider/university-newcastle,2026-11-29,yes
+university-of-south-australia,University of South Australia,false,138.607,-34.9205,Q15576,https://www.teqsa.gov.au/provider/university-south-australia,2026-11-29,replaced
+university-of-southern-queensland,University of Southern Queensland,false,151.932,-27.6042,Q978124,https://www.teqsa.gov.au/provider/university-southern-queensland,2026-11-29,yes
+university-of-tasmania,University of Tasmania,false,147.32278,-42.90472,Q962011,https://www.teqsa.gov.au/provider/university-tasmania,2026-11-29,yes
+university-of-technology-sydney,University of Technology Sydney,false,151.20041,-33.88326,Q1145731,https://www.teqsa.gov.au/provider/university-technology-sydney,2026-11-29,yes
+university-of-the-sunshine-coast,University of the Sunshine Coast,false,153.06222,-26.71694,Q1423677,https://www.teqsa.gov.au/provider/university-sunshine-coast,2026-11-29,yes
+university-of-wollongong,University of Wollongong,false,150.87954,-34.40617,Q1350021,https://www.teqsa.gov.au/provider/university-wollongong,2026-11-29,yes
+victoria-university,Victoria University,false,144.9,-37.79417,Q180514,https://www.teqsa.gov.au/provider/victoria-university,2026-11-29,yes
+western-sydney-university,Western Sydney University,false,150.75403,-33.60925,Q1141452,https://www.teqsa.gov.au/provider/western-sydney-university-formerly-university-western-sydney,2026-11-29,yes

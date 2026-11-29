@@ -483,3 +483,92 @@ def test_the_hex_determinism_check_compares_the_two_builds_hashes():
 
     assert check_hex_determinism(("a", "b"), ("a", "b")) == []
     assert check_hex_determinism(("a", "b"), ("a", "c")) == ["hexes: a second build gives different hashes"]
+
+
+# --- session 3.3a: campuses and the spread units (PHASES 3.3a, acceptance 2, 7 and 8) ---
+
+UNITS = {"spread_unit": {"units": {"zeta": {"op": ">=", "unit": 1.333}, "omega": {"op": "<=", "unit": 0.5}}}}
+
+
+def test_the_spread_unit_check_passes_when_every_unit_equals_the_frozen_one():
+    from ozciv.audit import check_spread_units
+
+    assert check_spread_units({"zeta": 1.333, "omega": 0.5}, UNITS) == []
+
+
+def test_a_moved_metric_fails_the_spread_unit_check_with_both_numbers():
+    """Acceptance 8: the units come from `score.spread_units` on a table whose metric has moved."""
+    from ozciv import score
+    from ozciv.audit import check_spread_units
+
+    rows = "".join(f"{10001 + k},R{k},NSW,{k * 2 / 3},,{k},\n" for k in range(1, 12))
+    table = score.read_table("code,name,state,zeta,flag_zeta,omega,flag_omega\n" + rows)
+    failures = check_spread_units(score.spread_units(table, UNITS), UNITS)
+    assert len(failures) == 2
+    assert "zeta" in failures[0] and "1.333" in failures[0] and "2.667" in failures[0]
+    assert "the data moved; the calibration of ADR-0014 must be run again; do not edit the config" in failures[0]
+    assert "omega" in failures[1] and "0.5" in failures[1] and "4" in failures[1]
+
+
+def test_a_unit_that_was_not_recomputed_fails():
+    from ozciv.audit import check_spread_units
+
+    assert "omega" in check_spread_units({"zeta": 1.333}, UNITS)[0]
+
+
+def test_scoring_lines_list_both_units_and_count_badges_and_fallback_badges():
+    from ozciv.audit import scoring_lines
+
+    rows = [{"badge": "a", "margin": 1.0}, {"badge": "plain", "margin": None}, {"badge": "plain", "margin": None}]
+    lines = scoring_lines({"zeta": 1.333, "omega": 0.4}, UNITS, rows)
+    assert "| `zeta` | >= | 1.333 | 1.333 |" in lines
+    assert "| `omega` | <= | 0.5 | 0.4 |" in lines
+    assert lines[-1] == "1 region holds a badge and 2 a fallback badge."
+
+
+def test_render_adds_the_scoring_section_after_the_hexes():
+    text = render(
+        Manifest(()),
+        [],
+        reconcile(pd.DataFrame({"sa3_code": ["10102"], "has_geometry": [True]}),
+                  pd.DataFrame({"sa3_code": ["10102"], "G01.Tot_P_P": [10]}), published=10),
+        [],
+        coverage=pd.DataFrame({"measure": [], "years": [], "regions": []}),
+        scoring=["a scoring line"],
+    )  # fmt: skip
+    assert text.index("### Hexes") < text.index("### Scoring") < text.index("a scoring line") < text.index("### Go / fallback / cut")
+
+
+def test_universities_not_counted_are_named_with_their_reason():
+    from ozciv.audit import uncounted_universities
+
+    u = pd.DataFrame(
+        {
+            "name": ["A", "Old", "Older", "Affiliated"],
+            "counted": ["yes", "replaced", "replaced", "no_campus"],
+        }
+    )
+    assert uncounted_universities(u) == [
+        ("Old", "replaced by Adelaide University"),
+        ("Older", "replaced by Adelaide University"),
+        ("Affiliated", "no campus of its own"),
+    ]
+
+
+def test_the_campus_check_wants_the_counted_totals():
+    from ozciv.audit import check_campuses
+
+    pts = pd.DataFrame(
+        {
+            "id": ["the-university-of-sydney", "monash-university", "australian-national-university",
+                   "the-australian-synchrotron-clayton"],
+            "region": ["11703", "21205", "80105", "21205"],
+        }
+    )  # fmt: skip
+    good = pd.DataFrame({"sa3_code": ["11703", "40101", "12602", "21205"], "campuses": [3, 1, 1, 36]})
+    assert check_campuses(pts, good) == []
+    bad = good.assign(campuses=[4, 3, 1, 36])
+    failures = check_campuses(pts, bad)
+    assert any("44" in f for f in failures)
+    assert any("40101" in f and "3" in f for f in failures)
+    assert any("11703" in f and "4" in f for f in failures)

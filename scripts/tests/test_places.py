@@ -73,7 +73,14 @@ def wonders():
 
 
 def universities():
-    return pd.DataFrame([{"id": "uni-a", "name": "Uni A", "go8": True, "lon": 133.6, "lat": -24.6}])
+    return pd.DataFrame(
+        [
+            {"id": "uni-a", "name": "Uni A", "go8": True, "lon": 133.6, "lat": -24.6, "counted": "yes"},
+            # Marked as not counted (PHASES 3.3a, ruling 2): no point, so no campus.
+            {"id": "uni-old", "name": "Uni Old", "go8": False, "lon": 133.6, "lat": -24.6, "counted": "replaced"},
+            {"id": "uni-none", "name": "Uni None", "go8": False, "lon": 133.6, "lat": -24.6, "counted": "no_campus"},
+        ]
+    )
 
 
 def research():

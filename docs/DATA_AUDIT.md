@@ -102,7 +102,7 @@ Missing values and why: see the field notes for each source below.
 | b7-disaster-declarations → council editions | 2,475 | 2,305 | 170 | a suburb row 170 |
 | b8-fire-extent-2019-20 → regions | 1 | 1 | 0 | none; area kept south of 20°S 128,873 km², area cut 280,664 km² |
 | b10-agricultural-value SA2 totals → regions | 1,111 | 1,091 | 20 | 402011025 Gawler - North (withheld), 402011026 Gawler - South (withheld), 403041072 Aldinga (withheld), 403041078 Hackham - Onkaparinga Hills (withheld), 406011130 Eyre Peninsula (withheld), 406011133 Port Lincoln (withheld), 504021052 Malmalling - Reservoir (withheld), 504031061 Hazelmere - Guildford (withheld), 504031062 Lockridge - Kiara (withheld), 504031065 Middle Swan - Herne Hill (withheld), 505031100 Carramar (withheld), 505031107 Tapping - Ashby - Sinagra (withheld), 505031303 Hocking - Pearsall (withheld), 506011308 Piara Waters - Forrestdale (withheld), 506021309 Cloverdale (withheld), 506041132 Beckenham - Kenwick - Langford (withheld), 506061143 Mundijong (withheld), 507011152 Coogee (withheld), 507011259 Beeliar - Wattleup (withheld), 507031172 Hope Valley - Postans (withheld) |
-| universities (curated) → regions | 44 | 44 | 0 | none |
+| universities (curated) → regions | 44 | 41 | 3 | Australian University of Theology (no campus of its own), The University of Adelaide (replaced by Adelaide University), University of South Australia (replaced by Adelaide University) |
 | research_facilities (curated) → regions | 23 | 23 | 0 | none |
 | wonders (curated) → regions | 40 | 40 | 0 | none |
 
@@ -200,7 +200,7 @@ Missing values and why: see the field notes for each source below.
 | black_summer_share | 340 | 0 | 0 | 8.9e-05 | 0.0802 | 0.856 | none |
 | coastal | 340 | 0 | 0 | 1 | 1 | 1 | none |
 | agricultural_value_2020_21 | 264 | 85.2 | 333,266 | 60,268,123 | 900,427,857 | 2,796,106,307 | aggregated_from_sa2 264: Queanbeyan, Snowy Mountains, South Coast, Goulburn - Mulwaree, Young - Yass, Gosford, Wyong, Bathurst, Lachlan Valley, Lithgow - Mudgee, …; not_published 76: Illawarra Catchment Reserve, Lord Howe Island, Baulkham Hills, Botany, Marrickville - Sydenham - Petersham, Bankstown, Hurstville, Canada Bay, Leichhardt, Strathfield - Burwood - Ashfield, … |
-| campuses | 340 | 0 | 0 | 0 | 1 | 4 | none |
+| campuses | 340 | 0 | 0 | 0 | 1 | 3 | none |
 | research_facilities | 340 | 0 | 0 | 0 | 0 | 2 | none |
 | wonders | 340 | 0 | 0 | 0 | 0 | 3 | none |
 
@@ -220,13 +220,32 @@ Cyclones (`cyclones_100km`) cover January 1980 to November 2026. Declarations (`
 | Land hexes with `black_summer` above 0 | 1,494 of 11,329 |
 | Largest `cyclones` | 31 |
 | Largest `black_summer` | 1.000 |
-| Points on a land hex | 863 |
+| Points on a land hex | 860 |
 | Points on an inset hex | 1 |
 | Points at sea | 2 |
 | sha256 of `hex_hazards` (CSV sorted by `hex`) | `5cb3abbb7c8ebfec2287596f0bae0ce5278b517ccd00454bba9574d31609e5f2` |
-| sha256 of `point_hexes` (CSV sorted by `id`) | `2f3f0bb448ebd4575b93c38d22c6cf5a780e2cba400009e36e83059538a8065b` |
+| sha256 of `point_hexes` (CSV sorted by `id`) | `50e3aab066d8cf0f4fa198a11a22a2481c8ca22c60bf51bfb208bd70e69fb3f4` |
 
 Per land hex of `grid.v1` (PHASES 3.1e): `cyclones` counts storms within 100 km of the hex's centre and `black_summer` is the burnt share of its true land; a displaced hex takes its region's values. A point is drawn on its own region's nearest hex, on an inset hex, or at sea.
+
+### Scoring
+
+| Metric | Op | Frozen unit | Recomputed |
+|---|---|---|---|
+| `industry_share_b` | >= | 0.05383 | 0.05383 |
+| `industry_share_a` | >= | 0.1491 | 0.1491 |
+| `industry_lq_k` | >= | 0.5883 | 0.5883 |
+| `industry_share_o` | >= | 0.0645 | 0.0645 |
+| `science` | >= | 33.92 | 33.92 |
+| `industry_share_c` | >= | 0.06334 | 0.06334 |
+| `generation_mw` | >= | 501.3 | 501.3 |
+| `industry_lq_h` | >= | 0.5118 | 0.5118 |
+| `median_age` | >= | 9 | 9 |
+| `population_growth_5y` | >= | 0.0935 | 0.0935 |
+| `industry_lq_i` | >= | 0.7675 | 0.7675 |
+| `jobs_per_employed_resident` | <= | 0.3948 | 0.3948 |
+
+209 regions hold a badge and 131 a fallback badge.
 
 ### Go / fallback / cut
 | Source | Ruling | Reason | Source link | Date |

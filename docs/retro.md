@@ -197,3 +197,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Status:** proposed
 - **Evidence:** `docs/DATA_AUDIT.md`, field note "A frozen sentence that reads wrongly"; `data/frozen/badges.config.json`, the `remote_country` fallback badge; `HANDOFF.md` of this date, Renzo-only item 2.
 - **Post seed:** Tried freezing one plain sentence per badge to say why a place earned it. Broke on the emptiest region in the country: "0.00 people live on each square kilometre here". Fix proposed: a sentence that needs no tiny decimal. Would do differently: fill every sentence with every real value before freezing a word.
+
+## 2026-11-29 — session 3.3a, scoring (Opus) — status: proposed
+- **Went wrong:** a `sed -i` edit to a test fixture silently matched nothing in Git Bash, so 13 tests failed for the wrong reason until I read the file back.
+- **Worked:** writing `score.py` from the two configs and the rulings alone: the golden test passed on the first run, and every expected hash in the ticket matched byte for byte, so nothing needed tracing.
+- **Rule change to propose:** after any scripted edit, assert the replacement happened (count the matches) instead of trusting the exit code.
