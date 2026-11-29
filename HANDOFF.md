@@ -24,6 +24,12 @@ Nothing under `data/frozen/` was touched.
   3. *Answered.* A power station's record date belongs in the Receipts entry for B2; carried to the 3.3 readiness pass.
   4. *Answered.* The fire metric's label belongs in the metric's entry in `national.v1.json`; carried to the 3.3 readiness pass.
   - *For the 3.3 readiness pass.* B8's ArcGIS item (owner `DCCEEW_Geospatial`, read 2026-11-29) asks users to credit the Australian Government **and** each of the ten state data providers it lists. The Receipts entry for B8 needs that list. The publisher is now DCCEEW (it was DAWE, which made the data; DCCEEW took the portfolio in 2022). Licence CC BY 3.0 AU confirmed.
+  - *For the 3.3 readiness pass.* The other five publishers and licences were read from each source's own record on 2026-11-29. No changes were needed:
+    - **B1** GA, CC BY 4.0: in the MapServer's own copyright text.
+    - **B2** GA, CC BY 4.0: in the metadata statement PDF (eCat 151179, April 2026). The eCat record and the MapServer show only "© Commonwealth of Australia (Geoscience Australia) 2026".
+    - **B7** NEMA, CC BY 2.5 AU: in the data.gov.au package.
+    - **B10** ABS, CC BY 4.0: on the ABS copyright page, which covers the whole site; the workbook carries "© Commonwealth of Australia 2022".
+    - **B6** NOAA NCEI: the ISO record asks for the Gahtan et al. 2024 and Knapp et al. 2010 citations, as recorded. It does not say "public domain". That rests on US federal works law (17 U.S.C. §105), and IBTrACS merges other agencies' best tracks, the Bureau's among them. Should B6's Receipts licence line say "citation requested" instead?
   - Carried: session 3.2; the University of Adelaide / UniSA / Adelaide University question and the research-facility list (ruling 6); readiness passes for 3.3 onward; ship-loop retro entries; DESIGN.md compare mode and search results; the fidelity pass after 4.2.
 - **Opus-ready:**
   - The nine place checks (`check_power` … `check_campuses`) and `place_join_rows` are exercised only by the real-data audit; only `check_mines`, `within`, `reasons` and `unplaced_sa2` have made-up tests.
