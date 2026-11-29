@@ -22,7 +22,7 @@
   | `public/data/badges.v1.json` | 14,678 | 3,018 | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` (= frozen) |
   | `public/data/yields.v1.json` | 2,961 | 1,012 | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` (= frozen) |
 
-  The four together come to 188,572 bytes gzipped, against a limit of 215,000 (measured "about 188,500"). `regions.v1.json` is 177,847, against a limit of 200,000 (measured 177,830; the 17-byte gap was not traced). `national.v1.json` matches the measured 6,695 exactly. The seven site files together come to 229,251 bytes gzipped, against the 500,000 budget.
+  The four together come to 188,572 bytes gzipped, against a limit of 215,000 (measured "about 188,500"). `regions.v1.json` is 177,847, against a limit of 200,000 (measured 177,830 on the readiness mock; the 17-byte gap is traced, see "Not checked"). `national.v1.json` matches the measured 6,695 exactly. The seven site files together come to 229,251 bytes gzipped, against the 500,000 budget.
 - **Tests**: 479 pass, up from 391. New are `scripts/tests/test_export_regions.py` (made-up inputs) and the 3.3c rows in `test_site_files.py`; `test_parsers.py` and `test_cli.py` gained one test each.
 - The previous handoff is `docs/handoff-archive/2026-11-29-after-3.3b.md`.
 
@@ -80,7 +80,7 @@ Session 3.3c: **done.** Not a phase gate.
 | 14 | Schemas, sizes, rebuild | pass: both files validate; the made-up documents fail on an extra key, a missing key and a flag outside the five; the sizes hold; the second build changed no byte | `test_3_3c_14_*`; finish line `git diff --exit-code` exit 0 |
 
 **Not checked:**
-- The ticket's 177,830 for `regions.v1.json` was not traced to its 17-byte gap from 177,847. Every acceptance row passes and the limit holds.
+- **The size gaps are traced** (Fable, after the session, by diffing the readiness pass's mock files against the committed ones). `regions.v1.json`: 29 values differ and no others, all where the ticket's rulings came after the mock: 7 margins written 0 where the mock wrote 0.0, 18 thresholds written 2 where it wrote 2.0 (ruling 1), and the 4 `low_count` flags on the missing quantities of 10702 and 12402 (ruling 2). Those are the 56 bytes, 17 gzipped. 3.3b's 52 gzipped bytes were all in `map.v1.json`: the mock gave all four insets Christmas Island's `shortName` and `truly`. In both cases the committed file is the one that follows the ticket.
 - The security pass was done inline. The `security-auditor` subagent stalled on a Bash permission prompt and was stopped. The pass checked: no network call (pyproj's network is off, and `Geod` and the transformers are local), no deserialisation of outside data, fixed paths, no secrets, and no new dependency. Strings from the data reach the public JSON (names, labels), so the site must escape them when it renders them (React does).
 - `verification-discipline` was applied inline, not invoked. Each claim in this file is checked against a tool result of this session: the finish-line log, `sha256sum`, the gzip sizes and the test run.
 - The `review` skill ran: a code reviewer and a spec auditor, both before the finish line. Fixed from it: failure tests for the build path, `regions_doc` split into helpers, the SA2 join guard, and literals for all 97 ids and 19 divisions. The rest is listed under Opus-ready or under the judgment calls above.
