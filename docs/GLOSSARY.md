@@ -152,6 +152,20 @@ The outside boundary of the land that the 340 regions cover together. A region w
 **Layer**:
 A map view coloured by one metric.
 
+**Site file**:
+A JSON file in `public/data/` that the site reads, written by `ozciv build` and committed. There are nine: hexes, terrain, points, map, regions, national, sources, badges and yields.
+_Avoid_: artifact (a frozen artifact is something else), data file
+
+**Region index**:
+A region's position among the 340 regions sorted by code, from 0 to 339. Site files use it where a code would be repeated thousands of times.
+
+**Quantity**:
+A figure worked out from metrics by a rule in `yields.config.json`: `production_share`, `science` and `campuses_and_facilities`. A yield or a badge condition can read one.
+_Avoid_: composite, draft quantity (that was the report's)
+
+**Golden file**:
+`reports/scoring_calibration.csv`: the badge, margin, runner-up, traits and yields of all 340 regions as the 3.2 gate worked them out. The evaluator must reproduce every cell.
+
 **Badge**:
 A region's single primary specialty, decided by rule.
 _Avoid_: specialty tag, trait

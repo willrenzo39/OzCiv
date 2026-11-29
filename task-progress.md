@@ -1,48 +1,49 @@
 # Task Progress Checkpoint
 
-**Last Updated:** 2026-11-29 (session 3.2, scoring calibration, Fable)
+**Last Updated:** 2026-11-29 (the 3.3 readiness pass, Fable)
 **Project:** OzCiv
-**Branch:** p3/3.2-scoring-calibration, cut from `main` at `2ccdfdd`. Committed. Not pushed.
+**Branch:** p3/3.3-readiness, cut from `main` at `a7ee680`. Committed. Not pushed.
 
 ---
 
 ## Current Task Understanding
 
-Session 3.2 is the Fable gate that sets the badge rules and the yields against the real distributions and freezes them in two config files. The full state and gate are in `HANDOFF.md`; the decisions are in `docs/decisions/0014-scoring-calibration.md`.
+The readiness pass for session 3.3 (scoring and export): decide whether it is one session's work, write each ticket to the standard of 3.1c to 3.1e, measure every expected value, and run every formula on the real data. Docs only. The full state is in `HANDOFF.md`; the tickets are "Sessions 3.3a to 3.3e" in `docs/PHASES.md`.
 
 ---
 
 ## Progress Made This Session
 
-- `data/frozen/badges.config.json` and `data/frozen/yields.config.json` written; frozen when the branch is merged.
-- `reports/scoring_calibration.csv`: the result for all 340 regions, from a scratch evaluator outside the pipeline.
-- All 23 litmus regions land on an expected badge; the three coverage limits hold.
-- PLAN §7, §8.1 and §9, the glossary and `docs/PHASES.md` brought into line. No code changed; 295 tests pass.
+- 3.3 split into five tickets: 3.3a scoring, 3.3b the map files, 3.3c the region files, 3.3d Receipts, 3.3e the terrain file. Only 3.3e needs terrain and the Bureau's terms.
+- Every acceptance value measured from the committed files and from one cached run of the pipeline's merged functions. A second evaluator, written from the two configs alone, reproduces all 5,100 cells of the golden file.
+- Each site file mocked from the real data: about 245 KB gzipped against a 500 KB budget.
+- PLAN §7, DESIGN.md §2.1, §4.1 and §9, the glossary and ADR-0014's status brought into line. A field note in `DATA_AUDIT.md`. No code or data changed; 295 tests pass.
 
 ---
 
 ## What's Left To Do
 
-- [ ] Renzo: review the branch and ADR-0014; say whether to push and open the PR; merge.
-- [ ] Renzo: the three terrain files for 3.1f.
-- [ ] Fable: the 3.3 readiness pass.
-- [ ] Opus: 3.1f, then 3.3.
+- [ ] Renzo: review the branch; say whether to push and open the PR.
+- [ ] Renzo: rule on the Remote Country sentence ("0.00 people live on each square kilometre here"); it is in a frozen config.
+- [ ] Renzo: the three terrain files for 3.1f, and the Bureau's terms for 3.3e.
+- [ ] Opus: 3.3a, then 3.3b, 3.3c and 3.3d, each after the one before is merged.
+- [ ] Opus: 3.1f, then 3.3e.
+- [ ] Fable: the readiness passes for 4.2 and phase 5.
 
 ---
 
 ## Important Decisions Made
 
-| Decision | Rationale |
-|----------|-----------|
-| A spread unit is the median-to-90th-percentile distance | The median absolute deviation is 0 for generation, which gave every Powerhouse an infinite margin |
-| Science is the mean of three percentile ranks | Standardised, the professional-jobs share ran to 16 where the other two stopped near 5 |
-| Finance District replaces Science Campus and Knowledge Suburb | Without it the badge lands on two regions, under the limit of three |
-| Fallback badges reordered and re-thresholded | Wagga Wagga was Country Shire, Blacktown was Inner City, the Adelaide Hills were Suburbia |
-| Cyclone Alley and Disaster-Prone use numbers, not "top tenth" | Ties made the top tenth 40 and 45 regions |
+- Terrain is its own site file, so everything else ships before the Bureau's terms are read.
+- The evaluator scores the region table as written, so the golden test runs in `pytest` on committed files.
+- Acceptance checks on site files run in `pytest` on the committed files; `ozciv build` stops if its region table differs from the audited one.
+- The three universities that do not count are marked in a `counted` column and get no row in `places.points`.
+- Nearest wonders are measured along the ellipsoid.
 
 ---
 
 ## Not Verified
 
-- The scratch evaluator is the only implementation; 3.3's evaluator is the second.
-- No second agent has read the configs as the 3.3 builder.
+- No ticket has been built; the mocks are not the code.
+- 3.3e's expected values depend on 3.1f, which is not built.
+- The label periods of the Data by Region measures against the ABS metadata.

@@ -45,7 +45,7 @@ Names are the ones `design/mock.html` uses. Colours are sRGB hex.
 | `neutral` | `#d9cfb6` | What land fades to on a data layer |
 | `nodata` | `#c9bfa6` | A region with no value on a data layer |
 
-**Terrain classes.** The index is the `terrain` value in `hexes.v1.json` (§4).
+**Terrain classes.** The index is the `terrain` value in `terrain.v1.json` (§4).
 
 | Index | Class | Fill | Fill with forest |
 |---|---|---|---|
@@ -296,7 +296,7 @@ Terrain is the board, not a metric. It never appears in the panel.
 
 ### 4.1 Classes and features
 
-Each land hex and each inset hex has exactly one **terrain class** and any of four **terrain features**. In `hexes.v1.json` (PLAN §7): `terrain` is the class index 0 to 5, and −1 on coast-ring cells and sea wonders; `feature` is a sum of bits, and 0 on those cells.
+Each land hex and each inset hex has exactly one **terrain class** and any of four **terrain features**. In `terrain.v1.json` (PLAN §7; the readiness pass of 2026-11-29 moved terrain out of `hexes.v1.json`): `terrain` is the class index 0 to 5, and −1 on coast-ring cells and sea wonders; `feature` is a sum of bits, and 0 on those cells.
 
 Session 3.1f computes terrain for the 11,329 land hexes of `grid.v1`, keyed by hex id. (This document was written when that work was part of session 3.1b.) It does not handle inset hexes: the session 3.3 export writes theirs from the table in §4.3, by region code.
 
@@ -506,8 +506,8 @@ Keys are as PLAN §11.1. Every control is a real button with a text name; the la
 
 For the readiness passes of sessions 3.1b to 3.1f, 3.2 and 3.3:
 
-1. `terrain` and `feature` in `hexes.v1.json` as §4.1 defines them; the four inset hexes from §4.3.
-2. **The enlarged cities** in a site artifact: for each of the twelve cities its name, short name, region codes, hexes drawn, true area in hexes (true area ÷ 679 km²) and factor to one decimal. The factors are the ones in ADR-0012.
+1. `terrain` and `feature` as §4.1 defines them; the four inset hexes from §4.3. They are in `terrain.v1.json` (PHASES 3.3e).
+2. **The enlarged cities** in a site file, `map.v1.json` (PHASES 3.3b): for each of the twelve cities its name, short name, region codes, hexes drawn, true area in hexes (true area ÷ 679 km²) and factor to one decimal. The factors are the ones in ADR-0012.
 3. For each inset region, the sentence saying where it truly is (§6.1). `insets.json` is the place for it.
 4. The landmass names, for island labels.
 5. For each badge: its name, icon id, colour (§2.2) and the template of its one sentence. Session 3.2 writes the sentences with the thresholds; `badges.v1.json` carries them.

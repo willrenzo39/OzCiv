@@ -63,7 +63,7 @@ PLAN.md and the frozen artifacts are the spec. If the spec is wrong or silent, s
 |---|---|---|---|
 | 1 | Ratify decisions, scaffold, prove every data source downloads | 1.0, 1.1, 1.2 | — |
 | 2 | The hex grid: Australia that looks like Australia, every region seated | 2.1, 2.2 | **2.2** grid sign-off |
-| 3 | Metrics, yields and badges from real data | 3.1a to 3.1f, 3.2, 3.3 | **3.2** scoring calibration |
+| 3 | Metrics, yields and badges from real data | 3.1a to 3.1f, 3.2, 3.3a to 3.3e | **3.2** scoring calibration |
 | 4 | Visual direction and the map renderer | 4.1, 4.2 | **4.1** visual direction |
 | 5 | Inspect, compare, receipts, share pages | 5.1, 5.2 | — |
 | 6 | Audit, performance, deploy, launch kit | 6.1, 6.2, 6.3, 6.4 | **6.2** end-to-end audit |
@@ -72,9 +72,9 @@ Order is strict, with two exceptions:
 
 - 4.1 (visual direction) needs only PLAN.md and can run any time after 1.0. It had to finish before terrain is computed (now session 3.1f), because it defines the terrain classes. (Done.)
 - 3.1a (ABS core) does not need the frozen grid. It can run once 2.1 is merged, while 2.2 waits.
-- 3.2 (scoring calibration) needs 3.1d, the distribution report. 3.1e (per-hex hazards) and 3.1f (terrain) can run before or after 3.2, and must finish before 3.3.
+- 3.2 (scoring calibration) needs 3.1d, the distribution report. 3.1e (per-hex hazards) and 3.1f (terrain) can run before or after 3.2. Sessions 3.3a to 3.3d need 3.1e and 3.2, which are merged; only 3.3e needs 3.1f.
 
-### Readiness (checked 2026-11-28, after the 3.1b readiness pass)
+### Readiness (checked 2026-11-29, after the 3.3 readiness pass)
 
 | Session | Type | Blocked by | Readiness |
 |---|---|---|---|
@@ -87,8 +87,15 @@ Order is strict, with two exceptions:
 | 3.1e Per-hex hazards and where points are drawn | AFK, Opus | 3.1c merged | **Done** 2026-11-29, merged (PR #16): all seven acceptance rows pass in `ozciv audit` |
 | 3.1f Terrain | AFK, Opus | Renzo's two Köppen grids and the unpacked forest raster | **Opus-ready** once those are in place; 3.1e is merged |
 | 4.1 Visual direction | Fable gate | Nothing | **Done** 2026-11-28, merged (PR #9): direction C, [DESIGN.md](DESIGN.md), [ADR-0013](decisions/0013-visual-direction-and-place-names.md) |
-| 3.2 Scoring calibration | Fable gate | 3.1d merged | **Done** 2026-11-29 on `p3/3.2-scoring-calibration`: both configs written, [ADR-0014](decisions/0014-scoring-calibration.md). They are frozen when the branch is merged |
-| 3.3, phases 5 and 6 | | | Not checked yet. Each gets its readiness pass before it starts |
+| 3.2 Scoring calibration | Fable gate | 3.1d merged | **Done** 2026-11-29, merged (PR #17): both configs frozen, [ADR-0014](decisions/0014-scoring-calibration.md) |
+| 3.3a Scoring | AFK, Opus | Nothing | **Opus-ready** |
+| 3.3b The map files | AFK, Opus | 3.3a merged | **Opus-ready** once 3.3a is merged |
+| 3.3c The region files | AFK, Opus | 3.3b merged | **Opus-ready** once 3.3b is merged. Renzo reviews the 97 labels on its pull request |
+| 3.3d Receipts | AFK, Opus | 3.3c merged | **Opus-ready** once 3.3c is merged. Renzo reviews the titles, credits and notes on its pull request |
+| 3.3e The terrain file | AFK, Opus | 3.3d and 3.1f merged; Renzo's reading of the Bureau's terms, written into `HANDOFF.md` | **Opus-ready** when its three blockers clear. It goes back to Fable only if 3.1f is built differently from its ticket |
+| Phases 5 and 6 | | | Not checked yet. Each gets its readiness pass before it starts |
+
+The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
 
 ---
 
@@ -281,7 +288,7 @@ tier-tagged hand-off list.
 **Carried from session 2.2.** These change what later tickets must say. Each goes into that session's readiness pass:
 
 - **3.1b:** the grid has 11,329 land hexes, not about 5,550. The four inset hexes are not in `grid.v1.json`, so their terrain comes from each island's own boundary, not from the sea cell they are drawn on. A wonder or facility on land with no hex (nine islands of 200 km² or more, and every smaller one) needs a rule; the nearest hex of its own region is the obvious one. (Done in the readiness pass of 2026-11-28: 3.1e, ruling 3. The inset hexes' terrain is set by hand in DESIGN.md §4.3.)
-- **3.3:** the export reads `insets.json`, checks that each cell is open sea at least three cells clear of the coast ring, and writes it with `kind` 3 (PLAN §7). It also carries each region's hex count and true area, which is all the panel needs to show a region's own enlargement factor.
+- **3.3:** the export reads `insets.json`, checks that each cell is open sea at least three cells clear of the coast ring, and writes it with `kind` 3 (PLAN §7). It also carries each region's hex count and true area, which is all the panel needs to show a region's own enlargement factor. (Folded into the 3.3a to 3.3e tickets in the readiness pass of 2026-11-29.)
 - **4.1 and 5.x:** the on-map note and the "Where the map bends the truth" tab list the eleven enlarged cities, not only capital cities, and the other distortions that ADR-0012 lists under "What the map still gets wrong". 4.1 also decides how an inset hex is framed and whether traditional island names are shown. (Done in session 4.1: [DESIGN.md](DESIGN.md) §6.)
 - **4.2 and 6.1:** 12,059 cells are drawn, about twice what PLAN §11.2 assumed. Measure the redraw after a gesture settles against PLAN §13.4 before anything else.
 
@@ -394,7 +401,7 @@ The plan had one session, 3.1b, for facilities, hazards, curated lists, terrain 
 | 3.1e | Per-hex hazards, and the hex each point is drawn on | 3.1c |
 | 3.1f | Terrain | 3.1e, and three files from Renzo |
 
-Session 3.2 needs 3.1d. Session 3.3 needs 3.1e, 3.1f and 3.2.
+Session 3.2 needs 3.1d. Sessions 3.3a to 3.3d need 3.1e and 3.2; session 3.3e needs 3.1f.
 
 In these five tickets, "measured" means read on 2026-11-28 from the live source with the honest client, in memory, with nothing saved. Three arguments mean the same thing wherever they appear:
 
@@ -893,18 +900,18 @@ npm run format:check
 | 3 | The five checks of DESIGN.md §4.4, and the audit table | Opus | Mechanical | `verification-discipline` | `scripts/ozciv/audit.py`, `DATA_AUDIT.md` |
 
 - **Type:** AFK
-- **Blocked by:** 3.1e merged, because both add to `ozciv audit`; and Renzo, for three files placed by hand (ruling 1). His reading of the Bureau's terms is not needed to run this session. It is needed before session 3.3 exports terrain.
+- **Blocked by:** 3.1e merged, because both add to `ozciv audit`; and Renzo, for three files placed by hand (ruling 1). His reading of the Bureau's terms is not needed to run this session. It is needed before session 3.3e exports terrain.
 - **Branch:** `p3/3.1f-terrain`, from `main`.
 - **Readiness:** Opus-ready once 3.1e is merged and the three files are on disk. Checked against the ship-loop checklist on 2026-11-28.
 
 **User stories**
 
-- As session 3.3, I can export `terrain` and `feature` for every land hex from one function.
+- As session 3.3e, I can export `terrain` and `feature` for every land hex from one function.
 - As a visitor, I see mountains, forest and desert where they are.
 
 **Out of scope**
 
-- The four inset hexes' terrain: session 3.3 writes it from the table in DESIGN.md §4.3.
+- The four inset hexes' terrain: session 3.3e writes it from the table in DESIGN.md §4.3.
 - Writing `public/data/`, or committing any per-hex value. The Terrain table's counts and its hash are committed; nothing else derived from the Köppen grid is.
 - Drawing Lake Torrens or Lake Gairdner; any new source.
 - Any new dependency. `rasterio` in this project reads NetCDF, GeoTIFF and ASCII grids (checked in the readiness pass). If it cannot read a Köppen file, stop and ask.
@@ -926,7 +933,7 @@ npm run format:check
 6. **Testing a cell's centre against true land.** DESIGN.md §4.2 counts a cell only when its centre is inside true land. For the forest raster, project true land to the raster's own CRS and rasterise it onto the raster's own grid, a window at a time, with `rasterio.features.rasterize` and `all_touched=False`, which marks a cell when its centre is inside. That is a mask on the source's grid; it does not resample the source. For elevation and climate, whose grids are small, test the centres as points.
 7. **The forest raster is large.** It has about 769 million cells. Read it in windows. Keep the per-hex counts (dense-forest cells and all cells) under `data/interim/terrain/`. Name the file for four things, so that a change in any of them makes a new one: the raster's sha256 and the attribute table's, both taken from the manifest and not worked out again; the sha256 of `grid.v1.json`; and a version number in `terrain.py` that goes up whenever the dense-forest rule changes. `ozciv audit` prints one line saying whether the forest counts came from the cache or from the raster. That line goes to the screen only, never into `DATA_AUDIT.md`. `data/interim/` is ignored by git.
 8. **The Köppen grids.** Read them with `rasterio`. Their numeric codes have not been seen; DESIGN.md §4.4 check 3 says which grid to use and when to stop.
-9. **Audit.** The generated section gains a Terrain table: hexes per class and per feature; each of the five checks with its numbers; and the sha256 of the function's output written as CSV with the columns `hex`, `terrain` and `feature`, sorted by `hex`. A failed check stops the session: hand off with the numbers.
+9. **Audit.** The generated section gains a Terrain table: hexes per class and per feature; each of the five checks with its numbers; and the sha256 of the function's output written as CSV with the columns `hex`, `terrain` and `feature`, sorted by `hex`, by `hexes.csv_text`, as 3.1e's two hashes are (added in the 3.3 readiness pass, so that 3.3e can reproduce it). A failed check stops the session: hand off with the numbers.
 
 **Finish line**
 
@@ -954,7 +961,7 @@ npm run format:check
 
 - **3.2:** the universities list follows TEQSA's register, which on 2026-11-29 still lists The University of Adelaide and the University of South Australia beside Adelaide University, which replaced them. Decide whether `campuses` counts all three. The Australian University of Theology teaches through affiliated colleges and is pinned at Sydney's own point: decide whether it counts too.
 - **3.2:** `coastal` is judged on the ABS boundary. That boundary leaves tidal rivers and harbours outside the polygons in Sydney, Brisbane and Perth, but not in Melbourne: Parramatta counts as touching the sea and Melbourne City does not. The report lists the coastal regions in capital cities; decide whether the two coast badges need a stricter test. Review the list of research facilities, because Science Campus depends on it. The fire limit at 20°S, the 34-knot rule, the hazard grouping of declarations and the groups of mines and fuels are Fable rulings from the readiness pass, not plan decisions: change them here if the distributions say so. At the draft thresholds every region in the top 15% for science is in a capital city, so Knowledge Suburb and "science in the top 15%" catch the same 51 regions.
-- **3.3, from session 3.2 (ADR-0014):**
+- **3.3, from session 3.2 (ADR-0014):** (Folded into the 3.3a to 3.3e tickets in the readiness pass of 2026-11-29.)
   - `score.py` reads the two frozen configs and nothing else about the rules. `badges.config.json` states the procedure in its `procedure` list; `yields.config.json` defines the three derived quantities and the scale.
   - The golden test is `reports/scoring_calibration.csv`: for each of the 340 regions its badge, margin to three decimals, runner-up, the rules that pass, its traits and its six yields. The evaluator must match every cell. The counts are in ADR-0014: 209 regions with a badge, 131 with a fallback badge.
   - `ozciv audit` recomputes the twelve spread units from the metrics and compares each with the frozen number, to four significant figures. A difference means the data moved and the calibration must be run again; it is not a reason to edit the config.
@@ -963,8 +970,8 @@ npm run format:check
   - A check's `op` can now be `<` or `is`, and its threshold can be true or false (PLAN §7).
   - `reports/distribution_report.md` keeps the draft rules and the draft science quantity. It is the record of what the gate read; do not bring it into line with the configs.
   - `solar_installations_per_1000_dwellings` counts the installations made in the latest year. The Solar Rooftops trait and its label must say so.
-- **3.3:** the two hashes of 3.1e (in the Hexes table of `DATA_AUDIT.md`) pin the functions' output in the 3.1d number format, where every number is written as a float ("11356.0"). That format is for the hashes only; the export writes whole numbers as integers.
-- **3.3:** the export takes the per-hex hazards and each point's hex from 3.1e, and terrain from 3.1f. It writes a wonder that is at sea with `kind` 2, on a coast-ring cell if 3.1e put it there, and a point in an inset region on the inset hex. The flag `not_applicable` is new. The curated lists cite Wikidata, TEQSA and operators' pages, which are not in the manifest, so the Receipts need a row for each. Two things 3.1c parsed and nothing shows yet, for this session's readiness pass to place: a power station's record date, `attribute_source_date`, which belongs in the Receipts entry for B2; and the fire metric's label, "Share of land burnt, July 2019 to June 2020, south of 20°S", which belongs in the metric's entry in `national.v1.json`. It does not export terrain until Renzo has confirmed the Bureau's terms for the Köppen grid. Labels: "Share of land burnt, July 2019 to June 2020, south of 20°S" and "Cyclones that passed within 100 km at cyclone strength, since 1980".
+- **3.3:** the two hashes of 3.1e (in the Hexes table of `DATA_AUDIT.md`) pin the functions' output in the 3.1d number format, where every number is written as a float ("11356.0"). That format is for the hashes only; the export writes whole numbers as integers. (Folded into the 3.3a to 3.3e tickets in the readiness pass of 2026-11-29.)
+- **3.3:** the export takes the per-hex hazards and each point's hex from 3.1e, and terrain from 3.1f. It writes a wonder that is at sea with `kind` 2, on a coast-ring cell if 3.1e put it there, and a point in an inset region on the inset hex. The flag `not_applicable` is new. The curated lists cite Wikidata, TEQSA and operators' pages, which are not in the manifest, so the Receipts need a row for each. Two things 3.1c parsed and nothing shows yet, for this session's readiness pass to place: a power station's record date, `attribute_source_date`, which belongs in the Receipts entry for B2; and the fire metric's label, "Share of land burnt, July 2019 to June 2020, south of 20°S", which belongs in the metric's entry in `national.v1.json`. It does not export terrain until Renzo has confirmed the Bureau's terms for the Köppen grid. Labels: "Share of land burnt, July 2019 to June 2020, south of 20°S" and "Cyclones that passed within 100 km at cyclone strength, since 1980". (Folded into the 3.3a to 3.3e tickets in the readiness pass of 2026-11-29.)
 - **5.1:** Fable writes each wonder's one-line description in the readiness pass: one plain line of at most 120 characters saying what the place is, never what to do there (ADR-0009). The legend's small print for the Black Summer choice says that fire north of 20°S is left out and why, and the "Where the map bends the truth" tab lists it. On the fire layer a displaced hex shows its region's share, not the ground it is drawn on: the hex drawn at Wollemi is a Sydney district.
 
 ### Session 3.2 — Scoring calibration · **Fable** · effort high · short
@@ -996,17 +1003,646 @@ yield weights against the real distributions, check the litmus regions, freeze b
 write the scoring decision record in docs/decisions/. End with the tier-tagged hand-off list.
 ```
 
-### Session 3.3 — Scoring and export · Opus · effort medium
+### Sessions 3.3a to 3.3e — what changed in the readiness pass
+
+The plan had one session, 3.3, for the evaluator, every site file and the Receipts. The readiness pass of 2026-11-29 split it into five, because that is more than one session's work, and cut them so that only the last one needs terrain. Each is one ticket.
+
+| Session | What | Waits for |
+|---|---|---|
+| 3.3a | Scoring: the `campuses` change, `score.py`, the golden test, the spread units in the audit | Nothing |
+| 3.3b | The map files: `hexes.v1.json`, `points.v1.json`, `map.v1.json`, and `ozciv build` | 3.3a |
+| 3.3c | The region files: `regions.v1.json`, `national.v1.json` and the two config copies | 3.3b |
+| 3.3d | Receipts: `sources.v1.json` | 3.3c |
+| 3.3e | Terrain: `terrain.v1.json` and its three Receipts rows | 3.3d, 3.1f, and Renzo's reading of the Bureau's terms |
+
+Session 4.2 needs 3.3a to 3.3d. Its terrain view needs 3.3e.
+
+**What the pass changed in PLAN §7**, so that the tickets and the plan agree: terrain is its own site file, `terrain.v1.json`, so that everything else can ship before the Bureau's terms are read and one file holds everything derived from the Köppen grid; `map.v1.json` is new and holds the twelve cities, the landmass names and the four insets; `yields.v1.json` is new; a badge result names its variant; a metric's entry lists every source it rests on; `direction` is gone, because DESIGN.md §5.4 never colours a number as good or bad.
+
+These rules hold in all five tickets.
+
+- **Measured** means measured on 2026-11-29 by scratch scripts kept outside the repo. They read the committed files, and they ran the merged pipeline functions once on the raw files (`metrics.region_metrics`, `places.points`, `places.place_metrics`, `hexes.hex_hazards`, `hexes.point_hexes`), with the `campuses` change of 3.3a applied. No expected value comes from `score.py` or `export.py`, which do not exist yet. The scripts' output matched the committed `reports/region_metrics.csv`, `reports/distribution_report.md` and both hashes of the Hexes table byte for byte before the change was applied.
+- **Site file**: a JSON file in `public/data/`. **Region index**: a region's position among the 340 regions sorted by code, from 0 (10102) to 339 (90104). Both are in the glossary.
+- **How a site file is written.** `export.write(path, doc)` validates the document against its JSON Schema and then writes `json.dumps(doc, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)` and one `\n`, in UTF-8, as `gridfile.dumps` does. `export.build` makes every document, validates each one and runs every build check before it writes the first file; if anything fails it writes no file and exits 1. The two config copies of 3.3c are byte copies and do not go through `export.write`.
+- **How a number is written.** `export.number(v)`: a whole number is written as an integer; any other number is rounded to six significant digits, `float(f"{v:.6g}")`, and written as an integer if that is whole; a missing value is `null`. True and false stay true and false.
+- **Schemas.** One for each site file that `export.write` writes, seven in all, named like `scripts/ozciv/schemas/hexes.v1.schema.json`. The two config copies have none: they are checked by their bytes. JSON Schema draft 2020-12, with `additionalProperties: false` on every object and every property required unless the ticket says it may be absent. `jsonschema` is already a dependency. The site's own `zod` schemas are session 4.2's.
+- **Where the checks run.** `public/data/` is committed, so every acceptance check on a site file runs in `pytest` and reads the committed file, as 3.1b's tests read the curated lists. They go in `scripts/tests/test_site_files.py`, need no raw data, and so run in CI. Each expected value is a literal from the ticket, never a count taken from the file under test. The one exception is 3.3e's row 2, which says why. Tests of the functions themselves use made-up inputs. Checks that need the raw files run in `ozciv audit` (3.3a) or in `ozciv build` (3.3b to 3.3e), each of which exits 1 when one fails.
+- **`ozciv build` is slow.** It parses every source, as `ozciv audit` does: about six minutes, of which the mesh blocks take two and a half and the per-hex hazards over one. While developing, keep the parsed tables in a cache in your scratchpad, never in the repo, and run the real command for the finish line.
+- **A rebuild is checked by bytes, across two processes.** The finish line runs `ozciv build`, stages `public/data`, runs it again and asks `git diff --exit-code -- public/data`. Two processes have different hash seeds, so this fails when a list is written in the order of a Python set. Nothing sorts or normalises between the two outputs.
+
+### Session 3.3a — Scoring · Opus · effort medium
 
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|
-| 1 | Badge and yield evaluator driven only by the frozen configs; golden tests for the litmus regions | Opus | Implementation of a frozen spec | `tdd` | `scripts/ozciv/score.py` |
-| 2 | Export every artifact in PLAN §7 with schema validation; write `sources.v1.json` from the manifest | Opus | Mechanical | `tdd` | `public/data/*.json` |
-| 3 | Review before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed |
+| 1 | The `campuses` change of ADR-0014 | Opus **S** | One column and its consequences | `tdd` | `data/curated/universities.csv`, `scripts/ozciv/curated.py`, `scripts/ozciv/places.py`, `reports/` |
+| 2 | The evaluator, driven only by the two frozen configs | Opus | Implementation of a frozen spec | `tdd` | `scripts/ozciv/score.py`, `scripts/tests/test_score.py` |
+| 3 | The golden test, and the spread units in the audit | Opus | Mechanical | `verification-discipline` | `scripts/ozciv/audit.py`, `DATA_AUDIT.md` |
 
-- **Acceptance:** all artifacts validate against their schemas; golden tests pass; total data payload within the PLAN §7 budget; `uv run --project scripts ozciv build` reproduces identical files from the raw cache.
+- **Type:** AFK
+- **Blocked by:** the readiness branch, `p3/3.3-readiness`, merged, because it carries this ticket. Session 3.2 is merged (PR #17).
+- **Branch:** `p3/3.3a-scoring`, from `main`.
+- **Readiness:** Opus-ready. Checked against the ship-loop checklist on 2026-11-29.
 
-**HANDOFF gate, Phase 3 → 4:** artifacts committed in `public/data/`; both configs frozen; `DATA_AUDIT.md` complete enough to write the first build-in-public post from.
+**User stories**
+
+- As session 3.3c, I can get every region's yields, badge, runner-up, checks and traits from one function that reads only the frozen configs.
+- As a visitor, I can trust that the rules the panel prints are the rules that were run: the evaluator holds no threshold of its own.
+- As Renzo at a data refresh, I am told when the data has moved far enough that the calibration must be run again.
+
+**Out of scope**
+
+- Writing `public/data/`, and `ozciv build` (3.3b onward).
+- Changing anything in `data/frozen/`. If a config looks wrong or has two readings, stop and say so in `HANDOFF.md`.
+- Filling the sentence templates. The site does that in session 5.1; `score.py` never reads `sentence`.
+- Bringing `reports/distribution_report.md` into line with the configs. It keeps the draft rules and the draft science quantity: it is the record of what the 3.2 gate read.
+- `reports/scoring_calibration.py` and `reports/scoring_calibration.csv`. Do not edit or re-run them, and do not import the script.
+- Any new dependency, and any new top-level `ozciv` command.
+
+**Rulings**
+
+1. **How the three universities are marked.** `data/curated/universities.csv` gains a last column, `counted`. It is `yes` for 41 rows, `replaced` for `the-university-of-adelaide` and `university-of-south-australia`, and `no_campus` for `australian-university-of-theology`. The rows stay, because the list follows the register. `curated.load` adds `counted` to the columns it requires and raises on any other value.
+2. **What a row that is not counted does.** `places.points` gives it no row, as it gives none to a power station that is not operational. So it is not in `campuses`, it gets no hex in `hexes.point_hexes`, and it will not be in `points.v1.json`. In the Joins table the universities row reads 44 left, 41 matched and 3 unmatched, and names the three with their reasons: "replaced by Adelaide University" twice and "no campus of its own" once.
+3. **What the change moves.** Measured, and the builder confirms each:
+
+   | Thing | Before | After |
+   |---|---|---|
+   | `campuses`, summed over the regions | 44 | 41 |
+   | `campuses` in Sydney Inner City (11703) | 4 | 3: The University of Sydney, Torrens University Australia, University of Technology Sydney |
+   | `campuses` in Adelaide City (40101) | 3 | 1: Adelaide University |
+   | Regions with at least one campus | 37 | 37 |
+   | `reports/region_metrics.csv` | sha256 `6444552f…926a` | Two cells change, the `campuses` of those two regions. 340 rows and 190 columns as before. sha256 `8a3d4a18706c615e0923e687b9e24840503a650540a2c6f8696744c5422b3ec0` |
+   | `reports/distribution_report.md` | | Two lines change, both in the `campuses` section: "Max" goes from 4.000 to 3.000, and the "Highest" line becomes Sydney Inner City (3.000), Melbourne City (2.000), Boroondara (2.000), Bathurst (1.000), Wollongong (1.000). sha256 `6c3dbf9edba5adc449923f076c9d541fff9c159e3214e6bb8426d5e66add03fa` |
+   | 3.1d's six checks | pass | pass, with no expected value changed: 190 columns, 95 sections, 27 rules, 23 litmus codes, the 17 pass counts, the litmus values |
+   | The Hexes table (3.1e) | 863 points on a land hex, 1 on an inset hex, 2 at sea | 860, 1 and 2. The `point_hexes` hash becomes `50e3aab066d8cf0f4fa198a11a22a2481c8ca22c60bf51bfb208bd70e69fb3f4`; the `hex_hazards` hash stays `5cb3abbb…e5f2` |
+   | `reports/scoring_calibration.csv` | | No cell changes. `campuses_and_facilities` goes from 4 to 3 and from 3 to 1 in those two regions, and both still pass "at least 1" |
+
+   A hash that differs while the same cells changed means a formatting difference: find it, do not accept it.
+4. **One module, five functions.** `scripts/ozciv/score.py`.
+   - `read_table(text)` reads the region table as `report.to_csv` writes it: `code`, `name` and `state` as text, `true` and `false` as booleans, an empty cell as missing, every other cell as a float, and each `flag_` column as text or missing.
+   - `quantities(table, yields)` returns the table with one more column for each quantity of `yields.config.json`, under the quantity's own name.
+   - `spread_units(table, badges)` takes a table that has the quantities and returns, for each entry of `spread_unit.units`, the unit worked out again as ruling 9 says.
+   - `evaluate(table, badges, yields)` takes the table `read_table` gives and the two configs as loaded from JSON, and calls `quantities` itself. Before it scores anything it checks the configs and raises `ValueError` on a broken one (ruling 7). It returns the yield breaks (nine numbers for each yield id) and one row per region, in the table's order: the three quantities under their own names; the six yields as `yield_gold` to `yield_hazard`, so the Science yield and the `science` quantity cannot be confused; `badge` (the id of the badge or fallback badge); `variant` (the variant's id, or none); `margin`; `runner_up`; `passing` (every badge whose rule passes, in the config's order, including one that `replaces` then drops); `traits` (every trait that applies, in the config's order, not cut to `max_traits`); and `checks`, a list with one entry per condition of the winning badge or fallback badge, then one per `when` condition of its variant where the variant applies. A check has `metric` (the metric or quantity id, or the yield id for a `yield` condition), `op`, `threshold`, `value` and `pass`.
+   - `golden_rows(table, result)` returns the rows of the golden file: `code`, `name`, the variant's id where there is one and else `badge`, `margin` as `f"{m:.3f}"`, `runner_up`, `passing` and `traits` joined by one space, the six yields as whole numbers, `production_share` as `f"{v:.6f}"` and `science` as `f"{v:.4f}"`. A missing value, a fallback badge's margin and an absent runner-up are empty cells.
+5. **The evaluator reads the table as written, not the pipeline's floats.** Its input is always `read_table` of the text `report.to_csv(report.region_table(…))` gives, which holds ten significant digits. So scoring is a pure function of three committed files, and `pytest` can run the golden test with no raw data. Measured: full-precision values give the same 5,100 cells today, so this costs nothing.
+6. **No rule lives in the code.** `score.py` names no badge, trait, yield, metric, threshold or unit. Everything comes from the two configs. The only words it knows are the config's own keys, the four ops and the two quantity kinds.
+7. **The procedure.** It is the config's `procedure` list, with each choice it leaves open settled here.
+   - **Quantities** (`yields.config.json`, `quantities`). `sum`: the sum of the listed metrics, missing if any is missing. `mean_percentile_rank`: for each listed metric, 100 × (the regions with a value at or below this region's) ÷ (the regions with a value for that metric); then the mean weighted by `weights`; missing if any listed metric is missing. Each metric has its own count of regions with a value.
+   - **Yields.** A yield's breaks are `numpy.percentile(values, [10, 20, …, 90])` over the regions with a value for its quantity, with NumPy's default linear interpolation. The yield is 1 plus the number of breaks the value is strictly above. A region with no value has no yield. Use `numpy.percentile` itself and no other quantile routine: Gold's breaks include 1,555.0 and 1,682.0 and Hazard's are whole numbers, regions hold exactly those values, and a break that differs in its last bit moves them.
+   - **A condition** with a missing value does not pass. `>=`, `<=` and `<` compare numbers. `is` compares a true-or-false metric with a threshold of true or false. A condition with `yield` in place of `metric` reads that yield.
+   - **A badge passes** when all its conditions pass. Each passing badge drops from the contest every badge it names in `replaces`. A dropped badge stays in `passing`.
+   - **The margin** of a badge in the contest is taken on its `margin_on` condition: (value − threshold) ÷ unit for `>=`, and (threshold − value) ÷ unit for `<=`. The unit is the frozen number in `spread_unit.units`, never recomputed here. If `margin_on` names no condition of the badge, has no entry in `spread_unit.units`, or its unit's `op` is not that condition's `op`, the config is broken: `evaluate` raises `ValueError` before it scores.
+   - **The badge** is the one in the contest with the largest margin, compared unrounded; a tie goes to the badge listed first. The runner-up is the next by the same order. Measured: 13 regions have an exact tie, always Science Campus with Knowledge Suburb, which share a condition, a threshold and a unit.
+   - **If the contest is empty**, the badge is the first fallback badge whose conditions all pass; one with no conditions always passes. It has no margin and no runner-up.
+   - **The variant** applies when the winning badge has one and all its `when` conditions pass.
+   - **A trait** applies when every condition in any one of its `any_of` lists passes.
+8. **The golden test runs in `pytest`.** It reads `reports/region_metrics.csv`, the two configs and `reports/scoring_calibration.csv`, all committed, and asserts that `golden_rows` equals the file's 340 rows in all 15 columns. It passes on the table as merged today and on the table after ruling 3.
+9. **The audit recomputes the twelve spread units.** `ozciv audit` takes the region table's text, `report.to_csv(report.region_table(…))`, which it can build before it writes anything, reads it with `read_table`, adds the quantities with `score.quantities`, and calls `score.spread_units`, which for each entry of `spread_unit.units` works out the 90th percentile less the median (for `>=`) or the median less the 10th percentile (for `<=`), with `numpy.percentile` over the regions with a value, rounded to four significant figures by `float(f"{x:.4g}")`. A new function in `audit.py`, `check_spread_units(recomputed, badges)`, compares each with the frozen `unit`: they must be equal. A difference fails the audit with the metric, both numbers and this sentence: "the data moved; the calibration of ADR-0014 must be run again; do not edit the config". The generated section gains a Scoring table: the twelve units, frozen and recomputed, and one line with the number of regions that hold a badge and a fallback badge.
+
+**Finish line**
+
+```
+uv sync --project scripts --locked
+uv run --project scripts pytest scripts/tests
+uv run --project scripts ozciv audit
+uv run --project scripts ozciv audit
+git diff --numstat main -- reports/region_metrics.csv reports/distribution_report.md
+npm run format:check
+```
+
+`ozciv audit` must exit 0, and the second run must leave `DATA_AUDIT.md` and both reports unchanged. The `git diff` must print `2 2` for each file: two lines changed and no others. Then session rule 5 applies, and the test suite runs once more in a fresh clone.
+
+**Acceptance**
+
+| # | Check | Where | Expected | Fails when |
+|---|---|---|---|---|
+| 1 | The universities are marked | `pytest`, committed file | 44 rows; `counted` is `yes` in 41, `replaced` in the two Adelaide rows of ruling 1 and `no_campus` in the theology row | A university that was replaced is still counted; a new register row arrives with no ruling |
+| 2 | Campuses | `ozciv audit` | Summed over the regions, `campuses` is 41; Adelaide City (40101) has exactly 1 and Sydney Inner City (11703) exactly 3; 3.1c's check 10 still holds | The marked rows are counted: Adelaide City gives 3 and the sum 44 |
+| 3 | Nothing else moved | finish line | The `git diff` prints `2 2` for both reports; the Hexes table shows 860, 1 and 2 | A second metric changes; the three rows keep their hexes |
+| 4 | The golden file | `pytest`, committed files | `golden_rows` equals all 340 rows of `reports/scoring_calibration.csv` in all 15 columns: 5,100 cells | A tie goes to the later badge (13 regions, Monash among them, become Knowledge Suburb); `>=` is read as `>` (seven Retirement Coast regions with a median age of exactly 48, Shoalhaven among them, lose the badge); `replaces` is skipped (Sydney Inner City gains a runner-up); a missing part counts as 0 in a quantity |
+| 5 | The config drives it | `pytest`, made-up inputs | A made-up config with one made-up badge, fallback badge and trait, on a made-up table of five regions, gives the result worked out by hand in the test | A rule or a metric name is written into `score.py` |
+| 6 | Each branch of the procedure | `pytest`, made-up inputs | One test each: a `<` condition; `is` with false; a `yield` condition; a missing value; a tie; `replaces`; a variant that applies and one that does not; a fallback badge with no conditions; a region with four traits, all four returned in order; a `margin_on` that names no condition raises; a unit whose `op` differs raises | The real data never has four traits (the most is three, in 13 regions), so only this test can catch a wrong trait order |
+| 7 | The spread units | `ozciv audit` | All twelve recomputed units equal the frozen ones: 0.05383, 0.1491, 0.5883, 0.0645, 33.92, 0.06334, 501.3, 0.5118, 9.0, 0.0935, 0.7675 and 0.3948, in the config's order | The unit of the `<=` condition is taken on the upper side (`jobs_per_employed_resident` gives 0.4294); `science` is ranked over all 340 regions and not the 338 with a value |
+| 8 | A moved metric is caught | `pytest`, made-up inputs | The units `score.spread_units` gives for a table whose metric has moved make `audit.check_spread_units` return a failure that names the metric and both numbers | The check compares a unit with itself |
+
+Measured, for the hand-off: 209 regions hold a badge and 131 a fallback badge; 75 have a runner-up; 12 pass a badge that `replaces` drops; the largest margin is 9.147 (Tourism Coast) and the smallest winning one is 0.000.
+
+### Session 3.3b — The map files · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The export module's core, and `ozciv build` | Opus | Small module, one command | `tdd` | `scripts/ozciv/export.py`, `scripts/ozciv/cli.py`, `scripts/ozciv/schemas/` |
+| 2 | `hexes.v1.json`, `points.v1.json`, `map.v1.json` | Opus | Assembly from functions that exist | `tdd` | `public/data/`, `scripts/ozciv/grid/insets.json` |
+| 3 | Tests on the committed files | Opus | Mechanical | `verification-discipline` | `scripts/tests/test_export.py`, `scripts/tests/test_site_files.py` |
+
+- **Type:** AFK
+- **Blocked by:** 3.3a merged, because the points change with the `campuses` change.
+- **Branch:** `p3/3.3b-map-files`, from `main`.
+- **Readiness:** Opus-ready once 3.3a is merged. Checked against the ship-loop checklist on 2026-11-29.
+
+**User stories**
+
+- As session 4.2, I can draw every cell of the map, every marker, every city label and every inset ring from three files, with no geometry work in the browser.
+- As a visitor, I see the four far islands where the map says they are drawn, and each enlarged city with the factor it is drawn at.
+
+**Out of scope**
+
+- Terrain (3.3e). `hexes.v1.json` has no `terrain` or `feature`.
+- Regions, metrics, yields, badges and Receipts (3.3c and 3.3d).
+- A wonder's description, and the standing of its name (the 5.1 readiness pass).
+- Moving an inset hex, and changing `grid.v1`, the overrides or the landmass names.
+- The site's `zod` schemas and any file under `src/` (4.2).
+- Any new dependency.
+
+**Rulings**
+
+1. **`ozciv build`.** The `build` name in `cli.py` stops being pending: `ozciv build [--raw-dir] [--out]` calls `export.build(raw_dir, out_dir)`, and `--out` defaults to `public/data`. `export.load(raw_dir, grid_path)` gathers the inputs by calling the same functions `audit.run` calls, in the same order: every source's `parse`, the three curated lists, `metrics.region_metrics`, `places.project_regions`, `places.points`, `places.place_metrics`, the grid, `hexes.hex_hazards` and `hexes.point_hexes`. Do not refactor `audit.run`. Each site file has one function in `export.py` that takes those inputs and returns the document.
+2. **The site shows what the audit wrote.** `export.build` builds the region table's text as `ozciv audit` does, `report.to_csv(report.region_table(…))`, writes it nowhere, and compares it with the committed `reports/region_metrics.csv`. If they differ it stops, exits 1 and says: "run `ozciv audit` and commit its reports first". This ticket uses one column of that table, `population`.
+3. **`hexes.v1.json`** is columnar: every array has `count` entries, and a hex's index is its id.
+
+   ```ts
+   type HexFile = {
+     version: 1; widthKm: 28; count: number;
+     q: number[]; r: number[];
+     kind: number[];        // 0 land, 1 coast ring, 2 sea wonder, 3 inset hex
+     region: number[];      // region index; -1 where kind is 1 or 2
+     landmass: number[];    // index into map.v1.json's landmasses; -1 where kind is not 0
+     pop: number[];         // persons
+     displaced: number[];   // 0 or 1
+     hazard: { cyclones: number[]; blackSummer: number[] };
+   };
+   ```
+
+   - **Order.** First the 12,059 cells of `grid.v1.json` in its own order, so a grid hex id is the same id here. Then the four inset hexes in the order of their region codes. Then each sea wonder whose cell is beyond the grid, sorted by `r` and then `q`.
+   - **A land hex** takes `q`, `r`, `landmass`, `displaced` and `pop` (the grid's `population`) from the grid, and its hazards from `hex_hazards`: `cyclones` as it is, and `blackSummer` as `black_summer` in thousandths, `floor(share × 1000 + 0.5)`, a whole number from 0 to 1,000. The column is `black_summer`, which gives a displaced hex its region's share, not `black_summer_drawn`. A share under 0.0005 is written 0.
+   - **A coast-ring cell** has `region` −1, `landmass` −1, `pop` 0, `displaced` 0 and both hazards −1.
+   - **An inset hex** (ruling 4) has `kind` 3, its region's index, `landmass` −1, `displaced` 0, `pop` equal to its region's `population`, and its region's own hazards, as a displaced hex takes them: `cyclones_100km`, and `black_summer_share` in thousandths.
+   - **A sea wonder** (ruling 5) has `kind` 2 and otherwise the values of a coast-ring cell.
+4. **The inset hexes.** `scripts/ozciv/grid/insets.json` is read here for the first time. An inset's cell is `hexmath.to_hex` of its `lon` and `lat`, projected to EPSG:9473, with the grid's origin and hex width. The build stops if a cell is a cell of the grid, is fewer than 4 steps (`hexmath.distance`) from any cell of the grid, which leaves three clear cells, is fewer than 4 steps from another inset's cell, or is a sea wonder's cell. Measured:
+
+   | Region | Cell (`q`, `r`) | Hex id | Steps to the nearest grid cell | `pop` | `cyclones` |
+   |---|---|---|---|---|---|
+   | 10803 Lord Howe Island | (−14, 162) | 12059 | 5 | 442 | 3 |
+   | 90101 Christmas Island | (−91, 65) | 12060 | 26 | 1,889 | 8 |
+   | 90102 Cocos (Keeling) Islands | (−105, 74) | 12061 | 22 | 626 | 26 |
+   | 90104 Norfolk Island | (−8, 157) | 12062 | 4 | 2,193 | 6 |
+
+   The two nearest insets, Lord Howe Island and Norfolk Island, are 6 steps apart. All four have a `blackSummer` of 0.
+
+   Each entry of `insets.json` gains two fields, copied from DESIGN.md §6.1, and nothing else in the file changes:
+
+   | Region | `short_name` | `truly` |
+   |---|---|---|
+   | 90101 | Christmas I | truly 1,500 km north-west of the mainland |
+   | 90102 | Cocos (Keeling) Is | truly 2,100 km north-west of the mainland |
+   | 10803 | Lord Howe I | truly 560 km east of Port Macquarie |
+   | 90104 | Norfolk I | truly 1,400 km east of the mainland |
+
+5. **The sea wonders** come from `hexes.point_hexes`. Where `cell_kind` is 1 the wonder's cell is a coast-ring cell of the grid, and that cell's `kind` becomes 2. Where it is −1 the cell is beyond the grid and is added. Measured: Ningaloo Reef is on grid cell 4700, at (−120, 107); the Great Barrier Reef is on a new cell at (15, 76), with id 12063. So the file has 12,064 cells: 11,329 land, 729 coast ring, 2 sea wonder and 4 inset.
+6. **`points.v1.json`** is `{ version: 1, count, points }`, with the points sorted by `id`. There is one for each row of `point_hexes`: 863.
+
+   ```ts
+   type Point = {
+     id: string;
+     kind: "mine" | "power_station" | "campus" | "research_facility" | "wonder";
+     name: string;
+     hex: number;        // index into hexes.v1.json
+     region: string;     // SA3 code
+     group?: string;     // mine: its commodity group; power station: its fuel; wonder: "natural" or "built"
+     mw?: number | null; // power station only; null where no capacity is recorded
+     sourceUrl?: string; // campus, research facility and wonder: the row's source_url
+   };
+   ```
+
+   `hex` is the land hex `point_hexes` gives; for a point in an inset region it is that region's inset hex; for a wonder at sea it is its cell of ruling 5. `group` and `mw` come from `places.points`, and a wonder's `group` is its `kind` in `wonders.csv`. A key that does not apply is left out.
+7. **`map.v1.json`.**
+
+   ```ts
+   type MapFile = {
+     version: 1;
+     hexAreaKm2: number;      // hexmath.area(hex width) in km², to two decimals: 678.96
+     landmasses: string[];    // the fifteen names of grid.v1, by landmass id
+     cities: {
+       id: string; name: string; shortName: string;
+       regions: string[];     // SA3 codes, sorted
+       hexes: number;         // hexes drawn: the sum of its regions' hex counts
+       trueAreaHexes: number; // true area ÷ the hex's area, to one decimal
+       factor: number;        // hexes ÷ true area in hexes, to one decimal
+       enlarged: boolean;     // the unrounded factor is 1.5 or more
+       population: number;    // the sum of its regions' population
+     }[];
+     insets: { region: string; hex: number; shortName: string; truly: string }[];  // sorted by region code
+   };
+   ```
+
+   A capital city's regions are those whose `GCCSA_NAME_2021` in the allocation file (A2) is its name. A city group's are those whose `SA4_NAME_2021` is its name. True area is `AREA_ALBERS_SQKM`. `id` is the short name in lower case with a hyphen for each space. The twelve, in this order, measured:
+
+   | `name` | `shortName` | Regions | `hexes` | `trueAreaHexes` | `factor` | `enlarged` | `population` |
+   |---|---|---|---|---|---|---|---|
+   | Greater Sydney | Sydney | 47 | 47 | 18.2 | 2.6 | true | 5,638,830 |
+   | Greater Melbourne | Melbourne | 40 | 40 | 14.7 | 2.7 | true | 5,435,590 |
+   | Greater Brisbane | Brisbane | 39 | 39 | 23.3 | 1.7 | true | 2,833,524 |
+   | Greater Perth | Perth | 21 | 21 | 9.5 | 2.2 | true | 2,452,765 |
+   | Greater Adelaide | Adelaide | 19 | 19 | 4.8 | 4.0 | true | 1,491,015 |
+   | Australian Capital Territory | Canberra | 10 | 10 | 3.5 | 2.9 | true | 484,630 |
+   | Greater Hobart | Hobart | 6 | 6 | 2.5 | 2.4 | true | 255,250 |
+   | Greater Darwin | Darwin | 4 | 4 | 4.7 | 0.9 | false | 159,284 |
+   | Gold Coast | Gold Coast | 10 | 10 | 2.7 | 3.7 | true | 708,085 |
+   | Sunshine Coast | Sunshine Coast | 7 | 7 | 4.5 | 1.5 | true | 441,508 |
+   | Newcastle and Lake Macquarie | Newcastle | 3 | 3 | 1.3 | 2.3 | true | 412,359 |
+   | Illawarra | Wollongong | 4 | 4 | 2.3 | 1.8 | true | 330,469 |
+
+   The eleven factors are ADR-0012's. No region is in two cities; 210 regions are in one.
+8. **Sizes.** A file's size is `len(gzip.compress(data, compresslevel=9, mtime=0))`. `hexes.v1.json` must be under 30,000 bytes (measured 21,198; the same data as an array of objects is 58,173). The three files together must be under 60,000 (measured 40,627). The budget of PLAN §7 is 500,000 for every site file together; with every file of 3.3b to 3.3e mocked from the real data the pass measured about 245,000.
+
+**Finish line**
+
+```
+uv sync --project scripts --locked
+uv run --project scripts pytest scripts/tests
+uv run --project scripts ozciv build
+git add -A public/data
+uv run --project scripts ozciv build
+git diff --exit-code -- public/data
+uv run --project scripts pytest scripts/tests
+npm run format:check
+```
+
+`ozciv build` must exit 0 both times, and the `git diff` must find nothing. Then session rule 5 applies, and the test suite runs once more in a fresh clone.
+
+**Acceptance.** Every row runs in `pytest` on the committed files unless it says otherwise.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The grid's ids are kept | `count` is 12,064; by `kind`, 11,329, 729, 2 and 4; the first 12,059 `q` and `r` equal those of `data/frozen/grid.v1.json` in order | The cells are sorted again after the new ones are added |
+| 2 | The inset hexes | Ids 12059 to 12062 hold the regions, cells, `pop` and `cyclones` of ruling 4's table, with `kind` 3, `landmass` −1 and `blackSummer` 0 | A cell is found in degrees and not in EPSG:9473; an inset hex is given no people |
+| 3 | The sea wonders | Cell 4700 has `kind` 2 and `region` −1; cell 12063 is at (15, 76) with `kind` 2; `ningaloo-reef` and `great-barrier-reef` have those two as `hex` | A reef is moved to the nearest land hex; the coast-ring cell keeps `kind` 1 |
+| 4 | People | `pop` sums to 27,613,654; for each of the 340 regions, `pop` summed over its hexes equals `population` in `reports/region_metrics.csv`; every cell of `kind` 1 or 2 has 0 | The inset hexes are left at 0 (the sum falls by 5,150) |
+| 5 | Hazards | Among land hexes: `cyclones` is above 0 in 5,504, its largest is 31 and its sum 24,869; `blackSummer` is above 0 in 1,316, at 500 or more in 117, and its sum is 167,632. Hex 11356 has a `blackSummer` of 985; hex 10872, at Wollemi, has 13 and `displaced` 1; hex 153 has `cyclones` 7, hex 3285 has 19, and hex 4638 has 0 for both. Every cell of `kind` 1 or 2 has −1 for both | `black_summer_drawn` is written (hex 10872 gives 438); a share is written as a fraction |
+| 6 | Points | 863 points: 347 mines, 412 power stations, 41 campuses, 23 research facilities and 40 wonders. By the `kind` of their hex: 860 on 0, 2 on 2 and 1 on 3, and that one is `mine-586` on hex 12060. Every point on a land hex is on a hex of its own `region`. `mw` sums to 71,043.1 within 0.1 and is null for 21 stations. 26 wonders are `natural` and 14 `built`. No point has the id of a university that is not counted | A point's `hex` uses the land-only numbering; a station with no capacity is written 0 |
+| 7 | The cities | The twelve rows of ruling 7's table, value for value, and each city's `regions` has the length the table gives | Darwin is marked enlarged; the four city groups are left out; a factor is worked out from rounded parts |
+| 8 | Landmasses and insets | `landmasses` equals the fifteen names of `grid.v1.json` by id; `insets` has the four regions with the hex ids of ruling 4 and the strings of its second table | An inset's sentence is attached to the wrong island |
+| 9 | Schemas | Each of the three files validates. With made-up documents: an extra key fails, a missing array fails, and `export.write` refuses a NaN and writes nothing | A schema allows any object |
+| 10 | Sizes | Ruling 8's two limits hold | The hexes are written as an array of objects |
+| 11 | The inset rules can fail | `pytest`, made-up grid: an inset on a grid cell, one 3 steps from the grid and two insets 3 steps apart each stop the build | The distance is measured in metres from the wrong origin |
+| 12 | Rebuild is deterministic | Finish line: the second build changes no byte | A list is written in the order of a set |
+
+### Session 3.3c — The region files · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | `regions.v1.json` | Opus | Assembly from the evaluator and the grid | `tdd` | `scripts/ozciv/export.py`, `public/data/` |
+| 2 | `national.v1.json`, from a hand-written table of labels | Opus **S** | Careful transcription, then arithmetic | `tdd` | `data/curated/metric_labels.csv`, `public/data/` |
+| 3 | The two config copies, and the checks across files | Opus | Mechanical | `verification-discipline` | `public/data/badges.v1.json`, `public/data/yields.v1.json` |
+
+- **Type:** AFK
+- **Blocked by:** 3.3b merged.
+- **Branch:** `p3/3.3c-region-files`, from `main`.
+- **Readiness:** Opus-ready once 3.3b is merged. Checked against the ship-loop checklist on 2026-11-29. The labels of ruling 7 are public wording: Renzo reviews them on this session's pull request, and a change to one is an edit to the CSV and a rebuild.
+
+**User stories**
+
+- As session 5.1, I can fill the panel for any region from `regions.v1.json` and `national.v1.json`: every number with its label, period and source, the badge with each check, and the national median.
+- As a visitor, I find my region by a place name I know, and every figure I read is one the audit wrote.
+
+**Out of scope**
+
+- Which metrics the panel shows, their order and their groups (the 5.1 readiness pass). This session exports them all.
+- Filling the sentence templates, and a region's percentile on a metric: the site does both (5.1).
+- Receipts (3.3d) and terrain (3.3e).
+- Changing a label's meaning, a config, or the golden file. If a label in ruling 7 is wrong, say so in `HANDOFF.md` and keep it.
+- Any new source or dependency. `aka` comes from a workbook that is already in the manifest.
+
+**Rulings**
+
+1. **`regions.v1.json`** is `{ version: 1, count: 340, regions }`, in region order.
+
+   ```ts
+   type Region = {
+     code: string; slug: string; name: string;
+     aka: string[];                 // up to three (ruling 3)
+     state: "NSW" | "VIC" | "QLD" | "SA" | "WA" | "TAS" | "NT" | "ACT" | "OT";
+     capitalCity: string | null;    // the GCCSA name where the region is in a capital city
+     inset: boolean;
+     seatHex: number;               // index into hexes.v1.json
+     hexCount: number;
+     areaKm2: number;               // true area
+     metrics: Record<string, number | boolean | null>;  // the 97 ids of ruling 2
+     flags: Record<string, "not_published" | "low_count" | "estimate" | "aggregated_from_sa2" | "not_applicable">;
+     yields: Record<"gold" | "food" | "production" | "science" | "housing" | "hazard", number | null>;
+     badge: {
+       id: string;                  // the badge or fallback badge
+       variant: string | null;      // "renewable_powerhouse" where it applies
+       margin: number | null;       // three decimals; null for a fallback badge
+       checks: { metric: string; op: ">=" | "<=" | "<" | "is"; threshold: number | boolean; value: number | boolean | null; pass: boolean }[];
+       runnerUp: string | null;
+     };
+     traits: string[];              // the first max_traits of the evaluator's list
+     topIndustries: { division: string; share: number; lq: number }[];  // ruling 4
+     wonders: { id: string; km: number }[];                             // ruling 5
+   };
+   ```
+
+   - `name` is `SA3_NAME_2021` from the allocation file. `slug` is `curated.make_id(name)`; measured, the 340 slugs are distinct.
+   - `capitalCity` is `GCCSA_NAME_2021` where it starts with "Greater " or is "Australian Capital Territory", and null otherwise. `state` is the table's.
+   - `seatHex` and `hexCount` are the grid's `seat_hex` and `hex_count`. For an inset region they are its inset hex's id (3.3b, ruling 4) and 1. `areaKm2` is `AREA_ALBERS_SQKM` through `export.number`.
+   - `yields`, `badge` and `traits` come from `score.evaluate` on the table of 3.3b's ruling 2, read with `score.read_table`, with the two frozen configs. `margin` is `export.number(float(f"{m:.3f}"))`, so a margin of 0.000 is written 0. Each check's `threshold` and `value` go through `export.number`, so a threshold of 2.0 is written 2.
+2. **The 97 ids** are the 93 metrics of the region table, then `in_capital_city`, then the three quantities of `yields.config.json`: `production_share`, `science` and `campuses_and_facilities`. Two are true-or-false, `coastal` and `in_capital_city`. Every value goes through `export.number`.
+   - `flags` has an entry wherever the table's `flag_` cell is set. A quantity has no flag column: where it is missing it takes the flag of the first of its listed parts that is missing.
+   - Measured: 435 values are null and every one has a flag. By flag: `aggregated_from_sa2` 264, `not_applicable` 219, `not_published` 121, `low_count` 95. Only `aggregated_from_sa2` sits on a value that is present.
+3. **`aka`** (PLAN §5.1) comes from Table 1 of the A7 workbook, `32180DS0003_2001-25.xlsx`, which has one row per SA2 with its SA3 code, its name and its population at each 30 June. Add a reader beside the A7 source's `parse`, which stays as it is: the rows whose SA2 code is nine digits. Measured: 2,454 rows, covering all 340 regions, whose 2025 column sums to 27,613,654. For a region:
+   1. Take its SA2s, the largest 2025 population first, ties to the lower SA2 code.
+   2. Skip an SA2 whose name ends in " Surrounds", " Region" or " Hinterland": it names the country round a town already named.
+   3. Split the name on " - ". From each part remove one bracketed group at its end, so "Sydney (North)" is "Sydney". Drop a part that is only a direction: North, South, East, West, Central, North East, North West, South East or South West.
+   4. Skip a part that equals, whatever its case, the region's name, a part of the region's name (split on " - " and on " and ", with a bracketed group at the end removed), or a part already taken.
+   5. Keep the first three.
+
+   Measured: 289 regions get three names, 20 get two, 14 get one and 17 get none, 921 names in all. A region with none is one whose SA2s only repeat its own name, such as Goulburn – Mulwaree. The rule is mechanical and some results are dull, such as Alice Springs' three suburbs. A hand-made list of better names is a later, separate change.
+4. **`topIndustries`** is the three divisions with the largest `industry_share_`, largest first, ties to the earlier letter. Each entry has the division's letter in lower case, its share and its `industry_lq_`, through `export.number`. It is an empty list where any of the 19 shares is missing. Measured: two regions, Illawarra Catchment Reserve (10702) and Blue Mountains – South (12402).
+5. **`wonders`** is the three nearest wonders (PLAN §10).
+   - A region's population-weighted centre is `seating.population_centres` over the polygons of all 340 regions in region order, with the population grid of `grid.inputs.read_population_grid` and `seating.assign_points`. Measured: every region has people in the grid, the four inset regions included, so the fall-back to the polygon's own centre is never used.
+   - The distance is from that centre, turned back to longitude and latitude, to the wonder's `lon` and `lat`, a reef's included, along the ellipsoid: `pyproj.Geod(ellps="GRS80").inv`. Not in the map's projection, which is equal-area and is up to 3.3% out over these distances.
+   - `km` is the distance in whole kilometres, `floor(km + 0.5)`. The three are the nearest by the unrounded distance, ties to the lower id.
+6. **`national.v1.json`** is `{ version: 1, regions: 340, divisions, metrics }`. `divisions` maps each letter to its name in ruling 7's second table. `metrics` has one entry per id, in ruling 7's order.
+
+   ```ts
+   type MetricMeta = {
+     id: string; label: string; unit: string;
+     sourceIds: string[];        // ids of sources.v1.json (3.3d); the first is the main one
+     table: string;              // the publisher's table or measure, or ""
+     period: string;
+     counted: "residence" | "workplace" | "";   // where the count is taken
+     published: number;          // regions with a value
+     min: number | null; median: number | null; max: number | null;
+     deciles: number[] | null;   // the 10th to 90th percentiles
+     trueCount?: number;         // a true-or-false id only
+   };
+   ```
+
+   The figures are over the regions with a value, `numpy.percentile` with its default interpolation, each through `export.number`. A true-or-false id has null for the four figures and `trueCount`, the regions where it is true. The `deciles` of a yield's quantity are the breaks `score.evaluate` used, by construction; acceptance 9 pins those of `science` and `declared_disasters` as literals.
+7. **The labels** live in a new hand-written file, `data/curated/metric_labels.csv`, with the columns `id`, `label`, `unit`, `sources`, `table`, `period` and `counted`, one row per id, in this order. `sources` holds source ids joined by a space. Write all 97 rows out; a row marked "each" below stands for one row per id of its family, with the name taken from the second table.
+
+   | `id` | `label` | `unit` | `sources` | `table` | `period` | `counted` |
+   |---|---|---|---|---|---|---|
+   | `population` | Estimated resident population | `people` | `a7-regional-population` | Table 2 | 30 June 2025 | `residence` |
+   | `population_growth_5y` | Population growth over five years | `share` | `a7-regional-population` | Table 2 | June 2020 to June 2025 | `residence` |
+   | `density` | People per square kilometre | `per_km2` | `a7-regional-population a2-sa3-allocation` | Table 2 | 30 June 2025 | `residence` |
+   | `median_age` | Median age | `years` | `a4-census-gcp` | G02 | August 2021 | `residence` |
+   | `indigenous_share` | Aboriginal and Torres Strait Islander share of the population | `share` | `a4-census-gcp` | G07 | August 2021 | `residence` |
+   | `employed_residents` | Employed residents | `people` | `a4-census-gcp` | G46 | August 2021 | `residence` |
+   | `local_jobs` | Local jobs | `jobs` | `a5-census-wpp` | W09 | August 2021 | `workplace` |
+   | `jobs_per_employed_resident` | Local jobs for each employed resident | `ratio` | `a5-census-wpp a4-census-gcp` | W09 and G46 | August 2021 | |
+   | `industry_share_a` to `_s`, each | *Division* share of local jobs | `share` | `a5-census-wpp` | W09 | August 2021 | `workplace` |
+   | `industry_lq_a` to `_s`, each | *Division* jobs, as a multiple of the national share | `ratio` | `a5-census-wpp` | W09 | August 2021 | `workplace` |
+   | `visitor_share` | Share of people counted on Census night who usually live elsewhere | `share` | `a4-census-gcp` | G03 | August 2021 | |
+   | `median_household_income_weekly` | Median weekly household income | `dollars_per_week` | `a4-census-gcp` | G02 | August 2021 | `residence` |
+   | `median_employee_income` | Median employee income | `dollars_per_year` | `a8-personal-income` | Table 5.3 | 2023–24 | `residence` |
+   | `businesses_per_1000` | Businesses per 1,000 people | `per_1000_people` | `a6-data-by-region a7-regional-population` | CABEE_5 | 30 June 2025 | |
+   | `median_house_price` | Median price of established houses sold | `dollars` | `a6-data-by-region` | HOUSES_3 | Year to June 2025 | |
+   | `house_sales` | Established houses sold | `count` | `a6-data-by-region` | HOUSES_2 | Year to June 2025 | |
+   | `price_to_income` | Median house price divided by median annual employee income | `ratio` | `a6-data-by-region a8-personal-income` | HOUSES_3 and Table 5.3 | 2023–24 | |
+   | `median_rent_weekly` | Median weekly rent | `dollars_per_week` | `a6-data-by-region` | RENT_4 | August 2021 | `residence` |
+   | `rent_stress_share` | Share of renting households paying over 30% of income in rent | `share` | `a6-data-by-region` | STRESS_17 | August 2021 | `residence` |
+   | `unoccupied_dwelling_share` | Share of private dwellings unoccupied on Census night | `share` | `a4-census-gcp` | G36 | August 2021 | |
+   | `degree_share` | Share of people aged 15 and over with a bachelor degree or higher | `share` | `a4-census-gcp` | G49 and G46 | August 2021 | `residence` |
+   | `stem_share` | Share of people aged 15 and over qualified in science, IT or engineering | `share` | `a4-census-gcp` | G50 and G46 | August 2021 | `residence` |
+   | `university_students` | University and other higher education students | `people` | `a4-census-gcp` | G15 | August 2021 | `residence` |
+   | `solar_installations_per_1000_dwellings` | Rooftop solar systems installed in the year, per 1,000 dwellings | `per_1000_dwellings` | `a6-data-by-region a4-census-gcp` | SOLAR_7 and G36 | Year to June 2025 | |
+   | `mines` | Operating mines | `count` | `b1-operating-mines` | | 2025 | |
+   | `mines_coal` to `mines_other`, each | Operating mines: *group* | `count` | `b1-operating-mines` | | 2025 | |
+   | `power_stations` | Operational power stations | `count` | `b2-power-stations` | | Edited to April 2026 | |
+   | `generation_mw` | Installed generation capacity | `megawatts` | `b2-power-stations` | | Edited to April 2026 | |
+   | `generation_mw_coal` to `generation_mw_other`, each | Installed generation capacity: *fuel* | `megawatts` | `b2-power-stations` | | Edited to April 2026 | |
+   | `renewable_share` | Share of installed generation that is hydro, wind or solar | `share` | `b2-power-stations` | | Edited to April 2026 | |
+   | `cyclones_100km` | Cyclones that passed within 100 km at cyclone strength, since 1980 | `count` | `b6-cyclone-tracks` | | January 1980 to November 2026 | |
+   | `declared_disasters` | Declared disasters | `count` | `b7-disaster-declarations a3-mesh-blocks` | | September 2017 to June 2026 | |
+   | `declared_flood` to `declared_other`, each | Declared disasters: *hazard* | `count` | `b7-disaster-declarations a3-mesh-blocks` | | September 2017 to June 2026 | |
+   | `black_summer_share` | Share of land burnt, July 2019 to June 2020, south of 20°S | `share` | `b8-fire-extent-2019-20 a1-sa3-boundaries` | | July 2019 to June 2020 | |
+   | `coastal` | On the coast | `yes_no` | `a1-sa3-boundaries` | | 2021 | |
+   | `agricultural_value_2020_21` | Gross value of agricultural production | `dollars` | `b10-agricultural-value` | Table 1 | 2020–21 | |
+   | `campuses` | University main campuses | `count` | `b3-universities` | | November 2026 | |
+   | `research_facilities` | Research facilities | `count` | `b4-research-facilities` | | November 2026 | |
+   | `wonders` | Wonders | `count` | `b5-wonders` | | November 2026 | |
+   | `in_capital_city` | In a capital city | `yes_no` | `a2-sa3-allocation` | | 2021 | |
+   | `production_share` | Mining, manufacturing and utilities share of local jobs | `share` | `a5-census-wpp` | W09 | August 2021 | `workplace` |
+   | `science` | Average rank, out of 100, on three knowledge measures | `rank` | `a4-census-gcp a5-census-wpp` | G49, G50 and W09 | August 2021 | |
+   | `campuses_and_facilities` | University main campuses and research facilities | `count` | `b3-universities b4-research-facilities` | | November 2026 | |
+
+   | Family | Names, in the order of the ids |
+   |---|---|
+   | *Division*, `a` to `s` | Agriculture, forestry and fishing · Mining · Manufacturing · Electricity, gas, water and waste services · Construction · Wholesale trade · Retail trade · Accommodation and food services · Transport, postal and warehousing · Information media and telecommunications · Financial and insurance services · Rental, hiring and real estate services · Professional, scientific and technical services · Administrative and support services · Public administration and safety · Education and training · Health care and social assistance · Arts and recreation services · Other services |
+   | *Group*, in the order of `places.MINE_GROUP_IDS` | Coal · Gold and silver · Iron ore · Copper, zinc and lead · Mineral sands · Bauxite · Lithium and nickel · Other minerals |
+   | *Fuel*, in the order of `places.FUEL_IDS` | Coal · Gas · Other fossil fuels · Hydro · Wind · Solar · Biomass and waste · Other |
+   | *Hazard*, in the order of `places.HAZARD_IDS` | Flood · Storm · Bushfire · Cyclone · Other |
+
+   So `industry_share_k` is "Financial and insurance services share of local jobs" and `mines_gold` is "Operating mines: Gold and silver".
+8. **A period the data sets is checked, not trusted.** The periods of the eleven ids below name a year or a month the pipeline reads from the data. The build works each one out and stops if the CSV's text differs, so a data refresh cannot leave a stale period on the site:
+   - `businesses_per_1000`: "30 June " and the latest year of `CABEE_5`.
+   - `median_house_price` and `house_sales`: "Year to June " and the latest year of `HOUSES_3`.
+   - `solar_installations_per_1000_dwellings`: "Year to June " and the latest year of `SOLAR_7`.
+   - `cyclones_100km`: `places.cyclone_period(tables)` as it is.
+   - `declared_disasters` and the five `declared_` ids: the month and year of the first and of the last `disaster_start_date`, as "September 2017 to June 2026".
+9. **The config copies.** `public/data/badges.v1.json` and `public/data/yields.v1.json` are byte copies of `data/frozen/badges.config.json` and `data/frozen/yields.config.json`. They carry each badge's name, icon, colour and sentence template to the site.
+10. **Checks across files, in the build.** Each of these has an entry in `national.v1.json`: the `metric` of every condition in the two configs (of a badge, a fallback badge, a variant's `when` and a trait); every `margin_on`; every quantity's name and each metric in its `of`; and every yield's `quantity`. A condition with `yield` in place of `metric` names a yield id, which must be one of `yields.config.json`'s and needs no entry. Every `{id|format}` in a sentence names such an id and a format of `sentence_formats`. For every region, each id that its own badge's sentence names has a value; where the variant applies, that is the variant's sentence. Measured: all three hold today, for all 340 regions.
+11. **Sizes.** `regions.v1.json` must be under 200,000 bytes, by 3.3b's ruling 8 (measured 177,830; with numbers at full precision it is 278,236). The four files of this session together must be under 215,000 (measured about 188,500, of which `national.v1.json` with these labels is 6,695).
+
+**Finish line**
+
+As 3.3b's.
+
+**Acceptance.** Every row runs in `pytest` on the committed files unless it says otherwise.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The regions are whole | 340 regions in code order; 340 distinct slugs; `capitalCity` is set for 186; `inset` is true for 10803, 90101, 90102 and 90104, whose `seatHex` are 12059 to 12062; `hexCount` sums to 11,333; `areaKm2` sums to 7,688,097 within 2 | The inset regions are left out; an area is the drawn area |
+| 2 | Regions and hexes agree | With `hexes.v1.json`: each region's `seatHex` has `kind` 0 or 3 and that region's index, and the hexes carrying a region's index number its `hexCount` | An inset region is left with no seat hex or a `hexCount` of 0 |
+| 3 | The scores are the golden file's | For all 340 regions: the variant where set and else `badge.id`, `margin`, `runnerUp`, the six yields and the first three traits equal `reports/scoring_calibration.csv`; `science` is within 0.001 of its cell and `production_share` within 0.000001. The two are compared within a tolerance because the site's value has six significant digits and the golden cell four or six decimals: rounding the site's value again gives a different last digit in seven regions (measured; the largest gaps are 0.00005 and 0.0000005) | The export scores a different table; the variant is lost; a quantity is exported from a different series |
+| 4 | Sydney Inner City (11703) | `finance_district`, margin 5.546, no runner-up; traits `wonder_host` and `housing_squeeze`; yields 9, 1, 1, 10, 10 and 1 in the config's order; `campuses` 3; `seatHex` 11169; `areaKm2` 25.0658; top industries `m`, `k`, `o` with shares 0.229, 0.213 and 0.067 within 0.001; wonders `sydney-opera-house` 4 km, `sydney-harbour-bridge` 4 km, `three-sisters-blue-mountains` 84 km | Wonders are ordered by the rounded distance; the centre is the polygon's and not the people's |
+| 5 | Tumut – Tumbarumba (11302) | `powerhouse` with variant `renewable_powerhouse`, margin 6.1, runner-up `ag_heartland`; two checks, `generation_mw` at 4,058 and `renewable_share` at 0.995 within 0.001, both passing | A variant's `when` check is left out |
+| 6 | Three more regions | Christmas Island (90101): `government_town`, runner-up `mining_hub`, a null `housing` yield, `price_to_income` null and flagged `not_published`, nearest wonder `ningaloo-reef` at 1,605 km. Blue Mountains – South (12402): `remote_country`, a null margin, yields 1, null, null, null, null and 6, no top industries, `science` null and flagged `low_count`. Adelaide City (40101): `science_campus`, margin 0.139, runner-up `knowledge_suburb`, `campuses` 1 | A distance is taken in the projection (Christmas Island gives 1,601 km); a missing quantity has no flag |
+| 7 | `aka` | Richmond Valley – Coastal (11201) has Ballina, Byron Bay, Lennox Head; Great Lakes (10801) has Forster, Tuncurry, Bulahdelah; Goulburn – Mulwaree (10105) has none. By length: 289 with three, 20 with two, 14 with one, 17 with none | SA2s are taken in name order; "Surrounds" is kept (Great Lakes gets Forster-Tuncurry) |
+| 8 | Missing values | 435 null metric values, each with a flag; the four flag counts of ruling 2; null yields: 2 for food, production and science, 10 for housing | A missing value is written 0; `not_applicable` is dropped |
+| 9 | National figures | 97 entries in ruling 7's order. `published`: 340 for `population`, 338 for every `industry_` id, 330 for `price_to_income`, 264 for `agricultural_value_2020_21`, 121 for `renewable_share`. Medians: `population` 66,168.5, `median_household_income_weekly` 1,682, `density` 281.128. `science` has deciles 15.069, 26.4694, 36.0947, 41.8738, 49.5069, 56.0552, 66.7357, 76.3116 and 83.4221; `declared_disasters` has 0, 1, 3, 4, 6, 7, 9, 10 and 12. `coastal` and `in_capital_city` each have a `trueCount` of 186 and null figures | A missing value is counted as 0 in a percentile; a true-or-false id is averaged |
+| 10 | Labels | Every entry has a `label`, a `unit` from ruling 7's fifteen, a `period` and at least one source. `black_summer_share` and `cyclones_100km` carry the labels of ruling 7 word for word; the solar label contains "installed in the year". One id of each family, word for word: `industry_share_k` is "Financial and insurance services share of local jobs", `industry_lq_s` is "Other services jobs, as a multiple of the national share", `mines_battery_minerals` is "Operating mines: Lithium and nickel", `generation_mw_biomass` is "Installed generation capacity: Biomass and waste" and `declared_cyclone` is "Declared disasters: Cyclone" | A family's names are shifted by one |
+| 11 | Stale periods are caught | `pytest`, made-up inputs: a table whose latest `CABEE_5` year is 2026 stops the build | The period is read from the CSV alone |
+| 12 | The config copies | Each is byte for byte the frozen file | A copy is re-serialised; a config changes and the copy is not rebuilt |
+| 13 | The cross-file checks can fail | `pytest`, made-up inputs: a sentence naming an unknown id, an unknown format, and a region whose sentence value is missing each stop the build | The check only reads the real files, where all pass |
+| 14 | Schemas, sizes, rebuild | The schemas of `regions.v1.json` and `national.v1.json` validate their files, and with made-up documents an extra key, a missing key and a flag outside the five each fail; the two config copies have no schema (row 12 checks them); ruling 11's limits hold; the finish line's second build changes no byte | A schema allows any object; numbers are written at full precision |
+
+### Session 3.3d — Receipts · Opus · effort low
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | `sources.v1.json`, from the manifest and a hand-written table | Opus **S** | Careful transcription, then a join | `tdd` | `data/curated/receipts.csv`, `scripts/ozciv/export.py`, `public/data/sources.v1.json` |
+| 2 | Review of the whole export before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed |
+
+- **Type:** AFK
+- **Blocked by:** 3.3c merged.
+- **Branch:** `p3/3.3d-receipts`, from `main`.
+- **Readiness:** Opus-ready once 3.3c is merged. Checked against the ship-loop checklist on 2026-11-29. Every page a row links to was opened on 2026-11-29 with the honest client and answered 200, except TEQSA's register, which refuses it and was read from Renzo's saved copy (3.1b, ruling 7). The titles, credits and notes of ruling 3 are public wording: Renzo reviews them on this session's pull request.
+
+**User stories**
+
+- As a visitor, I can open Receipts and see, for every dataset behind the map, who published it, under what licence, when it was fetched, and the credit its publisher asks for.
+- As a publisher, I am credited the way my licence asks.
+
+**Out of scope**
+
+- The drawer itself (5.2), and "Where the map bends the truth".
+- The three terrain sources. They get their rows in 3.3e.
+- Fetching anything. This session reads the committed manifest and makes no request.
+- Re-reading a licence. The licences are the manifest's.
+
+**Rulings**
+
+1. **One row per source.** `sources.v1.json` is `{ version: 1, sources }`, sorted by `id`: one row for each source id in `data/raw/manifest.json` (14 today), and one for each of the three curated lists, with the ids `b3-universities`, `b4-research-facilities` and `b5-wonders`.
+
+   ```ts
+   type SourceRow = {
+     id: string;
+     kind: "dataset" | "curated";
+     title: string; publisher: string; licence: string; period: string;
+     retrieved: string;        // ISO date
+     method: "script" | "manual" | "curated";
+     url: string;              // the page a visitor can open
+     credit: string;
+     notes: string[];
+     files: { name: string; url: string; bytes: number; sha256: string }[];  // empty for a curated list
+     rows?: number;            // a curated list only: the rows in its CSV
+   };
+   ```
+
+2. **What comes from where.** For a dataset: `publisher`, `licence` and `period` are the manifest's `publisher`, `licence` and `reference_period`, which are the same in every entry of a source; if they are not, stop. `retrieved` is the latest `retrieved` among its entries. `method` is `manual` if any entry is, and else `script`. `files` is its entries sorted by file: the file's name without its folder, and the manifest's `url`, `bytes` and `sha256`. For a curated list: `retrieved` is the latest `read_on` in its CSV, `method` is `curated`, `files` is empty, and `rows` is the number of rows. `title`, `url`, `credit` and `notes` come from ruling 3, and so do a curated list's `publisher`, `licence` and `period`.
+3. **The hand-written table** is a new file, `data/curated/receipts.csv`, with the columns `id`, `title`, `url`, `credit`, `notes`, `publisher`, `licence` and `period`. The last three are filled for the curated lists only. `notes` holds sentences joined by " | ", and the export splits it there. Copy the file from the two tables below, where `\|` is this page's way of writing that bar inside a table.
+
+   | `id` | `title` | `url` | `notes` |
+   |---|---|---|---|
+   | `a1-sa3-boundaries` | Statistical Area Level 3 boundaries, 2021 | `https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs/edition-3-july-2021-june-2026/access-and-downloads/digital-boundary-files` | The 340 regions with a boundary are on the map. The 19 codes without one, such as "no usual address", are on no tile. |
+   | `a2-sa3-allocation` | Statistical Area Level 3 allocation file, 2021 | `https://www.abs.gov.au/statistics/standards/australian-statistical-geography-standard-asgs/edition-3-july-2021-june-2026/access-and-downloads/allocation-files` | Names, states, capital cities and true areas. |
+   | `a3-mesh-blocks` | Mesh block allocation files, 2021 to 2025, and Census mesh block counts, 2021 | the same address as `a2-sa3-allocation` | Used to turn council-area figures into region figures, weighted by the people counted in each mesh block in 2021. |
+   | `a4-census-gcp` | Census of Population and Housing 2021, General Community Profile | `https://www.abs.gov.au/census/find-census-data/datapacks` | Counts people where they live. \| A rate is shown as no data where fewer than 100 people are behind it. \| The ABS adjusts small counts at random to protect privacy. \| The Census was taken during lockdowns in Sydney, Melbourne and Canberra. |
+   | `a5-census-wpp` | Census of Population and Housing 2021, Working Population Profile | `https://www.abs.gov.au/census/find-census-data/datapacks` | Counts jobs where the work is done. \| A share is shown as no data where a region has fewer than 100 local jobs. |
+   | `a6-data-by-region` | Data by Region | `https://dbr.abs.gov.au/` | The ABS leaves a region out of a measure when it withholds the value. Such a region shows no data. |
+   | `a7-regional-population` | Regional Population, 2024–25 | `https://www.abs.gov.au/statistics/people/population/regional-population/2024-25` | Estimates at 30 June of each year, and the one-kilometre population grid that places people on the map. |
+   | `a8-personal-income` | Personal Income in Australia, 2023–24 | `https://www.abs.gov.au/statistics/labour/earnings-and-working-conditions/personal-income-australia/2023-24` | Not published for Jervis Bay, Christmas Island, the Cocos (Keeling) Islands, Norfolk Island or the Illawarra Catchment Reserve. |
+   | `b1-operating-mines` | Australian Operating Mines | `https://services.ga.gov.au/gis/rest/services/AustralianOperatingMines/MapServer/0` | Every mine the dataset lists as operating, grouped by commodity. |
+   | `b2-power-stations` | Major Power Stations | `https://pid.geoscience.gov.au/dataset/ga/151179` | Operational stations only. \| A station with no capacity recorded is counted and adds no megawatts. |
+   | `b6-cyclone-tracks` | International Best Track Archive for Climate Stewardship (IBTrACS), version 4r01: South Pacific and South Indian basins | `https://www.ncei.noaa.gov/products/international-best-track-archive` | A storm is counted only where its track was at cyclone strength, a wind of 34 knots or more. |
+   | `b7-disaster-declarations` | Disaster Recovery Funding Arrangements: activation history by local government area | `https://data.gov.au/data/dataset/drfa-activation-history-by-lga` | Council rows only. \| A declaration counts for a region when the councils it names hold at least a quarter of the region's people. \| The file starts in September 2017. |
+   | `b8-fire-extent-2019-20` | National Indicative Aggregated Fire Extent Dataset, 2019–20 | `https://www.arcgis.com/home/item.html?id=dc651afe7ec944d0a22e6c1f120f3a15` | Cut at latitude 20°S. North of it the same dataset maps the yearly dry-season burning of the savanna, not Black Summer. |
+   | `b10-agricultural-value` | Value of Agricultural Commodities Produced, Australia, 2020–21 | `https://www.abs.gov.au/statistics/industry/agriculture/value-agricultural-commodities-produced-australia/2020-21` | Summed from smaller areas. \| An area the ABS withholds adds nothing, and a region whose areas are all withheld shows no data. \| 2020–21 is the last year published at this level. |
+   | `b3-universities` | Universities | `https://www.teqsa.gov.au/national-register` | Every provider that TEQSA's National Register lists as an Australian University. \| Three are listed and not counted as a campus: two that Adelaide University replaced, and one that teaches through affiliated colleges. \| Each has its register entry as its link. \| Coordinates are from Wikidata. |
+   | `b4-research-facilities` | Research facilities | `https://www.wikidata.org/` | 23 national research facilities chosen by OzCiv. \| Each has its operator's own page as its link. \| Coordinates are from Wikidata. |
+   | `b5-wonders` | Wonders | `https://www.wikidata.org/` | 40 natural and built landmarks chosen by OzCiv. \| Coordinates are from Wikidata. |
+
+   | `id` | `credit` |
+   |---|---|
+   | the eight `a` ids and `b10-agricultural-value` | © Commonwealth of Australia (Australian Bureau of Statistics) |
+   | `b1-operating-mines`, `b2-power-stations` | © Commonwealth of Australia (Geoscience Australia) 2026 |
+   | `b6-cyclone-tracks` | Knapp, K. R., M. C. Kruk, D. H. Levinson, H. J. Diamond, and C. J. Neumann, 2010: The International Best Track Archive for Climate Stewardship (IBTrACS): Unifying tropical cyclone best track data. Bulletin of the American Meteorological Society, 91, 363-376. doi:10.1175/2009BAMS2755.1 Gahtan, J., K. R. Knapp, C. J. Schreck, H. J. Diamond, J. P. Kossin, M. C. Kruk, 2024: International Best Track Archive for Climate Stewardship (IBTrACS) Project, Version 4r01. South Pacific and South Indian basins. NOAA National Centers for Environmental Information. doi:10.25921/82ty-9e16 |
+   | `b7-disaster-declarations` | © Commonwealth of Australia (National Emergency Management Agency) |
+   | `b8-fire-extent-2019-20` | Australian Government Department of Climate Change, Energy, the Environment and Water, with data from: NSW Rural Fire Service; Northern Australian Fire Information (NAFI); QLD Fire and Emergency Service; QLD Department of Environment and Science; SA Country Fire Service; SA Department for Environment and Water; Tasmanian Fire Service; TAS Department of Primary Industry, Parks, Water and Environment; VIC Department of Environment, Land, Water & Planning; WA Department of Biodiversity, Conservation and Attractions |
+   | the three curated lists | List compiled by OzCiv. Coordinates from Wikidata. |
+
+   For the three curated lists: `publisher` is "OzCiv", `licence` is "Coordinates: CC0 (Wikidata)" and `period` is "November 2026". The B8 credit names the ten providers that the dataset's own record asks users to acknowledge, read on 2026-11-29. The B6 credit is the two citations its publisher asks for, one after the other in one string. A credit is never split; only `notes` is.
+
+   The file has no `kind` column. A row is `curated` when its `id` is one of three, each tied to its list: `b3-universities` to `universities.csv`, `b4-research-facilities` to `research_facilities.csv` and `b5-wonders` to `wonders.csv`. Every other row is a `dataset`.
+4. **Two things the build adds.**
+   - To the notes of `b2-power-stations`, as its last sentence: "Station records are dated from June 2004 to March 2026." The months are those of the earliest and the latest `attribute_source_date` among the operational stations. That field is a count of milliseconds since 1970. Measured: 1 June 2004 and 27 March 2026, over 412 stations.
+   - To the B6 credit, nothing: the access date is the row's `retrieved`.
+5. **Receipts cannot leave a source out, or add one.** The build stops if a source id of the manifest has no row in `receipts.csv`, if a `dataset` row has no entry in the manifest, or if a `sourceIds` of `national.v1.json` is not a row here. Ids starting `b9-` are skipped by the first of these until 3.3e adds their rows: none is in the manifest today.
+6. **Size.** `sources.v1.json` must be under 8,000 bytes, by 3.3b's ruling 8 (measured about 5,000 on a mock built from these tables), and all of `public/data/` under 300,000 (measured about 229,000 before this file).
+
+**Finish line**
+
+As 3.3b's.
+
+**Acceptance.** Every row runs in `pytest` on the committed files unless it says otherwise.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | Every source has a row | 17 rows: the 14 source ids of the committed manifest and the three curated ids; 14 are `dataset` and 3 `curated` | A source the pipeline used is not cited |
+| 2 | The files are the manifest's | 24 files over the 14 datasets; each file's `bytes` and `sha256` equal the committed manifest's; `a3-mesh-blocks` has 8 files | A file is listed under the wrong source |
+| 3 | Licences | Each dataset row's `publisher`, `licence` and `period` equal those of its entries in the committed manifest. And as literals: `licence` is "CC BY 4.0" for the eight `a` ids, `b1`, `b2` and `b10`; "CC BY 2.5 AU" for `b7`; "CC BY 3.0 AU" for `b8`; and for `b6` it starts "Citation requested" | A licence is typed by hand and differs from the manifest; the manifest's licence changes and nobody looks |
+| 4 | The credits | The B8 credit contains all ten providers' names of ruling 3; the B6 credit contains `doi:10.1175/2009BAMS2755.1` and `doi:10.25921/82ty-9e16`; every row has a credit | A provider is dropped from the list |
+| 5 | The power stations' dates | The last note of `b2-power-stations` is "Station records are dated from June 2004 to March 2026." | The milliseconds are read as seconds or as nanoseconds (the year comes out as 1970) |
+| 6 | Curated lists | `b3-universities` has `rows` 44, `b4-research-facilities` 23 and `b5-wonders` 40; each has `retrieved` 2026-11-29 and no files | `rows` counts only the universities that are counted |
+| 7 | Metrics point at real rows | Every `sourceIds` of `national.v1.json` is an `id` here | A label's source id is misspelt |
+| 8 | The three stops can fail | `pytest`, made-up inputs: a manifest source with no row, a `dataset` row with no manifest entry, and an unknown source id in a metric each stop the build | The checks run only on the real files |
+| 9 | Schema, size, rebuild | The schema validates the file, and with made-up documents an extra key, a missing `credit` and a `method` outside the three each fail; ruling 6's limits hold; the finish line's second build changes no byte | A schema allows any object; a list is written in the order of a set |
+
+### Session 3.3e — The terrain file · Opus · effort low
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | `terrain.v1.json` | Opus | One function, already checked in 3.1f | `tdd` | `scripts/ozciv/export.py`, `public/data/terrain.v1.json` |
+| 2 | The three terrain rows in Receipts | Opus **S** | Transcription | `tdd` | `data/curated/receipts.csv`, `public/data/sources.v1.json` |
+
+- **Type:** AFK
+- **Blocked by:** 3.3d merged; 3.1f merged; and Renzo's reading of the Bureau's terms for the Köppen grid. It is a field note in `docs/DATA_AUDIT.md` headed "The Bureau's terms for the Köppen grid", which gives three things: the licence wording, the credit the Bureau asks for, and the address of the page a visitor can open. A field note is never overwritten, as `HANDOFF.md` is. Without that note, do not start.
+- **Branch:** `p3/3.3e-terrain-file`, from `main`.
+- **Readiness:** Opus-ready when its three blockers clear. Checked against the ship-loop checklist on 2026-11-29. Its expected values are the Terrain table that 3.1f writes into `DATA_AUDIT.md`, which does not exist yet; if 3.1f's hand-off shows a different function or table from its ticket, this ticket goes back to Fable.
+
+**User stories**
+
+- As session 4.2, I can colour every land hex and inset hex by its terrain class and draw its terrain features.
+- As Renzo, I know that one site file holds everything derived from the Bureau's grid, so a change of terms touches one file.
+
+**Out of scope**
+
+- Changing a terrain rule, a threshold or a class (DESIGN.md §4), and the salt lakes that are not drawn.
+- Every other site file, except the three new rows in `sources.v1.json`.
+
+**Rulings**
+
+1. **`terrain.v1.json`** is `{ version: 1, count, terrain, feature }`, two arrays in the order of `hexes.v1.json` and of its length, 12,064. A land hex takes `terrain` and `feature` from `terrain.terrain(grid, regions, raw_dir)` (3.1f, ruling 5). A cell of `kind` 1 or 2 has −1 and 0.
+2. **The four inset hexes** are set by hand, from DESIGN.md §4.3:
+
+   | Region | Hex id | `terrain` | `feature` |
+   |---|---|---|---|
+   | 10803 Lord Howe Island | 12059 | 3 | 5 (forest and mountains) |
+   | 90101 Christmas Island | 12060 | 2 | 1 (forest) |
+   | 90102 Cocos (Keeling) Islands | 12061 | 2 | 0 |
+   | 90104 Norfolk Island | 12062 | 3 | 0 |
+
+3. **Receipts.** `receipts.csv` gains three rows, for `b9-etopo-elevation`, `b9-koppen-climate` and `b9-forests`, and 3.3d's ruling 5 stops skipping `b9-` ids. 
+
+   | `id` | `title` | `url` | `credit` | `notes` |
+   |---|---|---|---|---|
+   | `b9-etopo-elevation` | ETOPO 2022 global relief model, 60 arc-second surface elevation | `https://www.ncei.noaa.gov/products/etopo-global-relief-model` | The publisher, as the manifest names it | Elevation gives hills, mountains, alpine ground and the salt lake. |
+   | `b9-koppen-climate` | Köppen climate classification of Australia, 1991 to 2020 | The address in Renzo's field note | The credit in Renzo's field note | A hex takes the climate class that most of its land falls in. |
+   | `b9-forests` | Forests of Australia (2023) | `https://data.gov.au/data/dataset/forests-of-australia-2023` | The publisher, as the manifest names it | A hex is forest where at least 35% of its land is open forest, closed forest, plantation or rainforest. |
+
+   The two addresses were opened on 2026-11-29 with the honest client and answered 200. The Bureau's page refuses it, which is why the Köppen row's address is Renzo's.
+4. **The Köppen licence.** A row's `licence` is the manifest's (3.3d, ruling 2), and the manifest's is the source module's. So set the `licence` of the `b9-koppen-climate` module to the wording in Renzo's field note, and run `ozciv fetch b9-koppen-climate`, which only checksums the two files placed by hand and rewrites their manifest entries, and then `ozciv audit`, so the Files table of `DATA_AUDIT.md` shows it. Session 3.1c did the same for B6. If the note says the grid may not be redistributed in derived form, stop: that is a decision for Renzo, not a wording.
+5. **Size.** `terrain.v1.json` must be under 12,000 bytes, by 3.3b's ruling 8. Measured on random classes, the worst case: 10,522.
+
+**Finish line**
+
+As 3.3b's, with these two lines before the first `ozciv build`. `ozciv audit` must exit 0 and change nothing in `DATA_AUDIT.md` but the two Köppen files' licence and their fetched date: `fetch` stamps the day it runs, on a file placed by hand too, and the Köppen row's `retrieved` in `sources.v1.json` follows it.
+
+```
+uv run --project scripts ozciv fetch b9-koppen-climate
+uv run --project scripts ozciv audit
+```
+
+**Acceptance.** Every row runs in `pytest` on the committed files unless it says otherwise.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | Aligned with the hexes | `count` and both arrays have 12,064 entries; `terrain` is −1 exactly where `hexes.v1.json` has `kind` 1 or 2, and from 0 to 5 elsewhere | The arrays hold land hexes only |
+| 2 | The same terrain the audit wrote | The file's values for the land hexes, as a table of `hex`, `terrain` and `feature` written by `hexes.csv_text`, hash to the sha256 in the Terrain table of `DATA_AUDIT.md`; the hexes per class and per feature equal that table's. These expected values are 3.1f's audited ones, not literals of this ticket: the check proves the file carries that terrain, hex for hex | The arrays are shifted against the hex ids; a class index is shifted by one |
+| 3 | The inset hexes | The four rows of ruling 2 | An inset hex takes the terrain of the sea cell it is drawn on |
+| 4 | Receipts | `sources.v1.json` has 20 rows, three of them starting `b9-`, and each `b9-` row has the manifest's files; the Köppen row's `licence` equals the manifest's and is not "to confirm" or empty | A terrain source is on the map and not in Receipts; the Köppen licence is left as 3.1f wrote it |
+| 5 | Schema, size, rebuild | The schema validates the file, and with made-up documents an array one entry short and a `terrain` of 6 each fail; ruling 5's limit holds; all of `public/data/` is under 320,000 bytes; the finish line's second build changes no byte | A schema allows any array |
+
+**Carried from the 3.3 readiness pass.** Each goes into that session's readiness pass:
+
+- **4.2:** the site files are `hexes.v1.json`, `points.v1.json`, `map.v1.json`, `regions.v1.json`, `national.v1.json`, `badges.v1.json`, `yields.v1.json`, `sources.v1.json` and, when 3.3e has run, `terrain.v1.json`. Seven have a JSON Schema in `scripts/ozciv/schemas/`, and the `zod` schemas must say the same; `badges.v1.json` and `yields.v1.json` are byte copies of the frozen configs and have none. A hex id indexes every per-hex array, the inset hexes and the sea wonders included. `blackSummer` is in thousandths, and both hazards are −1 on a cell that is not land or inset. If 3.3e is still blocked, 4.2 needs a ruling on what the terrain view draws without `terrain.v1.json`.
+- **5.1:** the site fills each badge's sentence from `badges.v1.json`. The formats round half up: the config's own example turns 5456.5 into 5,457. "Higher than N% of regions" is worked out in the browser from `regions.v1.json`; the readiness pass must define it once. `national.v1.json` carries every label, unit, period, source and table, and where the count is taken; it does not say which metrics the panel shows or in what group. A missing quantity carries the flag of its first missing part. `badge.checks` holds the conditions of the region's own badge, all passing, with the variant's condition where it applies. Up to 14 points share one hex (Lower Hunter), and 34 hexes hold more than three.
+- **5.1, wording:** the Remote Country sentence prints "0.00 people live on each square kilometre here" for Blue Mountains – South. The fix is a change to a frozen config and is with Renzo (`HANDOFF.md`).
+- **5.2:** Receipts has one row per source, with `credit` and `notes`. It carries no count of regions: the drawer lists each source's metrics from `national.v1.json`, with their `published` counts.
+
+**HANDOFF gate, Phase 3 → 4:** the site files of 3.3a to 3.3d committed in `public/data/`, and `terrain.v1.json` once 3.3e's blockers clear; both configs frozen; `DATA_AUDIT.md` complete enough to write the first build-in-public post from.
 
 ---
 
@@ -1040,7 +1676,7 @@ static mock (design/mock.html) and one share card. End with the tier-tagged hand
 
 - **3.1f** (it was part of 3.1b): terrain is DESIGN.md §4, with its five checks, for the 11,329 land hexes only. A displaced hex is measured over a one-hex footprint at its region's true place, not where it is drawn. (Folded into the 3.1f ticket.)
 - **3.2:** each badge needs the template of its one-sentence reason (DESIGN.md §5.2), written beside its thresholds. The cyclone layer's breaks (DESIGN.md §2.2) can move once the distribution is known. "Renewable Powerhouse" is a second name and icon for Powerhouse, not a twentieth colour.
-- **3.3:** the export writes `terrain` and `feature` as PLAN §7 now defines them, and the four inset hexes' terrain from the table in DESIGN.md §4.3; a list of the twelve cities with region codes, hexes drawn, true area in hexes and factor; the sentence saying where each inset region truly is; the landmass names; and each badge's name, icon id, colour and sentence template. The full list is DESIGN.md §9.
+- **3.3:** the export writes `terrain` and `feature` as PLAN §7 now defines them, and the four inset hexes' terrain from the table in DESIGN.md §4.3; a list of the twelve cities with region codes, hexes drawn, true area in hexes and factor; the sentence saying where each inset region truly is; the landmass names; and each badge's name, icon id, colour and sentence template. The full list is DESIGN.md §9. (Folded into the 3.3a to 3.3e tickets in the readiness pass of 2026-11-29.)
 - **4.2:** match `design/mock.html`; do not import it, and do not treat its drawing code as a performance reference: it redraws everything on every frame. The settlement core is a second fill on every hex with people. Zoom tiers, label rules and line widths are DESIGN.md §3. Take screenshots at the mock's three views (`#view=national`, `#view=sydney`, `#view=insets`) for Renzo's comparison. There are three layouts by width (DESIGN.md §8): check the map at 390, 1,024 and 1,440 px, and at the two edges, 899 to 900 px and 1,279 to 1,280 px.
 - **5.1 and 5.2:** the Playwright journeys run at a compact viewport (1,024 × 768) as well as desktop and phone. The panel is DESIGN.md §5, the disclosure and inset hexes §6, the share image §7. PLAN §11.1 now defers to them.
 
@@ -1181,8 +1817,8 @@ A phase gate is passed only when every acceptance check in that phase is listed 
 | `tdd` | Every Opus build session |
 | `renzo-code-quality`, `renzo-testing` | Fire on their own in build sessions; named where they carry the task |
 | `verification-discipline` | Opus sessions only, before any "done" claim |
-| `review` | 3.3, 5.2, 6.2 |
-| `renzo-security` | 1.1, 3.3, 5.2, 6.1 |
+| `review` | 3.3d, 5.2, 6.2 |
+| `renzo-security` | 1.1, 3.3d, 5.2, 6.1 |
 | `why-when-what` | 3.2, 4.1 |
 | `frontend-design` | 4.1, 4.2, 5.1 |
 | `renzo-performance` | 4.2, 6.1 |

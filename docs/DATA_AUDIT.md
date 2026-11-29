@@ -261,6 +261,40 @@ Per land hex of `grid.v1` (PHASES 3.1e): `cyclones` counts storms within 100 km 
 
 One entry per surprise: what we expected, what we found, what we did. Newest first.
 
+### 2026-11-29 — The 3.3 readiness pass
+
+Measured by scratch scripts outside the repo, from the committed files and from the pipeline's merged functions run once on the raw files. The tickets are sessions 3.3a to 3.3e in [PHASES.md](PHASES.md).
+
+**The configs alone reproduce the golden file.**
+Expected a second evaluator, written from the two frozen configs and their `procedure` text only, to find something the calibration script had left unsaid. Found none: all 5,100 cells of `reports/scoring_calibration.csv` match, from the table as written and from full-precision values alike. Two things the data does show: 13 regions tie exactly between Science Campus and Knowledge Suburb, which share a condition and a unit, so "ties go to the badge listed first" decides them; and seven regions win Retirement Coast on a margin of exactly 0, with a median age of 48. *Action:* the 3.3a ticket names both as the cases its golden test catches.
+
+**A frozen sentence that reads wrongly.**
+Expected every badge's sentence to read sensibly once filled. Found, by filling all 340: Remote Country prints "0.00 people live on each square kilometre here" for Blue Mountains – South, whose density is 0.0028, and "0.01" for the Illawarra Catchment Reserve. Every other sentence reads as meant, and no region's sentence names a missing value. *Action:* none here. The sentence is in a frozen config, so the fix is Renzo's; the recommendation is in `HANDOFF.md`.
+
+**Three universities stop counting, and two cells move.**
+Expected the `campuses` change of ADR-0014 to be small. Found: the sum goes from 44 to 41, Sydney Inner City from 4 to 3 and Adelaide City from 3 to 1; 37 regions keep a campus; two cells of `reports/region_metrics.csv` change and no cell of the golden file. *Action:* the three rows are marked in a new `counted` column (3.3a).
+
+**The map's projection is the wrong ruler for a long distance.**
+Expected to measure "nearest wonders" in EPSG:9473 like every other distance. Found it up to 3.3% out against the ellipsoid over these distances, enough to change the nearest three, or their order, for two regions. *Action:* nearest wonders are measured along the ellipsoid (3.3c). The longest "nearest" is 2,128 km, from the Cocos (Keeling) Islands to Ningaloo Reef.
+
+**The power stations' record dates are a count of milliseconds.**
+`attribute_source_date` reads as 1970 if taken for seconds or nanoseconds. Read as milliseconds, the 412 operational stations' records run from 1 June 2004 to 27 March 2026, and 154 of them are dated 2012. *Action:* Receipts says "Station records are dated from June 2004 to March 2026" (3.3d).
+
+**Slivers of fire.**
+1,494 land hexes have a burnt share above 0, and 178 of those are under 0.05%. *Action:* the site file holds the share in thousandths, so those 178 are written 0 and 1,316 hexes show fire (3.3b).
+
+**People in the grid but in no region.**
+Found while working out population-weighted centres: 2,258 cells of the one-kilometre population grid, holding 437,659 people, have their centre outside every region's polygon. They are shoreline cells. Every region still has people in the grid, the four inset regions included, and hex populations sum to each region's own figure by construction, so nothing on the map is short. *Action:* none; recorded.
+
+**Places inside a region, from the population workbook.**
+Expected to need a new source for `aka`. Found that Table 1 of the A7 workbook, already in the manifest, names all 2,454 SA2s with their 2025 population. A mechanical rule gives three names to 289 regions and none to 17, whose SA2s only repeat the region's own name. Richmond Valley – Coastal gets Ballina, Byron Bay and Lennox Head. *Action:* the rule is 3.3c's ruling 3.
+
+**Every page Receipts will link to opens for the honest client.**
+25 pages were opened once each on 2026-11-29 and all answered 200: the ABS release pages and its copyright page, Geoscience Australia's two layers, NOAA's IBTrACS page, the data.gov.au package, the ArcGIS record of the fire extent, Wikidata's licensing page, the Group of Eight and four Creative Commons deeds. TEQSA's register was not requested; it refuses the client and was read from the saved copy. The fire extent's record names ten state data providers to acknowledge, and IBTrACS gives the two citations it asks for. *Action:* both are written out in 3.3d's ruling 3.
+
+**The site files are small.**
+Mocked from the real data and compressed with gzip at level 9, every site file together comes to about 245 KB against a budget of 500 KB. The regions are 178 KB of it, and would be 278 KB with numbers at full precision; the hexes are 21 KB, and would be 58 KB as an array of objects.
+
 ### 2026-11-29 — Session 3.2, scoring calibration
 
 Read from `reports/region_metrics.csv` and `reports/distribution_report.md` only. The decisions are in [ADR-0014](decisions/0014-scoring-calibration.md).
