@@ -188,6 +188,14 @@ Flags: `not_published` means ABS publishes no value for the region; `low_count` 
 
 One entry per surprise: what we expected, what we found, what we did. Newest first.
 
+### 2026-11-29 — Rulings after session 3.1b
+
+- **A site can refuse by never answering.** `www.teqsa.gov.au` and `www.aims.gov.au` hold the connection open and send nothing to the honest client, even for `robots.txt`; a read times out after 25 seconds. `pawsey.org.au` answers at once with 403. The Group of Eight and Wikidata accept the client. Each page is read once in Renzo's browser and cited by the curated lists.
+- **Read in a browser on 2026-11-29, by Claude at Renzo's request:** `https://pawsey.org.au/about-us/the-pawsey-centre/`, `https://pawsey.org.au/contact/` and `https://www.aims.gov.au/about/contact-us`. Neither site's `robots.txt` disallows them. TEQSA's `robots.txt` disallows `/national-register` for every client, so Claude did not open it.
+- **Saved from a browser on 2026-11-29, by Renzo:** TEQSA's National Register, its front page and the five results pages for the category "Australian University", from `https://www.teqsa.gov.au/national-register/search`. The summary table and the results agree: 44 providers.
+- **A Wikidata point can be out at sea.** The item for the Bunda Cliffs puts the escarpment at (130.23333, −31.95), 41.4 km south of the coast. The wonder is pinned at the Head of the Bight, where the cliffs begin.
+- **Eight wonders sit on water.** Stacks, bays, a bridge and two reefs fall just outside every region. Each is attached to its nearest region, which is in its own state for all 40.
+
 ### 2026-11-28 — The 3.1b readiness pass
 
 These come from reading each Tier B source before writing its rule. The files were read in memory with the honest client and not saved; session 3.1c fetches them properly. That pass also split the old session 3.1b into five, 3.1b to 3.1f, so older notes that say "3.1b" for terrain mean 3.1f.

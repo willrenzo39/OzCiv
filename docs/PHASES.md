@@ -81,8 +81,8 @@ Order is strict, with two exceptions:
 | 2.1 Grid generator | AFK, Opus | Nothing | **Opus-ready** |
 | 2.2 Grid sign-off | Fable gate | 2.1 merged | **Done** 2026-11-28: 28 km, `grid.v1` frozen ([ADR-0012](decisions/0012-hex-width-and-grid-freeze.md)) |
 | 3.1a ABS core | AFK, Opus | 2.1 merged (both sessions change `scripts/uv.lock`) | **Done** 2026-11-28, merged (PR #8) |
-| 3.1b Curated lists | AFK, Opus | Nothing | **Part done** 2026-11-29: wonders and the loader built; universities (TEQSA) and research facilities (Pawsey, AIMS) stopped by ruling 7, see `HANDOFF.md` |
-| 3.1c Hazards and facilities, by region | AFK, Opus | 3.1b merged, with all three lists | **Waits** for the two stopped 3.1b lists |
+| 3.1b Curated lists | AFK, Opus | Nothing | **Part done** 2026-11-29, merged (PR #11): wonders and the loader. The second part (two lists, one re-pin) was ruled on 2026-11-29 and is **Opus-ready**: the three browser copies are in `data/interim/curated/` |
+| 3.1c Hazards and facilities, by region | AFK, Opus | 3.1b merged, with all three lists | **Opus-ready** once 3.1b's second part is merged |
 | 3.1d The distribution report | AFK, Opus | 3.1c merged | **Opus-ready** once 3.1c is merged |
 | 3.1e Per-hex hazards and where points are drawn | AFK, Opus | 3.1c merged | **Opus-ready** once 3.1c is merged |
 | 3.1f Terrain | AFK, Opus | 3.1e merged; Renzo's two Köppen grids and the unpacked forest raster | **Opus-ready** once those are in place |
@@ -416,7 +416,7 @@ Every distance and area is measured in EPSG:9473. As in 3.1a, ruling 11, `pytest
 - **Type:** AFK
 - **Blocked by:** nothing.
 - **Branch:** `p3/3.1b-curated-lists`, from `main`.
-- **Readiness:** Opus-ready. Checked against the ship-loop checklist on 2026-11-28.
+- **Readiness:** Opus-ready. Checked against the ship-loop checklist on 2026-11-28. Part done on 2026-11-29: see "Second part" at the end of this ticket.
 
 **User stories**
 
@@ -441,7 +441,7 @@ Every distance and area is measured in EPSG:9473. As in 3.1a, ruling 11, `pytest
    | `research_facilities.csv` | `id`, `name`, `operator`, `kind` (`reactor`, `synchrotron`, `supercomputer`, `observatory` or `laboratory`), `lon`, `lat`, `wikidata_id`, `coordinates_from` (`facility` or `locality`), `source_url`, `read_on` |
 
 2. **Coordinates come from Wikidata, read by script.** Read `https://www.wikidata.org/wiki/Special:EntityData/<id>.json` with the honest client (`ozciv.fetch.USER_AGENT`) from a scratch script. Take the item's coordinate location (property P625): the preferred-rank value, or else the first. Round to five decimals. Never type a coordinate by hand and never use a geocoding service. Pin each Wikidata id by hand, after reading the item: never take the first search result by its label. `source_url` for a wonder is the item's page, `https://www.wikidata.org/wiki/<id>`.
-3. **Wonders.** Exactly the 40 below, with `name` exactly as written here, which is how PLAN §10 writes them. The name never changes in this session. "Pin" says which item is meant where the name alone could mean several. Where it is blank, pin the item for the place or structure itself. `state` is copied from this table. `at_sea` is `true` for the two reefs and `false` for the rest. If a pinned item has no coordinate, use the stand-in the table names; if it names none, stop and list the wonder in `HANDOFF.md`.
+3. **Wonders.** Exactly the 40 below, with `name` exactly as written here, which is how PLAN §10 writes them. The name never changes in this session. "Pin" says which item is meant where the name alone could mean several. Where it is blank, pin the item for the place or structure itself. `state` is copied from this table. `at_sea` is `true` for the two reefs and `false` for the rest. If a pinned item has no coordinate, use the stand-in the table names; if it names none, stop and list the wonder in `HANDOFF.md`. A row that uses a stand-in carries the stand-in's id in `wikidata_id` and the stand-in's page in `source_url`.
 
    | Name | Kind | State | Pin |
    |---|---|---|---|
@@ -467,7 +467,7 @@ Every distance and area is measured in EPSG:9473. As in 3.1a, ruling 11, `pytest
    | Whitehaven Beach | natural | QLD | |
    | Wineglass Bay | natural | TAS | |
    | Horizontal Falls | natural | WA | |
-   | Bunda Cliffs (Nullarbor) | natural | SA | The cliffs. Stand-in: the Head of Bight |
+   | Bunda Cliffs (Nullarbor) | natural | SA | The Head of the Bight, Q5689386, where the cliffs begin (ruled 2026-11-29). The cliffs' own item, Q4997480, puts its point 41.4 km out to sea. Measured: the Head of the Bight is at (131.159, −31.4936), 3.05 km off Eyre Peninsula and South West (40601), which is the nearest region to either point |
    | Karlu Karlu (Devils Marbles) | natural | NT | The conservation reserve or the rocks |
    | Bay of Fires | natural | TAS | |
    | Franklin–Gordon Wild Rivers | natural | TAS | The national park |
@@ -478,7 +478,7 @@ Every distance and area is measured in EPSG:9473. As in 3.1a, ruling 11, `pytest
    | Royal Exhibition Building | built | VIC | |
    | Port Arthur | built | TAS | The historic site in Tasmania |
    | Fremantle Prison | built | WA | |
-   | Budj Bim eel traps | built | VIC | The Budj Bim Cultural Landscape |
+   | Budj Bim eel traps | built | VIC | Q85749368, "Budj Bim heritage areas" (ruled 2026-11-29): the traps are in the heritage areas. Not the volcano, Q260465, about 2 km away. Both points are in Warrnambool (21704) |
    | Brewarrina fish traps | built | NSW | The Brewarrina Aboriginal Fish Traps |
    | Murujuga rock art | built | WA | Murujuga, the Burrup Peninsula. Stand-in: Murujuga National Park |
    | Snowy Mountains Scheme | built | NSW | The scheme. Stand-in: Lake Eucumbene |
@@ -488,6 +488,12 @@ Every distance and area is measured in EPSG:9473. As in 3.1a, ruling 11, `pytest
 
 4. **Names with official standing (ADR-0013).** Eleven of the names are traditional or dual names: Uluru, Kata Tjuta, K'gari, Purnululu, Kati Thanda–Lake Eyre, Wilpena Pound (Ikara), Karijini, Nitmiluk Gorge, Karlu Karlu (Devils Marbles), Murujuga rock art and Budj Bim eel traps. For each, `name_source_url` links to a page that shows the name's standing, and `name_source_kind` says which sort of page it is. Prefer `gazetteer`: the place's entry in the state or territory's place names register or in the Composite Gazetteer of Australia. If the honest client cannot read those, use `agency`: a page on a `.gov.au` address, or the UNESCO World Heritage list, where the body that manages the place uses the name as its official name. Both columns are empty for the other 29. A name with no such page keeps its row with both columns empty. List in `HANDOFF.md` every one of the eleven that did not get a `gazetteer` link: checking those in a browser stays an open chore.
 5. **Universities.** One row for each provider that TEQSA's National Register lists in the category "Australian University" on the day it is read. `name` is the register's name and `source_url` is the provider's register entry. `go8` is `true` for the eight members named on the Group of Eight's own members page, and `false` for the rest. Coordinates are those of the university's own Wikidata item. If that item has no coordinate, use the item named as its headquarters location (property P159); if there is none, stop and list it. Write the number of providers and the date into `HANDOFF.md`.
+   Read on 2026-11-29, from the pages Renzo saved (ruling 7):
+   - **44 providers.** The register's summary table says 44, and the five saved results pages hold 44 distinct providers. Each links to its entry, at `https://www.teqsa.gov.au/provider/<slug>`, which is the row's `source_url`.
+   - **Where the list is.** A results page holds two lists. The providers come first; the courses begin at the second "Showing". Read providers from the first list only. Results page 2 was saved twice, and the folder also holds the home page and the register's front page, which have no list.
+   - **`name`** is the register's provider name, without a closing "(formerly …)" and without a final "Limited" or "Ltd": "Avondale University Limited (formerly Avondale University College Limited)" becomes "Avondale University", and "Torrens University Australia Ltd" becomes "Torrens University Australia". The trading name is not used: one provider has none and two list several.
+   - **The Group of Eight.** Its members page names eight, and each is a register name word for word once the register's name is cleaned as above: Adelaide University, Australian National University, Monash University, The University of Melbourne, The University of Queensland, The University of Sydney, The University of Western Australia and University of New South Wales.
+   - **Adelaide.** The register still lists The University of Adelaide and the University of South Australia beside Adelaide University, which replaced them. All three get a row, because the list follows the register. Session 3.2 decides whether all three count.
 6. **Research facilities.** The 23 below, and no others. `name`, `operator` and `kind` are copied from the table's Facility, Operator and Kind cells, word for word. `source_url` is the operator's own page for the facility. Leave out any that its operator's page does not show as open, and list it in `HANDOFF.md`. Coordinates are those of the facility's own Wikidata item, with `coordinates_from` set to `facility`. If the facility has no item, or its item has no coordinate, use the Wikidata item of the suburb or locality in the address on the operator's page, put that item's id in `wikidata_id`, and set `coordinates_from` to `locality`. Session 3.2 reviews the list.
 
    | Operator | Facility | Kind |
@@ -517,10 +523,24 @@ Every distance and area is measured in EPSG:9473. As in 3.1a, ruling 11, `pytest
    | CSIRO | Werribee | `laboratory` |
 
    The list was written from memory in the readiness pass, which is why each row must be confirmed.
-7. **If a site refuses the honest client.** Wikidata accepted it in session 1.2. If TEQSA, the Group of Eight or an operator's page refuses it, do not change the client name. Stop that list and write what Renzo needs to read in a browser into `HANDOFF.md`.
+7. **If a site refuses the honest client.** Do not change the client name, and do not fetch the page some other way from a script. ADR-0010 names the route: a one-off read by hand. Three sites refuse (confirmed twice on 2026-11-29): `www.teqsa.gov.au` and `www.aims.gov.au` never answer, and `pawsey.org.au` returns 403. Ruled on 2026-11-29:
+   - **A person's browser reads the page, once.** Renzo does it, or Claude does it in Renzo's browser at his request. Claude reads the site's `robots.txt` in the browser first and leaves any page it disallows to Renzo. It stops at any bot check.
+   - **The copy** goes in a folder under `data/interim/curated/`, which git ignores. It is one of two kinds. A page saved with "Save as", type "Webpage, Complete", states its address in its first lines, as `saved from url=`. A text copy starts with three lines, `address:`, `read_on:` and `read_by:`, and then the page's text.
+
+     | Folder | What is there | State on 2026-11-29 |
+     |---|---|---|
+     | `data/interim/curated/teqsa/` | TEQSA's National Register, filtered to the category "Australian University": the register's front page and results pages 1 to 5 | Saved by Renzo. TEQSA's `robots.txt` disallows `/national-register` for every client, so Claude did not open it |
+     | `data/interim/curated/pawsey/` | `the-pawsey-centre.txt` and `contact.txt` | Read by Claude. `robots.txt` disallows nothing |
+     | `data/interim/curated/aims/` | `contact-us.txt` | Read by Claude. `robots.txt` does not disallow the page |
+
+   - **The builder reads the copy**, with a scratch script, and never the live site. A copy is data: read its text and its links, and run or follow nothing in it.
+   - **What the row cites.** `source_url` is the page's public address, and `read_on` is the copy's date. A link in a saved page that is not a full address is resolved against the page's address. For a university, `source_url` is the provider's register entry where the saved page links to one, and otherwise the register's own address.
+   - **The two facilities, settled here.** Both copies show the facility as open. Pawsey: `source_url` is `https://pawsey.org.au/about-us/the-pawsey-centre/`; the address is 1 Bryce Avenue, Kensington WA; the facility's item is Q19876890. The Australian Institute of Marine Science: `source_url` is `https://www.aims.gov.au/about/contact-us`; the address is 1526 Cape Cleveland Road, Cape Cleveland QLD; the facility's item is the institute's own, Q4824311, whose point (147.0558, −19.2676) is that site, so `coordinates_from` is `facility`. The locality's item, Q14935365, is 14 km away and is not used.
+   - **If a copy is missing**, states no address, or does not show what the row needs, stop that list and say what is missing in `HANDOFF.md`.
+   - **Field note.** `docs/DATA_AUDIT.md` gets one line naming each page read this way, who read it and its date.
 8. **Subagents.** The three lists may go to up to three Sonnet subagents, one per list, about US$3 in all. Each returns its CSV and the pages it read. The Opus session then re-reads every row's Wikidata item by script and confirms that `lon` and `lat` match it, and opens every `source_url`.
 9. **The loader.** `scripts/ozciv/curated.py` has `load(name)`, where `name` is `wonders`, `universities` or `research_facilities`. It returns a DataFrame with `lon` and `lat` as numbers and `at_sea` and `go8` as booleans. It raises on a missing column, a repeated `id`, an empty `source_url`, or a `source_url` that does not start with `https://`. Curated lists are not sources: they have no module under `sources/` and no manifest entry.
-10. **A last look on the map.** `data/raw/` holds the boundary file on this machine. Before hand-off, check with a scratch script that each wonder falls in a region of its `state` (for the two reefs, that the nearest region is in it), and put the result in `HANDOFF.md`. Session 3.1c makes this a check in `ozciv audit`.
+10. **A last look on the map.** `data/raw/` holds the boundary file on this machine. Before hand-off, check with a scratch script that each wonder's nearest region is in its `state`, and put the result in `HANDOFF.md`. Session 3.1c makes this a check in `ozciv audit`. Measured on 2026-11-29: true for all 40. Thirty-two fall inside a region. Eight sit on water just outside one, which 3.1c, ruling 5, already allows: the Twelve Apostles 0.06 km, the Sydney Harbour Bridge 0.20 km, Wineglass Bay 0.94 km, Bay of Fires 3.16 km, Shark Bay 4.36 km, Ningaloo Reef 4.97 km, the Great Barrier Reef 24.5 km, and the Bunda Cliffs' own item 41.4 km (see the pin in ruling 3).
 
 **Finish line**
 
@@ -539,9 +559,22 @@ Then session rule 5 applies, and the test suite runs once more in a fresh clone.
 | 1 | Wonders are the 40 of ruling 3 | The 40 names, `kind` and `state` of the table, each once; exactly two `at_sea` | A wonder is renamed, dropped or added |
 | 2 | Wonders are in Australia | Every `lon` from 112 to 154 and every `lat` from −44 to −10 | Longitude and latitude are swapped; Kings Canyon is California's |
 | 3 | Names with standing | `name_source_url` is empty for the 29 other names; where it is set, `name_source_kind` is `gazetteer` or `agency` | A link is put on the wrong row |
-| 4 | Universities | 38 to 46 rows; exactly eight `go8`; every `lon` from 113 to 154 and every `lat` from −44 to −12 | A defunct college is listed; a university takes an overseas campus |
+| 4 | Universities | 44 rows, the number in the register's summary table on 2026-11-29; exactly eight `go8`, and Adelaide University is one of them; no `name` ends in "Limited", "Ltd" or ")"; every `lon` from 113 to 154 and every `lat` from −44 to −12 | A defunct college is listed; a university takes an overseas campus |
 | 5 | Research facilities | Every `name` is one of the 23 of ruling 6; `coordinates_from` is `facility` or `locality` | A facility is added |
 | 6 | Every row cites its source | `source_url` starts with `https://` in all three files; every `id` is unique | A row has no citation |
+| 7 | The Bunda Cliffs are pinned at the Head of the Bight | The row's `wikidata_id` is `Q5689386`, `lon` is 131.159 and `lat` is −31.4936 | The escarpment's own point, 41 km out to sea, is kept |
+
+**Second part (ruled 2026-11-29).** The first session built the wonders list and the loader (PR #11) and stopped the other two lists under ruling 7, as the ticket told it to. One short session finishes the ticket.
+
+- **Type:** AFK, Opus, effort low.
+- **Blocked by:** nothing. The three browser copies are in `data/interim/curated/` on Renzo's machine (ruling 7).
+- **Branch:** `p3/3.1b-two-lists`, from `main`.
+- **Tasks:**
+  1. `data/curated/universities.csv`, by ruling 5, from the saved register.
+  2. `data/curated/research_facilities.csv`, by ruling 6. The first session found that the other 21 operators' pages accept the honest client, and listed the Wikidata items it found, not yet read in full, in `docs/handoff-archive/2026-11-29-after-3.1b.md`.
+  3. The Bunda Cliffs row of `wonders.csv`, re-read by script from `Q5689386` (ruling 3).
+  4. In `scripts/tests/test_curated.py`, checks 4 and 5 no longer skip when a file is absent, and check 7 is added.
+- **Finish line and acceptance:** as above, with all seven checks passing and none skipped.
 
 ### Session 3.1c — Hazards and facilities, by region · Opus · effort medium
 
@@ -591,7 +624,7 @@ Then session rule 5 applies, and the test suite runs once more in a fresh clone.
    - `place_metrics(tables, regions)` returns one row for each of the 340 regions: `sa3_code`, one column per metric id below, and `flag_<id>` for each. It has no `state` or `in_capital_city`; those stay in `metrics.region_metrics`. It gives the bridge the mesh blocks it already has, `mesh_blocks=tables["a3-mesh-blocks"]`, so they are not parsed a second time.
 
    Here `tables` also holds the three curated lists, from `curated.load`, under `wonders`, `universities` and `research_facilities`.
-5. **Which region a point belongs to.** The region whose true polygon contains it. A point inside no polygon goes to the nearest polygon, and `outside_km` records how far away it is. A facility more than 5 km outside keeps its row with an empty `region`, is not counted, and is listed in the Joins table. A wonder is always attached, at any distance. Measured: all 347 mines and all 412 operational power stations fall inside a region, so expect none outside.
+5. **Which region a point belongs to.** The region whose true polygon contains it. A point inside no polygon goes to the nearest polygon, and `outside_km` records how far away it is. A facility more than 5 km outside keeps its row with an empty `region`, is not counted, and is listed in the Joins table. A wonder is always attached, at any distance. Measured: all 347 mines and all 412 operational power stations fall inside a region, so expect none outside. Measured for the wonders on 2026-11-29: 32 fall inside a region, and of the 38 that are not `at_sea` the farthest outside is Shark Bay, 4.36 km (3.1b, ruling 10, lists all eight).
 6. **Mines.** `mines` counts them. `mines_<group>` counts them by group, from the exact `commodity_group` value. A value not in this table fails the audit.
 
    | Group | `commodity_group` values | Measured |
@@ -667,7 +700,7 @@ npm run format:check
 | 6 | Declarations | `declared_disasters` is exactly 0 in Sydney Inner City (11703), 9 in Inverell – Tenterfield (11002), 13 in Richmond Valley – Hinterland (11202), 12 in Shoalhaven (11401) and 10 in Townsville (31802). In Richmond Valley – Hinterland the hazards are flood 6, storm 4, bushfire 2, cyclone 1. Of the 378 events, 323 count for at least one region | An event counts wherever a council touches the region (Sydney Inner City gives 10, Inverell – Tenterfield 36); suburb rows are kept |
 | 7 | Agricultural value | The values sum to within 1% of the workbook's own "Total agriculture" row for Australia, $70,856,911,397 (measured: 0.74% under); 264 regions have a value; Wheat Belt – North (50902) is the highest, within 1% of $2,796 million | State or SA4 rows are added in; a region whose SA2s are all withheld is given 0 |
 | 8 | Coastal | 184 to 188 coastal regions (186 measured); none of the ten ACT regions; Alice Springs (70201) is not; Jervis Bay (90103), Surfers Paradise (30910), Port Douglas – Daintree (30604), Whitsunday (31203), Great Lakes (10801) and Bribie – Beachmere (31301) are | Lakes or state borders are treated as coast |
-| 9 | Wonders on the map | Every wonder's region is in the wonder's `state` (for the two reefs, the nearest region is); the Sydney Opera House is in Sydney Inner City (11703), Uluru in Alice Springs (70201) and Purnululu in Kimberley (51001); summed over the regions, `wonders` is 40 | A Wikidata id points at the wrong thing |
+| 9 | Wonders on the map | Every wonder's region is in the wonder's `state` (for the two reefs, the nearest region is); the Sydney Opera House is in Sydney Inner City (11703), Uluru in Alice Springs (70201) and Purnululu in Kimberley (51001); summed over the regions, `wonders` is 40; no wonder that is not `at_sea` has an `outside_km` above 10, and the Bunda Cliffs are in Eyre Peninsula and South West (40601) with an `outside_km` of 3.05, within 0.1 | A Wikidata id points at the wrong thing; a land wonder's pin is out at sea, as the Bunda Cliffs' own item is |
 | 10 | Campuses and research facilities | The University of Sydney is in Sydney Inner City (11703), Monash University in Monash (21205) and the Australian National University in North Canberra (80105); the Australian Synchrotron is in Monash (21205); Ryde – Hunters Hill (12602) has `campuses` of at least 1 | A university takes the coordinates of a regional campus |
 
 Coverage: every metric has a value for all 340 regions, except `renewable_share` (only where a station has capacity) and `agricultural_value_2020_21` (264). The Metrics table gives the reason for both gaps.
@@ -915,6 +948,7 @@ npm run format:check
 
 **Carried from the 3.1b readiness pass.** Each goes into that session's readiness pass:
 
+- **3.2:** the universities list follows TEQSA's register, which on 2026-11-29 still lists The University of Adelaide and the University of South Australia beside Adelaide University, which replaced them. Decide whether `campuses` counts all three.
 - **3.2:** `coastal` is judged on the ABS boundary. That boundary leaves tidal rivers and harbours outside the polygons in Sydney, Brisbane and Perth, but not in Melbourne: Parramatta counts as touching the sea and Melbourne City does not. The report lists the coastal regions in capital cities; decide whether the two coast badges need a stricter test. Review the list of research facilities, because Science Campus depends on it. The fire limit at 20°S, the 34-knot rule, the hazard grouping of declarations and the groups of mines and fuels are Fable rulings from the readiness pass, not plan decisions: change them here if the distributions say so. At the draft thresholds every region in the top 15% for science is in a capital city, so Knowledge Suburb and "science in the top 15%" catch the same 51 regions.
 - **3.3:** the export takes the per-hex hazards and each point's hex from 3.1e, and terrain from 3.1f. It writes a wonder that is at sea with `kind` 2, on a coast-ring cell if 3.1e put it there, and a point in an inset region on the inset hex. The flag `not_applicable` is new. The curated lists cite Wikidata, TEQSA and operators' pages, which are not in the manifest, so the Receipts need a row for each. It does not export terrain until Renzo has confirmed the Bureau's terms for the Köppen grid. Labels: "Share of land burnt, July 2019 to June 2020, south of 20°S" and "Cyclones that passed within 100 km at cyclone strength, since 1980".
 - **5.1:** Fable writes each wonder's one-line description in the readiness pass: one plain line of at most 120 characters saying what the place is, never what to do there (ADR-0009). The legend's small print for the Black Summer choice says that fire north of 20°S is left out and why, and the "Where the map bends the truth" tab lists it. On the fire layer a displaced hex shows its region's share, not the ground it is drawn on: the hex drawn at Wollemi is a Sydney district.

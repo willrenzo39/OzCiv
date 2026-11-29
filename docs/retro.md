@@ -143,3 +143,11 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** two of three lists could not be built: TEQSA hangs for the honest client (even on `robots.txt`) while answering a plain request in 0.1 s, and Pawsey returns 403 and AIMS hangs. The readiness pass checked Wikidata and the Go8 page but never the register the universities list rests on.
 - **Worked:** wonders went cleanly: pins read by hand, coordinates by script, every pin had a coordinate, and the map check put all 40 in their state on the first run.
 - **Rule change to propose:** a readiness pass opens every page a ticket's rows must cite, with the honest client, before the ticket is called Opus-ready.
+
+## 2026-11-29 — session 3.1b, curated lists: the readiness pass never opened the pages the rows cite (Fable)
+- **What went wrong:** the ticket was called Opus-ready, and two of its three lists could not be built: TEQSA and AIMS never answer the pipeline's client and Pawsey returns 403. A second gap was smaller: ruling 10 asked that every wonder "falls in" a region, when eight sit on water just outside one.
+- **Root cause in the setup:** the readiness pass read every Tier B source with the honest client, and took "source" to mean the datasets. The curated lists are not sources, so the pages their rows cite were never opened. Ruling 7 said to stop on a refusal and gave no route, so the builder could only stop.
+- **The fix:** one line in the ship-loop readiness checklist: "Every page a ticket's rows must cite has been opened with the project's own client, and a refusal has a written route."
+- **Status:** proposed
+- **Evidence:** `docs/handoff-archive/2026-11-29-after-3.1b.md`, "Stopped by ruling 7"; PHASES, session 3.1b, ruling 7 as rewritten on 2026-11-29.
+- **Post seed:** Tried handing an agent a list to build from a public register. Broke on the first request: the register silently drops any client that names itself. Fixed with a page saved by hand and cited. Would open every cited page before calling a ticket ready.
