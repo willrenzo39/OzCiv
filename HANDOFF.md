@@ -55,7 +55,7 @@ Nothing under `data/frozen/` was touched.
 | — | `uv sync --locked`, `pytest` (249), `format:check` | pass | this session |
 | — | Second `ozciv audit` leaves `DATA_AUDIT.md` unchanged | pass (sha256 compare) | this session |
 | — | Session rule 5: `review` (quality, security, spec) | done; fixes applied (CKAN host check, border order, SA2 placement check, unknown-code log) | this session |
-| — | Fresh clone of the branch | see the commit message | this session |
+| — | Fresh clone of the branch | 249 passed (at `af1f232`) | this session |
 
 ## Gotchas found this session
 - `gpd.read_file` + `union_all` on the NIAFED polygon raises a GEOS TopologyException; clip before repairing (field note).
