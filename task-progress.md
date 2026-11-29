@@ -26,7 +26,7 @@ Session 3.1b built the wonders list and the loader (PR #11, merged) and stopped 
 ## What's Left To Do
 
 - [ ] Renzo: push `p3/3.1b-rulings`, open the PR, merge.
-- [ ] Renzo: save TEQSA's register from a browser into `data/interim/curated/teqsa/` (HANDOFF, Renzo-only item 2). Pawsey and AIMS are done: Claude read them in Renzo's Chrome.
+- [x] The three browser copies are in `data/interim/curated/`: Pawsey and AIMS read by Claude in Renzo's Chrome, TEQSA's register saved by Renzo (44 providers).
 - [ ] Opus: 3.1b's second part, then 3.1c, 3.1d; 3.1e any time after 3.1c.
 - [ ] Renzo, before 3.1f: the two Köppen grids and the unpacked forest raster.
 - [ ] Renzo, before 3.3: read the Bureau's terms for the Köppen grid.
@@ -59,5 +59,5 @@ Session 3.1b built the wonders list and the loader (PR #11, merged) and stopped 
 
 ## Notes for Next Session
 
-- The rewritten ruling 7 was not read by a second agent as the builder, and its saved-page steps were not tested against a real saved page.
-- TEQSA's register could not be read, so its shape (export, pages of results, entry addresses) is unknown. Ruling 7 says what to do in each case.
+- Rulings 5 and 7, as rewritten, were not read by a second agent as the builder. I parsed the saved pages myself with a scratch script.
+- TEQSA's register still lists The University of Adelaide and the University of South Australia beside Adelaide University. The list follows the register; session 3.2 decides whether all three count.
