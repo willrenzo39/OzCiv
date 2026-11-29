@@ -9,6 +9,7 @@ from datetime import date
 from pathlib import Path
 
 from ozciv.audit import run as run_audit
+from ozciv.export import SITE_FILES
 from ozciv.export import build as run_build
 from ozciv.fetch import fetch_sources, make_client
 from ozciv.sources import SOURCES
@@ -112,7 +113,7 @@ def _build(args: argparse.Namespace) -> int:
     if failures:
         print("build: no file written", file=sys.stderr)
         return 1
-    print(f"build: wrote hexes.v1.json, points.v1.json and map.v1.json in {args.out}")
+    print(f"build: wrote {', '.join(SITE_FILES)} in {args.out}")
     return 0
 
 

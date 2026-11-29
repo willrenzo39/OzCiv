@@ -1,4 +1,4 @@
-"""The site files in `public/data/` (PLAN §7; PHASES 3.3b).
+"""The site files in `public/data/` (PLAN §7; PHASES 3.3b and 3.3c).
 
 `load(raw_dir, grid_path)` gathers the inputs by calling what `ozciv audit` calls, in the same
 order. One function per site file takes those inputs and returns the document. `build` makes every
@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from functools import cached_property
@@ -16,26 +17,37 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from pyproj import Transformer
+from pyproj import Geod, Transformer
 
 from ozciv import curated, hexes, places, report, score
 from ozciv import hexmath as hm
+from ozciv.grid.inputs import POP_YEAR as POP_COLUMN
+from ozciv.grid.inputs import capital_city
 from ozciv.grid.landmask import COAST, LAND
-from ozciv.metrics import region_metrics
+from ozciv.metrics import DIVISIONS, region_metrics
+from ozciv.metrics import METRIC_IDS as ABS_METRIC_IDS
 from ozciv.sources import SOURCES
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_GRID = REPO_ROOT / "data" / "frozen" / "grid.v1.json"
+DEFAULT_FROZEN = REPO_ROOT / "data" / "frozen"
 DEFAULT_REPORT_TABLE = REPO_ROOT / "reports" / "region_metrics.csv"
 DEFAULT_INSETS = Path(__file__).resolve().parent / "grid" / "insets.json"
+DEFAULT_LABELS = curated.CURATED_DIR / "metric_labels.csv"
 SCHEMA_DIR = Path(__file__).resolve().parent / "schemas"
 CURATED_LISTS = ("wonders", "universities", "research_facilities")
+CONFIGS = {"badges.v1.json": "badges.config.json", "yields.v1.json": "yields.config.json"}
+"""The two config copies (3.3c, ruling 9): site file, frozen file. Byte copies, with no schema."""
+SITE_FILES = ("hexes.v1.json", "points.v1.json", "map.v1.json", "regions.v1.json", "national.v1.json", *CONFIGS)
+"""Every file `build` writes, in the order it writes them."""
 HEX_COLUMNS = ("q", "r", "kind", "region", "landmass", "pop", "displaced")
 SEA_WONDER, INSET = 2, 3
 """`kind` codes of PLAN §7 beyond the grid's own: 2 sea wonder, 3 inset hex."""
 MIN_STEPS = 4
 """An inset's cell is at least this many steps from the grid and from another inset (ruling 4)."""
 _TO_METRES = Transformer.from_crs(4326, 9473, always_xy=True)
+_TO_DEGREES = Transformer.from_crs(9473, 4326, always_xy=True)
+_GEOD = Geod(ellps="GRS80")
 
 
 @dataclass
@@ -52,6 +64,10 @@ class Inputs:
     placed: pd.DataFrame
     table_text: str
     """The region table as `ozciv audit` writes it to `reports/region_metrics.csv`."""
+    sa2: pd.DataFrame | None = None
+    """Table 1 of the A7 workbook, one row per SA2 (3.3c, ruling 3)."""
+    centres: pd.DataFrame | None = None
+    """Each region's population-weighted centre: `code`, `lon`, `lat` (3.3c, ruling 5)."""
 
     @cached_property
     def table(self) -> pd.DataFrame:
@@ -79,7 +95,25 @@ def load(raw_dir: Path, grid_path: Path = DEFAULT_GRID) -> Inputs:
     names = dict(zip(in_map["sa3_code"], in_map["SA3_NAME_2021"], strict=True))
     combined = metrics.merge(pm, on="sa3_code", how="inner", validate="one_to_one")
     text = report.to_csv(report.region_table(combined, names))
-    return Inputs(tables, regions, pts, pm, grid, hz, placed, text)
+
+    from ozciv.grid.inputs import POP_GRID_ZIP, read_population_grid
+    from ozciv.sources.a7_regional_population import sa2_rows
+
+    a7 = raw_dir / "a7-regional-population"
+    centres = population_centres(regions, read_population_grid(a7 / POP_GRID_ZIP))
+    return Inputs(tables, regions, pts, pm, grid, hz, placed, text, sa2_rows(a7), centres)
+
+
+def population_centres(regions: pd.DataFrame, pop_grid) -> pd.DataFrame:
+    """Each region's population-weighted centre in longitude and latitude (3.3c, ruling 5): over the
+    polygons of all 340 regions in region order, as seating works it out."""
+    from ozciv.grid import seating
+
+    ordered = regions.sort_values("sa3_code")
+    geoms = list(ordered.geometry)
+    cx, cy = seating.population_centres(geoms, pop_grid, seating.assign_points(geoms, pop_grid))
+    lon, lat = _TO_DEGREES.transform(cx, cy)
+    return pd.DataFrame({"code": list(ordered["sa3_code"]), "lon": lon, "lat": lat})
 
 
 # --- how a number is written, how a site file is written ---
@@ -115,6 +149,8 @@ def validate(name: str, doc: Mapping) -> None:
                 raise ValueError(f"hexes.{key} has {len(values)} entries, expected {doc['count']}")
     if name == "points" and len(doc["points"]) != doc["count"]:
         raise ValueError(f"points has {len(doc['points'])} entries, expected {doc['count']}")
+    if name == "regions" and len(doc["regions"]) != doc["count"]:
+        raise ValueError(f"regions has {len(doc['regions'])} entries, expected {doc['count']}")
 
 
 def dumps(doc: Mapping) -> bytes:
@@ -339,6 +375,337 @@ def map_doc(inputs: Inputs, insets: list[dict], hex_doc: Mapping) -> dict:
     }
 
 
+# --- regions.v1.json (3.3c, rulings 1 to 5) ---
+
+TABLE_METRIC_IDS = [*ABS_METRIC_IDS, *places.METRIC_IDS]
+"""The 93 metrics of the region table, in its order (ruling 2)."""
+CAPITAL = "in_capital_city"
+SKIP_SA2_ENDINGS = (" Surrounds", " Region", " Hinterland")
+DIRECTIONS = frozenset(
+    ("North", "South", "East", "West", "Central", "North East", "North West", "South East", "South West")
+)
+_BRACKET_AT_END = re.compile(r"\s*\([^()]*\)\s*$")
+MAX_AKA = 3
+TOP_INDUSTRIES = 3
+NEAREST_WONDERS = 3
+
+
+def metric_ids(yields: Mapping) -> list[str]:
+    """The 97 ids: the table's 93 metrics, `in_capital_city`, then the quantities (ruling 2)."""
+    return [*TABLE_METRIC_IDS, CAPITAL, *yields["quantities"]]
+
+
+def _unbracket(part: str) -> str:
+    return _BRACKET_AT_END.sub("", part.strip()).strip()
+
+
+def aka_names(region_name: str, sa2s: Iterable[tuple[str, str, int]]) -> list[str]:
+    """Up to three place names from a region's SA2s, `(code, name, 2025 population)` (ruling 3)."""
+    seen = {region_name.casefold()} | {_unbracket(p).casefold() for p in re.split(r" - | and ", region_name)}
+    taken: list[str] = []
+    for _code, name, _pop in sorted(sa2s, key=lambda s: (-s[2], s[0])):
+        if name.endswith(SKIP_SA2_ENDINGS):
+            continue
+        for raw in name.split(" - "):
+            part = _unbracket(raw)
+            if not part or part in DIRECTIONS or part.casefold() in seen:
+                continue
+            taken.append(part)
+            seen.add(part.casefold())
+            if len(taken) == MAX_AKA:
+                return taken
+    return taken
+
+
+def top_industries(row: Mapping) -> list[dict]:
+    """The three divisions with the largest share of local jobs, ties to the earlier letter (ruling 4)."""
+    shares = [(d, row[f"industry_share_{d}"]) for d in DIVISIONS]
+    if any(score.missing(v) for _, v in shares):
+        return []
+    top = sorted(shares, key=lambda pair: -pair[1])[:TOP_INDUSTRIES]  # stable: a tie keeps letter order
+    return [{"division": d, "share": number(v), "lq": number(row[f"industry_lq_{d}"])} for d, v in top]
+
+
+def whole_km(km: float) -> int:
+    return int(math.floor(km + 0.5))
+
+
+def nearest_wonders(lon: float, lat: float, wonders: pd.DataFrame) -> list[dict]:
+    """The three nearest wonders along the GRS80 ellipsoid, by the unrounded distance, ties to the
+    lower id (ruling 5)."""
+    n = len(wonders)
+    to_lon, to_lat = wonders["lon"].to_numpy(float), wonders["lat"].to_numpy(float)
+    _, _, metres = _GEOD.inv(np.full(n, lon), np.full(n, lat), to_lon, to_lat)
+    ids = list(wonders["id"])
+    order = sorted(range(n), key=lambda i: (float(metres[i]), ids[i]))[:NEAREST_WONDERS]
+    return [{"id": ids[i], "km": whole_km(float(metres[i]) / 1000)} for i in order]
+
+
+def quantity_flag(row: Mapping, parts: Iterable[str]) -> str | None:
+    """A missing quantity takes the flag of the first of its listed parts that is missing (ruling 2)."""
+    for p in parts:
+        if score.missing(row[p]):
+            return row[f"flag_{p}"]
+    return None
+
+
+def sa2_by_region(sa2: pd.DataFrame, codes: Iterable[str]) -> dict[str, list[tuple[str, str, int]]]:
+    """Each region's SA2s as `(code, name, 2025 population)`; raises if one has a missing population or
+    a region has no SA2 at all (ruling 3 measured all 340 covered)."""
+    absent = sa2.loc[sa2[POP_COLUMN].isna(), "sa2_code"].tolist()
+    if absent:
+        raise ValueError(f"Table 1 of the A7 workbook has no {POP_COLUMN} for SA2s {absent}")
+    out = {
+        code: list(zip(g["sa2_code"], g["sa2_name"], g[POP_COLUMN].astype(int), strict=True))
+        for code, g in sa2.groupby("sa3_code")
+    }
+    uncovered = [c for c in codes if c not in out]
+    if uncovered:
+        raise ValueError(f"Table 1 of the A7 workbook has no SA2 for regions {uncovered}")
+    return out
+
+
+def _metrics_and_flags(rec: Mapping, row: Mapping, quantities: Mapping) -> tuple[dict, dict]:
+    """The 97 values and the flags (ruling 2): the table's, then each quantity's from the evaluator."""
+    values = {m: number(rec[m]) for m in [*TABLE_METRIC_IDS, CAPITAL]}
+    values.update({q: number(row[q]) for q in quantities})
+    flags = {m: rec[f"flag_{m}"] for m in TABLE_METRIC_IDS if rec[f"flag_{m}"] is not None}
+    for q, spec in quantities.items():
+        if row[q] is None and (flag := quantity_flag(rec, spec["of"])) is not None:
+            flags[q] = flag
+    return values, flags
+
+
+def _badge_result(row: Mapping) -> dict:
+    """The evaluator's badge, with margin to three decimals and each number through `number` (ruling 1)."""
+    margin = row["margin"]
+    return {
+        "id": row["badge"],
+        "variant": row["variant"],
+        "margin": None if margin is None else number(float(f"{margin:.3f}")),
+        "checks": [
+            {"metric": c["metric"], "op": c["op"], "threshold": number(c["threshold"]), "value": number(c["value"]), "pass": c["pass"]}
+            for c in row["checks"]
+        ],
+        "runnerUp": row["runner_up"],
+    }
+
+
+def regions_doc(inputs: Inputs, hex_doc: Mapping, result: score.Result, badges: Mapping, yields: Mapping) -> dict:
+    if inputs.sa2 is None or inputs.centres is None:
+        raise ValueError("the inputs carry no SA2 table or no population-weighted centres")
+    codes = _codes(inputs)
+    allocation = inputs.tables["a2-sa3-allocation"].set_index("sa3_code")
+    seats = {reg["code"]: (reg["seat_hex"], reg["hex_count"]) for reg in inputs.grid["regions"]}
+    inset_hex = _inset_hexes(inputs, hex_doc)
+    sa2s = sa2_by_region(inputs.sa2, codes)
+    c = inputs.centres
+    centre = dict(zip(c["code"], zip(c["lon"], c["lat"], strict=True), strict=True))
+    rows = {r["code"]: r for r in result.rows}
+    records = {rec["code"]: rec for rec in inputs.table.to_dict("records")}
+
+    out = []
+    for code in codes:
+        rec, row = records[code], rows[code]
+        name = str(allocation.at[code, "SA3_NAME_2021"])
+        values, flags = _metrics_and_flags(rec, row, yields["quantities"])
+        seat, count = (inset_hex[code], 1) if code in inset_hex else seats[code]
+        out.append(
+            {
+                "code": code,
+                "slug": curated.make_id(name),
+                "name": name,
+                "aka": aka_names(name, sa2s[code]),
+                "state": rec["state"],
+                "capitalCity": capital_city(str(allocation.at[code, "GCCSA_NAME_2021"])),
+                "inset": code in inset_hex,
+                "seatHex": int(seat),
+                "hexCount": int(count),
+                "areaKm2": number(float(allocation.at[code, "AREA_ALBERS_SQKM"])),
+                "metrics": values,
+                "flags": flags,
+                "yields": {y["id"]: row[f"yield_{y['id']}"] for y in yields["yields"]},
+                "badge": _badge_result(row),
+                "traits": row["traits"][: badges["max_traits"]],
+                "topIndustries": top_industries(rec),
+                "wonders": nearest_wonders(*centre[code], inputs.tables["wonders"]),
+            }
+        )
+    return {"version": 1, "count": len(out), "regions": out}
+
+
+# --- national.v1.json (3.3c, rulings 6 and 7) ---
+
+LABEL_COLUMNS = ("id", "label", "unit", "sources", "table", "period", "counted")
+SHARE_SUFFIX = " share of local jobs"
+
+
+def read_labels(path: Path = DEFAULT_LABELS) -> pd.DataFrame:
+    """The hand-written labels, one row per id (ruling 7)."""
+    df = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8")
+    if tuple(df.columns) != LABEL_COLUMNS:
+        raise ValueError(f"{path.name}: columns {list(df.columns)}, expected {list(LABEL_COLUMNS)}")
+    return df
+
+
+def figures(values: Iterable[object]) -> dict:
+    """`published`, min, median, max and deciles over the values present; a true-or-false id has
+    `trueCount` and null figures (ruling 6)."""
+    present = [v for v in values if not score.missing(v)]
+    out: dict = {"published": len(present), "min": None, "median": None, "max": None, "deciles": None}
+    if present and all(isinstance(v, (bool, np.bool_)) for v in present):
+        out["trueCount"] = sum(bool(v) for v in present)
+    elif present:
+        a = np.array(present, dtype="float64")
+        out["min"] = number(a.min())
+        out["median"] = number(np.percentile(a, 50))
+        out["max"] = number(a.max())
+        out["deciles"] = [number(x) for x in np.percentile(a, score.DECILES)]
+    return out
+
+
+def national_doc(inputs: Inputs, result: score.Result, yields: Mapping, labels: pd.DataFrame) -> dict:
+    ids = metric_ids(yields)
+    if list(labels["id"]) != ids:
+        raise ValueError(f"{DEFAULT_LABELS.name} lists other ids or another order than the 97 of ruling 2")
+    by_id = labels.set_index("id")
+    divisions = {}
+    for d in DIVISIONS:
+        label = by_id.at[f"industry_share_{d}", "label"]
+        if not label.endswith(SHARE_SUFFIX):
+            raise ValueError(f"the label of industry_share_{d} does not end {SHARE_SUFFIX!r}")
+        divisions[d] = label[: -len(SHARE_SUFFIX)]
+    table = inputs.table
+    quantities = set(yields["quantities"])
+    entries = []
+    for lab in labels.itertuples(index=False):
+        column = [r[lab.id] for r in result.rows] if lab.id in quantities else table[lab.id].tolist()
+        entries.append(
+            {
+                "id": lab.id,
+                "label": lab.label,
+                "unit": lab.unit,
+                "sourceIds": lab.sources.split(" "),
+                "table": lab.table,
+                "period": lab.period,
+                "counted": lab.counted,
+                **figures(column),
+            }
+        )
+    return {"version": 1, "regions": len(table), "divisions": divisions, "metrics": entries}
+
+
+# --- the build checks of 3.3c (rulings 8 and 10) ---
+
+_SENTENCE_FIELD = re.compile(r"\{([^{}]*)\}")
+
+
+def data_periods(tables: Mapping[str, pd.DataFrame]) -> dict[str, str]:
+    """The periods that a year or month in the data sets (ruling 8), by id."""
+    dbr = tables["a6-data-by-region"]
+
+    def latest(measure: str) -> int:
+        return int(dbr.loc[dbr["measure"] == measure, "year"].max())
+
+    dates = pd.to_datetime(tables["b7-disaster-declarations"]["disaster_start_date"].replace("", pd.NA).dropna())
+    declared = f"{dates.min():%B %Y} to {dates.max():%B %Y}"
+    houses = f"Year to June {latest('HOUSES_3')}"
+    return {
+        "businesses_per_1000": f"30 June {latest('CABEE_5')}",
+        "median_house_price": houses,
+        "house_sales": houses,
+        "solar_installations_per_1000_dwellings": f"Year to June {latest('SOLAR_7')}",
+        "cyclones_100km": places.cyclone_period(tables),
+        **{f"declared_{h}": declared for h in ["disasters", *places.HAZARD_IDS]},
+    }
+
+
+def check_periods(tables: Mapping[str, pd.DataFrame], labels: pd.DataFrame) -> None:
+    """Raise ValueError if a period in the labels differs from the one the data sets (ruling 8)."""
+    written = dict(zip(labels["id"], labels["period"], strict=True))
+    problems = [
+        f"the period of {mid} is {written.get(mid)!r} in {DEFAULT_LABELS.name}, but the data gives {period!r}"
+        for mid, period in data_periods(tables).items()
+        if written.get(mid) != period
+    ]
+    if problems:
+        raise ValueError("; ".join(problems))
+
+
+def _rules(badges: Mapping) -> list[tuple[str, Mapping]]:
+    """Every badge, fallback badge and variant that carries a sentence, by its id."""
+    out = []
+    for b in [*badges["badges"], *badges["fallbacks"]]:
+        out.append((b["id"], b))
+        if "variant" in b:
+            out.append((b["variant"]["id"], b["variant"]))
+    return out
+
+
+def _sentence_ids(sentence: str) -> list[tuple[str, str | None]]:
+    """Each `{id|format}` of a sentence as (id, format); a field with no format has None."""
+    fields = []
+    for m in _SENTENCE_FIELD.finditer(sentence):
+        mid, _, fmt = m.group(1).partition("|")
+        fields.append((mid, fmt or None))
+    return fields
+
+
+def check_cross_files(badges: Mapping, yields: Mapping, national: Mapping, regions: Mapping) -> None:
+    """Raise ValueError unless every id the configs name has an entry in `national.v1.json`, every
+    sentence names known ids and formats, and every region's own sentence has its values (ruling 10)."""
+    known = {m["id"] for m in national["metrics"]}
+    yield_ids = {y["id"] for y in yields["yields"]}
+    formats = set(badges["sentence_formats"])
+    problems: list[str] = []
+
+    def need(mid: str, where: str) -> None:
+        if mid not in known:
+            problems.append(f"{where} names {mid!r}, which has no entry in national.v1.json")
+
+    def conditions(owner: str, conds: Iterable[Mapping]) -> None:
+        for c in conds:
+            if "metric" in c:
+                need(c["metric"], owner)
+            elif c.get("yield") not in yield_ids:
+                problems.append(f"{owner} names the yield {c.get('yield')!r}, which yields.config.json does not define")
+
+    for b in [*badges["badges"], *badges["fallbacks"]]:
+        conditions(b["id"], [*b["conditions"], *b.get("variant", {}).get("when", [])])
+        if "margin_on" in b:
+            need(b["margin_on"], f"{b['id']}'s margin_on")
+    for t in badges["traits"]:
+        for group in t["any_of"]:
+            conditions(t["id"], group)
+    for qid, spec in yields["quantities"].items():
+        need(qid, "the quantities")
+        for m in spec["of"]:
+            need(m, f"the quantity {qid}")
+    for y in yields["yields"]:
+        need(y["quantity"], f"the yield {y['id']}")
+
+    sentence_ids = {}
+    for rid, rule in _rules(badges):
+        fields = _sentence_ids(rule["sentence"])
+        for mid, fmt in fields:
+            need(mid, f"the sentence of {rid}")
+            if fmt not in formats:
+                problems.append(f"the sentence of {rid} uses the format {fmt!r}, which sentence_formats does not define")
+        sentence_ids[rid] = [mid for mid, _ in fields]
+    for reg in regions["regions"]:
+        rid = reg["badge"]["variant"] or reg["badge"]["id"]
+        for mid in sentence_ids.get(rid, []):
+            if reg["metrics"].get(mid) is None:
+                problems.append(f"region {reg['code']} ({rid}): its sentence names {mid!r}, which has no value")
+    if problems:
+        raise ValueError("; ".join(problems))
+
+
+def config_copies(frozen_dir: Path = DEFAULT_FROZEN) -> dict[str, bytes]:
+    """The two config copies, byte for byte the frozen files (ruling 9)."""
+    return {site: (frozen_dir / frozen).read_bytes() for site, frozen in CONFIGS.items()}
+
+
 # --- build ---
 
 
@@ -356,14 +723,29 @@ def placed_insets(inputs: Inputs, insets_path: Path = DEFAULT_INSETS) -> list[di
     return entries
 
 
-def documents(inputs: Inputs, insets_path: Path = DEFAULT_INSETS) -> dict[str, dict]:
-    """Every site file of 3.3b by file name, validated; raises on a failed check."""
+def documents(
+    inputs: Inputs,
+    insets_path: Path = DEFAULT_INSETS,
+    frozen_dir: Path = DEFAULT_FROZEN,
+    labels_path: Path = DEFAULT_LABELS,
+) -> dict[str, dict]:
+    """Every site file that `write` writes, by file name, validated; raises on a failed check."""
     insets = placed_insets(inputs, insets_path)
     hx = hexes_doc(inputs, insets)
+    badges = _json(frozen_dir / CONFIGS["badges.v1.json"])
+    yields = _json(frozen_dir / CONFIGS["yields.v1.json"])
+    labels = read_labels(labels_path)
+    check_periods(inputs.tables, labels)
+    result = score.evaluate(inputs.table, badges, yields)
+    regions = regions_doc(inputs, hx, result, badges, yields)
+    national = national_doc(inputs, result, yields, labels)
+    check_cross_files(badges, yields, national, regions)
     docs = {
         "hexes.v1.json": hx,
         "points.v1.json": points_doc(inputs, hx),
         "map.v1.json": map_doc(inputs, insets, hx),
+        "regions.v1.json": regions,
+        "national.v1.json": national,
     }
     for name, doc in docs.items():
         validate(name.split(".")[0], doc)
@@ -372,7 +754,12 @@ def documents(inputs: Inputs, insets_path: Path = DEFAULT_INSETS) -> dict[str, d
 
 
 def build_from(
-    inputs: Inputs, out_dir: Path, report_table: Path = DEFAULT_REPORT_TABLE, insets_path: Path = DEFAULT_INSETS
+    inputs: Inputs,
+    out_dir: Path,
+    report_table: Path = DEFAULT_REPORT_TABLE,
+    insets_path: Path = DEFAULT_INSETS,
+    frozen_dir: Path = DEFAULT_FROZEN,
+    labels_path: Path = DEFAULT_LABELS,
 ) -> list[str]:
     """Run every check and make every document; write the files only if nothing failed."""
     failures = check_region_table(inputs.table_text, report_table)
@@ -381,11 +768,14 @@ def build_from(
     import jsonschema
 
     try:
-        docs = documents(inputs, insets_path)
-    except (ValueError, KeyError, jsonschema.ValidationError) as exc:
+        docs = documents(inputs, insets_path, frozen_dir, labels_path)
+        copies = config_copies(frozen_dir)
+    except (ValueError, KeyError, OSError, jsonschema.ValidationError) as exc:
         return [str(exc) if not isinstance(exc, jsonschema.ValidationError) else f"schema: {exc.message}"]
     for name, doc in docs.items():
         write(out_dir / name, doc)
+    for name, data in copies.items():
+        (out_dir / name).write_bytes(data)
     return []
 
 
@@ -396,6 +786,12 @@ def build(raw_dir: Path, out_dir: Path) -> list[str]:
 def _codes(inputs: Inputs) -> list[str]:
     """The 340 region codes in region-index order."""
     return sorted(inputs.table["code"])
+
+
+def _inset_hexes(inputs: Inputs, hex_doc: Mapping) -> dict[str, int]:
+    """Each inset region's inset hex id, by code."""
+    codes = _codes(inputs)
+    return {codes[hex_doc["region"][k]]: k for k in range(hex_doc["count"]) if hex_doc["kind"][k] == INSET}
 
 
 def _population(inputs: Inputs) -> dict[str, int]:

@@ -1,0 +1,567 @@
+{
+  "version": 1,
+  "frozen": "2026-11-29",
+  "decided_in": "docs/decisions/0014-scoring-calibration.md",
+  "procedure": [
+    "A metric name is a column of the region metrics, or a quantity of yields.config.json.",
+    "The ops '>=', '<=' and '<' compare a number with the threshold. The op 'is' compares a true-or-false metric with a threshold of true or false.",
+    "A condition with `yield` in place of `metric` reads that yield of the region, as yields.config.json defines it.",
+    "A condition with a missing value does not pass. A rule passes when every one of its conditions passes.",
+    "A passing badge drops every badge it names in `replaces`.",
+    "The margin of a passing badge is how far the value of its `margin_on` condition is past the threshold, divided by that metric's spread unit: (value - threshold) / unit for '>=', (threshold - value) / unit for '<='.",
+    "The badge is the passing badge with the largest margin. Ties go to the badge listed first. The runner-up is the next one.",
+    "If no badge passes, the badge is the first fallback whose conditions all pass. The last fallback has none.",
+    "A badge with a `variant` takes the variant's id, name, icon and sentence when the variant's `when` conditions all pass.",
+    "A trait applies when every condition in any one of its `any_of` lists passes. At most `max_traits` are shown, in the listed order."
+  ],
+  "spread_unit": {
+    "rule": "For a '>=' condition, the 90th percentile of the metric less its median; for a '<=' condition, the median less the 10th percentile. Over the regions with a value, by linear interpolation, to four significant figures.",
+    "units": {
+      "industry_share_b": {
+        "op": ">=",
+        "unit": 0.05383
+      },
+      "industry_share_a": {
+        "op": ">=",
+        "unit": 0.1491
+      },
+      "industry_lq_k": {
+        "op": ">=",
+        "unit": 0.5883
+      },
+      "industry_share_o": {
+        "op": ">=",
+        "unit": 0.0645
+      },
+      "science": {
+        "op": ">=",
+        "unit": 33.92
+      },
+      "industry_share_c": {
+        "op": ">=",
+        "unit": 0.06334
+      },
+      "generation_mw": {
+        "op": ">=",
+        "unit": 501.3
+      },
+      "industry_lq_h": {
+        "op": ">=",
+        "unit": 0.5118
+      },
+      "median_age": {
+        "op": ">=",
+        "unit": 9.0
+      },
+      "population_growth_5y": {
+        "op": ">=",
+        "unit": 0.0935
+      },
+      "industry_lq_i": {
+        "op": ">=",
+        "unit": 0.7675
+      },
+      "jobs_per_employed_resident": {
+        "op": "<=",
+        "unit": 0.3948
+      }
+    }
+  },
+  "sentence_formats": {
+    "pct": "a share as a whole percentage, with a percent sign: 0.213 is 21%",
+    "times": "one decimal place: 5.763 is 5.8",
+    "int": "rounded to a whole number, with thousands separators: 5456.5 is 5,457",
+    "dp1": "one decimal place",
+    "dp2": "two decimal places",
+    "per100": "multiplied by 100 and rounded to a whole number: 0.41 is 41"
+  },
+  "badges": [
+    {
+      "id": "fifo_outpost",
+      "name": "FIFO Outpost",
+      "icon": "fifo",
+      "colour": "#8c2f1b",
+      "conditions": [
+        {
+          "metric": "industry_share_b",
+          "op": ">=",
+          "threshold": 0.2
+        },
+        {
+          "metric": "jobs_per_employed_resident",
+          "op": ">=",
+          "threshold": 1.25
+        },
+        {
+          "metric": "visitor_share",
+          "op": ">=",
+          "threshold": 0.1
+        }
+      ],
+      "margin_on": "industry_share_b",
+      "replaces": [
+        "mining_hub"
+      ],
+      "sentence": "Mining is {industry_share_b|pct} of the jobs here, and {visitor_share|pct} of the people counted on Census night live somewhere else."
+    },
+    {
+      "id": "mining_hub",
+      "name": "Mining Hub",
+      "icon": "mine",
+      "colour": "#cf5a33",
+      "conditions": [
+        {
+          "metric": "industry_share_b",
+          "op": ">=",
+          "threshold": 0.1
+        }
+      ],
+      "margin_on": "industry_share_b",
+      "replaces": [],
+      "sentence": "Mining is {industry_share_b|pct} of the jobs here."
+    },
+    {
+      "id": "ag_heartland",
+      "name": "Ag Heartland",
+      "icon": "food",
+      "colour": "#86a548",
+      "conditions": [
+        {
+          "metric": "industry_share_a",
+          "op": ">=",
+          "threshold": 0.15
+        }
+      ],
+      "margin_on": "industry_share_a",
+      "replaces": [],
+      "sentence": "Farming, forestry and fishing are {industry_share_a|pct} of the jobs here."
+    },
+    {
+      "id": "finance_district",
+      "name": "Finance District",
+      "icon": "finance",
+      "colour": "#1f4e79",
+      "conditions": [
+        {
+          "metric": "industry_lq_k",
+          "op": ">=",
+          "threshold": 2.5
+        },
+        {
+          "metric": "jobs_per_employed_resident",
+          "op": ">=",
+          "threshold": 1.5
+        }
+      ],
+      "margin_on": "industry_lq_k",
+      "replaces": [
+        "science_campus",
+        "knowledge_suburb"
+      ],
+      "sentence": "Finance is {industry_share_k|pct} of the jobs here: {industry_lq_k|times} times the national share."
+    },
+    {
+      "id": "government_town",
+      "name": "Government Town",
+      "icon": "government",
+      "colour": "#5b6aa8",
+      "conditions": [
+        {
+          "metric": "industry_share_o",
+          "op": ">=",
+          "threshold": 0.18
+        }
+      ],
+      "margin_on": "industry_share_o",
+      "replaces": [],
+      "sentence": "Public administration and safety, which includes defence, is {industry_share_o|pct} of the jobs here."
+    },
+    {
+      "id": "science_campus",
+      "name": "Science Campus",
+      "icon": "science",
+      "colour": "#2f8ea0",
+      "conditions": [
+        {
+          "metric": "science",
+          "op": ">=",
+          "threshold": 80
+        },
+        {
+          "metric": "campuses_and_facilities",
+          "op": ">=",
+          "threshold": 1
+        }
+      ],
+      "margin_on": "science",
+      "replaces": [],
+      "sentence": "Its average rank on three knowledge measures is {science|int} out of 100, and a university or research facility is here."
+    },
+    {
+      "id": "factory_belt",
+      "name": "Factory Belt",
+      "icon": "production",
+      "colour": "#75553a",
+      "conditions": [
+        {
+          "metric": "industry_share_c",
+          "op": ">=",
+          "threshold": 0.13
+        }
+      ],
+      "margin_on": "industry_share_c",
+      "replaces": [],
+      "sentence": "Manufacturing is {industry_share_c|pct} of the jobs here."
+    },
+    {
+      "id": "powerhouse",
+      "name": "Powerhouse",
+      "icon": "power",
+      "colour": "#e2ab45",
+      "conditions": [
+        {
+          "metric": "generation_mw",
+          "op": ">=",
+          "threshold": 1000
+        }
+      ],
+      "margin_on": "generation_mw",
+      "replaces": [],
+      "sentence": "Its power stations can generate {generation_mw|int} megawatts.",
+      "variant": {
+        "id": "renewable_powerhouse",
+        "name": "Renewable Powerhouse",
+        "icon": "renewable",
+        "when": [
+          {
+            "metric": "renewable_share",
+            "op": ">=",
+            "threshold": 0.5
+          }
+        ],
+        "sentence": "Its power stations can generate {generation_mw|int} megawatts, {renewable_share|pct} of it from wind, solar and hydro."
+      }
+    },
+    {
+      "id": "tourism_coast",
+      "name": "Tourism Coast",
+      "icon": "tourism",
+      "colour": "#e8866a",
+      "conditions": [
+        {
+          "metric": "coastal",
+          "op": "is",
+          "threshold": true
+        },
+        {
+          "metric": "industry_lq_h",
+          "op": ">=",
+          "threshold": 1.6
+        },
+        {
+          "metric": "unoccupied_dwelling_share",
+          "op": ">=",
+          "threshold": 0.15
+        }
+      ],
+      "margin_on": "industry_lq_h",
+      "replaces": [],
+      "sentence": "Accommodation and food is {industry_share_h|pct} of the jobs here: {industry_lq_h|times} times the national share."
+    },
+    {
+      "id": "retirement_coast",
+      "name": "Retirement Coast",
+      "icon": "retirement",
+      "colour": "#f2bfa6",
+      "conditions": [
+        {
+          "metric": "coastal",
+          "op": "is",
+          "threshold": true
+        },
+        {
+          "metric": "median_age",
+          "op": ">=",
+          "threshold": 48
+        }
+      ],
+      "margin_on": "median_age",
+      "replaces": [],
+      "sentence": "The median age here is {median_age|int}, and the region is on the coast."
+    },
+    {
+      "id": "boomtown",
+      "name": "Boomtown",
+      "icon": "boomtown",
+      "colour": "#a8468a",
+      "conditions": [
+        {
+          "metric": "population_growth_5y",
+          "op": ">=",
+          "threshold": 0.15
+        },
+        {
+          "metric": "population",
+          "op": ">=",
+          "threshold": 10000
+        }
+      ],
+      "margin_on": "population_growth_5y",
+      "replaces": [],
+      "sentence": "The population grew {population_growth_5y|pct} in five years."
+    },
+    {
+      "id": "freight_hub",
+      "name": "Freight Hub",
+      "icon": "freight",
+      "colour": "#a98a66",
+      "conditions": [
+        {
+          "metric": "industry_lq_i",
+          "op": ">=",
+          "threshold": 2.0
+        },
+        {
+          "metric": "local_jobs",
+          "op": ">=",
+          "threshold": 1000
+        }
+      ],
+      "margin_on": "industry_lq_i",
+      "replaces": [],
+      "sentence": "Transport, postal and warehousing is {industry_share_i|pct} of the jobs here: {industry_lq_i|times} times the national share."
+    },
+    {
+      "id": "knowledge_suburb",
+      "name": "Knowledge Suburb",
+      "icon": "knowledge",
+      "colour": "#86bccb",
+      "conditions": [
+        {
+          "metric": "in_capital_city",
+          "op": "is",
+          "threshold": true
+        },
+        {
+          "metric": "science",
+          "op": ">=",
+          "threshold": 80
+        }
+      ],
+      "margin_on": "science",
+      "replaces": [],
+      "sentence": "Its average rank on three knowledge measures is {science|int} out of 100."
+    },
+    {
+      "id": "commuter_belt",
+      "name": "Commuter Belt",
+      "icon": "commuter",
+      "colour": "#cba6c8",
+      "conditions": [
+        {
+          "metric": "in_capital_city",
+          "op": "is",
+          "threshold": true
+        },
+        {
+          "metric": "jobs_per_employed_resident",
+          "op": "<=",
+          "threshold": 0.45
+        }
+      ],
+      "margin_on": "jobs_per_employed_resident",
+      "replaces": [],
+      "sentence": "There are {jobs_per_employed_resident|per100} jobs here for every 100 working residents."
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "remote_country",
+      "name": "Remote Country",
+      "icon": "remote",
+      "colour": "#e8e0cb",
+      "conditions": [
+        {
+          "metric": "density",
+          "op": "<",
+          "threshold": 0.5
+        }
+      ],
+      "sentence": "{population|int} people live here: fewer than one for every two square kilometres."
+    },
+    {
+      "id": "inner_city",
+      "name": "Inner City",
+      "icon": "inner_city",
+      "colour": "#6c675d",
+      "conditions": [
+        {
+          "metric": "in_capital_city",
+          "op": "is",
+          "threshold": true
+        },
+        {
+          "metric": "density",
+          "op": ">=",
+          "threshold": 4000
+        }
+      ],
+      "sentence": "{density|int} people live on each square kilometre here."
+    },
+    {
+      "id": "suburbia",
+      "name": "Suburbia",
+      "icon": "suburbia",
+      "colour": "#a39c8b",
+      "conditions": [
+        {
+          "metric": "in_capital_city",
+          "op": "is",
+          "threshold": true
+        },
+        {
+          "metric": "density",
+          "op": ">=",
+          "threshold": 100
+        }
+      ],
+      "sentence": "It is part of a capital city, with {density|int} people on each square kilometre."
+    },
+    {
+      "id": "regional_city",
+      "name": "Regional City",
+      "icon": "regional_city",
+      "colour": "#bfb7a1",
+      "conditions": [
+        {
+          "metric": "population",
+          "op": ">=",
+          "threshold": 50000
+        }
+      ],
+      "sentence": "{population|int} people live here."
+    },
+    {
+      "id": "country_shire",
+      "name": "Country Shire",
+      "icon": "shire",
+      "colour": "#d6cdb5",
+      "conditions": [],
+      "sentence": "{population|int} people live here, {density|dp1} on each square kilometre."
+    }
+  ],
+  "traits": [
+    {
+      "id": "wonder_host",
+      "name": "Wonder Host",
+      "any_of": [
+        [
+          {
+            "metric": "wonders",
+            "op": ">=",
+            "threshold": 1
+          }
+        ]
+      ]
+    },
+    {
+      "id": "housing_squeeze",
+      "name": "Housing Squeeze",
+      "any_of": [
+        [
+          {
+            "metric": "price_to_income",
+            "op": ">=",
+            "threshold": 26
+          }
+        ],
+        [
+          {
+            "metric": "rent_stress_share",
+            "op": ">=",
+            "threshold": 0.41
+          }
+        ]
+      ]
+    },
+    {
+      "id": "cyclone_alley",
+      "name": "Cyclone Alley",
+      "any_of": [
+        [
+          {
+            "metric": "cyclones_100km",
+            "op": ">=",
+            "threshold": 7
+          }
+        ]
+      ]
+    },
+    {
+      "id": "black_summer",
+      "name": "Black Summer",
+      "any_of": [
+        [
+          {
+            "metric": "black_summer_share",
+            "op": ">=",
+            "threshold": 0.2
+          }
+        ]
+      ]
+    },
+    {
+      "id": "disaster_prone",
+      "name": "Disaster-Prone",
+      "any_of": [
+        [
+          {
+            "metric": "declared_disasters",
+            "op": ">=",
+            "threshold": 13
+          }
+        ]
+      ]
+    },
+    {
+      "id": "solar_rooftops",
+      "name": "Solar Rooftops",
+      "any_of": [
+        [
+          {
+            "metric": "solar_installations_per_1000_dwellings",
+            "op": ">=",
+            "threshold": 44
+          }
+        ]
+      ]
+    },
+    {
+      "id": "high_income",
+      "name": "High Income",
+      "any_of": [
+        [
+          {
+            "yield": "gold",
+            "op": ">=",
+            "threshold": 10
+          }
+        ]
+      ]
+    },
+    {
+      "id": "young",
+      "name": "Young",
+      "any_of": [
+        [
+          {
+            "metric": "median_age",
+            "op": "<=",
+            "threshold": 32
+          }
+        ]
+      ]
+    }
+  ],
+  "max_traits": 3
+}
