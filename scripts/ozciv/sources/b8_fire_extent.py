@@ -17,7 +17,9 @@ FILE = "niafed_2019_20.geojson"
 
 class FireExtent(Source):
     id = "b8-fire-extent-2019-20"
-    publisher = "Australian Government Department of Agriculture, Water and the Environment"
+    # Read from the service's ArcGIS item (owner DCCEEW_Geospatial), 2026-11-29. DAWE made the dataset;
+    # DCCEEW took over that portfolio in July 2022 and hosts it now.
+    publisher = "Australian Government Department of Climate Change, Energy, the Environment and Water"
     licence = "CC BY 3.0 AU"
     reference_period = "July 2019 to June 2020"
     key = "FID"

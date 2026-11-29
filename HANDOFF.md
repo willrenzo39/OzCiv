@@ -23,6 +23,7 @@ Nothing under `data/frozen/` was touched.
   2. *Answered.* An unknown commodity group, fuel type or hazard word stops `ozciv audit` with exit 1 and writes nothing. That is what "fails the audit" means (3.1c, ruling 6).
   3. *Answered.* A power station's record date belongs in the Receipts entry for B2; carried to the 3.3 readiness pass.
   4. *Answered.* The fire metric's label belongs in the metric's entry in `national.v1.json`; carried to the 3.3 readiness pass.
+  - *For the 3.3 readiness pass.* B8's ArcGIS item (owner `DCCEEW_Geospatial`, read 2026-11-29) asks users to credit the Australian Government **and** each of the ten state data providers it lists. The Receipts entry for B8 needs that list. The publisher is now DCCEEW (it was DAWE, which made the data; DCCEEW took the portfolio in 2022). Licence CC BY 3.0 AU confirmed.
   - Carried: session 3.2; the University of Adelaide / UniSA / Adelaide University question and the research-facility list (ruling 6); readiness passes for 3.3 onward; ship-loop retro entries; DESIGN.md compare mode and search results; the fidelity pass after 4.2.
 - **Opus-ready:**
   - The nine place checks (`check_power` … `check_campuses`) and `place_join_rows` are exercised only by the real-data audit; only `check_mines`, `within`, `reasons` and `unplaced_sa2` have made-up tests.
