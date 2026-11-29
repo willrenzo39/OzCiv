@@ -2,7 +2,7 @@
 
 **Last Updated:** 2026-11-29 (the 3.3 readiness pass, Fable)
 **Project:** OzCiv
-**Branch:** p3/3.3-readiness, cut from `main` at `a7ee680`. Committed and pushed; PR #18 is open.
+**Branch:** p3/3.3-readiness, cut from `main` at `a7ee680`. Merged as PR #18. The Remote Country sentence change is on `p3/3.3-remote-country-sentence`.
 
 ---
 
@@ -23,8 +23,9 @@ The readiness pass for session 3.3 (scoring and export): decide whether it is on
 
 ## What's Left To Do
 
-- [ ] Renzo: review and merge PR #18.
-- [ ] Renzo: rule on the Remote Country sentence ("0.00 people live on each square kilometre here"); it is in a frozen config.
+- [x] Renzo: review and merge PR #18 (merged 2026-11-29).
+- [x] Renzo: rule on the Remote Country sentence: yes, 2026-11-29. Changed on `p3/3.3-remote-country-sentence`.
+- [ ] Renzo: review and merge that branch's pull request, before 3.3c.
 - [ ] Renzo: the three terrain files for 3.1f, and the Bureau's terms for 3.3e.
 - [ ] Opus: 3.3a, then 3.3b, 3.3c and 3.3d, each after the one before is merged.
 - [ ] Opus: 3.1f, then 3.3e.

@@ -993,7 +993,7 @@ npm run format:check
   | Every badge on 3 to 60 regions | Holds: 3 (Finance District) to 29 (Ag Heartland) |
   | Suburbia on at most 25% | Holds: 51 regions, 15% |
   | No rule on a metric missing for over 5% | Holds: at most 10 regions, 2.9% |
-  | `data/frozen/badges.config.json` | sha256 `0038e2e995391b6eabe60b22454ae1e6d5623961f18cf24991901c96e2035bc3` |
+  | `data/frozen/badges.config.json` | sha256 `0038e2e995391b6eabe60b22454ae1e6d5623961f18cf24991901c96e2035bc3` as frozen here; `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` since the Remote Country sentence changed on 2026-11-29 (ADR-0014) |
   | `data/frozen/yields.config.json` | sha256 `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` |
   | `reports/scoring_calibration.csv` | sha256 `9f793666a3398184f0e0b7dd56f5f55e74979f4801d995a058f6f73b399a881e` |
 
@@ -1639,7 +1639,7 @@ uv run --project scripts ozciv audit
 
 - **4.2:** the site files are `hexes.v1.json`, `points.v1.json`, `map.v1.json`, `regions.v1.json`, `national.v1.json`, `badges.v1.json`, `yields.v1.json`, `sources.v1.json` and, when 3.3e has run, `terrain.v1.json`. Seven have a JSON Schema in `scripts/ozciv/schemas/`, and the `zod` schemas must say the same; `badges.v1.json` and `yields.v1.json` are byte copies of the frozen configs and have none. A hex id indexes every per-hex array, the inset hexes and the sea wonders included. `blackSummer` is in thousandths, and both hazards are −1 on a cell that is not land or inset. If 3.3e is still blocked, 4.2 needs a ruling on what the terrain view draws without `terrain.v1.json`.
 - **5.1:** the site fills each badge's sentence from `badges.v1.json`. The formats round half up: the config's own example turns 5456.5 into 5,457. "Higher than N% of regions" is worked out in the browser from `regions.v1.json`; the readiness pass must define it once. `national.v1.json` carries every label, unit, period, source and table, and where the count is taken; it does not say which metrics the panel shows or in what group. A missing quantity carries the flag of its first missing part. `badge.checks` holds the conditions of the region's own badge, all passing, with the variant's condition where it applies. Up to 14 points share one hex (Lower Hunter), and 34 hexes hold more than three.
-- **5.1, wording:** the Remote Country sentence prints "0.00 people live on each square kilometre here" for Blue Mountains – South. The fix is a change to a frozen config and is with Renzo (`HANDOFF.md`).
+- **5.1, wording:** (Done 2026-11-29, on Renzo's yes; ADR-0014.) The Remote Country sentence printed "0.00 people live on each square kilometre here" for Blue Mountains – South. It now reads "{population|int} people live here: fewer than one for every two square kilometres." The `dp2` format is still declared in the config and no sentence uses it.
 - **5.2:** Receipts has one row per source, with `credit` and `notes`. It carries no count of regions: the drawer lists each source's metrics from `national.v1.json`, with their `published` counts.
 
 **HANDOFF gate, Phase 3 → 4:** the site files of 3.3a to 3.3d committed in `public/data/`, and `terrain.v1.json` once 3.3e's blockers clear; both configs frozen; `DATA_AUDIT.md` complete enough to write the first build-in-public post from.

@@ -132,6 +132,7 @@ The coverage limits of PLAN §9.3 hold:
 - The spread units, the science threshold and the trait thresholds are numbers taken from this data. A data refresh re-runs this calibration; the configs do not recompute themselves.
 - `reports/distribution_report.md` still shows the draft rules and the draft science quantity. It is the record of what this gate read.
 - The frozen files are a one-way door: a change after merge waits for Renzo.
+- **Changed after the freeze, 2026-11-29, on Renzo's yes: the Remote Country sentence.** It was "{density|dp2} people live on each square kilometre here.", which printed "0.00 people live on each square kilometre here" for Blue Mountains – South, whose density is 0.0028. It is now "{population|int} people live here: fewer than one for every two square kilometres." That is true of every region the rule can catch, because the rule is a density under 0.5, and it needs no small decimal. No rule, threshold, spread unit or yield changed: `reports/scoring_calibration.py --write` gave the same `yields.config.json` and the same `reports/scoring_calibration.csv`, byte for byte. `badges.config.json` is now sha256 `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d`; it was `0038e2e995391b6eabe60b22454ae1e6d5623961f18cf24991901c96e2035bc3`. The `dp2` format stays declared and no sentence uses it.
 
 ## Considered options
 

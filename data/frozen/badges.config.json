@@ -387,7 +387,7 @@
           "threshold": 0.5
         }
       ],
-      "sentence": "{density|dp2} people live on each square kilometre here."
+      "sentence": "{population|int} people live here: fewer than one for every two square kilometres."
     },
     {
       "id": "inner_city",

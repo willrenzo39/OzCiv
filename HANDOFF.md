@@ -1,28 +1,28 @@
-# HANDOFF — 2026-11-29 — after the 3.3 readiness pass (Fable) — 3.3 is five tickets; 3.3a can start once this branch is merged
+# HANDOFF — 2026-11-29 — after the 3.3 readiness pass (Fable) — 3.3 is five tickets; 3.3a can start now
 
 ## State now
 - **Session 3.3 is now 3.3a to 3.3e** in `docs/PHASES.md`, each one ticket to the standard of 3.1c to 3.1e. 3.3a to 3.3d need no terrain. Only 3.3e does, and it also waits for the Bureau's terms.
 - **Every expected value was measured in this pass**, from the committed files and from the pipeline's merged functions run once on the raw files. That run's region table, distribution report and both hex hashes matched the committed ones byte for byte. Each site file was mocked from the real data before its shape was ruled.
 - **Docs changed:** `docs/PHASES.md` (the five tickets, §2, the carried lines); PLAN §7 and §4.2; DESIGN.md §2.1, §4.1 and §9; four glossary terms; a `DATA_AUDIT.md` field note; ADR-0014's status; `docs/retro.md`.
-- **No code or data changed.** Nothing under `data/frozen/`, `data/curated/`, `scripts/` or `public/`. Tests: 295 collected, `pytest` exits 0. `npm run format:check` passes. Branch `p3/3.3-readiness`, from `main` at `a7ee680`. Committed and pushed; PR #18 is open and waits for Renzo's merge. The previous handoff is `docs/handoff-archive/2026-11-29-after-3.2.md`.
+- **The readiness pass changed no code or data.** After it, on Renzo's yes, one frozen sentence changed: Remote Country's, in `data/frozen/badges.config.json` and in `reports/scoring_calibration.py`, the script that writes that file. Nothing else under `data/frozen/`, `data/curated/`, `scripts/` or `public/` changed. Tests: 295 collected, `pytest` exits 0. `npm run format:check` passes. Branch `p3/3.3-readiness`, from `main` at `a7ee680`. Merged as PR #18. The sentence change is on `p3/3.3-remote-country-sentence`, from `main` at `1f0d36e`. The previous handoff is `docs/handoff-archive/2026-11-29-after-3.2.md`.
 
 ## Frozen artifacts
 | File | Hash (sha256) | Frozen in |
 |---|---|---|
 | `data/frozen/grid.v1.json` | `b90e3f54a1ff5cda50a8516a0976d55deb3cdb3b6d9113812be2edea3ef670a3` | session 2.2, 2026-11-28 |
-| `data/frozen/badges.config.json` | `0038e2e995391b6eabe60b22454ae1e6d5623961f18cf24991901c96e2035bc3` | session 3.2, merged as PR #17 on 2026-11-29 |
+| `data/frozen/badges.config.json` | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` | session 3.2, merged as PR #17 on 2026-11-29; the Remote Country sentence changed on Renzo's yes, 2026-11-29 (it was `0038e2e995391b6eabe60b22454ae1e6d5623961f18cf24991901c96e2035bc3`) |
 | `data/frozen/yields.config.json` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` | session 3.2, merged as PR #17 on 2026-11-29 |
 
-None was touched. All three hashes were taken again in this session.
+The grid and the yields config were not touched. The badges config changed in one line, the Remote Country sentence. All three hashes were taken again after the change.
 
 ## Next session
-- **3.3a** (Opus, effort medium): scoring. It can start once this branch is merged, because the branch carries its ticket. Kickoff: `docs/PHASES.md` §1.
+- **3.3a** (Opus, effort medium): scoring. It can start now: PR #18 is merged. The sentence change should be merged before 3.3c, which copies the config. Kickoff: `docs/PHASES.md` §1.
 - Then **3.3b**, **3.3c** and **3.3d**, in that order, each after the one before is merged.
 - **3.1f** (Opus, effort medium) when Renzo's three files are in place. **3.3e** after 3.1f, 3.3d and the Bureau's terms.
 
 ## Tier-tagged open items
 - **Opus-ready:**
-  - 3.3a once this branch is merged. 3.3b, 3.3c and 3.3d as each one before it is merged. 3.3e when its three blockers clear.
+  - 3.3a now. 3.3b, 3.3c and 3.3d as each one before it is merged. 3.3e when its three blockers clear.
   - 3.1f, once the three files are in place.
   - Carried: caching in `ozciv audit`; the place checks exercised only by the real-data audit; the names against the gazetteers; a test pinning `grid.v1.json`'s hash; long functions; input hashes against `manifest.json`.
 - **Still-needs-Fable:**
@@ -31,11 +31,8 @@ None was touched. All three hashes were taken again in this session.
   - 3.3e, only if 3.1f is built differently from its ticket.
   - Carried: readiness passes for phases 5 and 6; ship-loop retro entries; DESIGN.md compare mode and search results; the fidelity pass after 4.2.
 - **Renzo-only:**
-  1. Review and merge PR #18 (https://github.com/willrenzo39/OzCiv/pull/18). 3.3a waits for it.
-  2. **A frozen sentence reads wrongly.** Remote Country's sentence is "{density|dp2} people live on each square kilometre here." Filled for all eight Remote Country regions it gives "0.00 people live on each square kilometre here" for Blue Mountains – South and "0.01" for the Illawarra Catchment Reserve. It is in `data/frozen/badges.config.json`, so I did not touch it.
-     - **Recommended:** change the sentence to "{population|int} people live here: fewer than one for every two square kilometres." It is true of every region the rule can catch, because the rule is a density under 0.5, and it needs no small decimal.
-     - **What it needs:** your yes; one line in the config; its new hash here and in ADR-0014. The golden file does not change, because no score reads a sentence.
-     - **When:** before session 5.1 fills the sentences. 3.3c copies whatever the frozen file holds, and a later change is a rebuild.
+  1. Review and merge the pull request from `p3/3.3-remote-country-sentence`, before 3.3c.
+  2. **Done on your yes of 2026-11-29: the frozen Remote Country sentence.** It printed "0.00 people live on each square kilometre here" for Blue Mountains – South. It now reads "{population|int} people live here: fewer than one for every two square kilometres." The change is one line in the config and one in the script that writes it; the yields config and the golden file came out byte for byte the same. The new hash is in the table above and in ADR-0014. The `dp2` format is still declared and no sentence uses it.
      - Every other sentence reads as meant. One to know about: Tumut – Tumbarumba's reads "100% of it from wind, solar and hydro", and the share is 99.5%.
   3. **Public wording to read on two pull requests.** I wrote it; it is yours to change, and a change is an edit to a CSV and a rebuild.
      - 3.3c, ruling 7: the 97 metric labels, units and periods.
@@ -66,6 +63,7 @@ The 3.3 readiness pass: **done.** Not a phase gate.
 | 6 | Every page a row cites opened with the honest client | 25 pages, all 200; TEQSA's register not requested, read from the saved copy | this session |
 | 7 | Ship-loop checklist | all ten boxes for each ticket | `docs/PHASES.md` §2 |
 | 8 | An independent read as the builder | done, twice. The first read found one acceptance row that failed on correct output (a figure rounded twice, in seven regions), four rulings with two readings and five checks that could not fail; every one was fixed. The second read, of the fixed text, found them all closed and two smaller slips, also fixed. Its spot checks of over twenty figures all matched | one Opus subagent, this session |
+| 9 | After the pass: the Remote Country sentence | changed on Renzo's yes. One line differs in `badges.config.json`; `yields.config.json` and `reports/scoring_calibration.csv` are byte for byte the same; the sentence was filled for all eight Remote Country regions (5 people to 59,399) | `reports/scoring_calibration.py --write` and `git diff`, 2026-11-29 |
 | — | `pytest` (295), `format:check` | pass | this session |
 
 **Not checked:**
