@@ -20,11 +20,14 @@ def test_no_subcommand_is_a_usage_error(capsys):
     assert exit_info.value.code == 2
 
 
-def test_build_calls_export_build_with_its_folders(tmp_path, monkeypatch):
+def test_build_calls_export_build_with_its_folders(tmp_path, monkeypatch, capsys):
     calls = []
     monkeypatch.setattr(cli, "run_build", lambda raw_dir, out_dir: calls.append((raw_dir, out_dir)) or [])
     assert cli.main(["build", "--raw-dir", str(tmp_path), "--out", str(tmp_path / "out")]) == 0
     assert calls == [(tmp_path, tmp_path / "out")]
+    said = capsys.readouterr().out
+    for name in ("hexes", "points", "map", "regions", "national", "badges", "yields"):
+        assert f"{name}.v1.json" in said
 
 
 def test_build_out_defaults_to_public_data(monkeypatch):

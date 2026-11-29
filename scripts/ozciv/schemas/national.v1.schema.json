@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "national.v1.schema.json",
+  "title": "national.v1.json: each metric's label, unit, sources, period and national figures, and the division names (PHASES 3.3c, rulings 6 and 7)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "regions", "divisions", "metrics"],
+  "properties": {
+    "version": { "const": 1 },
+    "regions": { "type": "integer", "minimum": 0 },
+    "divisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s"],
+      "properties": {
+        "a": { "type": "string", "minLength": 1 },
+        "b": { "type": "string", "minLength": 1 },
+        "c": { "type": "string", "minLength": 1 },
+        "d": { "type": "string", "minLength": 1 },
+        "e": { "type": "string", "minLength": 1 },
+        "f": { "type": "string", "minLength": 1 },
+        "g": { "type": "string", "minLength": 1 },
+        "h": { "type": "string", "minLength": 1 },
+        "i": { "type": "string", "minLength": 1 },
+        "j": { "type": "string", "minLength": 1 },
+        "k": { "type": "string", "minLength": 1 },
+        "l": { "type": "string", "minLength": 1 },
+        "m": { "type": "string", "minLength": 1 },
+        "n": { "type": "string", "minLength": 1 },
+        "o": { "type": "string", "minLength": 1 },
+        "p": { "type": "string", "minLength": 1 },
+        "q": { "type": "string", "minLength": 1 },
+        "r": { "type": "string", "minLength": 1 },
+        "s": { "type": "string", "minLength": 1 }
+      }
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "unit", "sourceIds", "table", "period", "counted", "published", "min", "median", "max", "deciles"],
+        "properties": {
+          "id": { "enum": ["population", "population_growth_5y", "density", "median_age", "indigenous_share", "employed_residents", "local_jobs", "jobs_per_employed_resident", "industry_share_a", "industry_share_b", "industry_share_c", "industry_share_d", "industry_share_e", "industry_share_f", "industry_share_g", "industry_share_h", "industry_share_i", "industry_share_j", "industry_share_k", "industry_share_l", "industry_share_m", "industry_share_n", "industry_share_o", "industry_share_p", "industry_share_q", "industry_share_r", "industry_share_s", "industry_lq_a", "industry_lq_b", "industry_lq_c", "industry_lq_d", "industry_lq_e", "industry_lq_f", "industry_lq_g", "industry_lq_h", "industry_lq_i", "industry_lq_j", "industry_lq_k", "industry_lq_l", "industry_lq_m", "industry_lq_n", "industry_lq_o", "industry_lq_p", "industry_lq_q", "industry_lq_r", "industry_lq_s", "visitor_share", "median_household_income_weekly", "median_employee_income", "businesses_per_1000", "median_house_price", "house_sales", "price_to_income", "median_rent_weekly", "rent_stress_share", "unoccupied_dwelling_share", "degree_share", "stem_share", "university_students", "solar_installations_per_1000_dwellings", "mines", "mines_coal", "mines_gold", "mines_iron_ore", "mines_base_metals", "mines_mineral_sands", "mines_bauxite", "mines_battery_minerals", "mines_other", "power_stations", "generation_mw", "generation_mw_coal", "generation_mw_gas", "generation_mw_other_fossil", "generation_mw_hydro", "generation_mw_wind", "generation_mw_solar", "generation_mw_biomass", "generation_mw_other", "renewable_share", "cyclones_100km", "declared_disasters", "declared_flood", "declared_storm", "declared_bushfire", "declared_cyclone", "declared_other", "black_summer_share", "coastal", "agricultural_value_2020_21", "campuses", "research_facilities", "wonders", "in_capital_city", "production_share", "science", "campuses_and_facilities"] },
+          "label": { "type": "string", "minLength": 1 },
+          "unit": { "enum": ["count", "dollars", "dollars_per_week", "dollars_per_year", "jobs", "megawatts", "people", "per_1000_dwellings", "per_1000_people", "per_km2", "rank", "ratio", "share", "years", "yes_no"] },
+          "sourceIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "type": "string", "pattern": "^[a-c][0-9]+-[a-z0-9-]+$" }
+          },
+          "table": { "type": "string" },
+          "period": { "type": "string", "minLength": 1 },
+          "counted": { "enum": ["residence", "workplace", ""] },
+          "published": { "type": "integer", "minimum": 0 },
+          "min": { "type": ["number", "null"] },
+          "median": { "type": ["number", "null"] },
+          "max": { "type": ["number", "null"] },
+          "deciles": {
+            "type": ["array", "null"],
+            "minItems": 9,
+            "maxItems": 9,
+            "items": { "type": "number" }
+          },
+          "trueCount": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

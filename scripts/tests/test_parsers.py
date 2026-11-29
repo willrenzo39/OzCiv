@@ -233,6 +233,38 @@ def test_regional_population_reads_the_sa3_table_with_a_column_per_year(tmp_path
     assert row["sa3_name"] == "Queanbeyan"
 
 
+def test_regional_population_reads_table_1_one_row_per_sa2(tmp_path):
+    from ozciv.sources.a7_regional_population import sa2_rows
+
+    d = raw(tmp_path, "a7-regional-population")
+    head = ["S/T code", "S/T name", "GCCSA code", "GCCSA name", "SA4 code", "SA4 name", "SA3 code", "SA3 name"]
+    write_sheet(
+        d / "32180DS0003_2001-25.xlsx",
+        {
+            "Contents": [["x"]],
+            "Table 1": [
+                ["This tab has one table..."],
+                ["Table 1. Estimated resident population, Statistical Areas Level 2, Australia"],
+                ["Regional population, 2024–25"],
+                [None] * 10 + ["ERP at 30 June (a)"],
+                [None] * 10 + [2024, 2025],
+                [*head, "SA2 code", "SA2 name", "no.", "no."],
+                [1, "New South Wales", "1RNSW", "Rest of NSW", 101, "Capital Region", 10102, "Queanbeyan", 101021007, "Braidwood", 4480, 4494],
+                [9, "Other Territories", "9OTER", "Other Territories", 901, "OT", 90104, "Norfolk Island", 901041004, "Norfolk Island", "..", 2193],
+                [None] * 9 + ["Total Australia", 4480, 6687],
+                ["Footnotes"],
+            ],
+            "Table 2": [["SA3 table"]],
+        },
+    )
+    out = sa2_rows(d)
+    assert list(out["sa2_code"]) == ["101021007", "901041004"]
+    assert list(out["sa3_code"]) == ["10102", "90104"]
+    assert list(out["sa2_name"]) == ["Braidwood", "Norfolk Island"]
+    assert list(out["erp_2025"]) == [4494, 2193]
+    assert pd.isna(out.iloc[1]["erp_2024"])
+
+
 # --- A8 Personal income ---
 
 

@@ -207,3 +207,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** I edited `export.py` while the finish line was running in the background, so the first `ozciv build` may have run the code from before the edit. The success path did not change, and the second build and the test run after it used the final code.
 - **Worked:** caching `export.load`'s result in the scratchpad turned each 6-minute build into a few seconds; with the ticket's literals as tests, all 22 site-file checks passed on the first real build.
 - **Rule change to propose:** freeze the code before starting a background finish line; any edit after that restarts it.
+
+## 2026-11-29 — session 3.3c, the region files (Opus) — status: proposed
+- **Went wrong:** the security reviewer subagent stalled on a Bash permission prompt that nobody was there to answer, so I had to stop it and do the security pass inline. A shell heredoc that appended the acceptance tests also failed, though it wrote nothing.
+- **Worked:** running the review before the finish line, not after. Its fixes (failure tests for the build, the SA2 join guard, all 97 ids and 19 division names as literals) went in while the code could still change, and the finish line ran once on frozen code. A script that expanded ruling 7 straight from PHASES.md confirmed the labels CSV with 0 differences.
+- **Rule change to propose:** in an unattended session, give review subagents only read tools (no Bash), or tell them in the brief to use Read and Grep only, so that none can block on a prompt.

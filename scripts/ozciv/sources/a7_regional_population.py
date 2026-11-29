@@ -44,3 +44,20 @@ class RegionalPopulation(Source):
                 # ".." marks a year with no estimate for that region.
                 out[f"erp_{int(float(years[col]))}"] = to_number(body[col]).astype("Int64")
         return out.reset_index(drop=True)
+
+
+def sa2_rows(raw_dir: Path) -> pd.DataFrame:
+    """Table 1: one row per SA2 with its SA3 code, its name and a column per 30 June (PHASES 3.3c,
+    ruling 3). The rows kept are those whose SA2 code is nine digits."""
+    sheet = pd.read_excel(raw_dir / TABLES, sheet_name="Table 1", header=None, dtype=str)
+    header = sheet.index[sheet[0] == "S/T code"][0]
+    years = sheet.iloc[header - 1]
+    body = sheet.iloc[header + 1 :]
+    body = body[body[8].astype("string").str.fullmatch(r"\d{9}").fillna(False).astype(bool)]
+    if not is_sa3_code(body[6]).all():
+        raise ValueError(f"{TABLES} Table 1: an SA2 row without a five-digit SA3 code")
+    out = pd.DataFrame({"sa2_code": body[8], "sa2_name": body[9], "sa3_code": body[6]})
+    for col in sheet.columns[10:]:
+        if pd.notna(years[col]):
+            out[f"erp_{int(float(years[col]))}"] = to_number(body[col]).astype("Int64")
+    return out.reset_index(drop=True)

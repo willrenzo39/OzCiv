@@ -1,0 +1,98 @@
+id,label,unit,sources,table,period,counted
+population,Estimated resident population,people,a7-regional-population,Table 2,30 June 2025,residence
+population_growth_5y,Population growth over five years,share,a7-regional-population,Table 2,June 2020 to June 2025,residence
+density,People per square kilometre,per_km2,a7-regional-population a2-sa3-allocation,Table 2,30 June 2025,residence
+median_age,Median age,years,a4-census-gcp,G02,August 2021,residence
+indigenous_share,Aboriginal and Torres Strait Islander share of the population,share,a4-census-gcp,G07,August 2021,residence
+employed_residents,Employed residents,people,a4-census-gcp,G46,August 2021,residence
+local_jobs,Local jobs,jobs,a5-census-wpp,W09,August 2021,workplace
+jobs_per_employed_resident,Local jobs for each employed resident,ratio,a5-census-wpp a4-census-gcp,W09 and G46,August 2021,
+industry_share_a,"Agriculture, forestry and fishing share of local jobs",share,a5-census-wpp,W09,August 2021,workplace
+industry_share_b,Mining share of local jobs,share,a5-census-wpp,W09,August 2021,workplace
+industry_share_c,Manufacturing share of local jobs,share,a5-census-wpp,W09,August 2021,workplace
+industry_share_d,"Electricity, gas, water and waste services share of local jobs",share,a5-census-wpp,W09,August 2021,workplace
+industry_share_e,Construction share of local jobs,share,a5-census-wpp,W09,August 2021,workplace
+industry_share_f,Wholesale trade share of local jobs,share,a5-census-wpp,W09,August 2021,workplace
+industry_share_g,Retail trade share of local jobs,share,a5-census-wpp,W09,August 2021,workplace
+industry_share_h,Accommodation and food services share of local jobs,share,a5-census-wpp,W09,August 2021,workplace
+industry_share_i,"Transport, postal and warehousing share of local jobs",share,a5-census-wpp,W09,August 2021,workplace
+industry_share_j,Information media and telecommunications share of local jobs,share,a5-census-wpp,W09,August 2021,workplace
+industry_share_k,Financial and insurance services share of local jobs,share,a5-census-wpp,W09,August 2021,workplace
+industry_share_l,"Rental, hiring and real estate services share of local jobs",share,a5-census-wpp,W09,August 2021,workplace
+industry_share_m,"Professional, scientific and technical services share of local jobs",share,a5-census-wpp,W09,August 2021,workplace
+industry_share_n,Administrative and support services share of local jobs,share,a5-census-wpp,W09,August 2021,workplace
+industry_share_o,Public administration and safety share of local jobs,share,a5-census-wpp,W09,August 2021,workplace
+industry_share_p,Education and training share of local jobs,share,a5-census-wpp,W09,August 2021,workplace
+industry_share_q,Health care and social assistance share of local jobs,share,a5-census-wpp,W09,August 2021,workplace
+industry_share_r,Arts and recreation services share of local jobs,share,a5-census-wpp,W09,August 2021,workplace
+industry_share_s,Other services share of local jobs,share,a5-census-wpp,W09,August 2021,workplace
+industry_lq_a,"Agriculture, forestry and fishing jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_b,"Mining jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_c,"Manufacturing jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_d,"Electricity, gas, water and waste services jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_e,"Construction jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_f,"Wholesale trade jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_g,"Retail trade jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_h,"Accommodation and food services jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_i,"Transport, postal and warehousing jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_j,"Information media and telecommunications jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_k,"Financial and insurance services jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_l,"Rental, hiring and real estate services jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_m,"Professional, scientific and technical services jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_n,"Administrative and support services jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_o,"Public administration and safety jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_p,"Education and training jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_q,"Health care and social assistance jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_r,"Arts and recreation services jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+industry_lq_s,"Other services jobs, as a multiple of the national share",ratio,a5-census-wpp,W09,August 2021,workplace
+visitor_share,Share of people counted on Census night who usually live elsewhere,share,a4-census-gcp,G03,August 2021,
+median_household_income_weekly,Median weekly household income,dollars_per_week,a4-census-gcp,G02,August 2021,residence
+median_employee_income,Median employee income,dollars_per_year,a8-personal-income,Table 5.3,2023–24,residence
+businesses_per_1000,"Businesses per 1,000 people",per_1000_people,a6-data-by-region a7-regional-population,CABEE_5,30 June 2025,
+median_house_price,Median price of established houses sold,dollars,a6-data-by-region,HOUSES_3,Year to June 2025,
+house_sales,Established houses sold,count,a6-data-by-region,HOUSES_2,Year to June 2025,
+price_to_income,Median house price divided by median annual employee income,ratio,a6-data-by-region a8-personal-income,HOUSES_3 and Table 5.3,2023–24,
+median_rent_weekly,Median weekly rent,dollars_per_week,a6-data-by-region,RENT_4,August 2021,residence
+rent_stress_share,Share of renting households paying over 30% of income in rent,share,a6-data-by-region,STRESS_17,August 2021,residence
+unoccupied_dwelling_share,Share of private dwellings unoccupied on Census night,share,a4-census-gcp,G36,August 2021,
+degree_share,Share of people aged 15 and over with a bachelor degree or higher,share,a4-census-gcp,G49 and G46,August 2021,residence
+stem_share,"Share of people aged 15 and over qualified in science, IT or engineering",share,a4-census-gcp,G50 and G46,August 2021,residence
+university_students,University and other higher education students,people,a4-census-gcp,G15,August 2021,residence
+solar_installations_per_1000_dwellings,"Rooftop solar systems installed in the year, per 1,000 dwellings",per_1000_dwellings,a6-data-by-region a4-census-gcp,SOLAR_7 and G36,Year to June 2025,
+mines,Operating mines,count,b1-operating-mines,,2025,
+mines_coal,Operating mines: Coal,count,b1-operating-mines,,2025,
+mines_gold,Operating mines: Gold and silver,count,b1-operating-mines,,2025,
+mines_iron_ore,Operating mines: Iron ore,count,b1-operating-mines,,2025,
+mines_base_metals,"Operating mines: Copper, zinc and lead",count,b1-operating-mines,,2025,
+mines_mineral_sands,Operating mines: Mineral sands,count,b1-operating-mines,,2025,
+mines_bauxite,Operating mines: Bauxite,count,b1-operating-mines,,2025,
+mines_battery_minerals,Operating mines: Lithium and nickel,count,b1-operating-mines,,2025,
+mines_other,Operating mines: Other minerals,count,b1-operating-mines,,2025,
+power_stations,Operational power stations,count,b2-power-stations,,Edited to April 2026,
+generation_mw,Installed generation capacity,megawatts,b2-power-stations,,Edited to April 2026,
+generation_mw_coal,Installed generation capacity: Coal,megawatts,b2-power-stations,,Edited to April 2026,
+generation_mw_gas,Installed generation capacity: Gas,megawatts,b2-power-stations,,Edited to April 2026,
+generation_mw_other_fossil,Installed generation capacity: Other fossil fuels,megawatts,b2-power-stations,,Edited to April 2026,
+generation_mw_hydro,Installed generation capacity: Hydro,megawatts,b2-power-stations,,Edited to April 2026,
+generation_mw_wind,Installed generation capacity: Wind,megawatts,b2-power-stations,,Edited to April 2026,
+generation_mw_solar,Installed generation capacity: Solar,megawatts,b2-power-stations,,Edited to April 2026,
+generation_mw_biomass,Installed generation capacity: Biomass and waste,megawatts,b2-power-stations,,Edited to April 2026,
+generation_mw_other,Installed generation capacity: Other,megawatts,b2-power-stations,,Edited to April 2026,
+renewable_share,"Share of installed generation that is hydro, wind or solar",share,b2-power-stations,,Edited to April 2026,
+cyclones_100km,"Cyclones that passed within 100 km at cyclone strength, since 1980",count,b6-cyclone-tracks,,January 1980 to November 2026,
+declared_disasters,Declared disasters,count,b7-disaster-declarations a3-mesh-blocks,,September 2017 to June 2026,
+declared_flood,Declared disasters: Flood,count,b7-disaster-declarations a3-mesh-blocks,,September 2017 to June 2026,
+declared_storm,Declared disasters: Storm,count,b7-disaster-declarations a3-mesh-blocks,,September 2017 to June 2026,
+declared_bushfire,Declared disasters: Bushfire,count,b7-disaster-declarations a3-mesh-blocks,,September 2017 to June 2026,
+declared_cyclone,Declared disasters: Cyclone,count,b7-disaster-declarations a3-mesh-blocks,,September 2017 to June 2026,
+declared_other,Declared disasters: Other,count,b7-disaster-declarations a3-mesh-blocks,,September 2017 to June 2026,
+black_summer_share,"Share of land burnt, July 2019 to June 2020, south of 20°S",share,b8-fire-extent-2019-20 a1-sa3-boundaries,,July 2019 to June 2020,
+coastal,On the coast,yes_no,a1-sa3-boundaries,,2021,
+agricultural_value_2020_21,Gross value of agricultural production,dollars,b10-agricultural-value,Table 1,2020–21,
+campuses,University main campuses,count,b3-universities,,November 2026,
+research_facilities,Research facilities,count,b4-research-facilities,,November 2026,
+wonders,Wonders,count,b5-wonders,,November 2026,
+in_capital_city,In a capital city,yes_no,a2-sa3-allocation,,2021,
+production_share,"Mining, manufacturing and utilities share of local jobs",share,a5-census-wpp,W09,August 2021,workplace
+science,"Average rank, out of 100, on three knowledge measures",rank,a4-census-gcp a5-census-wpp,"G49, G50 and W09",August 2021,
+campuses_and_facilities,University main campuses and research facilities,count,b3-universities b4-research-facilities,,November 2026,

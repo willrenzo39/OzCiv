@@ -1,9 +1,11 @@
-"""The committed site files in `public/data/` (PHASES 3.3b, acceptance 1 to 10).
+"""The committed site files in `public/data/` (PHASES 3.3b, acceptance 1 to 10; 3.3c, acceptance 1
+to 10, 12 and 14).
 
 Every expected value is a literal from the ticket, never a count taken from the file under test.
 These tests need no raw data, so they run in CI.
 """
 
+import csv
 import gzip
 import json
 from collections import Counter
@@ -279,3 +281,288 @@ def test_3_3b_10_sizes():
     sizes = {name: _gz((DATA / f"{name}.v1.json").read_bytes()) for name in ("hexes", "points", "map")}
     assert sizes["hexes"] < 30_000
     assert sum(sizes.values()) < 60_000
+
+
+# ============================== session 3.3c: the region files ==============================
+
+GOLDEN = list(csv.DictReader((REPO / "reports" / "scoring_calibration.csv").open(encoding="utf-8", newline="")))
+FROZEN = REPO / "data" / "frozen"
+YIELD_IDS = ["gold", "food", "production", "science", "housing", "hazard"]
+UNITS = {
+    "people", "share", "per_km2", "years", "jobs", "ratio", "dollars_per_week", "dollars_per_year",
+    "per_1000_people", "dollars", "count", "per_1000_dwellings", "megawatts", "yes_no", "rank",
+}  # fmt: skip
+
+
+LETTERS = "abcdefghijklmnopqrs"
+DIVISION_NAMES = [
+    "Agriculture, forestry and fishing", "Mining", "Manufacturing", "Electricity, gas, water and waste services",
+    "Construction", "Wholesale trade", "Retail trade", "Accommodation and food services",
+    "Transport, postal and warehousing", "Information media and telecommunications", "Financial and insurance services",
+    "Rental, hiring and real estate services", "Professional, scientific and technical services",
+    "Administrative and support services", "Public administration and safety", "Education and training",
+    "Health care and social assistance", "Arts and recreation services", "Other services",
+]  # fmt: skip
+RULING_7_ORDER = [
+    "population", "population_growth_5y", "density", "median_age", "indigenous_share", "employed_residents",
+    "local_jobs", "jobs_per_employed_resident",
+    *(f"industry_share_{d}" for d in LETTERS), *(f"industry_lq_{d}" for d in LETTERS),
+    "visitor_share", "median_household_income_weekly", "median_employee_income", "businesses_per_1000",
+    "median_house_price", "house_sales", "price_to_income", "median_rent_weekly", "rent_stress_share",
+    "unoccupied_dwelling_share", "degree_share", "stem_share", "university_students",
+    "solar_installations_per_1000_dwellings",
+    "mines", *(f"mines_{g}" for g in ("coal", "gold", "iron_ore", "base_metals", "mineral_sands", "bauxite", "battery_minerals", "other")),
+    "power_stations", "generation_mw",
+    *(f"generation_mw_{f}" for f in ("coal", "gas", "other_fossil", "hydro", "wind", "solar", "biomass", "other")),
+    "renewable_share", "cyclones_100km",
+    "declared_disasters", *(f"declared_{h}" for h in ("flood", "storm", "bushfire", "cyclone", "other")),
+    "black_summer_share", "coastal", "agricultural_value_2020_21", "campuses", "research_facilities", "wonders",
+    "in_capital_city", "production_share", "science", "campuses_and_facilities",
+]  # fmt: skip
+"""Ruling 7's table, the families written out from its second table."""
+
+
+@pytest.fixture(scope="module")
+def rg() -> dict:
+    return _load("regions.v1.json")
+
+
+@pytest.fixture(scope="module")
+def regions(rg) -> dict[str, dict]:
+    return {r["code"]: r for r in rg["regions"]}
+
+
+@pytest.fixture(scope="module")
+def nat() -> dict:
+    return _load("national.v1.json")
+
+
+@pytest.fixture(scope="module")
+def meta(nat) -> dict[str, dict]:
+    return {m["id"]: m for m in nat["metrics"]}
+
+
+# --- acceptance 1: the regions are whole ---
+
+
+def test_3_3c_1_the_regions_are_whole(rg):
+    rs = rg["regions"]
+    assert rg["version"] == 1 and rg["count"] == 340 and len(rs) == 340
+    assert [r["code"] for r in rs] == CODES
+    assert len({r["slug"] for r in rs}) == 340
+    assert sum(r["capitalCity"] is not None for r in rs) == 186
+    inset = {r["code"]: r["seatHex"] for r in rs if r["inset"]}
+    assert inset == {"10803": 12059, "90101": 12060, "90102": 12061, "90104": 12062}
+    assert sum(r["hexCount"] for r in rs) == 11_333
+    assert sum(r["areaKm2"] for r in rs) == pytest.approx(7_688_097, abs=2)
+
+
+# --- acceptance 2: regions and hexes agree ---
+
+
+def test_3_3c_2_regions_and_hexes_agree(rg, hx):
+    counts = Counter(k for k in hx["region"] if k >= 0)
+    for i, r in enumerate(rg["regions"]):
+        seat = r["seatHex"]
+        assert hx["kind"][seat] in (0, 3), r["code"]
+        assert hx["region"][seat] == i, r["code"]
+        assert counts[i] == r["hexCount"], r["code"]
+
+
+# --- acceptance 3: the scores are the golden file's ---
+
+
+def test_3_3c_3_the_scores_are_the_golden_files(rg):
+    assert len(GOLDEN) == 340
+    for r, g in zip(rg["regions"], GOLDEN, strict=True):
+        assert r["code"] == g["code"]
+        b = r["badge"]
+        assert (b["variant"] or b["id"]) == g["badge"], r["code"]
+        assert ("" if b["margin"] is None else f"{b['margin']:.3f}") == g["margin"], r["code"]
+        assert (b["runnerUp"] or "") == g["runner_up"], r["code"]
+        got = ["" if r["yields"][y] is None else str(r["yields"][y]) for y in YIELD_IDS]
+        assert got == [g[f"yield_{y}"] for y in YIELD_IDS], r["code"]
+        assert r["traits"] == g["traits"].split()[:3], r["code"]
+        for q, tol in (("science", 0.001), ("production_share", 0.000001)):
+            if g[q] == "":
+                assert r["metrics"][q] is None, (r["code"], q)
+            else:
+                assert r["metrics"][q] == pytest.approx(float(g[q]), abs=tol), (r["code"], q)
+
+
+# --- acceptance 4: Sydney Inner City ---
+
+
+def test_3_3c_4_sydney_inner_city(regions):
+    r = regions["11703"]
+    assert r["badge"]["id"] == "finance_district" and r["badge"]["variant"] is None
+    assert r["badge"]["margin"] == 5.546 and r["badge"]["runnerUp"] is None
+    assert r["traits"] == ["wonder_host", "housing_squeeze"]
+    assert [r["yields"][y] for y in YIELD_IDS] == [9, 1, 1, 10, 10, 1]
+    assert r["metrics"]["campuses"] == 3
+    assert r["seatHex"] == 11169
+    assert r["areaKm2"] == 25.0658
+    top = r["topIndustries"]
+    assert [t["division"] for t in top] == ["m", "k", "o"]
+    assert [t["share"] for t in top] == pytest.approx([0.229, 0.213, 0.067], abs=0.001)
+    assert r["wonders"] == [
+        {"id": "sydney-opera-house", "km": 4},
+        {"id": "sydney-harbour-bridge", "km": 4},
+        {"id": "three-sisters-blue-mountains", "km": 84},
+    ]
+
+
+# --- acceptance 5: Tumut - Tumbarumba ---
+
+
+def test_3_3c_5_tumut_tumbarumba(regions):
+    b = regions["11302"]["badge"]
+    assert b["id"] == "powerhouse" and b["variant"] == "renewable_powerhouse"
+    assert b["margin"] == 6.1 and b["runnerUp"] == "ag_heartland"
+    assert [c["metric"] for c in b["checks"]] == ["generation_mw", "renewable_share"]
+    assert b["checks"][0]["value"] == pytest.approx(4_058, abs=0.5)
+    assert b["checks"][1]["value"] == pytest.approx(0.995, abs=0.001)
+    assert all(c["pass"] for c in b["checks"])
+
+
+# --- acceptance 6: three more regions ---
+
+
+def test_3_3c_6_christmas_island(regions):
+    r = regions["90101"]
+    assert r["badge"]["id"] == "government_town" and r["badge"]["runnerUp"] == "mining_hub"
+    assert r["yields"]["housing"] is None
+    assert r["metrics"]["price_to_income"] is None and r["flags"]["price_to_income"] == "not_published"
+    assert r["wonders"][0] == {"id": "ningaloo-reef", "km": 1_605}
+
+
+def test_3_3c_6_blue_mountains_south(regions):
+    r = regions["12402"]
+    assert r["badge"]["id"] == "remote_country" and r["badge"]["margin"] is None
+    assert [r["yields"][y] for y in YIELD_IDS] == [1, None, None, None, None, 6]
+    assert r["topIndustries"] == []
+    assert r["metrics"]["science"] is None and r["flags"]["science"] == "low_count"
+
+
+def test_3_3c_6_adelaide_city(regions):
+    r = regions["40101"]
+    assert r["badge"]["id"] == "science_campus" and r["badge"]["margin"] == 0.139
+    assert r["badge"]["runnerUp"] == "knowledge_suburb"
+    assert r["metrics"]["campuses"] == 1
+
+
+# --- acceptance 7: aka ---
+
+
+def test_3_3c_7_aka(rg, regions):
+    assert regions["11201"]["aka"] == ["Ballina", "Byron Bay", "Lennox Head"]
+    assert regions["10801"]["aka"] == ["Forster", "Tuncurry", "Bulahdelah"]
+    assert regions["10105"]["aka"] == []
+    assert Counter(len(r["aka"]) for r in rg["regions"]) == {3: 289, 2: 20, 1: 14, 0: 17}
+
+
+# --- acceptance 8: missing values ---
+
+
+def test_3_3c_8_missing_values(rg):
+    by_code = {r["code"]: r for r in rg["regions"]}
+    nulls = [(r["code"], m) for r in rg["regions"] for m, v in r["metrics"].items() if v is None]
+    assert len(nulls) == 435
+    assert all(m in by_code[c]["flags"] for c, m in nulls)
+    flags = Counter(f for r in rg["regions"] for f in r["flags"].values())
+    assert flags == {"aggregated_from_sa2": 264, "not_applicable": 219, "not_published": 121, "low_count": 95}
+    present = {f for r in rg["regions"] for m, f in r["flags"].items() if r["metrics"][m] is not None}
+    assert present == {"aggregated_from_sa2"}
+    null_yields = Counter(y for r in rg["regions"] for y, v in r["yields"].items() if v is None)
+    assert [null_yields[y] for y in ("food", "production", "science", "housing")] == [2, 2, 2, 10]
+
+
+# --- acceptance 9: national figures ---
+
+
+def test_3_3c_9_national_figures(nat, meta):
+    assert nat["version"] == 1 and nat["regions"] == 340
+    ids = [m["id"] for m in nat["metrics"]]
+    assert len(ids) == 97
+    assert ids[:3] == ["population", "population_growth_5y", "density"]
+    assert ids[8] == "industry_share_a" and ids[27] == "industry_lq_a"
+    assert ids[-4:] == ["in_capital_city", "production_share", "science", "campuses_and_facilities"]
+    assert ids == RULING_7_ORDER
+    assert meta["population"]["published"] == 340
+    industry = [m for m in nat["metrics"] if m["id"].startswith("industry_")]
+    assert len(industry) == 38 and all(m["published"] == 338 for m in industry)
+    assert meta["price_to_income"]["published"] == 330
+    assert meta["agricultural_value_2020_21"]["published"] == 264
+    assert meta["renewable_share"]["published"] == 121
+    assert meta["population"]["median"] == 66_168.5
+    assert meta["median_household_income_weekly"]["median"] == 1_682
+    assert meta["density"]["median"] == 281.128
+    science = [15.069, 26.4694, 36.0947, 41.8738, 49.5069, 56.0552, 66.7357, 76.3116, 83.4221]
+    assert meta["science"]["deciles"] == science
+    assert meta["declared_disasters"]["deciles"] == [0, 1, 3, 4, 6, 7, 9, 10, 12]
+    for mid in ("coastal", "in_capital_city"):
+        m = meta[mid]
+        assert m["trueCount"] == 186
+        assert m["min"] is None and m["median"] is None and m["max"] is None and m["deciles"] is None
+    assert sum("trueCount" in m for m in nat["metrics"]) == 2
+
+
+def test_3_3c_9_divisions(nat):
+    assert nat["divisions"] == dict(zip(LETTERS, DIVISION_NAMES, strict=True))
+
+
+# --- acceptance 10: labels ---
+
+
+def test_3_3c_10_labels(nat, meta):
+    for m in nat["metrics"]:
+        assert m["label"] and m["period"] and m["sourceIds"], m["id"]
+        assert m["unit"] in UNITS, m["id"]
+    assert meta["black_summer_share"]["label"] == "Share of land burnt, July 2019 to June 2020, south of 20°S"
+    assert meta["cyclones_100km"]["label"] == "Cyclones that passed within 100 km at cyclone strength, since 1980"
+    assert "installed in the year" in meta["solar_installations_per_1000_dwellings"]["label"]
+    assert meta["industry_share_k"]["label"] == "Financial and insurance services share of local jobs"
+    assert meta["industry_lq_s"]["label"] == "Other services jobs, as a multiple of the national share"
+    assert meta["mines_battery_minerals"]["label"] == "Operating mines: Lithium and nickel"
+    assert meta["generation_mw_biomass"]["label"] == "Installed generation capacity: Biomass and waste"
+    assert meta["declared_cyclone"]["label"] == "Declared disasters: Cyclone"
+
+
+def test_3_3c_10_periods_keep_their_en_dashes(meta):
+    assert meta["median_employee_income"]["period"] == "2023–24"
+    assert meta["price_to_income"]["period"] == "2023–24"
+    assert meta["agricultural_value_2020_21"]["period"] == "2020–21"
+
+
+# --- acceptance 12: the config copies ---
+
+
+@pytest.mark.parametrize(
+    ("site", "frozen"), [("badges.v1.json", "badges.config.json"), ("yields.v1.json", "yields.config.json")]
+)
+def test_3_3c_12_the_config_copies(site, frozen):
+    assert (DATA / site).read_bytes() == (FROZEN / frozen).read_bytes()
+
+
+# --- acceptance 14: schemas and sizes ---
+
+
+@pytest.mark.parametrize("name", ["regions", "national"])
+def test_3_3c_14_each_file_validates(name):
+    export.validate(name, _load(f"{name}.v1.json"))
+
+
+@pytest.mark.parametrize("name", ["regions", "national"])
+def test_3_3c_14_each_file_is_written_as_export_writes_it(name):
+    assert (DATA / f"{name}.v1.json").read_bytes() == export.dumps(_load(f"{name}.v1.json"))
+
+
+def test_3_3c_14_the_config_copies_have_no_schema():
+    assert not (export.SCHEMA_DIR / "badges.v1.schema.json").exists()
+    assert not (export.SCHEMA_DIR / "yields.v1.schema.json").exists()
+
+
+def test_3_3c_14_sizes():
+    sizes = {name: _gz((DATA / f"{name}.v1.json").read_bytes()) for name in ("regions", "national", "badges", "yields")}
+    assert sizes["regions"] < 200_000
+    assert sum(sizes.values()) < 215_000
