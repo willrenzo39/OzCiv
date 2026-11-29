@@ -48,7 +48,7 @@ Nothing under `data/frozen/` was touched (hash rechecked after both audit runs).
 | 7 | Rebuild is deterministic | pass: two runs print the same two hashes; `DATA_AUDIT.md` (`39b75f61…`), `region_metrics.csv` (`6444552f…`) and `distribution_report.md` (`16042baf…`) byte-identical after the second run | two runs, this session |
 | — | `uv sync --locked`, `pytest` (295), `format:check` | pass | this session |
 | — | Session rule 5: `review` (quality, security, spec) | done. Security: nothing material. Fixes applied: checks report a missing hex instead of raising; at-sea test before the land test; a sorted-rows check replaced a re-hash that could not fail; hashes printed; `lat` renamed `lattice` | this session |
-| — | Fresh clone of the branch | see the commit note below | this session |
+| — | Fresh clone of the branch | 295 passed (at `8b6b16d`) | this session |
 
 ## Gotchas found this session
 - `hexes.csv_text` sorts before hashing, so hashing a reversed frame can never differ; check the function's own row order instead (the review caught it).
