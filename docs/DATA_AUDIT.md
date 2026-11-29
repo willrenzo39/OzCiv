@@ -280,6 +280,22 @@ Per land hex of `grid.v1` (PHASES 3.1e): `cyclones` counts storms within 100 km 
 
 One entry per surprise: what we expected, what we found, what we did. Newest first.
 
+### 2026-11-30 — Publishers' terms, read from pages Renzo saved
+
+Renzo saved three pages from his browser on 2026-11-30 and Claude read them as text. They are kept outside the repo's tracked files, under `data/interim/curated/`. No script requested either site.
+
+**The Bureau's terms for the Köppen grid.**
+Expected the Bureau's copyright page to license its whole site one way. Found that it does not: each page states its own terms, and content with no stated terms may be used personally or inside an organisation and must not be supplied to anyone else. The page the grids are downloaded from does state terms. The three things session 3.3e needs:
+
+- **Licence wording**, from the Köppen page: "Unless otherwise noted, all maps, graphs and diagrams in this page are licensed under the Creative Commons Attribution 4.0 International Licence". For the manifest's `licence`: `CC BY 4.0`.
+- **The credit the Bureau asks for**, from its copyright page (`https://www.bom.gov.au/copyright`), for content under that licence: "Bureau of Meteorology, © Commonwealth of Australia. Licensed from the Commonwealth of Australia under a Creative Commons Attribution 4.0 International licence."
+- **The address a visitor can open:** `https://www.bom.gov.au/climate/maps/averages/climate-classification/`
+
+The licence line names maps, graphs and diagrams, not grids. The grid is offered on the same page as "Download: Grid", under the map and its product code IDCJCM0006, with no other terms beside it. **Renzo's reading, 2026-11-30: the statement covers the downloadable grids.** The copyright page also forbids automated extraction from the site, so the grids stay a download by hand. *Action:* 3.3e's blocker on the Bureau's terms is cleared. Session 3.1f reads the two grids' own headers when they are on disk; if a header states different terms, stop and hand back to Renzo before 3.3e exports terrain. The grid for minor zones is `koppen_minor_AGCDv2_1991-2020.nc`; the page also links `legend-mapping.csv`, the grid's codes and labels.
+
+**TEQSA's site is CC BY 3.0 Australia.**
+Expected the list of universities, as names read from a public register, to need no credit. Found that TEQSA's copyright page (`https://www.teqsa.gov.au/copyright`, last updated 13 October 2022) puts all material on its site under Creative Commons Attribution 3.0 Australia, bar the Coat of Arms and anything otherwise noted, and says TEQSA "must be acknowledged as the author of copyright material". It makes no exception for the National Register. *Action:* the `b3-universities` row of Receipts should name TEQSA in its credit and licence. That is a change to 3.3d's ruling 3 and waits for Renzo's yes on the wording.
+
 ### 2026-11-29 — The 3.3 readiness pass
 
 Measured by scratch scripts outside the repo, from the committed files and from the pipeline's merged functions run once on the raw files. The tickets are sessions 3.3a to 3.3e in [PHASES.md](PHASES.md).

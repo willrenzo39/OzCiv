@@ -30,7 +30,7 @@ None was touched. `sha256sum` was run after the finish line over these, the gold
 
 ## Next session
 
-- **Nothing in phase 3 can start without Renzo.** **3.1f** waits for Renzo's three terrain files (two Köppen grids and the unpacked forest raster). **3.3e** waits for 3.1f, this branch merged, and Renzo's reading of the Bureau's terms written into this file.
+- **Nothing in phase 3 can start without Renzo.** **3.1f** waits for Renzo's three terrain files (two Köppen grids and the unpacked forest raster). **3.3e** waits for 3.1f and this branch merged. Its third blocker is cleared: Renzo read the Bureau's terms on 2026-11-30 (CC BY 4.0 on the Köppen page), and the field note "The Bureau's terms for the Köppen grid" is in `docs/DATA_AUDIT.md`. 3.1f reads the two grids' own headers; if one states different terms, stop before 3.3e.
 - What can start: Renzo's review and merge of this branch. Session 4.2 needs 3.3a to 3.3d, so after this merge it is blocked only by its own readiness pass (still-needs-Fable, below).
 
 ## Tier-tagged open items
@@ -49,8 +49,11 @@ None was touched. `sha256sum` was run after the finish line over these, the gold
      - The manifest is read from `raw_dir / "manifest.json"` in `ozciv build` (the committed `data/raw/manifest.json` by default).
      - A curated row's `rows` counts every row of its CSV: 44 universities, including the three not counted as a campus (acceptance 6).
      - `build` now returns a clean failure when a raw file cannot be read, and a `KeyError` is reported as "missing key …" (review fixes; before, both were tracebacks).
-  3. **The Bureau's terms** hold up 3.3e (field note in `docs/DATA_AUDIT.md`). **Three files** hold up 3.1f.
-  4. Carried from earlier handoffs: salt lakes; ADR-0011; retro fixes in `docs/retro.md`; `ruff`; two stale rule lines; ADR 0009 and 0010; the **Look** line for `CLAUDE.md`; the builders' judgment calls of 3.1b to 3.1e, 3.3b and 3.3c.
+  3. **Three files** hold up 3.1f. The Bureau's terms no longer hold up 3.3e (field note of 2026-11-30).
+  4. **Two licence items found on 2026-11-30, not yet decided** (Fable checked each credit against its publisher's page; field notes of that date):
+     - TEQSA's site is CC BY 3.0 Australia and asks to be named as author. Proposed for the `b3-universities` row: credit "List compiled by OzCiv from the National Register of the Tertiary Education Quality and Standards Agency. Coordinates from Wikidata." and licence "Register: CC BY 3.0 AU (TEQSA). Coordinates: CC0 (Wikidata)". It changes 3.3d's ruling 3, `receipts.csv` and `sources.v1.json`.
+     - The credits match what each publisher asks, but three Creative Commons conditions are met nowhere in the public repo: a link to each licence, a statement that the figures are changed from the publishers' own, and a reference to the disclaimer of warranties (Geoscience Australia asks for all three by name). Proposed: one notice in `README.md` now, and the same notice as a requirement on Receipts and `/about` in 5.2's readiness pass.
+  5. Carried from earlier handoffs: salt lakes; ADR-0011; retro fixes in `docs/retro.md`; `ruff`; two stale rule lines; ADR 0009 and 0010; the **Look** line for `CLAUDE.md`; the builders' judgment calls of 3.1b to 3.1e, 3.3b and 3.3c.
 
 ## Gate status
 
