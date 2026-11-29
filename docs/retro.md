@@ -156,3 +156,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the spec fixes 44 universities but ruling 5 also says to stop on a provider with no coordinate and no P159; one provider is exactly that, so check 4 cannot pass as written. Two facility rows hit the same kind of gap (a disambiguation item; two operator pages).
 - **Worked:** reading the saved register by script gave the 44 names in one pass, and CSIRO's own state-location index gave every lab's page and address, so 21 of 23 facilities were confirmed with the honest client.
 - **Rule change to propose:** a readiness pass that fixes an exact count should also confirm every row can meet the coordinate rule, or say what happens to a row that cannot.
+
+## 2026-11-29 — session 3.1c, hazards and facilities (Opus)
+- **Went wrong:** the fire polygon is invalid as served, so the first real run crashed in a union; the ruling's "cut, then repair" order only works with a cut that tolerates invalid input. One ruling (3) defines the agricultural Joins row two ways that cannot both hold.
+- **Worked:** every acceptance value was measured outside the code, so the first real run could be checked number by number; all ten rows matched, most exactly, with no tuning.
+- **Rule change to propose:** a readiness pass that measures a polygon should note whether it is valid as served, and how it was repaired to get the number.

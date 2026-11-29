@@ -10,7 +10,7 @@ import hashlib
 import json
 import zipfile
 from collections.abc import Iterable
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import date
 from pathlib import Path
 from typing import Literal
@@ -25,6 +25,8 @@ MANIFEST_SCHEMA = 1
 REPO_URL = "https://github.com/willrenzo39/OzCiv"
 USER_AGENT = f"ozciv-pipeline/{__version__} (+{REPO_URL}; open-data map of Australia; python-httpx)"
 CHUNK = 1 << 16
+CKAN_HOST = "data.gov.au"
+"""The one host a looked-up CSV resource may live on (PHASES 3.1c, ruling 2)."""
 
 
 class ManualDownloadMissing(FileNotFoundError):
@@ -112,6 +114,8 @@ def _fetch_one(
         if problem:
             raise DownloadInvalid(f"{source.id}: {target} {problem}")
     else:
+        if download.ckan_package:
+            download = replace(download, url=_ckan_csv_url(client, download))
         _download_verified(client, download, target)
 
     size, digest = _checksum(target)
@@ -127,6 +131,22 @@ def _fetch_one(
         retrieved=retrieved.isoformat(),
         method="manual" if download.manual else "script",
     )
+
+
+def _ckan_csv_url(client: httpx.Client, download: Download) -> str:
+    """The address of the package's one CSV resource; anything else is an error (ruling 2)."""
+    response = client.get(download.url, headers={"user-agent": USER_AGENT})
+    response.raise_for_status()
+    resources = response.json()["result"]["resources"]
+    csvs = [r["url"] for r in resources if str(r.get("format", "")).strip().upper() == "CSV"]
+    if len(csvs) != 1:
+        raise ValueError(f"{download.ckan_package}: expected one CSV resource, found {len(csvs)}")
+    # The address comes from a remote reply and is recorded in the committed manifest, so it must
+    # stay on the publisher's own host, over https.
+    url = httpx.URL(str(csvs[0]))
+    if url.scheme != "https" or url.host != CKAN_HOST:
+        raise ValueError(f"{download.ckan_package}: CSV resource {url} is not https on {CKAN_HOST}")
+    return str(url)
 
 
 def _download_verified(client: httpx.Client, download: Download, target: Path) -> None:

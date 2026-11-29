@@ -240,3 +240,67 @@ def test_a_manual_file_that_does_not_open_is_rejected(tmp_path):
     download = Download(url="https://example.test/pack.zip", filename="pack.zip", manual=True)
     with pytest.raises(DownloadInvalid):
         fetch_sources([FakeSource([download])], tmp_path, client_returning(), RETRIEVED)
+
+
+# --- session 3.1c, ruling 2: a file found through the data.gov.au API ---
+
+PACKAGE_SHOW = "https://data.gov.au/data/api/3/action/package_show?id=drfa-activation-history-by-lga"
+RESOURCE_URL = "https://data.gov.au/data/dataset/x/resource/y/download/drfa_2026_august_11.csv"
+
+
+def ckan_client(resources, seen=None):
+    """Answer package_show with `resources`, and serve the CSV at its own address."""
+
+    def handler(request):
+        if seen is not None:
+            seen.append(request)
+        if "package_show" in str(request.url):
+            return httpx.Response(200, json={"success": True, "result": {"resources": resources}})
+        return httpx.Response(200, content=PAYLOAD)
+
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+def ckan_download():
+    return Download(url=PACKAGE_SHOW, filename="declarations.csv", ckan_package="drfa-activation-history-by-lga")
+
+
+def test_a_ckan_package_is_looked_up_and_its_one_csv_saved_under_the_fixed_name(tmp_path):
+    seen = []
+    resources = [
+        {"format": "CSV", "url": RESOURCE_URL},
+        {"format": "PDF", "url": "https://data.gov.au/guide.pdf"},
+    ]
+    manifest = fetch_sources([FakeSource([ckan_download()])], tmp_path, ckan_client(resources, seen), RETRIEVED)
+
+    assert (tmp_path / "fake-abs" / "declarations.csv").read_bytes() == PAYLOAD
+    [entry] = manifest.entries
+    assert entry.url == RESOURCE_URL
+    assert entry.file == "fake-abs/declarations.csv"
+    assert [str(r.url) for r in seen] == [PACKAGE_SHOW, RESOURCE_URL]
+    assert all(r.headers["user-agent"].startswith("ozciv-pipeline/") for r in seen)
+
+
+@pytest.mark.parametrize(
+    "resources",
+    [
+        [{"format": "PDF", "url": "https://data.gov.au/a.pdf"}],
+        [{"format": "CSV", "url": RESOURCE_URL}, {"format": "csv", "url": RESOURCE_URL + "2"}],
+    ],
+    ids=["no csv", "two csv"],
+)
+def test_a_ckan_package_without_exactly_one_csv_is_an_error(tmp_path, resources):
+    with pytest.raises(ValueError, match="CSV"):
+        fetch_sources([FakeSource([ckan_download()])], tmp_path, ckan_client(resources), RETRIEVED)
+    assert not list(tmp_path.rglob("declarations.csv*"))
+
+
+@pytest.mark.parametrize(
+    "url",
+    ["http://data.gov.au/x.csv", "https://localhost:5678/x.csv", "https://data.gov.au.example.test/x.csv"],
+    ids=["plain http", "another host", "look-alike host"],
+)
+def test_a_ckan_resource_must_be_https_on_data_gov_au(tmp_path, url):
+    with pytest.raises(ValueError, match="data.gov.au"):
+        fetch_sources([FakeSource([ckan_download()])], tmp_path, ckan_client([{"format": "CSV", "url": url}]), RETRIEVED)
+    assert not list(tmp_path.rglob("declarations.csv*"))

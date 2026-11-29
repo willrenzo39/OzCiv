@@ -14,11 +14,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ozciv import bridge
+from ozciv import bridge, curated, places
 from ozciv.fetch import MANIFEST_NAME, Manifest
 from ozciv.metrics import G, LOW_COUNT, METRIC_IDS, region_metrics
 from ozciv.sources import SOURCES
 
+DASH = "—"
 BEGIN = "<!-- AUTO:BEGIN -->"
 END = "<!-- AUTO:END -->"
 SPATIAL_COUNT = 340  # PLAN §5.1
@@ -43,12 +44,12 @@ class Profile:
     null_rate_pct: float
     """Empty cells as a share of all cells in the kept rows."""
     rows_read: int
-    rows_kept: int
-    """Rows whose region is one of the 340 SA3s with geometry."""
-    regions_matched: int
+    rows_kept: int | None
+    """Rows whose region is one of the 340 SA3s with geometry; None for a source not keyed by region."""
+    regions_matched: int | None
     missing_cells: int
-    """Empty cells in the kept rows."""
-    codes_outside: list[str] = field(default_factory=list)
+    """Empty cells in the kept rows (in every row, for a source not keyed by region)."""
+    codes_outside: list[str] | None = field(default_factory=list)
     """Distinct region codes that are not among the 340 (non-spatial buckets)."""
 
 
@@ -85,8 +86,17 @@ class Ruling:
     """Where the evidence for the ruling can be checked (PLAN §13.1: a source per curated row)."""
 
 
-def profile(source_id: str, df: pd.DataFrame, key: str, spatial: set[str]) -> Profile:
-    """Profile one parsed table. Regions are always counted from its `sa3_code` column."""
+def profile(source_id: str, df: pd.DataFrame, key: str, spatial: set[str], region_keyed: bool = True) -> Profile:
+    """Profile one parsed table. Regions are counted from its `sa3_code` column.
+
+    A source not keyed by region is profiled over all its rows, with no region columns (PHASES
+    3.1c, ruling 3)."""
+    if not region_keyed:
+        missing = int(df.isna().to_numpy().sum())
+        return Profile(
+            source_id, key, _code_format(df[key]), missing / df.size * 100 if df.size else 0.0,
+            len(df), None, None, missing, None,
+        )  # fmt: skip
     region = df["sa3_code"]
     kept = region.isin(spatial)
     outside = sorted(set(region[~kept].dropna()))
@@ -309,6 +319,7 @@ def render(
     coverage: pd.DataFrame,
     joins: Sequence[list[str]] = (),
     metrics: Sequence[list[str]] = (),
+    notes: Sequence[str] = (),
 ) -> str:
     lines = ["", "### Files", ""]
     lines += _table(
@@ -337,11 +348,11 @@ def render(
                 f"`{p.key}`",
                 p.code_format,
                 f"{p.rows_read:,}",
-                f"{p.rows_kept:,}",
-                str(p.regions_matched),
+                DASH if p.rows_kept is None else f"{p.rows_kept:,}",
+                DASH if p.regions_matched is None else str(p.regions_matched),
                 f"{p.missing_cells:,}",
                 f"{p.null_rate_pct:.3f}%",
-                _codes(p.codes_outside),
+                DASH if p.codes_outside is None else _codes(p.codes_outside),
             ]
             for p in profiles
         ],
@@ -375,7 +386,11 @@ def render(
     lines += [
         "",
         "Flags: `not_published` means ABS publishes no value for the region; `low_count` means the count "
-        f"in the denominator is below {LOW_COUNT}, so the ratio is withheld (PHASES 3.1a, ruling 4).",
+        f"in the denominator is below {LOW_COUNT}, so the ratio is withheld (PHASES 3.1a, ruling 4). "
+        "`not_applicable` means the metric has no meaning there: `renewable_share` where no station has "
+        "capacity. `aggregated_from_sa2` means the value is a sum over the region's SA2s (PHASES 3.1c, "
+        "rulings 12 and 13).",
+        *(line for note in notes for line in ("", note)),
         "",
         "### Grid",
         "| Hex width | Land hexes | Land overlap | Regions seated | Districts | Displaced hexes "
@@ -398,13 +413,287 @@ def replace_generated(doc: str, block: str) -> str:
     return doc[: start + len(BEGIN)] + "\n" + block.rstrip("\n") + "\n" + doc[end:]
 
 
+# --- session 3.1c: facilities, wonders and hazards (PHASES 3.1c, ruling 3 and the acceptance table) ---
+
+REASON_LIMIT = 20
+"""Up to this many unused rows are named; beyond it they are counted by reason (ruling 3)."""
+PLACE_SOURCES = (
+    "b1-operating-mines", "b2-power-stations", "b6-cyclone-tracks", "b7-disaster-declarations",
+    "b8-fire-extent-2019-20", "b10-agricultural-value",
+)  # fmt: skip
+CURATED_LISTS = ("wonders", "universities", "research_facilities")
+# Every expected value below was measured outside the pipeline in the readiness pass of
+# 2026-11-28 and 2026-11-29, or is a fact from outside the data (PHASES 3.1c, acceptance).
+MINES_EXPECTED = {"count": (312, 382), "regions": {"51103": 63, "31201": 33}, "within": 2}
+FUEL_MW = {"fossil": 47_196.0, "hydro": 8_487.3, "wind": 7_373.5, "solar": 7_300.7, "biomass": 685.6, "other": 0.0}
+FUEL_FAMILY = {"coal": "fossil", "gas": "fossil", "other_fossil": "fossil"}
+CYCLONE_ROWS = 229_949
+CYCLONES_WITHIN_2 = {"70201": 3, "70101": 7, "30501": 3, "10402": 1, "31802": 12, "30602": 15}
+CYCLONES_WITHIN_10PCT = {"31502": 41, "51002": 62, "51003": 62, "51001": 88}
+FIRE_KM2 = 128_873
+FIRE_SHARES = {"12402": 0.86, "40701": 0.30, "10201": 0.29, "31305": 0.27, "50503": 0.15, "70203": 0.0, "31501": 0.0}
+DECLARED = {"11703": 0, "11002": 9, "11202": 13, "11401": 12, "31802": 10}
+DECLARED_HAZARDS_11202 = {"flood": 6, "storm": 4, "bushfire": 2, "cyclone": 1}
+AGRICULTURE_AUSTRALIA = 70_856_911_397
+COASTAL_YES = ("90103", "30910", "30604", "31203", "10801", "31301")
+
+
+def within(value: float, expected: float, *, pct: float | None = None, plus: float | None = None) -> bool:
+    """`value` is within `pct` percent or `plus` units of `expected`. A missing value never is."""
+    if value is None or pd.isna(value):
+        return False
+    allowed = abs(expected) * pct / 100 if pct is not None else (plus or 0)
+    return abs(value - expected) <= allowed + 1e-9
+
+
+def reasons(unused: Sequence[tuple[str, str]] | Mapping[str, int]) -> str:
+    """The Joins table's last column: rows named when 20 or fewer, otherwise a count per reason."""
+    if isinstance(unused, Mapping):
+        return "; ".join(f"{r} {n:,}" for r, n in unused.items() if n) or "none"
+    if not unused:
+        return "none"
+    if len(unused) <= REASON_LIMIT:
+        return ", ".join(f"{name} ({why})" for name, why in unused)
+    counts: dict[str, int] = {}
+    for _, why in unused:
+        counts[why] = counts.get(why, 0) + 1
+    return "; ".join(f"{r} {n:,}" for r, n in counts.items())
+
+
+def place_join_rows(tables: Mapping[str, pd.DataFrame], pts: pd.DataFrame) -> list[list[str]]:
+    """One Joins row for each Tier B source and each curated list (ruling 3)."""
+    far = f"more than {places.OUTSIDE_LIMIT_KM:g} km outside every region"
+    rows = []
+
+    def add(join: str, left: int, matched: int, unused: Sequence[tuple[str, str]] | Mapping[str, int] | str) -> None:
+        unmatched = left - matched
+        rows.append([join, f"{left:,}", f"{matched:,}", f"{unmatched:,}", unused if isinstance(unused, str) else reasons(unused)])
+
+    def point_rows(kind: str) -> tuple[int, list[tuple[str, str]]]:
+        kept = pts[pts["kind"] == kind]
+        return int((kept["region"] != "").sum()), [(n, far) for n in kept.loc[kept["region"] == "", "name"]]
+
+    matched, unused = point_rows("mine")
+    add("b1-operating-mines → regions", len(tables["b1-operating-mines"]), matched, unused)
+    stations = tables["b2-power-stations"]
+    matched, unused = point_rows("power_station")
+    off = stations[stations["status"] != "Operational"]
+    add("b2-power-stations → regions", len(stations), matched, [*zip(off["feature_name"], off["status"]), *unused])
+    segments = places.cyclone_segments(tables)
+    add("b6-cyclone-tracks → segments at cyclone strength", len(tables["b6-cyclone-tracks"]), len(segments),
+        places.cyclone_drops(tables))  # fmt: skip
+    declarations = tables["b7-disaster-declarations"]
+    councils = places.declaration_rows(tables)
+    in_edition = int(councils["edition"].notna().sum())
+    add("b7-disaster-declarations → council editions", len(declarations), in_edition,
+        {"a suburb row": len(declarations) - len(councils), "a code in no edition": len(councils) - in_edition})  # fmt: skip
+    kept_km2 = places.fire_extent(tables).area / 1e6
+    add("b8-fire-extent-2019-20 → regions", len(tables["b8-fire-extent-2019-20"]), len(tables["b8-fire-extent-2019-20"]),
+        f"none; area kept south of 20°S {kept_km2:,.0f} km², area cut {places.fire_cut_km2(tables):,.0f} km²")  # fmt: skip
+    sa2 = places.agriculture_rows(tables)
+    empty = sa2[sa2["gross_value"].isna()]
+    why = np.where(empty["withheld"], "withheld", "no number")
+    add("b10-agricultural-value SA2 totals → regions", len(sa2), len(sa2) - len(empty),
+        [(f"{c} {n}", w) for c, n, w in zip(empty["region_code"], empty["region_label"], why, strict=True)])  # fmt: skip
+    for name, kind in places.CURATED_KINDS.items():
+        matched, unused = point_rows(kind)
+        add(f"{name} (curated) → regions", len(tables[name]), matched, unused)
+    return rows
+
+
+def check_mines(mines: pd.DataFrame, counts: pd.DataFrame, states: pd.Series, expected: Mapping) -> list[str]:
+    """Acceptance 1. `mines` is the mines' points with their own `state`; `counts` the place metrics."""
+    failures = []
+    low, high = expected["count"]
+    if not low <= len(mines) <= high:
+        failures.append(f"mines: {len(mines)} read, expected {low} to {high}")
+    for m in mines.itertuples():
+        if m.outside_km > 0:
+            failures.append(f"mines: {m.name} is {m.outside_km:.1f} km outside every region")
+        region_state = states.get(m.region)
+        if m.state != "IOT" and m.state != region_state:
+            failures.append(f"mines: {m.name} is in {m.state} but its region {m.region} is in {region_state}")
+    by_region = counts.set_index("sa3_code")["mines"]
+    for code, n in expected["regions"].items():
+        if not within(by_region.get(code), n, plus=expected["within"]):
+            failures.append(f"mines: {code} has {by_region.get(code)}, expected {n} within {expected['within']}")
+    return failures
+
+
+def check_power(pts: pd.DataFrame, pm: pd.DataFrame) -> list[str]:
+    """Acceptance 2."""
+    failures = []
+    stations = pts[pts["kind"] == "power_station"]
+    families = stations["group"].map(lambda g: FUEL_FAMILY.get(g, g))
+    capacity = stations["mw"].fillna(0.0).groupby(families).sum()
+    for family, mw in FUEL_MW.items():
+        if not within(capacity.get(family, 0.0), mw, pct=2):
+            failures.append(f"power: {family} {capacity.get(family, 0.0):,.1f} MW, expected {mw:,.1f} within 2%")
+    m = pm.set_index("sa3_code")
+    if not within(m.at["20504", "generation_mw"], 5_456, pct=5):
+        failures.append(f"power: Latrobe Valley {m.at['20504', 'generation_mw']:,.1f} MW, expected 5,456 within 5%")
+    if not within(m.at["11302", "generation_mw"], 4_058, pct=5) or not m.at["11302", "renewable_share"] >= 0.99:
+        failures.append(
+            f"power: Tumut – Tumbarumba {m.at['11302', 'generation_mw']:,.1f} MW, renewable share "
+            f"{m.at['11302', 'renewable_share']}, expected 4,058 within 5% and at least 0.99"
+        )
+    big = int((m["generation_mw"] >= 1_000).sum())
+    if not 16 <= big <= 20:
+        failures.append(f"power: {big} regions at 1,000 MW or more, expected 16 to 20")
+    return failures
+
+
+def check_cyclones(tables: Mapping[str, pd.DataFrame], pm: pd.DataFrame) -> list[str]:
+    """Acceptance 3 and 4."""
+    failures = []
+    rows = len(tables["b6-cyclone-tracks"]) - places.cyclone_drops(tables)["repeated in both files"]
+    if not within(rows, CYCLONE_ROWS, pct=2):
+        failures.append(f"cyclones: {rows:,} rows after repeats are dropped, expected {CYCLONE_ROWS:,} within 2%")
+    m = pm.set_index("sa3_code")["cyclones_100km"]
+    for code, n in CYCLONES_WITHIN_2.items():
+        if not within(m.get(code), n, plus=2):
+            failures.append(f"cyclones: {code} has {m.get(code)}, expected {n} within 2")
+    for code, n in CYCLONES_WITHIN_10PCT.items():
+        if not within(m.get(code), n, pct=10):
+            failures.append(f"cyclones: {code} has {m.get(code)}, expected {n} within 10%")
+    return failures
+
+
+def check_fire(tables: Mapping[str, pd.DataFrame], pm: pd.DataFrame) -> list[str]:
+    """Acceptance 5."""
+    failures = []
+    km2 = places.fire_extent(tables).area / 1e6
+    if not within(km2, FIRE_KM2, pct=1):
+        failures.append(f"fire: the cut extent covers {km2:,.0f} km², expected {FIRE_KM2:,} within 1%")
+    m = pm.set_index("sa3_code")["black_summer_share"]
+    for code, share in FIRE_SHARES.items():
+        ok = m.get(code) == 0 if share == 0 else within(m.get(code), share, plus=0.02)
+        if not ok:
+            failures.append(f"fire: {code} share {m.get(code)}, expected {share}" + ("" if share == 0 else " within 0.02"))
+    burnt = int((m >= 0.20).sum())
+    if not 23 <= burnt <= 25:
+        failures.append(f"fire: {burnt} regions at 0.20 or more, expected 23 to 25")
+    return failures
+
+
+def check_declarations(tables: Mapping[str, pd.DataFrame], pm: pd.DataFrame) -> list[str]:
+    """Acceptance 6."""
+    failures = []
+    m = pm.set_index("sa3_code")
+    for code, n in DECLARED.items():
+        if m.at[code, "declared_disasters"] != n:
+            failures.append(f"declarations: {code} has {m.at[code, 'declared_disasters']}, expected exactly {n}")
+    for hazard, n in DECLARED_HAZARDS_11202.items():
+        if m.at["11202", f"declared_{hazard}"] != n:
+            failures.append(f"declarations: 11202 {hazard} {m.at['11202', f'declared_{hazard}']}, expected {n}")
+    events = tables["b7-disaster-declarations"]["agrn"].nunique()
+    counting = places.declared_events(tables)["agrn"].nunique()
+    if (events, counting) != (378, 323):
+        failures.append(f"declarations: {counting} of {events} events count somewhere, expected 323 of 378")
+    return failures
+
+
+def unplaced_sa2(sa2: pd.DataFrame, spatial: set[str]) -> list[str]:
+    """Ruling 12 relies on every SA2's first five digits being one of the 340 regions."""
+    lost = sa2[~sa2["region_code"].str[:5].isin(spatial)]
+    return [f"agriculture: SA2 {c} {n} is in no region of the 340" for c, n in zip(lost["region_code"], lost["region_label"], strict=True)]
+
+
+def check_agriculture(pm: pd.DataFrame) -> list[str]:
+    """Acceptance 7."""
+    failures = []
+    values = pm.set_index("sa3_code")["agricultural_value_2020_21"]
+    if not within(values.sum(), AGRICULTURE_AUSTRALIA, pct=1):
+        failures.append(f"agriculture: regions sum to ${values.sum():,.0f}, workbook ${AGRICULTURE_AUSTRALIA:,} (1%)")
+    if values.notna().sum() != 264:
+        failures.append(f"agriculture: {values.notna().sum()} regions have a value, expected 264")
+    if values.idxmax() != "50902" or not within(values.max(), 2_796e6, pct=1):
+        failures.append(f"agriculture: highest is {values.idxmax()} at ${values.max():,.0f}, expected 50902 near $2,796m")
+    return failures
+
+
+def check_coastal(pm: pd.DataFrame, states: pd.Series) -> list[str]:
+    """Acceptance 8."""
+    failures = []
+    m = pm.set_index("sa3_code")["coastal"].astype(bool)
+    if not 184 <= m.sum() <= 188:
+        failures.append(f"coastal: {m.sum()} coastal regions, expected 184 to 188")
+    act = [c for c in m.index if states.get(c) == "ACT" and m[c]]
+    if act:
+        failures.append(f"coastal: ACT regions marked coastal: {act}")
+    if m.get("70201", True):
+        failures.append("coastal: Alice Springs (70201) is marked coastal")
+    missed = [c for c in COASTAL_YES if not m.get(c, False)]
+    if missed:
+        failures.append(f"coastal: not marked coastal: {missed}")
+    return failures
+
+
+def check_wonders(pts: pd.DataFrame, pm: pd.DataFrame, states: pd.Series, wonders: pd.DataFrame) -> list[str]:
+    """Acceptance 9."""
+    failures = []
+    w = pts[pts["kind"] == "wonder"].set_index("id")
+    own_state = wonders.set_index("id")["state"]
+    for wid, row in w.iterrows():
+        if states.get(row["region"]) != own_state[wid]:
+            failures.append(f"wonders: {wid} is in {own_state[wid]} but its region {row['region']} is not")
+        if not row["at_sea"] and row["outside_km"] > 10:
+            failures.append(f"wonders: {wid} is {row['outside_km']:.2f} km outside every region")
+    for wid, code in {"sydney-opera-house": "11703", "uluru": "70201", "purnululu": "51001"}.items():
+        if w.at[wid, "region"] != code:
+            failures.append(f"wonders: {wid} is in {w.at[wid, 'region']}, expected {code}")
+    total = int(pm["wonders"].sum())
+    if total != 40:
+        failures.append(f"wonders: {total} attached over the regions, expected 40")
+    bunda = w.loc["bunda-cliffs-nullarbor"]
+    if bunda["region"] != "40601" or not within(bunda["outside_km"], 3.05, plus=0.1):
+        failures.append(f"wonders: Bunda Cliffs in {bunda['region']}, {bunda['outside_km']:.2f} km out; expected 40601, 3.05")
+    return failures
+
+
+def check_campuses(pts: pd.DataFrame, pm: pd.DataFrame) -> list[str]:
+    """Acceptance 10."""
+    failures = []
+    where = pts.set_index("id")["region"]
+    expected = {
+        "the-university-of-sydney": "11703",
+        "monash-university": "21205",
+        "australian-national-university": "80105",
+        "the-australian-synchrotron-clayton": "21205",
+    }
+    for pid, code in expected.items():
+        if where.get(pid) != code:
+            failures.append(f"campuses: {pid} is in {where.get(pid)}, expected {code}")
+    if not pm.set_index("sa3_code").at["12602", "campuses"] >= 1:
+        failures.append("campuses: Ryde – Hunters Hill (12602) has no campus")
+    return failures
+
+
+def check_places(tables: Mapping[str, pd.DataFrame], pts: pd.DataFrame, pm: pd.DataFrame, states: pd.Series) -> list[str]:
+    """Every acceptance row of PHASES 3.1c, on the real files."""
+    mine_states = tables["b1-operating-mines"].assign(id="mine-" + tables["b1-operating-mines"]["objectid"])
+    mines = pts[pts["kind"] == "mine"].merge(mine_states[["id", "state"]], on="id")
+    return [
+        *check_mines(mines, pm, states, MINES_EXPECTED),
+        *check_power(pts, pm),
+        *check_cyclones(tables, pm),
+        *check_fire(tables, pm),
+        *check_declarations(tables, pm),
+        *check_agriculture(pm),
+        *unplaced_sa2(places.agriculture_rows(tables), set(pm["sa3_code"])),
+        *check_coastal(pm, states),
+        *check_wonders(pts, pm, states, tables["wonders"]),
+        *check_campuses(pts, pm),
+    ]
+
+
 def run(raw_dir: Path, doc_path: Path, rulings_path: Path, spots_path: Path = DEFAULT_SPOTS) -> AuditResult:
     """Parse every registered source, run the real-data checks and rewrite the generated section."""
     manifest = Manifest.load(raw_dir / MANIFEST_NAME)
     parsed = {sid: SOURCES[sid]().parse(raw_dir / sid) for sid in sorted(SOURCES)}
     boundaries = parsed["a1-sa3-boundaries"]
     spatial = set(boundaries.loc[boundaries["has_geometry"], "sa3_code"])
-    profiles = [profile(sid, df, SOURCES[sid].key, spatial) for sid, df in parsed.items()]
+    profiles = [profile(sid, df, SOURCES[sid].key, spatial, SOURCES[sid].region_keyed) for sid, df in parsed.items()]
     recon = reconcile(boundaries, parsed["a4-census-gcp"])
 
     allocation = parsed["a2-sa3-allocation"]
@@ -417,14 +706,26 @@ def run(raw_dir: Path, doc_path: Path, rulings_path: Path, spots_path: Path = DE
     failures += check_income(parsed["a6-data-by-region"], parsed["a8-personal-income"], spatial)
     joined = {sid: parsed[sid] for sid in JOINED_SOURCES}
 
+    tables = {**parsed, **{name: curated.load(name) for name in CURATED_LISTS}}
+    regions = places.project_regions(boundaries)
+    pts = places.points(tables, regions)
+    pm = places.place_metrics(tables, regions)
+    failures += check_places(tables, pts, pm, metrics.set_index("sa3_code")["state"])
+    notes = [
+        f"Cyclones (`cyclones_100km`) cover {places.cyclone_period(tables)}. Declarations (`declared_*`) "
+        f"cover disasters starting {places.declaration_period(tables)}. `black_summer_share` is the share of "
+        "land burnt, July 2019 to June 2020, south of 20°S."
+    ]
+
     block = render(
         manifest,
         profiles,
         recon,
         load_rulings(rulings_path),
         coverage(parsed["a6-data-by-region"], spatial),
-        joins=join_rows(sorted(spatial), names, joined, coverages),
-        metrics=metric_rows(metrics, names, METRIC_IDS),
+        joins=[*join_rows(sorted(spatial), names, joined, coverages), *place_join_rows(tables, pts)],
+        metrics=[*metric_rows(metrics, names, METRIC_IDS), *metric_rows(pm, names, places.METRIC_IDS)],
+        notes=notes,
     )
     doc = doc_path.read_text(encoding="utf-8")
     doc_path.write_text(replace_generated(doc, block), encoding="utf-8", newline="\n")

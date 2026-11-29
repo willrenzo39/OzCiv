@@ -31,6 +31,13 @@ Everything between the markers is rewritten by `ozciv audit`. Do not edit by han
 | a7-regional-population | population_grid_geotiff.zip | 2026-11-28 | 1,155,923 | e1645cb662f0 | script | CC BY 4.0 |
 | a8-personal-income | table1_total_income_by_geography.xlsx | 2026-11-28 | 1,024,118 | 75eee328062e | script | CC BY 4.0 |
 | a8-personal-income | table5_employee_income_by_geography.xlsx | 2026-11-28 | 1,109,013 | f60092bd077e | script | CC BY 4.0 |
+| b1-operating-mines | operating_mines.geojson | 2026-11-29 | 129,310 | 4026ac1a9c39 | script | CC BY 4.0 |
+| b10-agricultural-value | VACPDCASGS202021.xlsx | 2026-11-29 | 1,389,961 | f737632f72d7 | script | CC BY 4.0 |
+| b2-power-stations | power_stations.geojson | 2026-11-29 | 399,741 | 6dbb46c131fc | script | CC BY 4.0 |
+| b6-cyclone-tracks | IBTrACS.SI.list.v04r01.lines.zip | 2026-11-29 | 11,042,343 | 617e8e0f8b48 | script | Public domain; citation requested (Knapp et al. 2010; Gahtan et al. 2024) |
+| b6-cyclone-tracks | IBTrACS.SP.list.v04r01.lines.zip | 2026-11-29 | 5,252,663 | 5d68e19c5dee | script | Public domain; citation requested (Knapp et al. 2010; Gahtan et al. 2024) |
+| b7-disaster-declarations | drfa_activation_history_by_lga.csv | 2026-11-29 | 367,919 | 6b2bebc520bb | script | CC BY 2.5 AU |
+| b8-fire-extent-2019-20 | niafed_2019_20.geojson | 2026-11-29 | 13,816,425 | 64ef20c4b236 | script | CC BY 3.0 AU |
 
 ### Sources
 
@@ -44,6 +51,12 @@ Everything between the markers is rewritten by `ozciv audit`. Do not edit by han
 | a6-data-by-region | `sa3_code` | 5 digits | 14,735 | 14,735 | 340 | 0 | 0.000% | none |
 | a7-regional-population | `sa3_code` | 5 digits | 340 | 340 | 340 | 15 | 0.163% | none |
 | a8-personal-income | `sa3_code` | 5 digits | 336 | 336 | 336 | 72 | 0.369% | none |
+| b1-operating-mines | `objectid` | 3 digits; 4 digits | 347 | — | — | 0 | 0.000% | — |
+| b10-agricultural-value | `region_code` | 1 digits; 3 digits; 9 digits | 25,053 | — | — | 466 | 0.372% | — |
+| b2-power-stations | `objectid` | 1 digits; 2 digits; 3 digits | 430 | — | — | 237 | 6.124% | — |
+| b6-cyclone-tracks | `SID` | 3974 other (1848011S09079, 1848011S09080, 1848011S15057) | 244,242 | — | — | 540,740 | 27.674% | — |
+| b7-disaster-declarations | `agrn` | 3 digits; 4 digits | 2,475 | — | — | 0 | 0.000% | — |
+| b8-fire-extent-2019-20 | `FID` | 1 digits | 1 | — | — | 0 | 0.000% | — |
 
 Missing values and why: see the field notes for each source below.
 
@@ -83,6 +96,15 @@ Missing values and why: see the field notes for each source below.
 | lga 2024 → regions (mesh blocks) | 566 | 562 | 4 | 19799, 89799, 99799, ZZZZZ |
 | lga 2025 → regions (mesh blocks) | 567 | 563 | 4 | 19799, 89799, 99799, ZZZZZ |
 | postcode 2021 → regions (mesh blocks) | 2644 | 2641 | 3 | 3062, 6182, ZZZZ |
+| b1-operating-mines → regions | 347 | 347 | 0 | none |
+| b2-power-stations → regions | 430 | 412 | 18 | Macintyre Wind Farm (Under Construction), Golden Plains Wind Farm - East (Under Construction), East Rockingham Waste To Energy (Under Construction), Energy Brix (Decommissioned), Hazelwood (Decommissioned), Symex Port Melbourne (Non-Operational), Kwinana A (Non-Operational), Kwinana C (Non-Operational), Anglesea (Decommissioned), Swanbank B (Decommissioned), Muja B (Decommissioned), Muja A (Decommissioned), Playford B (Decommissioned), Northern (Decommissioned), Capral (Aluminium Smelter) (Decommissioned), Munmorah (Decommissioned), Redbank (Non-Operational), Hornsdale Wind Farm (Non-Operational) |
+| b6-cyclone-tracks → segments at cyclone strength | 244,242 | 47,424 | 196,818 | repeated in both files 14,293; before 1980 131,920; a spur track 465; no wind value 10,064; under 34 knots 40,076 |
+| b7-disaster-declarations → council editions | 2,475 | 2,305 | 170 | a suburb row 170 |
+| b8-fire-extent-2019-20 → regions | 1 | 1 | 0 | none; area kept south of 20°S 128,873 km², area cut 280,664 km² |
+| b10-agricultural-value SA2 totals → regions | 1,111 | 1,091 | 20 | 402011025 Gawler - North (withheld), 402011026 Gawler - South (withheld), 403041072 Aldinga (withheld), 403041078 Hackham - Onkaparinga Hills (withheld), 406011130 Eyre Peninsula (withheld), 406011133 Port Lincoln (withheld), 504021052 Malmalling - Reservoir (withheld), 504031061 Hazelmere - Guildford (withheld), 504031062 Lockridge - Kiara (withheld), 504031065 Middle Swan - Herne Hill (withheld), 505031100 Carramar (withheld), 505031107 Tapping - Ashby - Sinagra (withheld), 505031303 Hocking - Pearsall (withheld), 506011308 Piara Waters - Forrestdale (withheld), 506021309 Cloverdale (withheld), 506041132 Beckenham - Kenwick - Langford (withheld), 506061143 Mundijong (withheld), 507011152 Coogee (withheld), 507011259 Beeliar - Wattleup (withheld), 507031172 Hope Valley - Postans (withheld) |
+| universities (curated) → regions | 44 | 44 | 0 | none |
+| research_facilities (curated) → regions | 23 | 23 | 0 | none |
+| wonders (curated) → regions | 40 | 40 | 0 | none |
 
 ### Metrics
 
@@ -148,8 +170,43 @@ Missing values and why: see the field notes for each source below.
 | stem_share | 338 | 0.0407 | 0.0923 | 0.122 | 0.155 | 0.224 | low_count 2: Illawarra Catchment Reserve, Blue Mountains - South |
 | university_students | 340 | 0 | 348 | 2,499 | 8,270 | 27,328 | none |
 | solar_installations_per_1000_dwellings | 335 | 1.43 | 12.7 | 26.6 | 44.3 | 74.4 | low_count 1: Jervis Bay; not_published 4: Illawarra Catchment Reserve, Lord Howe Island, Blue Mountains - South, Cocos (Keeling) Islands |
+| mines | 340 | 0 | 0 | 0 | 2 | 63 | none |
+| mines_coal | 340 | 0 | 0 | 0 | 0 | 33 | none |
+| mines_gold | 340 | 0 | 0 | 0 | 0 | 58 | none |
+| mines_iron_ore | 340 | 0 | 0 | 0 | 0 | 20 | none |
+| mines_base_metals | 340 | 0 | 0 | 0 | 0 | 9 | none |
+| mines_mineral_sands | 340 | 0 | 0 | 0 | 0 | 3 | none |
+| mines_bauxite | 340 | 0 | 0 | 0 | 0 | 4 | none |
+| mines_battery_minerals | 340 | 0 | 0 | 0 | 0 | 4 | none |
+| mines_other | 340 | 0 | 0 | 0 | 0 | 5 | none |
+| power_stations | 340 | 0 | 0 | 0 | 4 | 12 | none |
+| generation_mw | 340 | 0 | 0 | 0 | 501 | 5,456 | none |
+| generation_mw_coal | 340 | 0 | 0 | 0 | 0 | 4,840 | none |
+| generation_mw_gas | 340 | 0 | 0 | 0 | 89.9 | 2,316 | none |
+| generation_mw_other_fossil | 340 | 0 | 0 | 0 | 0 | 423 | none |
+| generation_mw_hydro | 340 | 0 | 0 | 0 | 0 | 4,038 | none |
+| generation_mw_wind | 340 | 0 | 0 | 0 | 0 | 826 | none |
+| generation_mw_solar | 340 | 0 | 0 | 0 | 0 | 1,034 | none |
+| generation_mw_biomass | 340 | 0 | 0 | 0 | 0 | 269 | none |
+| generation_mw_other | 340 | 0 | 0 | 0 | 0 | 0 | none |
+| renewable_share | 121 | 0 | 0 | 0.347 | 1 | 1 | not_applicable 219: South Coast, Gosford, Bathurst, Coffs Harbour, Maitland, Illawarra Catchment Reserve, Kiama - Shellharbour, Wollongong, Great Lakes, Kempsey - Nambucca, … |
+| cyclones_100km | 340 | 0 | 0 | 0 | 4 | 88 | none |
+| declared_disasters | 340 | 0 | 0 | 6 | 12 | 21 | none |
+| declared_flood | 340 | 0 | 0 | 3 | 6 | 10 | none |
+| declared_storm | 340 | 0 | 0 | 1 | 5 | 17 | none |
+| declared_bushfire | 340 | 0 | 0 | 0 | 2 | 11 | none |
+| declared_cyclone | 340 | 0 | 0 | 0 | 2 | 4 | none |
+| declared_other | 340 | 0 | 0 | 0 | 0 | 1 | none |
+| black_summer_share | 340 | 0 | 0 | 8.9e-05 | 0.0802 | 0.856 | none |
+| coastal | 340 | 0 | 0 | 1 | 1 | 1 | none |
+| agricultural_value_2020_21 | 264 | 85.2 | 333,266 | 60,268,123 | 900,427,857 | 2,796,106,307 | aggregated_from_sa2 264: Queanbeyan, Snowy Mountains, South Coast, Goulburn - Mulwaree, Young - Yass, Gosford, Wyong, Bathurst, Lachlan Valley, Lithgow - Mudgee, …; not_published 76: Illawarra Catchment Reserve, Lord Howe Island, Baulkham Hills, Botany, Marrickville - Sydenham - Petersham, Bankstown, Hurstville, Canada Bay, Leichhardt, Strathfield - Burwood - Ashfield, … |
+| campuses | 340 | 0 | 0 | 0 | 1 | 4 | none |
+| research_facilities | 340 | 0 | 0 | 0 | 0 | 2 | none |
+| wonders | 340 | 0 | 0 | 0 | 0 | 3 | none |
 
-Flags: `not_published` means ABS publishes no value for the region; `low_count` means the count in the denominator is below 100, so the ratio is withheld (PHASES 3.1a, ruling 4).
+Flags: `not_published` means ABS publishes no value for the region; `low_count` means the count in the denominator is below 100, so the ratio is withheld (PHASES 3.1a, ruling 4). `not_applicable` means the metric has no meaning there: `renewable_share` where no station has capacity. `aggregated_from_sa2` means the value is a sum over the region's SA2s (PHASES 3.1c, rulings 12 and 13).
+
+Cyclones (`cyclones_100km`) cover January 1980 to November 2026. Declarations (`declared_*`) cover disasters starting 2017-09-08 to 2026-06-29. `black_summer_share` is the share of land burnt, July 2019 to June 2020, south of 20°S.
 
 ### Grid
 | Hex width | Land hexes | Land overlap | Regions seated | Districts | Displaced hexes | Repair-pass changes | Enlargement by capital |
@@ -187,6 +244,22 @@ Flags: `not_published` means ABS publishes no value for the region; `low_count` 
 ## Part 2 — Field notes
 
 One entry per surprise: what we expected, what we found, what we did. Newest first.
+
+### 2026-11-29 — Session 3.1c, hazards and facilities
+
+All six Tier B sources were fetched with the honest client on 2026-11-29 and matched the readiness pass: 347 mines, 430 power stations (412 operational, 21 of them with no capacity), 2,475 declaration rows (378 events), one fire polygon, and 1,111 SA2 totals of agricultural value (20 withheld).
+
+**The fire polygon is not valid as served.**
+Expected to union the extent and cut it at 20°S. Found that GEOS refuses to union it ("unable to assign free hole to a shell" near 119.52°E, 32.37°S). *Action:* the cut uses `clip_by_rect`, which accepts an invalid polygon, and the result is repaired with `buffer(0)`, as ruling 10 orders. The cut extent covers 128,873 km², the readiness pass's figure to the km².
+
+**A cyclone's wind comes from three agencies.**
+The Bureau's ten-minute mean wind (`BOM_WIND`) is used where there is one, then `WMO_WIND`, then `USA_WIND`. `USA_WIND` is a one-minute mean and reads a little higher than the Bureau's, so a few segments far from Australia may count as cyclone strength a little early. Ruling 8 accepts that. After the repeats, the pre-1980 fixes, the spurs and the 10,064 segments with no wind are dropped, 47,424 segments are at cyclone strength. None crosses 180°; the code leaves out any that would, because projected it would cross the whole map.
+
+**Every council code in the declarations file is in a council edition.**
+442 codes are in the 2025 edition and one only in 2024; none is left over. The 170 suburb rows are dropped.
+
+**The agricultural Joins row counts SA2 totals, not every row read.**
+The workbook's Table 1 has 25,053 rows: every commodity at every level of region. The Joins row's "Left rows" is the 1,111 SA2 "Total agriculture" rows, so that its matched (1,091 with a number) and unmatched (20 withheld) add up.
 
 ### 2026-11-29 — Rulings after session 3.1b
 

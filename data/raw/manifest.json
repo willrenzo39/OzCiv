@@ -204,6 +204,90 @@
       "reference_period": "2019–20 to 2023–24",
       "retrieved": "2026-11-28",
       "method": "script"
+    },
+    {
+      "source_id": "b1-operating-mines",
+      "file": "b1-operating-mines/operating_mines.geojson",
+      "url": "https://services.ga.gov.au/gis/rest/services/AustralianOperatingMines/MapServer/0/query?where=1=1&outFields=*&outSR=4326&f=geojson",
+      "bytes": 129310,
+      "sha256": "4026ac1a9c39662fa1076e9ef74b742773397e0bb9701078084e7b2d5b4c7ceb",
+      "licence": "CC BY 4.0",
+      "publisher": "Geoscience Australia",
+      "reference_period": "2025",
+      "retrieved": "2026-11-29",
+      "method": "script"
+    },
+    {
+      "source_id": "b10-agricultural-value",
+      "file": "b10-agricultural-value/VACPDCASGS202021.xlsx",
+      "url": "https://www.abs.gov.au/statistics/industry/agriculture/value-agricultural-commodities-produced-australia/2020-21/VACPDCASGS202021.xlsx",
+      "bytes": 1389961,
+      "sha256": "f737632f72d77f36cdff601487f2618cde703adb818727c6e5f7378209ea7eab",
+      "licence": "CC BY 4.0",
+      "publisher": "Australian Bureau of Statistics",
+      "reference_period": "2020–21",
+      "retrieved": "2026-11-29",
+      "method": "script"
+    },
+    {
+      "source_id": "b2-power-stations",
+      "file": "b2-power-stations/power_stations.geojson",
+      "url": "https://services.ga.gov.au/gis/rest/services/Electricity_Infrastructure/MapServer/1/query?where=1=1&outFields=*&outSR=4326&f=geojson",
+      "bytes": 399741,
+      "sha256": "6dbb46c131fc9c344c1671399be105c1730af24a68a942dcfb2c2d3a772746d7",
+      "licence": "CC BY 4.0",
+      "publisher": "Geoscience Australia",
+      "reference_period": "edited to April 2026",
+      "retrieved": "2026-11-29",
+      "method": "script"
+    },
+    {
+      "source_id": "b6-cyclone-tracks",
+      "file": "b6-cyclone-tracks/IBTrACS.SI.list.v04r01.lines.zip",
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.SI.list.v04r01.lines.zip",
+      "bytes": 11042343,
+      "sha256": "617e8e0f8b486e708654ed02bbe85c45c98b5301a644dcbd7cbc0cfbab818bdb",
+      "licence": "Public domain; citation requested (Knapp et al. 2010; Gahtan et al. 2024)",
+      "publisher": "NOAA National Centers for Environmental Information (IBTrACS)",
+      "reference_period": "1980 to the newest fix in the files",
+      "retrieved": "2026-11-29",
+      "method": "script"
+    },
+    {
+      "source_id": "b6-cyclone-tracks",
+      "file": "b6-cyclone-tracks/IBTrACS.SP.list.v04r01.lines.zip",
+      "url": "https://www.ncei.noaa.gov/data/international-best-track-archive-for-climate-stewardship-ibtracs/v04r01/access/shapefile/IBTrACS.SP.list.v04r01.lines.zip",
+      "bytes": 5252663,
+      "sha256": "5d68e19c5dee103913cd519e8d948f3e875c77afe1e3257585068fa187f71a7f",
+      "licence": "Public domain; citation requested (Knapp et al. 2010; Gahtan et al. 2024)",
+      "publisher": "NOAA National Centers for Environmental Information (IBTrACS)",
+      "reference_period": "1980 to the newest fix in the files",
+      "retrieved": "2026-11-29",
+      "method": "script"
+    },
+    {
+      "source_id": "b7-disaster-declarations",
+      "file": "b7-disaster-declarations/drfa_activation_history_by_lga.csv",
+      "url": "https://data.gov.au/data/dataset/10ba7303-e3af-41b4-98b5-e04db77caea8/resource/ada7908b-afe6-48f3-966b-789aa26c1391/download/drfa_activation_history_by_location_2026_august_11.csv",
+      "bytes": 367919,
+      "sha256": "6b2bebc520bb32741bc44c296c28f9830b1deacfa1e6b71bedb1ab41c2a88201",
+      "licence": "CC BY 2.5 AU",
+      "publisher": "National Emergency Management Agency",
+      "reference_period": "September 2017 to June 2026",
+      "retrieved": "2026-11-29",
+      "method": "script"
+    },
+    {
+      "source_id": "b8-fire-extent-2019-20",
+      "file": "b8-fire-extent-2019-20/niafed_2019_20.geojson",
+      "url": "https://services1.arcgis.com/gtRkYQyUQLMTM1uS/arcgis/rest/services/NIAFED_v20200623/FeatureServer/0/query?where=1=1&outFields=*&outSR=4326&maxAllowableOffset=0.01&f=geojson",
+      "bytes": 13816425,
+      "sha256": "64ef20c4b23685b7599cf76a9a5773ed7e762640ef4025486e723e5a566de722",
+      "licence": "CC BY 3.0 AU",
+      "publisher": "Australian Government Department of Agriculture, Water and the Environment",
+      "reference_period": "July 2019 to June 2020",
+      "retrieved": "2026-11-29",
+      "method": "script"
     }
   ]
 }
