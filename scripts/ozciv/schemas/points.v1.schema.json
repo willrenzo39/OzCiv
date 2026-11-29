@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "points.v1.schema.json",
+  "title": "points.v1.json: every facility and wonder with the hex it is drawn on (PHASES 3.3b, ruling 6)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "count", "points"],
+  "properties": {
+    "version": { "const": 1 },
+    "count": { "type": "integer", "minimum": 0 },
+    "points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "kind", "name", "hex", "region"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "kind": { "enum": ["mine", "power_station", "campus", "research_facility", "wonder"] },
+          "name": { "type": "string", "minLength": 1 },
+          "hex": { "type": "integer", "minimum": 0 },
+          "region": { "type": "string", "pattern": "^[0-9]{5}$" },
+          "group": { "type": "string", "minLength": 1 },
+          "mw": { "type": ["number", "null"] },
+          "sourceUrl": { "type": "string", "pattern": "^https://" }
+        }
+      }
+    }
+  }
+}

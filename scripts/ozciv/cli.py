@@ -9,6 +9,7 @@ from datetime import date
 from pathlib import Path
 
 from ozciv.audit import run as run_audit
+from ozciv.export import build as run_build
 from ozciv.fetch import fetch_sources, make_client
 from ozciv.sources import SOURCES
 
@@ -17,11 +18,10 @@ DEFAULT_RAW_DIR = REPO_ROOT / "data" / "raw"
 DEFAULT_AUDIT_DOC = REPO_ROOT / "docs" / "DATA_AUDIT.md"
 DEFAULT_RULINGS = REPO_ROOT / "data" / "curated" / "source_rulings.csv"
 DEFAULT_GRID_REPORTS = REPO_ROOT / "reports" / "grid"
+DEFAULT_SITE_DATA = REPO_ROOT / "public" / "data"
 
 # Subcommands that exist as names only until their session builds them.
-PENDING = {
-    "build": ("join, score and export public/data/", "3.3"),
-}
+PENDING: dict[str, tuple[str, str]] = {}
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -44,6 +44,11 @@ def _parser() -> argparse.ArgumentParser:
     audit.add_argument("--doc", type=Path, default=DEFAULT_AUDIT_DOC, help=argparse.SUPPRESS)
     audit.add_argument("--rulings", type=Path, default=DEFAULT_RULINGS, help=argparse.SUPPRESS)
     audit.set_defaults(run=_audit)
+
+    build = sub.add_parser("build", help="write the site files in public/data/")
+    build.add_argument("--raw-dir", type=Path, default=DEFAULT_RAW_DIR, help=argparse.SUPPRESS)
+    build.add_argument("--out", type=Path, default=DEFAULT_SITE_DATA, help="folder for the site files (default: public/data)")
+    build.set_defaults(run=_build)
 
     grid = sub.add_parser("grid", help="build candidate hex grids and their reports under reports/grid/")
     which = grid.add_mutually_exclusive_group(required=True)
@@ -94,6 +99,20 @@ def _audit(args: argparse.Namespace) -> int:
         "  spot values, income cross-check, bridge totals, the hazard and facility checks, the report checks "
         "and the hex checks: pass"
     )
+    return 0
+
+
+def _build(args: argparse.Namespace) -> int:
+    from pyproj.network import set_network_enabled
+
+    set_network_enabled(False)  # the build makes no network calls
+    failures = run_build(args.raw_dir, args.out)
+    for failure in failures:
+        print(f"build: FAILED {failure}", file=sys.stderr)
+    if failures:
+        print("build: no file written", file=sys.stderr)
+        return 1
+    print(f"build: wrote hexes.v1.json, points.v1.json and map.v1.json in {args.out}")
     return 0
 
 

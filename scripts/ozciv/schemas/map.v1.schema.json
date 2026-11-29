@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "map.v1.schema.json",
+  "title": "map.v1.json: the landmass names, the twelve cities and the four insets (PHASES 3.3b, ruling 7)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "hexAreaKm2", "landmasses", "cities", "insets"],
+  "properties": {
+    "version": { "const": 1 },
+    "hexAreaKm2": { "type": "number", "exclusiveMinimum": 0 },
+    "landmasses": { "type": "array", "items": { "type": "string" } },
+    "cities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "shortName", "regions", "hexes", "trueAreaHexes", "factor", "enlarged", "population"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "shortName": { "type": "string", "minLength": 1 },
+          "regions": { "type": "array", "items": { "$ref": "#/$defs/code" } },
+          "hexes": { "type": "integer", "minimum": 0 },
+          "trueAreaHexes": { "type": "number", "minimum": 0 },
+          "factor": { "type": "number", "minimum": 0 },
+          "enlarged": { "type": "boolean" },
+          "population": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "insets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["region", "hex", "shortName", "truly"],
+        "properties": {
+          "region": { "$ref": "#/$defs/code" },
+          "hex": { "type": "integer", "minimum": 0 },
+          "shortName": { "type": "string", "minLength": 1 },
+          "truly": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "code": { "type": "string", "pattern": "^[0-9]{5}$" }
+  }
+}

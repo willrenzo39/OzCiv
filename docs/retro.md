@@ -202,3 +202,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** a `sed -i` edit to a test fixture silently matched nothing in Git Bash, so 13 tests failed for the wrong reason until I read the file back.
 - **Worked:** writing `score.py` from the two configs and the rulings alone: the golden test passed on the first run, and every expected hash in the ticket matched byte for byte, so nothing needed tracing.
 - **Rule change to propose:** after any scripted edit, assert the replacement happened (count the matches) instead of trusting the exit code.
+
+## 2026-11-29 — session 3.3b, the map files (Opus) — status: proposed
+- **Went wrong:** I edited `export.py` while the finish line was running in the background, so the first `ozciv build` may have run the code from before the edit. The success path did not change, and the second build and the test run after it used the final code.
+- **Worked:** caching `export.load`'s result in the scratchpad turned each 6-minute build into a few seconds; with the ticket's literals as tests, all 22 site-file checks passed on the first real build.
+- **Rule change to propose:** freeze the code before starting a background finish line; any edit after that restarts it.

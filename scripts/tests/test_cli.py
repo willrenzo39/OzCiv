@@ -20,10 +20,24 @@ def test_no_subcommand_is_a_usage_error(capsys):
     assert exit_info.value.code == 2
 
 
-@pytest.mark.parametrize("name", ["build"])
-def test_unbuilt_subcommands_say_so_and_fail(name, capsys):
-    assert cli.main([name]) == 1
-    assert "not implemented" in capsys.readouterr().err
+def test_build_calls_export_build_with_its_folders(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(cli, "run_build", lambda raw_dir, out_dir: calls.append((raw_dir, out_dir)) or [])
+    assert cli.main(["build", "--raw-dir", str(tmp_path), "--out", str(tmp_path / "out")]) == 0
+    assert calls == [(tmp_path, tmp_path / "out")]
+
+
+def test_build_out_defaults_to_public_data(monkeypatch):
+    calls = []
+    monkeypatch.setattr(cli, "run_build", lambda raw_dir, out_dir: calls.append(out_dir) or [])
+    assert cli.main(["build"]) == 0
+    assert calls == [cli.REPO_ROOT / "public" / "data"]
+
+
+def test_build_fails_and_says_why(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(cli, "run_build", lambda raw_dir, out_dir: ["run `ozciv audit` and commit its reports first"])
+    assert cli.main(["build", "--raw-dir", str(tmp_path)]) == 1
+    assert "FAILED run `ozciv audit`" in capsys.readouterr().err
 
 
 def test_fetch_with_unknown_source_id_fails(tmp_path, capsys):

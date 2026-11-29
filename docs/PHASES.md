@@ -88,8 +88,8 @@ Order is strict, with two exceptions:
 | 3.1f Terrain | AFK, Opus | Renzo's two Köppen grids and the unpacked forest raster | **Opus-ready** once those are in place; 3.1e is merged |
 | 4.1 Visual direction | Fable gate | Nothing | **Done** 2026-11-28, merged (PR #9): direction C, [DESIGN.md](DESIGN.md), [ADR-0013](decisions/0013-visual-direction-and-place-names.md) |
 | 3.2 Scoring calibration | Fable gate | 3.1d merged | **Done** 2026-11-29, merged (PR #17): both configs frozen, [ADR-0014](decisions/0014-scoring-calibration.md) |
-| 3.3a Scoring | AFK, Opus | Nothing | **Done** 2026-11-29 on `p3/3.3a-scoring`: golden file 5,100 of 5,100 cells, all twelve spread units equal, all eight acceptance rows pass |
-| 3.3b The map files | AFK, Opus | 3.3a merged | **Opus-ready** once 3.3a is merged |
+| 3.3a Scoring | AFK, Opus | Nothing | **Done** 2026-11-29, merged (PR #20): golden file 5,100 of 5,100 cells, all twelve spread units equal, all eight acceptance rows pass |
+| 3.3b The map files | AFK, Opus | 3.3a merged | **Done** 2026-11-29 on `p3/3.3b-map-files`: `hexes.v1.json`, `points.v1.json`, `map.v1.json` and `ozciv build`; all twelve acceptance rows pass |
 | 3.3c The region files | AFK, Opus | 3.3b merged | **Opus-ready** once 3.3b is merged. Renzo reviews the 97 labels on its pull request |
 | 3.3d Receipts | AFK, Opus | 3.3c merged | **Opus-ready** once 3.3c is merged. Renzo reviews the titles, credits and notes on its pull request |
 | 3.3e The terrain file | AFK, Opus | 3.3d and 3.1f merged; Renzo's reading of the Bureau's terms, written into `HANDOFF.md` | **Opus-ready** when its three blockers clear. It goes back to Fable only if 3.1f is built differently from its ticket |
