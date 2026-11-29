@@ -15,3 +15,4 @@ This rule was part of the plan Renzo approved, in PLAN §6.7. It was not one of 
 - The Bureau of Meteorology refuses our client, including on its copyright page. The Köppen climate file is a manual download, and Renzo reads its terms in a browser.
 - NASA's FIRMS terms page also refuses our client, so its terms were a browser check too, until FIRMS was cut on 2026-11-28.
 - Geoscience Australia and Wikidata accept the honest client (session 1.2).
+- TEQSA and the Australian Institute of Marine Science never answer our client, and Pawsey returns 403 (2026-11-29). Renzo saves those pages from a browser, and the curated lists cite them (PHASES, session 3.1b, ruling 7).
