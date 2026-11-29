@@ -34,8 +34,8 @@ Everything between the markers is rewritten by `ozciv audit`. Do not edit by han
 | b1-operating-mines | operating_mines.geojson | 2026-11-29 | 129,310 | 4026ac1a9c39 | script | CC BY 4.0 |
 | b10-agricultural-value | VACPDCASGS202021.xlsx | 2026-11-29 | 1,389,961 | f737632f72d7 | script | CC BY 4.0 |
 | b2-power-stations | power_stations.geojson | 2026-11-29 | 399,741 | 6dbb46c131fc | script | CC BY 4.0 |
-| b6-cyclone-tracks | IBTrACS.SI.list.v04r01.lines.zip | 2026-11-29 | 11,042,343 | 617e8e0f8b48 | script | Public domain; citation requested (Knapp et al. 2010; Gahtan et al. 2024) |
-| b6-cyclone-tracks | IBTrACS.SP.list.v04r01.lines.zip | 2026-11-29 | 5,252,663 | 5d68e19c5dee | script | Public domain; citation requested (Knapp et al. 2010; Gahtan et al. 2024) |
+| b6-cyclone-tracks | IBTrACS.SI.list.v04r01.lines.zip | 2026-11-29 | 11,042,343 | 617e8e0f8b48 | script | Citation requested (Knapp et al. 2010; Gahtan et al. 2024) |
+| b6-cyclone-tracks | IBTrACS.SP.list.v04r01.lines.zip | 2026-11-29 | 5,252,663 | 5d68e19c5dee | script | Citation requested (Knapp et al. 2010; Gahtan et al. 2024) |
 | b7-disaster-declarations | drfa_activation_history_by_lga.csv | 2026-11-29 | 367,919 | 6b2bebc520bb | script | CC BY 2.5 AU |
 | b8-fire-extent-2019-20 | niafed_2019_20.geojson | 2026-11-29 | 13,816,425 | 64ef20c4b236 | script | CC BY 3.0 AU |
 

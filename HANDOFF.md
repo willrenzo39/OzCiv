@@ -29,7 +29,7 @@ Nothing under `data/frozen/` was touched.
     - **B2** GA, CC BY 4.0: in the metadata statement PDF (eCat 151179, April 2026). The eCat record and the MapServer show only "© Commonwealth of Australia (Geoscience Australia) 2026".
     - **B7** NEMA, CC BY 2.5 AU: in the data.gov.au package.
     - **B10** ABS, CC BY 4.0: on the ABS copyright page, which covers the whole site; the workbook carries "© Commonwealth of Australia 2022".
-    - **B6** NOAA NCEI: the ISO record asks for the Gahtan et al. 2024 and Knapp et al. 2010 citations, as recorded. It does not say "public domain". That rests on US federal works law (17 U.S.C. §105), and IBTrACS merges other agencies' best tracks, the Bureau's among them. Should B6's Receipts licence line say "citation requested" instead?
+    - **B6** NOAA NCEI: the ISO record asks for the Gahtan et al. 2024 and Knapp et al. 2010 citations, as recorded. It does not say "public domain". That would rest on US federal works law (17 U.S.C. §105), and IBTrACS merges other agencies' best tracks, the Bureau's among them. *Answered by Renzo on 2026-11-29:* B6's licence is now "Citation requested (Knapp et al. 2010; Gahtan et al. 2024)" in the source, the manifest and `DATA_AUDIT.md`.
   - Carried: session 3.2; the University of Adelaide / UniSA / Adelaide University question and the research-facility list (ruling 6); readiness passes for 3.3 onward; ship-loop retro entries; DESIGN.md compare mode and search results; the fidelity pass after 4.2.
 - **Opus-ready:**
   - The nine place checks (`check_power` … `check_campuses`) and `place_join_rows` are exercised only by the real-data audit; only `check_mines`, `within`, `reasons` and `unplaced_sa2` have made-up tests.

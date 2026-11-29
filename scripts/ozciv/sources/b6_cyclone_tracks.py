@@ -21,7 +21,9 @@ WINDS = ("BOM_WIND", "WMO_WIND", "USA_WIND")
 class CycloneTracks(Source):
     id = "b6-cyclone-tracks"
     publisher = "NOAA National Centers for Environmental Information (IBTrACS)"
-    licence = "Public domain; citation requested (Knapp et al. 2010; Gahtan et al. 2024)"
+    # NOAA's ISO record (read 2026-11-29) asks for these two citations and states no licence;
+    # IBTrACS merges other agencies' tracks, so "public domain" is not claimed.
+    licence = "Citation requested (Knapp et al. 2010; Gahtan et al. 2024)"
     reference_period = "1980 to the newest fix in the files"
     key = "SID"
     region_keyed = False
