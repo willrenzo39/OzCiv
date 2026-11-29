@@ -26,7 +26,7 @@ Session 3.1b built the wonders list and the loader (PR #11, merged) and stopped 
 ## What's Left To Do
 
 - [ ] Renzo: push `p3/3.1b-rulings`, open the PR, merge.
-- [ ] Renzo: save three pages from a browser into `data/interim/curated/` (HANDOFF, Renzo-only item 2).
+- [ ] Renzo: save TEQSA's register from a browser into `data/interim/curated/teqsa/` (HANDOFF, Renzo-only item 2). Pawsey and AIMS are done: Claude read them in Renzo's Chrome.
 - [ ] Opus: 3.1b's second part, then 3.1c, 3.1d; 3.1e any time after 3.1c.
 - [ ] Renzo, before 3.1f: the two Köppen grids and the unpacked forest raster.
 - [ ] Renzo, before 3.3: read the Bureau's terms for the Köppen grid.
