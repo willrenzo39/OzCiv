@@ -2,6 +2,7 @@ id,name,go8,lon,lat,wikidata_id,source_url,read_on
 adelaide-university,Adelaide University,true,138.6068,-34.9204,Q123125135,https://www.teqsa.gov.au/provider/adelaide-university,2026-11-29
 australian-catholic-university,Australian Catholic University,false,153.089,-27.378,Q781371,https://www.teqsa.gov.au/provider/australian-catholic-university-limited,2026-11-29
 australian-national-university,Australian National University,true,149.1205,-35.2778,Q127990,https://www.teqsa.gov.au/provider/australian-national-university,2026-11-29
+australian-university-of-theology,Australian University of Theology,false,151.21,-33.86778,Q4824013,https://www.teqsa.gov.au/provider/australian-university-theology-limited,2026-11-29
 avondale-university,Avondale University,false,151.46111,-33.08694,Q2874477,https://www.teqsa.gov.au/provider/avondale-university-limited-formerly-avondale-university-college-limited,2026-11-29
 bond-university,Bond University,false,153.416,-28.074,Q892188,https://www.teqsa.gov.au/provider/bond-university-limited,2026-11-29
 central-queensland-university,Central Queensland University,false,150.51833,-23.31806,Q1053985,https://www.teqsa.gov.au/provider/central-queensland-university,2026-11-29

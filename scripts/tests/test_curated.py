@@ -188,14 +188,15 @@ def test_4_universities(lists):
     assert len(u) == 44
     assert int(u["go8"].sum()) == 8
     assert "Adelaide University" in set(u.loc[u["go8"], "name"])
-    assert not u["name"].str.contains(r"(Limited|Ltd|\))$").any()
+    assert not u["name"].str.contains(r"(?:Limited|Ltd|\))$").any()
     assert u["lon"].between(113, 154).all()
     assert u["lat"].between(-44, -12).all()
 
 
 def test_5_research_facilities(lists):
     r = lists["research_facilities"]
-    assert set(r["name"]) <= FACILITIES
+    assert len(r) == 23
+    assert set(r["name"]) == FACILITIES
     assert r["coordinates_from"].isin(["facility", "locality"]).all()
     assert r["kind"].isin(["reactor", "synchrotron", "supercomputer", "observatory", "laboratory"]).all()
 
