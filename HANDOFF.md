@@ -18,8 +18,8 @@ Nothing under `data/frozen/` was touched (hash rechecked after both audit runs).
 
 ## Tier-tagged open items
 - **Still-needs-Fable:**
-  - Ruling 3, wonders at sea: "use the nearest cell that is not, by centre distance" does not say distance *from what*. Built as the distance from the wonder's true position to each cell's centre, ties to the lower `q`, then `r`. The two-level tie rule hints at distance from the land cell's centre instead (ties are common there). **It makes no difference today:** neither at-sea wonder lies in a land hex's cell (Great Barrier Reef is open sea, Ningaloo a coast-ring cell, hex 4700). Settle it before a wonder at sea lands on a land cell.
-  - Acceptance 7 within one run: `hex_hazards` takes 72 s, so the audit builds it once and checks that its rows come back sorted and unique; `point_hexes` is rebuilt from the points in reverse order and hashed again. The cross-run check is the finish line's second run (done, below). Say if the ticket meant a full second build inside the audit.
+  - *Answered by Fable on 2026-11-29: the distance is from the wonder's true position, as built (3.1e, ruling 3).* Ruling 3, wonders at sea: "use the nearest cell that is not, by centre distance" does not say distance *from what*. Built as the distance from the wonder's true position to each cell's centre, ties to the lower `q`, then `r`. The two-level tie rule hints at distance from the land cell's centre instead (ties are common there). **It makes no difference today:** neither at-sea wonder lies in a land hex's cell (Great Barrier Reef is open sea, Ningaloo a coast-ring cell, hex 4700). Settle it before a wonder at sea lands on a land cell.
+  - *Answered: as built; a second build inside the audit is not wanted (3.1e, acceptance 7).* Acceptance 7 within one run: `hex_hazards` takes 72 s, so the audit builds it once and checks that its rows come back sorted and unique; `point_hexes` is rebuilt from the points in reverse order and hashed again. The cross-run check is the finish line's second run (done, below). Say if the ticket meant a full second build inside the audit.
   - Carried from the 3.1d handoff: the 3.2 items (ties in Cyclone Alley and Disaster-Prone, Housing Squeeze at 63, Knowledge Suburb overlap, 94 coastal capital regions, the zero-MAD case), the Adelaide university question, readiness passes for 3.3 onward, and the other carried items (see the archived handoff).
 - **Opus-ready:**
   - `ozciv audit` builds the true-land overlay twice (inside `hex_hazards` and again in `land_area` for acceptance 2); fold into the existing caching item (cyclone selection, fire repair).
@@ -49,6 +49,7 @@ Nothing under `data/frozen/` was touched (hash rechecked after both audit runs).
 | — | `uv sync --locked`, `pytest` (295), `format:check` | pass | this session |
 | — | Session rule 5: `review` (quality, security, spec) | done. Security: nothing material. Fixes applied: checks report a missing hex instead of raising; at-sea test before the land test; a sorted-rows check replaced a re-hash that could not fail; hashes printed; `lat` renamed `lattice` | this session |
 | — | Fresh clone of the branch | 295 passed (at `8b6b16d`) | this session |
+| — | Fable's check of this hand-off | 295 passed; `ozciv audit` exit 0 with the same two hashes, and `DATA_AUDIT.md`, both report files, the manifest and `grid.v1.json` unchanged; the checks' expected values are the ticket's | 2026-11-29, run again by Fable |
 
 ## Gotchas found this session
 - `hexes.csv_text` sorts before hashing, so hashing a reversed frame can never differ; check the function's own row order instead (the review caught it).
