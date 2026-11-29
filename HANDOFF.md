@@ -1,56 +1,55 @@
-# HANDOFF — 2026-11-29 — after session 3.1d (Opus) — 3.1d done
+# HANDOFF — 2026-11-29 — after session 3.1e (Opus) — 3.1e done
 
 ## State now
-- **`scripts/ozciv/report.py`**: `region_table(metrics, names)` and `to_csv`, `render(metrics, names)`, and `DRAFT_RULES` (ruling 5) and `LITMUS` (ruling 6) copied from the ticket. `metrics` is `metrics.region_metrics` joined one-to-one to `places.place_metrics` on `sa3_code`.
-- **`ozciv audit`** now writes `reports/region_metrics.csv` (340 rows, 190 columns) and `reports/distribution_report.md` after its checks, reads both back, and runs the six acceptance rows on them. Exit 0; `DATA_AUDIT.md` is unchanged from `main`.
-- **Every litmus region passes its rule at the draft thresholds** (23 of 23; the report's "Litmus regions" part).
-- **Tests:** 274 passed (249 + 25), test-first. Branch `p3/3.1d-distribution-report`, from `main` at `2b78131`. Committed. Not pushed. The previous handoff is `docs/handoff-archive/2026-11-29-after-3.1c.md`.
+- **`scripts/ozciv/hexes.py`**: `hex_hazards(grid, tables, regions, region_values)` (one row per land hex: `hex`, `cyclones`, `black_summer`, `black_summer_drawn`) and `point_hexes(grid, points, regions)` (one row per point with a region: `id`, `hex`, `inset`, `q`, `r`, `cell_kind`), plus `land_area` and `csv_text`. Built on `places.cyclone_segments` (through the new `places.projected_segments`, which now holds the antimeridian filter both counts share), `places.fire_extent`, `landmask.true_land`, `landmask.overlaps` and `hexmath.to_hex`.
+- **`ozciv audit`** loads `data/frozen/grid.v1.json` (read only), runs both functions, adds a **Hexes** table with the two sha256 hashes to the generated section of `DATA_AUDIT.md`, prints the hashes, and runs the seven acceptance rows. Exit 0. The audit now takes about 6 minutes (was 4.5): `hex_hazards` takes about 72 s.
+- **Hashes for 3.3 to pin:** `hex_hazards` `5cb3abbb7c8ebfec2287596f0bae0ce5278b517ccd00454bba9574d31609e5f2`, `point_hexes` `2f3f0bb448ebd4575b93c38d22c6cf5a780e2cba400009e36e83059538a8065b`.
+- **Tests:** 295 passed (274 + 21), test-first. Branch `p3/3.1e-hexes`, from `main` at `06e60aa`. Committed. Not pushed. The previous handoff is `docs/handoff-archive/2026-11-29-after-3.1d.md`.
 
 ## Frozen artifacts
 | File | Hash (sha256) | Frozen in |
 |---|---|---|
 | `data/frozen/grid.v1.json` | `b90e3f54a1ff5cda50a8516a0976d55deb3cdb3b6d9113812be2edea3ef670a3` | session 2.2, 2026-11-28 |
 
-Nothing under `data/frozen/` was touched.
+Nothing under `data/frozen/` was touched (hash rechecked after both audit runs). Nothing written to `public/data/`; no per-hex file committed; no new dependency.
 
 ## Next session
-**3.2** (Fable, effort high): kickoff in `docs/PHASES.md` §5, session 3.2. Its inputs are now on this branch. 3.1e (Opus) can run in parallel; 3.1f after 3.1e and Renzo's terrain files.
+**3.2** (Fable, effort high): kickoff in `docs/PHASES.md` §5, session 3.2, unchanged by this session. **3.1f** (Opus) is unblocked by 3.1e once this branch is merged and Renzo's terrain files are in place.
 
 ## Tier-tagged open items
-- **Still-needs-Fable (for 3.2, from the report; nothing here is a question about 3.1d):**
-  - Ties make two percentile traits catch far more than a tenth: Cyclone Alley 40 regions (threshold 4 cyclones) and Disaster-Prone 45 (threshold 12 declarations). The ticket pins neither count.
-  - Housing Squeeze catches 63: price-to-income 33, rent stress 36. That is over the 60 limit of PLAN §9.3 (which covers badges, not traits).
-  - Knowledge Suburb and "science in the top 15%" are the same 51 regions, as the readiness pass said.
-  - 94 coastal regions are in a capital city (the report's last part), for the coast-badge question.
-  - If a science part's median absolute deviation were 0, `science_draft` would be infinite; the ticket is silent. It is not 0 today.
-  - Carried: the University of Adelaide / UniSA / Adelaide University question and the research-facility list; readiness passes for 3.3 onward; ship-loop retro entries; DESIGN.md compare mode and search results; the fidelity pass after 4.2; the B8 provider credits and the other licence notes for 3.3 (see the archived 3.1c handoff).
+- **Still-needs-Fable:**
+  - Ruling 3, wonders at sea: "use the nearest cell that is not, by centre distance" does not say distance *from what*. Built as the distance from the wonder's true position to each cell's centre, ties to the lower `q`, then `r`. The two-level tie rule hints at distance from the land cell's centre instead (ties are common there). **It makes no difference today:** neither at-sea wonder lies in a land hex's cell (Great Barrier Reef is open sea, Ningaloo a coast-ring cell, hex 4700). Settle it before a wonder at sea lands on a land cell.
+  - Acceptance 7 within one run: `hex_hazards` takes 72 s, so the audit builds it once and checks that its rows come back sorted and unique; `point_hexes` is rebuilt from the points in reverse order and hashed again. The cross-run check is the finish line's second run (done, below). Say if the ticket meant a full second build inside the audit.
+  - Carried from the 3.1d handoff: the 3.2 items (ties in Cyclone Alley and Disaster-Prone, Housing Squeeze at 63, Knowledge Suburb overlap, 94 coastal capital regions, the zero-MAD case), the Adelaide university question, readiness passes for 3.3 onward, and the other carried items (see the archived handoff).
 - **Opus-ready:**
-  - Carried: the nine place checks exercised only by the real-data audit; caching the cyclone selection and the fire repair (about a minute of the 4.5); the eleven names with standing and the fifteen landmass names against the gazetteers; a test pinning `grid.v1.json`'s hash; five functions over 50 lines; input hashes against `manifest.json`.
+  - `ozciv audit` builds the true-land overlay twice (inside `hex_hazards` and again in `land_area` for acceptance 2); fold into the existing caching item (cyclone selection, fire repair).
+  - Carried: the place checks exercised only by the real-data audit; caching; the names against the gazetteers; a test pinning `grid.v1.json`'s hash; long functions; input hashes against `manifest.json`.
 - **Renzo-only:**
   1. Review and push this branch and open the PR.
   2. **Judgment calls in this session you may want to overrule.**
-     - The report is written even when a check fails, as `DATA_AUDIT.md` is; the exit code is the guard.
-     - "How many regions pass each condition": the "or" row of Housing Squeeze shows the combined count and each part's count.
-     - Numbers in the report carry thousands separators; counts are integers. In the CSV a count is written as a float ("3.0"), as ruling 2 reads literally.
-     - The determinism check compares the files as written with a second build in the same run; the cross-run check is the finish line's hash comparison (done, below).
-     - Security pass: CSV formula injection and Markdown injection through region names are possible in principle. The 340 real names were checked: none starts with `= + - @` or holds `| # [ < \``. Not guarded in code.
-  3. Carried from earlier handoffs: three files for 3.1f; the Bureau's terms; salt lakes; ADR-0011; retro fixes in `docs/retro.md`; `ruff`; two stale rule lines; ADR 0009 and 0010; the **Look** line for `CLAUDE.md`; the four judgment calls of 3.1b's second part; the four of 3.1c.
+     - Integer columns in the hashed CSVs (`hex`, `q`, `r`, `cyclones`, `cell_kind`) are written as floats ("11356.0", "-1.0"), because ruling 4 points at 3.1d ruling 2, which says every number is the repr of a float.
+     - The Christmas Island mine is found as the one mine with `state` "IOT"; the check also wants exactly one such mine.
+     - The audit also checks that each place the acceptance rows name (by lon/lat) lies in the cell of the hex the ticket gives it. All 17 do.
+     - `point_hexes` raises on a point whose region is missing from `regions`, or whose region is seated but has no land hex; the ticket is silent on both, and neither happens today.
+     - The Hexes table sits between the Grid table and Go / fallback / cut.
+  3. Carried from earlier handoffs: three files for 3.1f; the Bureau's terms; salt lakes; ADR-0011; retro fixes in `docs/retro.md`; `ruff`; two stale rule lines; ADR 0009 and 0010; the **Look** line for `CLAUDE.md`; the judgment calls of 3.1b, 3.1c and 3.1d.
 
 ## Gate status
-3.1d: **passed**. All six acceptance rows pass inside `ozciv audit` on the real files.
+3.1e: **passed**. All seven acceptance rows pass inside `ozciv audit` on the real files, every expected value a literal from the ticket.
 
 | # | Check | Result | Evidence |
 |---|---|---|---|
-| 1 | The table is whole | pass: 340 rows, 190 columns, every metric with its flag | `ozciv audit`, this session (read back from the CSV) |
-| 2 | The report is whole | pass: 95 figure sections, 27 rules, 23 litmus codes found | same |
-| 3 | The draft quantities | pass: `science_draft` 338 values, P85 2.235; `production_share` median within 0.0005 of 0.0774 | same |
-| 4 | Pass counts (17 rules) | pass: every count exact | same |
-| 5 | Litmus values | pass: 11703 LQ K, 21204 share C, 80105 share O, 51002 share B within 0.001 | same |
-| 6 | Rebuild is deterministic | pass: two runs, same sha256 for both files (`6444552f…` CSV, `16042baf…` report) and `DATA_AUDIT.md` (`e3c46868…`) | two runs, this session |
-| — | `uv sync --locked`, `pytest` (274), `format:check` | pass | this session |
-| — | Session rule 5: `review` (quality, security, spec) | done; fixes applied (literal expected counts, checks read the files back, "or" part counts, infinity guard, bool dtype, one rule for missing names) | this session |
-| — | Fresh clone of the branch | 274 passed (at `54a4fea`) | this session |
+| 1 | Fire, hex by hex | pass: Flinders Chase 0.985, Batemans Bay 0.988, Mallacoota 0.877, Corryong 0.859, Cobargo 0.580, Stirling Range 0.139 (all within 0.001 of the ticket); Alice Springs, Melbourne, Jabiru 0 | `ozciv audit`, this session |
+| 2 | Fire, in total | pass: 126,325 km² of burnt true land; 134 hexes at 0.5 or more; none north of 19.5°S | same |
+| 3 | Displaced-hex rule | pass: Wollemi (hex 10872) displaced, drawn 0.438, carries its region's share; 187 displaced hexes, all with their region's two values | same |
+| 4 | Cyclones, hex by hex | pass: all nine exact (19, 18, 17, 11, 9, 7, 3, 2, 0) | same |
+| 5 | Cyclones against the region | pass: no hex with its centre in its region has more storms | same |
+| 6 | Every point has a home | pass: 863 on a hex of their own region, 1 inset (the Christmas Island mine), 2 at sea; 40 wonders placed | same |
+| 7 | Rebuild is deterministic | pass: two runs print the same two hashes; `DATA_AUDIT.md` (`39b75f61…`), `region_metrics.csv` (`6444552f…`) and `distribution_report.md` (`16042baf…`) byte-identical after the second run | two runs, this session |
+| — | `uv sync --locked`, `pytest` (295), `format:check` | pass | this session |
+| — | Session rule 5: `review` (quality, security, spec) | done. Security: nothing material. Fixes applied: checks report a missing hex instead of raising; at-sea test before the land test; a sorted-rows check replaced a re-hash that could not fail; hashes printed; `lat` renamed `lattice` | this session |
+| — | Fresh clone of the branch | see the commit note below | this session |
 
 ## Gotchas found this session
-- A Python heredoc in Git Bash turned `"\\n"` in a triple-quoted string into a real newline; use the Edit tool for code edits (papercuts).
-- `ozciv audit` still takes about 4.5 minutes; the report adds a few seconds.
+- `hexes.csv_text` sorts before hashing, so hashing a reversed frame can never differ; check the function's own row order instead (the review caught it).
+- `ozciv audit` takes about 6 minutes now; run it in the background.

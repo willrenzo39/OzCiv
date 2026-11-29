@@ -83,13 +83,17 @@ def _audit(args: argparse.Namespace) -> int:
         f"{recon.published:,} ({recon.difference:+,}, {recon.difference_pct:+.4f}%)"
     )
     print(f"  non-spatial: {recon.non_spatial_codes} codes, {recon.non_spatial_people:,} people")
+    print(f"  sha256 hex_hazards {result.hex_hashes[0]}, point_hexes {result.hex_hashes[1]}")
     if not recon.passed:
         print("audit: reconciliation FAILED (needs 340 SA3s and the population within 0.05%)", file=sys.stderr)
     for failure in result.failures:
         print(f"audit: FAILED {failure}", file=sys.stderr)
     if not result.passed:
         return 1
-    print("  spot values, income cross-check, bridge totals, the hazard and facility checks and the report checks: pass")
+    print(
+        "  spot values, income cross-check, bridge totals, the hazard and facility checks, the report checks "
+        "and the hex checks: pass"
+    )
     return 0
 
 

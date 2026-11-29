@@ -365,3 +365,121 @@ def test_the_determinism_check_fails_on_a_changed_rebuild_or_a_number_past_10_di
     assert check_determinism(table, ("a", "b"), ("a", "b")) == [
         "report: density is written past 10 significant digits (0.30000000000000004)"
     ]
+
+
+# --- session 3.1e: per-hex hazards and where points are drawn (PHASES 3.1e, acceptance) ---
+
+
+def test_render_adds_the_hexes_table_after_the_grid_table():
+    entry_free = render(
+        Manifest(()),
+        [],
+        reconcile(pd.DataFrame({"sa3_code": ["10102"], "has_geometry": [True]}),
+                  pd.DataFrame({"sa3_code": ["10102"], "G01.Tot_P_P": [10]}), published=10),
+        [],
+        coverage=pd.DataFrame({"measure": [], "years": [], "regions": []}),
+        hex_table=[["Land hexes with `cyclones` above 0", "5"]],
+    )  # fmt: skip
+    assert "### Hexes" in entry_free
+    assert "| Land hexes with `cyclones` above 0 | 5 |" in entry_free
+    assert entry_free.index("### Grid") < entry_free.index("### Hexes") < entry_free.index("### Go / fallback / cut")
+
+
+def test_hex_values_are_checked_within_a_tolerance_by_hex_id():
+    from ozciv.audit import check_hex_values
+
+    hz = pd.DataFrame({"hex": [1, 2], "cyclones": [19, 3]})
+    assert check_hex_values(hz, "cyclones", {1: 18, 2: 5}, plus=2) == []
+    assert check_hex_values(hz, "cyclones", {1: 16, 9: 0}, plus=2) == [
+        "hexes: cyclones at hex 1 is 19, expected 16 within 2",
+        "hexes: cyclones at hex 9 is None, expected 0 within 2",
+    ]
+
+
+def home_grid():
+    return {"hexes": {"kind": [0, 0, 1], "region": ["A", "B", ""]}, "inset_regions": ["I"]}
+
+
+def home_points(**changes):
+    rows = {
+        "mine-1": {"kind": "mine", "region": "A", "at_sea": False},
+        "mine-2": {"kind": "mine", "region": "I", "at_sea": False},
+        "reef": {"kind": "wonder", "region": "B", "at_sea": True},
+        "rock": {"kind": "wonder", "region": "B", "at_sea": False},
+        "far": {"kind": "mine", "region": "", "at_sea": False},
+    }
+    for pid, change in changes.items():
+        rows[pid] = {**rows[pid], **change}
+    return pd.DataFrame([{"id": pid, **row} for pid, row in rows.items()])
+
+
+def home_placed(**changes):
+    rows = {
+        "mine-1": (0, False, 0),
+        "mine-2": (-1, True, None),
+        "reef": (2, False, 1),
+        "rock": (1, False, 0),
+    }
+    rows.update(changes)
+    return pd.DataFrame(
+        [{"id": pid, "hex": h, "inset": i, "cell_kind": k} for pid, (h, i, k) in rows.items()]
+    ).astype({"cell_kind": "Int64"})
+
+
+def test_every_point_must_be_on_its_regions_hex_inset_or_at_sea_off_land():
+    from ozciv.audit import check_point_homes
+
+    expected = {"wonders": 2, "at_sea": 1, "inset": ["mine-2"]}
+    assert check_point_homes(home_placed(), home_points(), home_grid(), expected) == []
+    wrong = home_placed(**{"mine-1": (1, False, 0)})
+    assert check_point_homes(wrong, home_points(), home_grid(), expected) == [
+        "hexes: mine-1 is on hex 1 of region B, not of its own region A"
+    ]
+    on_land = home_placed(reef=(1, False, 1))
+    assert "hexes: reef is drawn at sea on land hex 1" in check_point_homes(on_land, home_points(), home_grid(), expected)
+    not_inset = home_placed(**{"mine-2": (0, False, 0)})
+    failures = check_point_homes(not_inset, home_points(), home_grid(), expected)
+    assert "hexes: mine-2 is not inset" in failures
+    lost = home_placed().iloc[1:]
+    failures = check_point_homes(lost, home_points(), home_grid(), expected)
+    assert "hexes: 1 points with a region have no row: mine-1" in failures
+    assert check_point_homes(home_placed(), home_points(), home_grid(), {**expected, "at_sea": 2}) == [
+        "hexes: 2 wonders placed, 1 at sea; expected 2 and 2"
+    ]
+    # A wonder at sea labelled as on a land hex of its own region still fails.
+    labelled_land = home_placed(reef=(1, False, 0))
+    assert "hexes: reef is drawn at sea on land hex 1" in check_point_homes(
+        labelled_land, home_points(), home_grid(), expected
+    )
+    # A facility "on a land hex" that is a coast-ring cell fails.
+    on_ring = home_placed(**{"mine-1": (2, False, 0)})
+    assert check_point_homes(on_ring, home_points(), home_grid(), expected) == [
+        "hexes: mine-1 is on hex 2 of region , not of its own region A"
+    ]
+
+
+def test_the_displaced_check_reports_a_missing_hex_rather_than_raising():
+    from ozciv.audit import check_displaced
+
+    grid = {"hexes": {"region": ["A", "A"], "displaced": [0, 1]}}
+    pm = pd.DataFrame({"sa3_code": ["A"], "cyclones_100km": [4], "black_summer_share": [0.5]})
+    failures = check_displaced(pd.DataFrame({"hex": [0], "cyclones": [1], "black_summer": [0.0],
+                                             "black_summer_drawn": [0.0]}), grid, pm)  # fmt: skip
+    assert "hexes: displaced hex 1 or its region 'A' has no values" in failures
+
+
+def test_the_sorted_check_wants_hexes_and_ids_in_order_and_unique():
+    from ozciv.audit import check_sorted
+
+    assert check_sorted(pd.DataFrame({"hex": [1, 2]}), pd.DataFrame({"id": ["a", "b"]})) == []
+    assert check_sorted(pd.DataFrame({"hex": [2, 1]}), pd.DataFrame({"id": ["a", "a"]})) == [
+        "hexes: hex_hazards rows are not sorted and unique by hex",
+        "hexes: point_hexes rows are not sorted and unique by id",
+    ]
+
+
+def test_the_hex_determinism_check_compares_the_two_builds_hashes():
+    from ozciv.audit import check_hex_determinism
+
+    assert check_hex_determinism(("a", "b"), ("a", "b")) == []
+    assert check_hex_determinism(("a", "b"), ("a", "c")) == ["hexes: a second build gives different hashes"]

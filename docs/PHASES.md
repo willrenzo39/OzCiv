@@ -82,9 +82,9 @@ Order is strict, with two exceptions:
 | 2.2 Grid sign-off | Fable gate | 2.1 merged | **Done** 2026-11-28: 28 km, `grid.v1` frozen ([ADR-0012](decisions/0012-hex-width-and-grid-freeze.md)) |
 | 3.1a ABS core | AFK, Opus | 2.1 merged (both sessions change `scripts/uv.lock`) | **Done** 2026-11-28, merged (PR #8) |
 | 3.1b Curated lists | AFK, Opus | Nothing | **Done** 2026-11-29: wonders and the loader (PR #11), then the universities (44), the research facilities (23) and the Bunda Cliffs re-pin on `p3/3.1b-two-lists` |
-| 3.1c Hazards and facilities, by region | AFK, Opus | Nothing | **Done** 2026-11-29 on `p3/3.1c-hazards-facilities`: all ten acceptance rows pass in `ozciv audit` |
-| 3.1d The distribution report | AFK, Opus | 3.1c merged | **Opus-ready** once `p3/3.1c-hazards-facilities` is merged |
-| 3.1e Per-hex hazards and where points are drawn | AFK, Opus | 3.1c merged | **Opus-ready** once `p3/3.1c-hazards-facilities` is merged |
+| 3.1c Hazards and facilities, by region | AFK, Opus | Nothing | **Done** 2026-11-29, merged (PR #14): all ten acceptance rows pass in `ozciv audit` |
+| 3.1d The distribution report | AFK, Opus | 3.1c merged | **Done** 2026-11-29, merged (PR #15): all six acceptance rows pass in `ozciv audit` |
+| 3.1e Per-hex hazards and where points are drawn | AFK, Opus | 3.1c merged | **Done** 2026-11-29 on `p3/3.1e-hexes`: all seven acceptance rows pass in `ozciv audit` |
 | 3.1f Terrain | AFK, Opus | 3.1e merged; Renzo's two Köppen grids and the unpacked forest raster | **Opus-ready** once those are in place |
 | 4.1 Visual direction | Fable gate | Nothing | **Done** 2026-11-28, merged (PR #9): direction C, [DESIGN.md](DESIGN.md), [ADR-0013](decisions/0013-visual-direction-and-place-names.md) |
 | 3.2 Scoring calibration | Fable gate | 3.1d merged | Not checked yet |

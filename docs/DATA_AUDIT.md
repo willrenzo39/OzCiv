@@ -212,6 +212,22 @@ Cyclones (`cyclones_100km`) cover January 1980 to November 2026. Declarations (`
 | Hex width | Land hexes | Land overlap | Regions seated | Districts | Displaced hexes | Repair-pass changes | Enlargement by capital |
 |---|---|---|---|---|---|---|---|
 
+### Hexes
+
+| Measure | Value |
+|---|---|
+| Land hexes with `cyclones` above 0 | 5,504 of 11,329 |
+| Land hexes with `black_summer` above 0 | 1,494 of 11,329 |
+| Largest `cyclones` | 31 |
+| Largest `black_summer` | 1.000 |
+| Points on a land hex | 863 |
+| Points on an inset hex | 1 |
+| Points at sea | 2 |
+| sha256 of `hex_hazards` (CSV sorted by `hex`) | `5cb3abbb7c8ebfec2287596f0bae0ce5278b517ccd00454bba9574d31609e5f2` |
+| sha256 of `point_hexes` (CSV sorted by `id`) | `2f3f0bb448ebd4575b93c38d22c6cf5a780e2cba400009e36e83059538a8065b` |
+
+Per land hex of `grid.v1` (PHASES 3.1e): `cyclones` counts storms within 100 km of the hex's centre and `black_summer` is the burnt share of its true land; a displaced hex takes its region's values. A point is drawn on its own region's nearest hex, on an inset hex, or at sea.
+
 ### Go / fallback / cut
 | Source | Ruling | Reason | Source link | Date |
 |---|---|---|---|---|

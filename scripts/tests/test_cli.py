@@ -45,7 +45,7 @@ def test_audit_rewrites_the_doc_and_reports_the_reconciliation(tmp_path, monkeyp
 
     def fake_run(raw_dir, doc_path, rulings_path):
         calls.append((raw_dir, doc_path, rulings_path))
-        return AuditResult(Reconciliation(340, 25_422_730, 25_422_788, 18, 31_000, 358), [])
+        return AuditResult(Reconciliation(340, 25_422_730, 25_422_788, 18, 31_000, 358), [], ("ab12", "cd34"))
 
     monkeypatch.setattr(cli, "run_audit", fake_run)
     doc, rulings = tmp_path / "DATA_AUDIT.md", tmp_path / "rulings.csv"
@@ -54,6 +54,7 @@ def test_audit_rewrites_the_doc_and_reports_the_reconciliation(tmp_path, monkeyp
     assert calls == [(tmp_path, doc, rulings)]
     out = capsys.readouterr().out
     assert "340" in out and "-58" in out
+    assert "sha256 hex_hazards ab12, point_hexes cd34" in out  # PHASES 3.1e, acceptance 7
 
 
 def test_audit_fails_when_the_reconciliation_fails(tmp_path, monkeypatch):

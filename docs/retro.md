@@ -166,3 +166,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the first draft of the checks took their expected counts from the code (190 columns, 95 sections), so a dropped metric would have shrunk the expectation with it; the spec review caught it.
 - **Worked:** every acceptance value was measured outside the code, so the first real run matched all six rows and all 17 pass counts exactly, with no tuning.
 - **Rule change to propose:** an audit check states its expected count as a literal from the ticket, never as `len()` of the thing it checks.
+
+## 2026-11-29 — session 3.1e, per-hex hazards and where points are drawn (Opus)
+- **Went wrong:** the first determinism check hashed the rows in reverse order through a function that sorts before hashing, so it could never fail; two reviewers caught it. The ticket's "nearest cell by centre distance" for wonders at sea does not say distance from what.
+- **Worked:** a probe script on the real files before wiring the audit showed every acceptance value matching the ticket (all nine cyclone counts exact, fire within 0.001), so the audit wiring needed no tuning.
+- **Rule change to propose:** a determinism check must be able to fail: state the bad output it would catch, and make sure no sort or normalisation sits between that output and the comparison.

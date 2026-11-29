@@ -252,12 +252,17 @@ def cyclone_period(tables: Mapping[str, pd.DataFrame]) -> str:
     return f"January 1980 to {newest:%B %Y}"
 
 
-def _cyclones(tables: Mapping[str, pd.DataFrame], regions: gpd.GeoDataFrame) -> pd.Series:
+def projected_segments(tables: Mapping[str, pd.DataFrame]) -> gpd.GeoDataFrame:
+    """`cyclone_segments` in EPSG:9473, for the distance test. A segment that crosses the
+    antimeridian lies near 180°, thousands of km from every region, but projected it would span
+    the globe, so it is left out."""
     segments = cyclone_segments(tables)
-    # A segment that crosses the antimeridian lies near 180°, thousands of km from every region,
-    # but projected it would span the globe; leave it out of the distance test.
     bounds = segments.geometry.bounds
-    segments = segments[(bounds["maxx"] - bounds["minx"]) <= 180].to_crs(CRS)
+    return segments[(bounds["maxx"] - bounds["minx"]) <= 180].to_crs(CRS)
+
+
+def _cyclones(tables: Mapping[str, pd.DataFrame], regions: gpd.GeoDataFrame) -> pd.Series:
+    segments = projected_segments(tables)
     tree = shapely.STRtree(segments.geometry.to_numpy())
     region_idx, seg_idx = tree.query(regions.geometry.to_numpy(), predicate="dwithin", distance=CYCLONE_RADIUS_M)
     pairs = pd.DataFrame({"sa3_code": regions["sa3_code"].to_numpy()[region_idx], "SID": segments["SID"].to_numpy()[seg_idx]})
