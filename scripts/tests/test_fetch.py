@@ -197,6 +197,50 @@ def test_a_truncated_zip_is_retried_once_and_the_good_copy_kept(tmp_path):
     assert manifest.entries[0].sha256 == hashlib.sha256(good).hexdigest()
 
 
+def client_answering(statuses, seen):
+    """Answers each request with the next status in turn, the payload with a 200."""
+    queue = list(statuses)
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(queue.pop(0), content=PAYLOAD)
+
+    return httpx.Client(transport=httpx.MockTransport(handler))
+
+
+@pytest.fixture
+def pauses(monkeypatch):
+    slept = []
+    monkeypatch.setattr("ozciv.fetch.time.sleep", slept.append)
+    return slept
+
+
+def test_a_503_is_retried_once_after_ten_seconds(tmp_path, pauses):
+    """PHASES 3.1f, ruling 3."""
+    seen = []
+    fetch_sources([FakeSource([scripted()])], tmp_path, client_answering([503, 200], seen), RETRIEVED)
+    assert len(seen) == 2
+    assert pauses == [10]
+    assert (tmp_path / "fake-abs" / "sa3.csv").read_bytes() == PAYLOAD
+
+
+def test_a_second_server_error_raises_and_leaves_nothing(tmp_path, pauses):
+    seen = []
+    with pytest.raises(httpx.HTTPStatusError):
+        fetch_sources([FakeSource([scripted()])], tmp_path, client_answering([500, 502], seen), RETRIEVED)
+    assert len(seen) == 2
+    assert pauses == [10]
+    assert not list(tmp_path.rglob("sa3.csv*"))
+
+
+def test_a_client_error_is_not_retried(tmp_path, pauses):
+    seen = []
+    with pytest.raises(httpx.HTTPStatusError):
+        fetch_sources([FakeSource([scripted()])], tmp_path, client_answering([404, 200], seen), RETRIEVED)
+    assert len(seen) == 1
+    assert pauses == []
+
+
 def test_a_file_that_never_opens_raises_and_leaves_nothing(tmp_path):
     from ozciv.fetch import DownloadInvalid
 

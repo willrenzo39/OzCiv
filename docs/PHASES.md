@@ -85,7 +85,7 @@ Order is strict, with two exceptions:
 | 3.1c Hazards and facilities, by region | AFK, Opus | Nothing | **Done** 2026-11-29, merged (PR #14): all ten acceptance rows pass in `ozciv audit` |
 | 3.1d The distribution report | AFK, Opus | 3.1c merged | **Done** 2026-11-29, merged (PR #15): all six acceptance rows pass in `ozciv audit` |
 | 3.1e Per-hex hazards and where points are drawn | AFK, Opus | 3.1c merged | **Done** 2026-11-29, merged (PR #16): all seven acceptance rows pass in `ozciv audit` |
-| 3.1f Terrain | AFK, Opus | None: the two Köppen grids and the unpacked forest raster have been on disk since 2026-11-30 | **Opus-ready.** Re-ruled on 2026-11-30 for the Köppen grid's real codes; 3.1e is merged |
+| 3.1f Terrain | AFK, Opus | None: the two Köppen grids and the unpacked forest raster have been on disk since 2026-11-30 | **Done** 2026-11-30 on `p3/3.1f-terrain`, not merged: all five checks of DESIGN.md §4.4 and all five acceptance rows pass in `ozciv audit`; terrain sha256 `3f35a647…6745` |
 | 4.1 Visual direction | Fable gate | Nothing | **Done** 2026-11-28, merged (PR #9): direction C, [DESIGN.md](DESIGN.md), [ADR-0013](decisions/0013-visual-direction-and-place-names.md) |
 | 3.2 Scoring calibration | Fable gate | 3.1d merged | **Done** 2026-11-29, merged (PR #17): both configs frozen, [ADR-0014](decisions/0014-scoring-calibration.md) |
 | 3.3a Scoring | AFK, Opus | Nothing | **Done** 2026-11-29, merged (PR #20): golden file 5,100 of 5,100 cells, all twelve spread units equal, all eight acceptance rows pass |

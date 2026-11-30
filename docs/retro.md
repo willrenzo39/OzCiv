@@ -218,3 +218,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 ` in a test string into a real newline, and I first wrote a garbled assertion for the B8 note. Both were caught by the test run, not by reading.
 - **Worked:** caching `export.load` once and running `build_from` on the pickle; a script that diffed `receipts.csv` against the ticket's tables (0 differences); the read-only reviewer ran before the finish line, and its cheap fixes landed while the code could still change.
 - **Rule change to propose:** a ticket that sets a size limit should say "gzip -9" next to the number, not only by reference to another ticket's ruling (3.3d ruling 6 reads like raw bytes until you open 3.3b ruling 8).
+
+## 2026-11-30 — session 3.1f, terrain (Opus) — status: proposed
+- **Went wrong:** the attribute table's header is `VALUE *` (with a BOM), not the `VALUE` the ticket names, and one finish-line fetch timed out; both surfaced only on the real files.
+- **Worked:** fetching and parsing the real files before writing `terrain.py`, and a scratch run that filled the forest cache while the audit was written; the read-only reviewer ran before the final finish line and caught a check that could never report.
+- **Rule change to propose:** a ticket that names a published file's columns should quote its header line as read, so a marker like `VALUE *` is in the spec, not a builder's call.

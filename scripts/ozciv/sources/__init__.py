@@ -13,6 +13,9 @@ from ozciv.sources.b2_power_stations import PowerStations
 from ozciv.sources.b6_cyclone_tracks import CycloneTracks
 from ozciv.sources.b7_disaster_declarations import DisasterDeclarations
 from ozciv.sources.b8_fire_extent import FireExtent
+from ozciv.sources.b9_etopo_elevation import EtopoElevation
+from ozciv.sources.b9_forests import Forests
+from ozciv.sources.b9_koppen_climate import KoppenClimate
 from ozciv.sources.b10_agricultural_value import AgriculturalValue
 from ozciv.sources.base import Download, Source
 
@@ -32,6 +35,9 @@ SOURCES: dict[str, type[Source]] = {
         CycloneTracks,
         DisasterDeclarations,
         FireExtent,
+        EtopoElevation,
+        KoppenClimate,
+        Forests,
         AgriculturalValue,
     )
 }

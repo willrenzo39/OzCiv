@@ -288,6 +288,66 @@
       "reference_period": "July 2019 to June 2020",
       "retrieved": "2026-11-29",
       "method": "script"
+    },
+    {
+      "source_id": "b9-etopo-elevation",
+      "file": "b9-etopo-elevation/etopo_2022_60s_au.dods",
+      "url": "https://www.ngdc.noaa.gov/thredds/dodsC/global/ETOPO2022/60s/60s_surface_elev_netcdf/ETOPO_2022_v1_60s_N90W180_surface.nc.dods?z[2700:1:4860][17520:1:20100]",
+      "bytes": 22348378,
+      "sha256": "36bf501826df08ba91de46334e3b2b4f346f4e61729fd20c5329d4870b6856e5",
+      "licence": "CC0",
+      "publisher": "NOAA National Centers for Environmental Information",
+      "reference_period": "2022",
+      "retrieved": "2026-11-30",
+      "method": "script"
+    },
+    {
+      "source_id": "b9-forests",
+      "file": "b9-forests/aus_for23.tif",
+      "url": "https://data.gov.au/data/dataset/c426860e-9b55-404e-9892-e975794018d5",
+      "bytes": 3088632982,
+      "sha256": "b61a03a5b10217cea5b34ca541741a84e13dbc4e4f2e8b109a167b0a7daf793b",
+      "licence": "CC BY 4.0",
+      "publisher": "Australian Bureau of Agricultural and Resource Economics and Sciences",
+      "reference_period": "2023",
+      "retrieved": "2026-11-30",
+      "method": "manual"
+    },
+    {
+      "source_id": "b9-forests",
+      "file": "b9-forests/aus_for23_attributes.csv",
+      "url": "https://data.gov.au/data/dataset/c426860e-9b55-404e-9892-e975794018d5/resource/849a0d00-577a-4eb2-b77f-4d63264201ae/download/aus_for23_attributes.csv",
+      "bytes": 45329,
+      "sha256": "ff44e7b815ac1a2f4ca7f181ef84e6664acfddc3c909fb71722f94660898743c",
+      "licence": "CC BY 4.0",
+      "publisher": "Australian Bureau of Agricultural and Resource Economics and Sciences",
+      "reference_period": "2023",
+      "retrieved": "2026-11-30",
+      "method": "script"
+    },
+    {
+      "source_id": "b9-koppen-climate",
+      "file": "b9-koppen-climate/koppen_major_AGCDv2_1991-2020.nc",
+      "url": "https://www.bom.gov.au/climate/maps/averages/climate-classification/",
+      "bytes": 43031,
+      "sha256": "2c5d6904e2b41dc40617a906a00d4728dd798d746159e4b66d3bf918a7580a79",
+      "licence": "CC BY 4.0",
+      "publisher": "Bureau of Meteorology",
+      "reference_period": "1991 to 2020",
+      "retrieved": "2026-11-30",
+      "method": "manual"
+    },
+    {
+      "source_id": "b9-koppen-climate",
+      "file": "b9-koppen-climate/koppen_minor_AGCDv2_1991-2020.nc",
+      "url": "https://www.bom.gov.au/climate/maps/averages/climate-classification/",
+      "bytes": 56112,
+      "sha256": "caf01fa20b7ac9e7abb9c326630fe16e6d53b441b3ad5eb027bbc4a0f454684c",
+      "licence": "CC BY 4.0",
+      "publisher": "Bureau of Meteorology",
+      "reference_period": "1991 to 2020",
+      "retrieved": "2026-11-30",
+      "method": "manual"
     }
   ]
 }
