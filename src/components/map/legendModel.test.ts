@@ -93,6 +93,14 @@ describe("noteCity", () => {
     expect(noteCity(cities, v, vp)?.shortName).toBe("Sydney");
   });
 
+  it("names Sydney at Gosford's region view: the nearest hex centre, not the nearest middle", () => {
+    const v = regionView(
+      vp,
+      territoryBox(data, topo, regionIndexOf(topo, "10201")),
+    );
+    expect(noteCity(cities, v, vp)?.shortName).toBe("Sydney");
+  });
+
   it("is null at the state tier when no enlarged city's hex is in the map area", () => {
     // Over the middle of the desert.
     expect(noteCity(cities, { cx: 16, cy: 76.21, s: 30 }, vp)).toBeNull();

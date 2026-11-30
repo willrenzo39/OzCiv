@@ -3,7 +3,8 @@
 // back to 30 in 2 s each way. Desktop: 1,440 × 900 with the mouse and the wheel. Phone: a Pixel 7
 // with the processor slowed four times, one finger and a two-finger pinch through Chromium's own
 // touch input. The map records each frame it draws in window.__ozcivPerf (only with perf=1).
-// Session 4.2d runs it twice, with names on: on the terrain view and with layer=gold.
+// Session 4.2d runs it four times, with names on: on the terrain view and with layer=gold,
+// layer=population and layer=badges (the two layers with the fewest colours).
 import { expect, test, type CDPSession, type Page } from "@playwright/test";
 import { marginFor, WHEEL_ZOOM_PER_PX } from "../../src/components/map/camera";
 import type { PerfFrame } from "../../src/components/map/controller";
@@ -12,6 +13,8 @@ const START = "v=4.00,106.09,14.00&perf=1";
 const RUNS = [
   { name: "terrain", query: `?${START}` },
   { name: "gold", query: `?layer=gold&${START}` },
+  { name: "population", query: `?layer=population&${START}` },
+  { name: "badges", query: `?layer=badges&${START}` },
 ] as const;
 const SETTLE_MS = 600;
 const STEP_MS = 16;

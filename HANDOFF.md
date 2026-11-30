@@ -2,9 +2,9 @@
 
 ## State now
 
-- **Session 4.2d is built** on branch `p4/4.2d-layers-legend`, from `origin/main` at `c5bd68e` (4.2c merged, PR #31), in one commit, **not pushed**, no pull request.
-- New in `src/components/map/`: `LayerRail.tsx` (the rail, a radio group), `Legend.tsx` (the legend card, the Hazards buttons, the on-map note), `legendModel.ts` (its words, pure, with `legendModel.test.ts`), `Icon.tsx` (an icon of `ICONS` as inline SVG). New `e2e/layers.spec.ts` (acceptance rows 1 to 5).
-- Changed: `controller.ts` (`setChoice`, scenes cached per layer, the 180 ms cross-fade, keys 1 to 9, a listener that tells React the layer and each base redraw's view), `names.ts` (badge icons on seat hexes on the Badges layer; `setChoice`), `HexMap.tsx` (rail at the left, map, legend over it), `tests/perf/frame-time.spec.ts` (a terrain run and a `layer=gold` run). **No new dependency.** `src/lib/`, `public/data/`, `scripts/` and `data/frozen/` are untouched.
+- **Session 4.2d is built** on branch `p4/4.2d-layers-legend`, from `origin/main` at `c5bd68e` (4.2c merged, PR #31), in three commits, **not pushed**, no pull request: the build (`79e2098`), Fable's amendment of the ticket after checking it (`2f0ffa7`, docs only), and the follow-up for the amended ticket (rulings 5 and 7, rows 6 to 8).
+- New in `src/components/map/`: `LayerRail.tsx` (the rail, a radio group), `Legend.tsx` (the legend card, the Hazards buttons, the on-map note), `legendModel.ts` (its words, pure, with `legendModel.test.ts`), `Icon.tsx` (an icon of `ICONS` as inline SVG). New `e2e/layers.spec.ts` (acceptance rows 1 to 5, 7 and 8).
+- Changed: `controller.ts` (`setChoice`, scenes cached per layer, the 180 ms cross-fade, keys 1 to 9, a listener that tells React the layer and each base redraw's view), `names.ts` (badge icons on seat hexes on the Badges layer; `setChoice`), `HexMap.tsx` (rail at the left, map, legend over it), `tests/perf/frame-time.spec.ts` (four runs: terrain, `layer=gold`, `layer=population`, `layer=badges`), `draw.ts` (ruling 7: `fillHexes` fills in paths of at most `FILL_PATH_HEXES` = 128 hexagons; corners, `SEAM_PX` and order unchanged). **No new dependency.** `src/lib/`, `public/data/`, `scripts/` and `data/frozen/` are untouched.
 - Two older tests changed because the map element is no longer the whole window (the ticket's desktop layout at every width): `e2e/home.spec.ts` (map is right of a 172 px rail; rail and legend visible) and 4.2b's zoom-limit test in `e2e/map.spec.ts` (20 wheel turns, not 12: on the phone the map is 240 px wide and its national `s` about 1.5).
 - The previous handoff is `docs/handoff-archive/2026-12-01-after-4.2c.md`.
 
@@ -20,7 +20,7 @@ None was touched (hashes re-read this session).
 
 ## Finish line (last run, this commit's code)
 
-Second run, after `prettier --write` fixed CRLF line endings that my script edits had left in two files (the first run's `format:check` failed on them; every other step passed). All exit 0, in order:
+After the follow-up for the amended ticket. All exit 0, in order:
 
 | Command | Result |
 | --- | --- |
@@ -28,13 +28,13 @@ Second run, after `prettier --write` fixed CRLF line endings that my script edit
 | `npm run format:check` | exit 0 |
 | `npm run lint` | exit 0 |
 | `npm run typecheck` | exit 0 |
-| `npm test` | exit 0: 17 files, 205 tests |
+| `npm test` | exit 0: 17 files, 206 tests |
 | `npm run build` | exit 0 |
-| `npm run test:e2e` | exit 0: 47 passed, 13 skipped (the 12 tests of `layers.spec.ts` on the phone project, desktop only by the ticket; the phone-only pinch test on desktop) |
+| `npm run test:e2e` | exit 0: 49 passed, 15 skipped (the 14 tests of `layers.spec.ts` on the phone project, desktop only by the ticket; the phone-only pinch test on desktop) |
 | `uv run --project scripts pytest scripts/tests` | exit 0: 602 passed |
-| `npm run perf` | exit 0: 4 passed (terrain and gold, desktop and phone) |
+| `npm run perf` | exit 0: 8 passed (terrain, Gold, Population, Badges; desktop and phone) |
 
-## Gate status — the six acceptance rows
+## Gate status — the eight acceptance rows
 
 | #   | Row             | Result | Evidence |
 | --- | --------------- | ------ | -------- |
@@ -43,24 +43,32 @@ Second run, after `prettier --write` fixed CRLF line endings that my script edit
 | 3   | The legend      | Pass   | Gold: "Gold", "Median weekly household income", "August 2021", `$900`, `$1,682` at the tick, `$3,272`, "Australian Bureau of Statistics", "Colour fades …"; Housing `2.9×` / `12.2×` / `52.9×`; Black Summer the 20°S sentence, "up to 10%" / "over 90%", no tick, "none"; Population "0 to 9" / "100,000 or more" |
 | 4   | The on-map note | Pass   | National view: the general line; `/?r=11703`: "×2.6" and "Sydney is drawn 2.6 times its true area"; eleven `note-city` spans equal to `map.v1.json`'s enlarged cities; "Darwin is drawn at about true size"; no "Darwin ×" |
 | 5   | Badges          | Pass   | 20 list items, badges then fallbacks, Renewable Powerhouse under Powerhouse; "Mining Hub" sets `badge=mining_hub` and `aria-pressed`, middle pixel rgb(217, 207, 182) within 3; a second press clears `badge` |
-| 6   | Frame time      | Pass   | Table below; names on |
+| 6   | Frame time      | Pass   | Table below: the four runs, names on |
+| 7   | No seams        | Pass   | At `v=-28.00,79.67,30.00&layer=population&names=0`, every pixel of the 120 × 120 px square at the middle of the map element is within 6 of rgb(239, 232, 213) in each channel, with paths of 128 |
+| 8   | The note from Gosford | Pass | `/?r=10201`: "×2.6" and "Sydney is drawn 2.6 times its true area" (failed before the fix: it named Newcastle) |
 
 ## Frame time (`npm run perf`, headless Chromium on Renzo's desktop, no graphics card, names on)
 
 | Run | Gesture frames | p95 | Longest | Forced mid-gesture redraws | Redraw after settling | Frame gap p95 (not gated) | Margin (each side) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1,440 × 900, mouse and wheel, terrain | 270 | 0.2 ms | 7.7 ms | 3 (longest 7.7 ms) | 12.7, 5.6, 6.0 ms | 50.0 ms | 634 × 450 px |
-| 1,440 × 900, mouse and wheel, `layer=gold` | 268 | 0.2 ms | 4.7 ms | 3 (longest 4.7 ms) | 9.7, 4.2, 3.9 ms | 50.0 ms | 634 × 450 px |
-| Pixel 7, processor ÷ 4, CDP touch, terrain | 281 | 0.3 ms | 16.7 ms | 5 (longest 16.7 ms) | 11.8, 5.9, 4.6, 4.0 ms | 50.0 ms | 120 × 420 px |
-| Pixel 7, processor ÷ 4, CDP touch, `layer=gold` | 280 | 0.4 ms | 20.7 ms | 7 (longest 20.7 ms) | 15.5, 6.3, 5.5 ms | 50.0 ms | 120 × 420 px |
+| 1,440 × 900, mouse and wheel, terrain | 272 | 0.2 ms | 6.8 ms | 3 (longest 6.8 ms) | 5.9, 4.4, 4.4 ms | 50.0 ms | 634 × 450 px |
+| 1,440 × 900, mouse and wheel, `layer=gold` | 268 | 0.2 ms | 3.8 ms | 3 (longest 3.8 ms) | 5.8, 3.0, 2.7 ms | 50.0 ms | 634 × 450 px |
+| 1,440 × 900, mouse and wheel, `layer=population` | 271 | 0.2 ms | 4.2 ms | 3 (longest 4.2 ms) | 6.8, 3.1, 3.0 ms | 50.0 ms | 634 × 450 px |
+| 1,440 × 900, mouse and wheel, `layer=badges` | 271 | 0.2 ms | 5.1 ms | 3 (longest 5.1 ms) | 7.8, 3.2, 3.1 ms | 50.0 ms | 634 × 450 px |
+| Pixel 7, processor ÷ 4, CDP touch, terrain | 281 | 0.3 ms | 16.1 ms | 5 (longest 16.1 ms) | 9.9, 4.5, 5.3, 4.5 ms | 50.0 ms | 120 × 420 px |
+| Pixel 7, processor ÷ 4, CDP touch, `layer=gold` | 283 | 0.3 ms | 17.8 ms | 5 (longest 17.8 ms) | 13.3, 6.3, 6.7, 5.5 ms | 50.0 ms | 120 × 420 px |
+| Pixel 7, processor ÷ 4, CDP touch, `layer=population` | 289 | 0.4 ms | 16.0 ms | 5 (longest 16.0 ms) | 14.5, 4.4, 4.4, 5.5 ms | 50.0 ms | 120 × 420 px |
+| Pixel 7, processor ÷ 4, CDP touch, `layer=badges` | 285 | 0.3 ms | 19.2 ms | 5 (longest 19.2 ms) | 12.1, 5.0, 4.7, 5.1 ms | 50.0 ms | 120 × 420 px |
 
-Targets hold on all four: desktop p95 ≤ 16.7 ms; slowed phone p95 ≤ 22 ms and no frame over 50 ms. The first finish-line run (same code before formatting) gave 9.4 / 6.2 ms longest on the desktop and 17.1 / 20.5 ms on the phone. The redraw after settling stays under 50 ms, so nothing goes to 6.1 from this ticket. The phone now forces more redraws mid-gesture (5 to 7, was 3), because its narrower map gets a 120 px margin.
+Targets hold on all four layers: desktop p95 ≤ 16.7 ms; slowed phone p95 ≤ 22 ms and no frame over 50 ms. The redraw after settling stays under 50 ms, so nothing goes to 6.1 from this ticket. The phone forces more redraws mid-gesture (5 to 7, was 3 before the rail), because its narrower map gets a 120 px margin.
+
+**A whole-country redraw** (not part of the perf run, whose gestures start at `s` = 14): at the national view, 1,440 × 900, `names=0`, three resizes each, the base redraw's callback took Gold 8.0 to 8.5 ms, Population 8.7 to 8.9 ms and Badges 8.7 to 9.4 ms with paths of 128 (Fable measured about 10, 195 and 80 ms before ruling 7).
 
 Beside 4.2c's (archived): desktop p95 0.2 / longest 8.7 ms; slowed phone p95 0.3 / longest 25.6 ms. Under 4.2d's rail the map element is 1,268 × 900 on the desktop run (was 1,440 × 900) and 240 × 839 on the phone (was 412 × 839), so less is drawn than in 4.2b's and 4.2c's runs. The phone's 300 px drag now starts 8 px inside the map's right edge and ends over the rail (the map holds the pointer); the desktop's is centred as before.
 
 ## Judgment calls Renzo may want to overrule
 
-1. **The on-map note** names a city when one of its hex centres is inside the map area, choosing the city whose box of hex centres has its middle nearest the map area's middle. It is worked out each time the base is redrawn (first draw, settle, resize, layer change, a redraw forced mid-gesture), not on every gesture frame.
+1. **The on-map note** (ruling 5 as amended) names, of the enlarged cities with a hex centre inside the map area, the one with a hex centre nearest the middle of the map area; a tie keeps the earlier in `map.v1.json`. It is worked out each time the base is redrawn (first draw, settle, resize, layer change, a redraw forced mid-gesture), not on every gesture frame.
 2. **The cross-fade** is of the base canvas only: a copy of the last base drawing, laid under the overlay, fades out over 180 ms with `ease`. Names, markers and badge icons switch at once. No fade mid-gesture (the copy would not line up) or under reduced motion.
 3. **Terrain legend**: heading "Terrain" alone (the mock's "· climate, relief and forest" left out, the ruling lists no subtitle); the ruling's words "Hills and mountains" with the `terrain` icon; the Forest swatch is the temperate forest fill, as in the mock.
 4. **Ramp captions**: only the values under the ramp (no "yield 1", "national median", "yield 10" as in the mock); small print is "{publishers}. Colour fades where few people live." The heading reads "{name} · {label} · {period}" in capitals, as the mock's.
@@ -80,7 +88,6 @@ Beside 4.2c's (archived): desktop p95 0.2 / longest 8.7 ms; slowed phone p95 0.3
 
 - **Opus-ready:** 4.2e once this is merged. Carried, pipeline: the Opus-ready list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
-  - **New:** the colour of the "none" swatch on Cyclones and Black Summer. Ruling 4 says "a swatch of `muted`", but `muted` is each hex's terrain fill mixed 80% towards `neutral`, so it has no one colour. The build uses the desert class fill's `muted` (rgb(218, 194, 156)); `NONE_SWATCH` in `legendModel.ts`.
   - **New, for the fidelity pass:** Black Summer's heading repeats its period, because the metric's label already ends "July 2019 to June 2020, south of 20°S". Until 4.2e the legend card (318 px) is wider than the phone's 240 px map and covers its foot.
   - Carried from 4.2b's check: if Renzo's phone stutters at a base redraw, a ticket to cut that cost and a ruling 8 that gates the gap between frames. The names canvas adds paint cost there.
   - Carried for the fidelity pass after 4.2e: Newcastle, Wollongong and Sunshine Coast dropped at the national view (Newcastle also at `s` = 30); Norfolk Island's inset label runs into Lord Howe Island's ring; a name in a hex with a terrain glyph is hard to read (Uriarra - Namadgi at `s` = 62).
@@ -100,7 +107,12 @@ Beside 4.2c's (archived): desktop p95 0.2 / longest 8.7 ms; slowed phone p95 0.3
 - The `review` and `renzo-security` sub-agents were not run; the review was my own read of the diff (no `innerHTML`; legend text comes from the site files and React escapes it; no new URL parameter; `layer`, `hz` and `badge` still pass through 4.2a's `parseUrlState`; no dependency; no secrets).
 - Next.js was read from `node_modules/next/dist/docs/` (Server and Client Components); the change stays inside the existing client component.
 
+## Closed this session
+
+- The colour of the "none" swatch: ruled by Fable on 2026-12-01 (ruling 4) as built, the desert class fill mixed 80% towards `neutral`, rgb(218, 194, 156) (`NONE_SWATCH` in `legendModel.ts`).
+
 ## Gotchas found this session
 
 - `legend.ts` beside `Legend.tsx` breaks the build on Windows (TypeScript refuses two files differing only in case): the pure module is `legendModel.ts`.
+- One path of thousands of hexagons is slow to fill (195 ms for Population's 8,043 hexes of one colour); the ticket's first perf run missed it because its gestures never redraw the whole country.
 - Making the map element narrower changes every test that assumed a number of gestures reaches a limit: the national `s` scales with the map's width.

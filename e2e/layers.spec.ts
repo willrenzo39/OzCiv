@@ -17,6 +17,7 @@ import {
   pixelAt,
   viewport,
 } from "./map-helpers";
+import { readPng } from "./png";
 
 const AT = "?v=16.00,76.21,30.00&names=0";
 const HEX = 2469;
@@ -233,4 +234,47 @@ test("acceptance row 5: badges", async ({ page }) => {
   await expect(mining).toHaveAttribute("aria-pressed", "false");
   expect(new URL(page.url()).searchParams.get("badge")).toBeNull();
   await expect(mapRoot(page)).toHaveAttribute("data-layer", "badges");
+});
+
+test("acceptance row 7: no seams where two paths of one colour meet", async ({
+  page,
+}) => {
+  await openMap(page, "?v=-28.00,79.67,30.00&layer=population&names=0");
+  const vp = await viewport(page);
+  const side = 120;
+  const png = readPng(
+    await page.screenshot({
+      clip: {
+        x: Math.round(vp.x + vp.width / 2 - side / 2),
+        y: Math.round(vp.y + vp.height / 2 - side / 2),
+        width: side,
+        height: side,
+      },
+    }),
+  );
+  let worst = 0;
+  let at = "";
+  for (let y = 0; y < png.height; y++)
+    for (let x = 0; x < png.width; x++) {
+      const p = png.pixel(x, y);
+      const d = Math.max(
+        Math.abs(p[0] - 239),
+        Math.abs(p[1] - 232),
+        Math.abs(p[2] - 213),
+      );
+      if (d > worst) {
+        worst = d;
+        at = `(${x}, ${y}) rgb(${p.slice(0, 3).join(", ")})`;
+      }
+    }
+  expect(worst, `worst pixel ${at}`).toBeLessThanOrEqual(6);
+});
+
+test("acceptance row 8: from Gosford the note names Sydney", async ({
+  page,
+}) => {
+  await openMap(page, "?r=10201");
+  const note = legend(page).getByTestId("note-line");
+  await expect(note).toContainText("×2.6");
+  await expect(note).toContainText("Sydney is drawn 2.6 times its true area");
 });

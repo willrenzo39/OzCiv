@@ -198,9 +198,6 @@ export type NoteCity = {
   factor: number;
   /** "×2.6". */
   chip: string;
-  /** Map units: the middle of the box round the city's hex centres. */
-  x: number;
-  y: number;
   /** The city's hex centres, in map units. */
   centres: { x: number; y: number }[];
 };
@@ -223,23 +220,19 @@ export function buildNoteCities(data: SiteData): NoteCity[] {
           hexCentre(hexes.q[id], hexes.r[id]),
         ),
       );
-      const xs = centres.map((p) => p.x);
-      const ys = centres.map((p) => p.y);
       return {
         shortName: c.shortName,
         factor: c.factor,
         chip: `×${c.factor.toFixed(1)}`,
-        x: (Math.min(...xs) + Math.max(...xs)) / 2,
-        y: (Math.min(...ys) + Math.max(...ys)) / 2,
         centres,
       };
     });
 }
 
 /**
- * The enlarged city the note's first line names, or null for the general line: at the state or
- * city tier, of the cities with a hex centre inside the map area, the one whose hexes' middle is
- * nearest the middle of the map area.
+ * The enlarged city the note's first line names, or null for the general line (ruling 5, as
+ * amended): at the state or city tier, of the cities with a hex centre inside the map area, the
+ * one with a hex centre nearest the middle of the map area; on a tie, the earlier in map.v1.json.
  */
 export function noteCity(
   cities: readonly NoteCity[],
@@ -254,15 +247,17 @@ export function noteCity(
   let best: NoteCity | null = null;
   let bestD = Infinity;
   for (const c of cities) {
-    const inside = c.centres.some((p) => {
+    let inside = false;
+    let nearest = Infinity;
+    for (const p of c.centres) {
       const at = mapToScreen(view, vp, p.x, p.y);
-      return at.x >= 0 && at.x <= vp.width && at.y >= top && at.y <= bottom;
-    });
-    if (!inside) continue;
-    const at = mapToScreen(view, vp, c.x, c.y);
-    const d = Math.hypot(at.x - mx, at.y - my);
-    if (d < bestD) {
-      bestD = d;
+      if (at.x < 0 || at.x > vp.width || at.y < top || at.y > bottom) continue;
+      inside = true;
+      nearest = Math.min(nearest, Math.hypot(at.x - mx, at.y - my));
+    }
+    // Strictly nearer, so a tie keeps the earlier city.
+    if (inside && nearest < bestD) {
+      bestD = nearest;
       best = c;
     }
   }
