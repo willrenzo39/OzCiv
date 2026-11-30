@@ -233,3 +233,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** two expected values in the new tickets (a view's scale and a blended pixel) were first written from mental arithmetic and were wrong; a script caught both before the tickets were committed.
 - **Worked:** working out every golden number from the committed site files by the design's rules, so each acceptance row has a value a builder's code must reproduce; splitting one thin ticket into four before anyone built from it.
 - **Rule change to propose:** a readiness pass writes no number into an acceptance row unless a script printed it in that session.
+
+## 2026-12-01 — session 4.2a, the data loader and the pure modules (Opus) — status: proposed
+- **Went wrong:** two of my own extra assertions failed, not the ticket's: a same-region border check that forgot a region can span two landmasses, and DESIGN.md's prose "0.35 at 50 people" (the formula gives 0.355).
+- **Worked:** every golden number in the fifteen rows came out of the code first time; writing each row as a test named `acceptance row N` made the gate table a copy of the test output.
+- **Rule change to propose:** a design document's worked examples in prose should be printed by the same script as the acceptance values, so prose and rows cannot drift.
