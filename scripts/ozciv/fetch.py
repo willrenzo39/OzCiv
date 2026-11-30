@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
 import zipfile
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, replace
@@ -25,6 +26,8 @@ MANIFEST_SCHEMA = 1
 REPO_URL = "https://github.com/willrenzo39/OzCiv"
 USER_AGENT = f"ozciv-pipeline/{__version__} (+{REPO_URL}; open-data map of Australia; python-httpx)"
 CHUNK = 1 << 16
+RETRY_PAUSE_S = 10
+"""The pause before retrying an answer of 500 or above (PHASES 3.1f, ruling 3)."""
 CKAN_HOST = "data.gov.au"
 """The one host a looked-up CSV resource may live on (PHASES 3.1c, ruling 2)."""
 
@@ -150,10 +153,19 @@ def _ckan_csv_url(client: httpx.Client, download: Download) -> str:
 
 
 def _download_verified(client: httpx.Client, download: Download, target: Path) -> None:
-    """Download, check the file opens as its type, retry once (PLAN §6.8), then give up."""
+    """Download, check the file opens as its type, retry once (PLAN §6.8), then give up.
+
+    The one retry also covers a server error (an answer of 500 or above), after a pause
+    (PHASES 3.1f, ruling 3). Any other HTTP error ends the download at once."""
     problem = ""
-    for _ in range(2):
-        problem = _download(client, download, target)
+    for attempt in range(2):
+        try:
+            problem = _download(client, download, target)
+        except httpx.HTTPStatusError as error:
+            if attempt or error.response.status_code < 500:
+                raise
+            time.sleep(RETRY_PAUSE_S)
+            continue
         if not problem:
             return
     raise DownloadInvalid(f"{download.url}: {problem} (after one retry)")

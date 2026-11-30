@@ -90,6 +90,9 @@ def _audit(args: argparse.Namespace) -> int:
     )
     print(f"  non-spatial: {recon.non_spatial_codes} codes, {recon.non_spatial_people:,} people")
     print(f"  sha256 hex_hazards {result.hex_hashes[0]}, point_hexes {result.hex_hashes[1]}")
+    print(f"  sha256 terrain {result.terrain_hash}")
+    for line in result.terrain_lines:
+        print(f"  {line}")
     if not recon.passed:
         print("audit: reconciliation FAILED (needs 340 SA3s and the population within 0.05%)", file=sys.stderr)
     for failure in result.failures:
@@ -98,7 +101,7 @@ def _audit(args: argparse.Namespace) -> int:
         return 1
     print(
         "  spot values, income cross-check, bridge totals, the hazard and facility checks, the report checks "
-        "and the hex checks: pass"
+        "the hex checks and the terrain checks: pass"
     )
     return 0
 

@@ -38,6 +38,11 @@ Everything between the markers is rewritten by `ozciv audit`. Do not edit by han
 | b6-cyclone-tracks | IBTrACS.SP.list.v04r01.lines.zip | 2026-11-29 | 5,252,663 | 5d68e19c5dee | script | Citation requested (Knapp et al. 2010; Gahtan et al. 2024) |
 | b7-disaster-declarations | drfa_activation_history_by_lga.csv | 2026-11-29 | 367,919 | 6b2bebc520bb | script | CC BY 2.5 AU |
 | b8-fire-extent-2019-20 | niafed_2019_20.geojson | 2026-11-29 | 13,816,425 | 64ef20c4b236 | script | CC BY 3.0 AU |
+| b9-etopo-elevation | etopo_2022_60s_au.dods | 2026-11-30 | 22,348,378 | 36bf501826df | script | CC0 |
+| b9-forests | aus_for23.tif | 2026-11-30 | 3,088,632,982 | b61a03a5b102 | manual | CC BY 4.0 |
+| b9-forests | aus_for23_attributes.csv | 2026-11-30 | 45,329 | ff44e7b815ac | script | CC BY 4.0 |
+| b9-koppen-climate | koppen_major_AGCDv2_1991-2020.nc | 2026-11-30 | 43,031 | 2c5d6904e2b4 | manual | CC BY 4.0 |
+| b9-koppen-climate | koppen_minor_AGCDv2_1991-2020.nc | 2026-11-30 | 56,112 | caf01fa20b7a | manual | CC BY 4.0 |
 
 ### Sources
 
@@ -57,6 +62,9 @@ Everything between the markers is rewritten by `ozciv audit`. Do not edit by han
 | b6-cyclone-tracks | `SID` | 3974 other (1848011S09079, 1848011S09080, 1848011S15057) | 244,242 | — | — | 540,740 | 27.674% | — |
 | b7-disaster-declarations | `agrn` | 3 digits; 4 digits | 2,475 | — | — | 0 | 0.000% | — |
 | b8-fire-extent-2019-20 | `FID` | 1 digits | 1 | — | — | 0 | 0.000% | — |
+| b9-etopo-elevation | `file` | 1 other (etopo_2022_60s_au.dods) | 1 | — | — | 0 | 0.000% | — |
+| b9-forests | `VALUE` | 1 digits; 2 digits; 3 digits | 687 | — | — | 0 | 0.000% | — |
+| b9-koppen-climate | `file` | 2 other (koppen_major_AGCDv2_1991-2020.nc, koppen_minor_AGCDv2_1991-2020.nc) | 2 | — | — | 0 | 0.000% | — |
 
 Missing values and why: see the field notes for each source below.
 
@@ -228,6 +236,29 @@ Cyclones (`cyclones_100km`) cover January 1980 to November 2026. Declarations (`
 
 Per land hex of `grid.v1` (PHASES 3.1e): `cyclones` counts storms within 100 km of the hex's centre and `black_summer` is the burnt share of its true land; a displaced hex takes its region's values. A point is drawn on its own region's nearest hex, on an inset hex, or at sea.
 
+### Terrain
+
+| Measure | Value |
+|---|---|
+| Desert | 4,391 |
+| Grassland | 4,200 |
+| Tropical | 1,169 |
+| Subtropical | 618 |
+| Temperate | 933 |
+| Alpine | 18 |
+| Forest | 581 |
+| Hills | 863 |
+| Mountains | 198 |
+| Salt lake | 15 |
+| Check 1, elevation | alpine 18, salt lake 15, mountains 198, hills 863; among 187 displaced hexes, mountains 8 and hills 54: pass |
+| Check 2, climate | Desert 38.8%, Grassland 37.1%, Tropical 10.3%, Subtropical 5.5%, Temperate 8.4%; 10 of 10 places: pass |
+| Check 3, the Köppen file | major codes 0 to 5 only, in 277,751 cells; the minor grid has a value in the same cells; minor codes by major code: 0: 22; 1: 23, 24, 25; 2: 26, 27, 28, 29; 3: 0, 1, 2, 3; 4: 10, 11, 12, 13, 14; 5: 30, 31, 33, 34, 35, 37, 38, 41, 42: pass |
+| Check 4, the forest table | dense forest 38,589,255 of 768,914,778 cells (5.02%): pass |
+| Check 5, the forest map | forest on 581 of 11,329 land hexes (5.1%); 7 of 7 places: pass |
+| sha256 of `terrain` (CSV of `hex`, `terrain`, `feature`, sorted by `hex`) | `3f35a647bf8f2721459fad8cac9cebc494c3d2e3239da3460e6af1901b416745` |
+
+Per land hex of `grid.v1` (PHASES 3.1f; DESIGN.md §4): hexes per terrain class and per feature, and the five checks of DESIGN.md §4.4. A displaced hex is measured at its region's true place.
+
 ### Scoring
 
 | Metric | Op | Frozen unit | Recomputed |
@@ -267,7 +298,7 @@ Per land hex of `grid.v1` (PHASES 3.1e): `cyclones` counts storms within 100 km 
 | B7 Disaster activations | go | CSV found through package_show (file name dated 2026_august_11): 2,475 rows, 2,305 council rows and 170 suburb rows, Sep 2017 to Jun 2026; CC BY 2.5 AU | https://data.gov.au/data/dataset/drfa-activation-history-by-lga | 2026-11-28 |
 | B8 Black Summer extent | go | FeatureServer layer is one multipolygon; scriptable as GeoJSON with maxAllowableOffset (0.05 gives 522 KB); CC BY 3.0 AU on the ArcGIS item | https://www.arcgis.com/home/item.html?id=dc651afe7ec944d0a22e6c1f120f3a15 | 2026-11-28 |
 | B9 ETOPO 2022 | go | Subset by NCEI OPeNDAP (about 20.6 MB at 60 arc-seconds for Australia; stride for less); CC0 in the NCEI metadata | https://www.ncei.noaa.gov/metadata/geoportal/rest/metadata/item/gov.noaa.ngdc.mgg.dem:etopo_2022/xml | 2026-11-28 |
-| B9 Köppen climate classes | fallback | BOM returns 403 to the honest client, including its copyright page; download the file once by hand as PLAN §6.6 planned. Licence unread: Renzo to check BOM terms in a browser | https://www.bom.gov.au/climate/maps/averages/climate-classification/ | 2026-11-28 |
+| B9 Köppen climate classes | fallback | BOM returns 403 to the honest client and forbids automated extraction, so the two grids are downloaded by hand. The page licenses its maps under CC BY 4.0; Renzo's reading of 2026-11-30 is that this covers the grids | https://www.bom.gov.au/climate/maps/averages/climate-classification/ | 2026-11-30 |
 | B9 Forests of Australia 2023 | go | data.gov.au zip 71.4 MB, 200; CC BY 4.0 in the catalogue | https://data.gov.au/data/dataset/c426860e-9b55-404e-9892-e975794018d5 | 2026-11-28 |
 | B10 Agricultural commodities 2020–21 | go | VACPDCASGS202021.xlsx 1.39 MB, 200 with the honest client; ABS CC BY 4.0 | https://www.abs.gov.au/statistics/industry/agriculture/value-agricultural-commodities-produced-australia/2020-21 | 2026-11-28 |
 | C1 AGCD rainfall | cut | Licence is CC BY-NC 4.0, which conflicts with an openly licensed map, and the monthly files stop at 2020 (121 files, 1900–2020). PLAN names no fallback | https://thredds.nci.org.au/thredds/fileServer/zv2/agcd/license.txt | 2026-11-28 |
@@ -279,6 +310,20 @@ Per land hex of `grid.v1` (PHASES 3.1e): `cyclones` counts storms within 100 km 
 ## Part 2 — Field notes
 
 One entry per surprise: what we expected, what we found, what we did. Newest first.
+
+### 2026-11-30 — Session 3.1f, terrain
+
+**The forest attribute table names its key column `VALUE *`.**
+Expected the columns `VALUE`, `COUNT`, `FOR_TYPE` and `COVER_CODE` (DESIGN.md §4.4 check 4). Found that the published `aus_for23_attributes.csv` starts with a byte-order mark and heads its key column `VALUE *`, the mark ArcGIS puts on a key field. Its other ten columns are `Rowid`, `COUNT`, `FOR_CATEGORY`, `FOR_TYPE`, `FOR_CODE`, `COVER_CODE`, `HT_CODE`, `FOREST`, `STATE` and `FOR_SOURCE`, over 687 rows. *Action:* the source's `parse` reads the file with the mark stripped and renames that one header to `VALUE`. With it, the table gives exactly the figure check 4 was written from: 38,589,255 dense-forest cells of 768,914,778 (5.02%).
+
+**The Köppen grids' headers state no terms.**
+Expected, from the field note on the Bureau's terms, to read each grid's header for a licence line. Found none in either: their global attributes are the climatology period, the data source, the notebook, the input file paths, the `projection` line and a reference to Stern, De Hoedt and Ernst (2000). Neither states a CRS. *Action:* nothing contradicts Renzo's reading, so session 3.3e is not held back.
+
+**Every elevation number of session 4.1 came out exactly.**
+Expected, from the readiness pass, results within one hex or 2% of session 4.1's, because its handling of cell centres was not recorded. Found the same numbers: 18 alpine, 15 salt lake, 198 mountains, 863 hills, and 8 mountains and 54 hills among the displaced hexes. Every land hex has at least 34 elevation cells and the median is 219, as DESIGN.md §4.4 says. *Action:* none; the allowances stay as written.
+
+**One finish-line fetch timed out.**
+Expected `ozciv fetch` to repeat the morning's two clean runs. Found that one download (the first in the list is NOAA's) ended with `httpx.ReadTimeout`. A second run straight after exited 0, and the manifest was unchanged. Ruling 3's retry covers an HTTP answer of 500 or above, not a timeout. *Action:* none in this session; noted as an open item.
 
 ### 2026-11-30 — Publishers' terms, read from pages Renzo saved
 

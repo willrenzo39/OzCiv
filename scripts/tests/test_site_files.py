@@ -570,7 +570,13 @@ def test_3_3c_14_sizes():
 
 # ============================== session 3.3d: Receipts ==============================
 
-MANIFEST = json.loads((REPO / "data" / "raw" / "manifest.json").read_text(encoding="utf-8"))["entries"]
+# Session 3.1f put the three terrain sources in the manifest; Receipts skip `b9-` ids until 3.3e
+# adds their rows (3.3d, ruling 5), so these checks skip them too.
+MANIFEST = [
+    e
+    for e in json.loads((REPO / "data" / "raw" / "manifest.json").read_text(encoding="utf-8"))["entries"]
+    if not e["source_id"].startswith(export.SKIPPED_PREFIX)
+]
 DATASET_IDS = [
     "a1-sa3-boundaries", "a2-sa3-allocation", "a3-mesh-blocks", "a4-census-gcp", "a5-census-wpp",
     "a6-data-by-region", "a7-regional-population", "a8-personal-income", "b1-operating-mines",

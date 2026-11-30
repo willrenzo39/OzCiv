@@ -7,6 +7,7 @@ file on every run. Field notes below the markers are never touched.
 from __future__ import annotations
 
 import csv
+import hashlib
 import io
 import json
 from collections.abc import Mapping, Sequence
@@ -18,11 +19,14 @@ import pandas as pd
 
 from ozciv import bridge, curated, hexes, places, report, score
 from ozciv import hexmath as hm
+from ozciv import terrain as terrain_mod
 from ozciv.fetch import MANIFEST_NAME, Manifest
 from ozciv.grid import gridfile
 from ozciv.grid.landmask import LAND
 from ozciv.metrics import G, LOW_COUNT, METRIC_IDS, region_metrics
 from ozciv.sources import SOURCES
+from ozciv.sources import b9_etopo_elevation as etopo
+from ozciv.sources import b9_koppen_climate as koppen
 
 DASH = "—"
 BEGIN = "<!-- AUTO:BEGIN -->"
@@ -178,6 +182,9 @@ class AuditResult:
     failures: list[str]
     """Real-data checks that failed: spot values, the income cross-check, bridge totals."""
     hex_hashes: tuple[str, str] = ("", "")
+    terrain_hash: str = ""
+    terrain_lines: list[str] = field(default_factory=list)
+    """Printed to the screen only, never written to DATA_AUDIT.md (PHASES 3.1f, ruling 7)."""
     """sha256 of `hex_hazards` and `point_hexes` as CSV (PHASES 3.1e, ruling 4)."""
 
     @property
@@ -333,6 +340,7 @@ def render(
     notes: Sequence[str] = (),
     hex_table: Sequence[list[str]] = (),
     scoring: Sequence[str] = (),
+    terrain_table: Sequence[list[str]] = (),
 ) -> str:
     lines = ["", "### Files", ""]
     lines += _table(
@@ -419,6 +427,15 @@ def render(
         "Per land hex of `grid.v1` (PHASES 3.1e): `cyclones` counts storms within 100 km of the hex's centre and "
         "`black_summer` is the burnt share of its true land; a displaced hex takes its region's values. A point is "
         "drawn on its own region's nearest hex, on an inset hex, or at sea.",
+        "",
+        "### Terrain",
+        "",
+    ]
+    lines += _table(["Measure", "Value"], list(terrain_table))
+    lines += [
+        "",
+        "Per land hex of `grid.v1` (PHASES 3.1f; DESIGN.md §4): hexes per terrain class and per feature, and the five "
+        "checks of DESIGN.md §4.4. A displaced hex is measured at its region's true place.",
         "",
         "### Scoring",
         "",
@@ -1066,6 +1083,318 @@ def check_hexes(
     return hexes_table(hz, placed, hashes), hashes, failures
 
 
+# --- session 3.1f: terrain (PHASES 3.1f, ruling 9 and acceptance; DESIGN.md §4.4) ---
+
+TERRAIN_LAND_HEXES = 11_329
+# Check 1: session 4.1's measurements and the allowances of DESIGN.md §4.4.
+ALPINE_RANGE, SALT_LAKE_RANGE = (17, 19), (14, 16)
+MOUNTAINS_EXPECTED, HILLS_EXPECTED, ELEVATION_PCT = 198, 863, 2
+DISPLACED_MOUNTAINS, DISPLACED_HILLS = (5, 11), (45, 63)
+# Check 2: share of land hexes by climate class, in percent.
+CLIMATE_SHARES = {
+    terrain_mod.DESERT: (30, 50), terrain_mod.GRASSLAND: (20, 40), terrain_mod.TROPICAL: (8, 20),
+    terrain_mod.SUBTROPICAL: (3, 12), terrain_mod.TEMPERATE: (6, 16),
+}  # fmt: skip
+CLIMATE_PLACES = {
+    "Coober Pedy": (134.75, -29.01, terrain_mod.DESERT), "Birdsville": (139.35, -25.90, terrain_mod.DESERT),
+    "Longreach": (144.25, -23.44, terrain_mod.GRASSLAND), "Charleville": (146.25, -26.40, terrain_mod.GRASSLAND),
+    "Darwin": (130.84, -12.46, terrain_mod.TROPICAL), "Cairns": (145.77, -16.92, terrain_mod.TROPICAL),
+    "Brisbane": (153.03, -27.47, terrain_mod.SUBTROPICAL), "Canberra": (149.13, -35.28, terrain_mod.TEMPERATE),
+    "Melbourne": (144.96, -37.81, terrain_mod.TEMPERATE), "Hobart": (147.33, -42.88, terrain_mod.TEMPERATE),
+}  # fmt: skip
+# Check 3: the minor codes each major code may hold.
+MINOR_BLOCKS = {3: (0, 9), 4: (10, 19), 0: (20, 22), 1: (23, 25), 2: (26, 29), 5: (30, 49)}
+# Check 4 and 5.
+DENSE_SHARE_PCT, FOREST_HEXES_PCT = (4.5, 5.5), (3, 10)
+FOREST_PLACES = {
+    "Coober Pedy": (134.75, -29.01, False), "Birdsville": (139.35, -25.90, False),
+    "Longreach": (144.25, -23.44, False), "Charleville": (146.25, -26.40, False),
+    "Pemberton, WA": (116.03, -34.45, True), "The Tarkine, Tasmania": (145.30, -41.40, True),
+    "Cape Tribulation, the Daintree": (145.40, -16.20, True),
+}  # fmt: skip
+# Acceptance 3 and 5.
+ELEVATION_PLACES = {"Mount Kosciuszko": (148.26, -36.46, ">", 1800.0), "Kati Thanda–Lake Eyre North": (137.37, -28.37, "<", 0.0)}
+KOPPEN_SHAPE = (691, 886)
+KOPPEN_PLACES = {
+    "Cairns": (145.77, -16.92, 1.0), "Alice Springs": (133.88, -23.70, 3.0),
+    "Longreach": (144.25, -23.44, 4.0), "Melbourne": (144.96, -37.81, 5.0),
+}  # fmt: skip
+
+
+def _in(value: float, bounds: tuple[float, float]) -> bool:
+    return bounds[0] <= value <= bounds[1]
+
+
+def check_terrain_elevation(frame: pd.DataFrame, displaced: set[int]) -> tuple[str, list[str]]:
+    """Check 1. `displaced` holds the displaced hexes' ids."""
+    feature = frame["feature"].to_numpy()
+    moved = frame["hex"].isin(displaced).to_numpy()
+    alpine = int((frame["terrain"] == terrain_mod.ALPINE).sum())
+    salt = int((feature & terrain_mod.SALT_LAKE > 0).sum())
+    mountains = feature & terrain_mod.MOUNTAINS > 0
+    hills = feature & terrain_mod.HILLS > 0
+    dm, dh = int((mountains & moved).sum()), int((hills & moved).sum())
+    m, h = int(mountains.sum()), int(hills.sum())
+    failures = []
+    if not _in(alpine, ALPINE_RANGE):
+        failures.append(f"terrain: check 1: {alpine} alpine hexes, expected {ALPINE_RANGE[0]} to {ALPINE_RANGE[1]}")
+    if not _in(salt, SALT_LAKE_RANGE):
+        failures.append(f"terrain: check 1: {salt} salt lake hexes, expected {SALT_LAKE_RANGE[0]} to {SALT_LAKE_RANGE[1]}")
+    if not within(m, MOUNTAINS_EXPECTED, pct=ELEVATION_PCT):
+        failures.append(f"terrain: check 1: {m} mountain hexes, expected {MOUNTAINS_EXPECTED} within {ELEVATION_PCT}%")
+    if not within(h, HILLS_EXPECTED, pct=ELEVATION_PCT):
+        failures.append(f"terrain: check 1: {h} hill hexes, expected {HILLS_EXPECTED} within {ELEVATION_PCT}%")
+    if int(moved.sum()) != DISPLACED_HEXES:
+        failures.append(f"terrain: check 1: {int(moved.sum())} displaced hexes, expected {DISPLACED_HEXES}")
+    if not _in(dm, DISPLACED_MOUNTAINS):
+        failures.append(
+            f"terrain: check 1: {dm} mountains among the displaced hexes, expected {DISPLACED_MOUNTAINS[0]} to {DISPLACED_MOUNTAINS[1]}"
+        )
+    if not _in(dh, DISPLACED_HILLS):
+        failures.append(
+            f"terrain: check 1: {dh} hills among the displaced hexes, expected {DISPLACED_HILLS[0]} to {DISPLACED_HILLS[1]}"
+        )
+    text = (
+        f"alpine {alpine}, salt lake {salt}, mountains {m}, hills {h}; "
+        f"among {int(moved.sum())} displaced hexes, mountains {dm} and hills {dh}"
+    )
+    return text, failures
+
+
+def climate_classes(frame: pd.DataFrame) -> pd.Series:
+    """Each hex's climate class, alpine hexes included under theirs, indexed by hex id."""
+    return pd.Series(terrain_mod.climate_class(frame[terrain_mod.CLIMATE_COLUMNS].to_numpy()), index=frame["hex"].to_numpy())
+
+
+def check_terrain_climate(frame: pd.DataFrame, place_hexes: Mapping[str, int]) -> tuple[str, list[str]]:
+    """Check 2. `place_hexes` gives the land hex whose centre is nearest each place."""
+    climate = climate_classes(frame)
+    names = terrain_mod.CLASS_NAMES
+    failures, shares = [], []
+    for cls, (low, high) in CLIMATE_SHARES.items():
+        pct = float((climate == cls).mean() * 100)
+        shares.append(f"{names[cls]} {pct:.1f}%")
+        if not low <= pct <= high:
+            failures.append(f"terrain: check 2: {names[cls]} is {pct:.1f}% of land hexes, expected {low}% to {high}%")
+    right = 0
+    for name, (_, _, want) in CLIMATE_PLACES.items():
+        k = place_hexes[name]
+        got = climate.get(k)
+        if got == want:
+            right += 1
+        else:
+            got_name = DASH if got is None else names[got]
+            failures.append(f"terrain: check 2: {name}'s hex {k} is {got_name}, expected {names[want]}")
+    return f"{', '.join(shares)}; {right} of {len(CLIMATE_PLACES)} places", failures
+
+
+def check_koppen_file(major: np.ndarray, minor: np.ndarray) -> tuple[str, list[str]]:
+    """Check 3, as re-ruled on 2026-11-30."""
+    has = ~np.isnan(major)
+    codes = np.unique(major[has])
+    failures = []
+    outside = [c for c in codes if c not in MINOR_BLOCKS]
+    if outside:
+        failures.append(f"terrain: check 3: the major grid holds codes outside 0 to 5: {', '.join(f'{c:g}' for c in outside)}")
+    mismatch = int((has != ~np.isnan(minor)).sum())
+    if mismatch:
+        failures.append(f"terrain: check 3: the two grids disagree on which cells have a value in {mismatch} cells")
+    found = []
+    both = has & ~np.isnan(minor)
+    for code in sorted(MINOR_BLOCKS):
+        held = np.unique(minor[both & (major == code)])
+        low, high = MINOR_BLOCKS[code]
+        found.append(f"{code}: {', '.join(f'{c:g}' for c in held)}")
+        stray = held[(held < low) | (held > high)]
+        if len(stray):
+            failures.append(
+                f"terrain: check 3: major code {code} holds minor codes outside {low} to {high}: "
+                f"{', '.join(f'{c:g}' for c in stray)}"
+            )
+    same = "the same cells" if not mismatch else "different cells"
+    text = f"major codes 0 to 5 only, in {int(has.sum()):,} cells; the minor grid has a value in {same}; "
+    text += f"minor codes by major code: {'; '.join(found)}"
+    if outside:
+        text = text.replace("major codes 0 to 5 only", "major codes outside 0 to 5")
+    return text, failures
+
+
+def check_forest_table(table: pd.DataFrame) -> tuple[str, list[str]]:
+    """Check 4."""
+    missing = [c for c in ("VALUE", "COUNT", "FOR_TYPE", "COVER_CODE") if c not in table.columns]
+    if missing:
+        return "columns missing", [f"terrain: check 4: the attribute table has no {', '.join(missing)} column"]
+    dense = table["COVER_CODE"].isin(terrain_mod.DENSE_COVER) | (table["FOR_TYPE"] == terrain_mod.RAINFOREST)
+    d, total = int(table.loc[dense, "COUNT"].sum()), int(table["COUNT"].sum())
+    pct = d / total * 100
+    failures = []
+    if not _in(pct, DENSE_SHARE_PCT):
+        failures.append(
+            f"terrain: check 4: dense forest is {pct:.2f}% of cells, expected {DENSE_SHARE_PCT[0]}% to {DENSE_SHARE_PCT[1]}%"
+        )
+    return f"dense forest {d:,} of {total:,} cells ({pct:.2f}%)", failures
+
+
+def check_terrain_forest(frame: pd.DataFrame, place_hexes: Mapping[str, int]) -> tuple[str, list[str]]:
+    """Check 5."""
+    forest = pd.Series((frame["feature"].to_numpy() & terrain_mod.FOREST) > 0, index=frame["hex"].to_numpy())
+    n, count = len(forest), int(forest.sum())
+    pct = count / n * 100
+    failures = []
+    if not _in(pct, FOREST_HEXES_PCT):
+        failures.append(
+            f"terrain: check 5: forest on {pct:.1f}% of land hexes, expected {FOREST_HEXES_PCT[0]}% to {FOREST_HEXES_PCT[1]}%"
+        )
+    right = 0
+    for name, (_, _, want) in FOREST_PLACES.items():
+        k = place_hexes[name]
+        got = forest.get(k)
+        if got is not None and bool(got) == want:
+            right += 1
+        else:
+            failures.append(f"terrain: check 5: {name}'s hex {k} has forest {str(got).lower()}, expected {str(want).lower()}")
+    return f"forest on {count:,} of {n:,} land hexes ({pct:.1f}%); {right} of {len(FOREST_PLACES)} places", failures
+
+
+def check_terrain_rows(frame: pd.DataFrame) -> list[str]:
+    """Acceptance 2, and the rows sorted and unique as the hash takes them."""
+    failures = []
+    if len(frame) != TERRAIN_LAND_HEXES:
+        failures.append(f"terrain: {len(frame):,} rows, expected {TERRAIN_LAND_HEXES:,}")
+    bad = int((~frame["terrain"].isin(range(6))).sum())
+    if bad:
+        failures.append(f"terrain: {bad} rows have a terrain outside 0 to 5")
+    if not (frame["hex"].is_monotonic_increasing and frame["hex"].is_unique):
+        failures.append("terrain: rows are not sorted and unique by hex")
+    return failures
+
+
+def nearest_elevation_cell(lon: float, lat: float) -> tuple[int, int]:
+    """Row and column of the elevation subset's cell whose centre is nearest (lon, lat)."""
+    i = int(round((lat + 90.0) * 60.0 - 0.5)) - etopo.ROW0
+    j = int(round((lon + 180.0) * 60.0 - 0.5)) - etopo.COL0
+    return i, j
+
+
+def check_elevation_grid(cells: np.ndarray) -> tuple[str, list[str]]:
+    """Acceptance 3."""
+    failures = []
+    if cells.shape != (etopo.ROWS, etopo.COLS):
+        return f"{cells.shape}", [f"terrain: the elevation grid is {cells.shape}, expected ({etopo.ROWS}, {etopo.COLS})"]
+    parts = [f"{cells.shape[0]} rows by {cells.shape[1]} columns"]
+    values = []
+    for name, (lon, lat, op, limit) in ELEVATION_PLACES.items():
+        v = float(cells[nearest_elevation_cell(lon, lat)])
+        values.append(f"{name} {v:,.0f} m")
+        if not (v > limit if op == ">" else v < limit):
+            word = "above" if op == ">" else "below"
+            failures.append(f"terrain: the cell nearest {name} is {v:,.0f} m, expected {word} {limit:,.0f} m")
+    return f"{parts[0]}; {', '.join(values)}", failures
+
+
+def check_koppen_grid(major: np.ndarray, transform) -> tuple[str, list[str]]:
+    """Acceptance 5: the cell holding each place in the major-zones grid, as rasterio reads it."""
+    if major.shape != KOPPEN_SHAPE:
+        return f"{major.shape}", [f"terrain: the Köppen grid is {major.shape}, expected {KOPPEN_SHAPE}"]
+    from rasterio.transform import rowcol
+
+    failures, values = [], []
+    for name, (lon, lat, want) in KOPPEN_PLACES.items():
+        row, col = rowcol(transform, lon, lat)
+        got = float(major[row, col])
+        values.append(f"{name} {got:g}")
+        if got != want:
+            failures.append(f"terrain: the Köppen cell holding {name} is {got:g}, expected {want:g}")
+    return f"{major.shape[1]} columns by {major.shape[0]} rows; {', '.join(values)}", failures
+
+
+KOPPEN_FIRST_CENTRE, KOPPEN_STEP = (112.00, -10.00), 0.05
+
+
+def check_koppen_transform(transform) -> list[str]:
+    """Ruling 8: cells of 0.05° whose centres start at 112.00°E and 10.00°S, row 0 the northernmost.
+    A transform taken from the header's Lambert projection line would fail here."""
+    first = (transform.c + transform.a / 2, transform.f + transform.e / 2)
+    ok = (
+        np.allclose(first, KOPPEN_FIRST_CENTRE, atol=1e-6)
+        and np.isclose(transform.a, KOPPEN_STEP) and np.isclose(transform.e, -KOPPEN_STEP)
+        and transform.b == 0 and transform.d == 0
+    )  # fmt: skip
+    if ok:
+        return []
+    return [
+        f"terrain: the Köppen grid's first cell centre is ({first[0]:.10g}, {first[1]:.10g}) with steps "
+        f"({transform.a:g}, {transform.e:g}), expected ({KOPPEN_FIRST_CENTRE[0]:.2f}, {KOPPEN_FIRST_CENTRE[1]:.2f}) "
+        f"with steps ({KOPPEN_STEP}, {-KOPPEN_STEP})"
+    ]
+
+
+def terrain_hash(frame: pd.DataFrame) -> str:
+    """sha256 of `hex`, `terrain` and `feature` as CSV sorted by `hex`, by `hexes.csv_text` (ruling 9)."""
+    import hashlib
+
+    return hashlib.sha256(hexes.csv_text(frame[["hex", "terrain", "feature"]], "hex").encode("utf-8")).hexdigest()
+
+
+def terrain_table(frame: pd.DataFrame, checks: Sequence[tuple[str, str, list[str]]], digest: str) -> list[list[str]]:
+    """The Terrain table: hexes per class and per feature, the five checks, the hash (ruling 9)."""
+    rows = [[name, f"{int((frame['terrain'] == k).sum()):,}"] for k, name in enumerate(terrain_mod.CLASS_NAMES)]
+    rows += [[name, f"{int((frame['feature'] & bit > 0).sum()):,}"] for bit, name in terrain_mod.FEATURE_NAMES.items()]
+    rows += [[f"Check {title}", f"{text}: {'FAIL' if failures else 'pass'}"] for title, text, failures in checks]
+    rows.append(["sha256 of `terrain` (CSV of `hex`, `terrain`, `feature`, sorted by `hex`)", f"`{digest}`"])
+    return rows
+
+
+def place_hexes(grid: Mapping, named: Mapping[str, tuple]) -> dict[str, int]:
+    """The land hex whose centre is nearest each place (DESIGN.md §4.4)."""
+    from pyproj import Transformer
+
+    lattice = hexes.Lattice.of(grid)
+    land = np.flatnonzero(lattice.kind == LAND)
+    to_metres = Transformer.from_crs(4326, 9473, always_xy=True)
+    out = {}
+    for name, (lon, lat, *_) in named.items():
+        x, y = to_metres.transform(lon, lat)
+        out[name] = hexes.nearest(land, lattice.cx[land], lattice.cy[land], float(x), float(y))
+    return out
+
+
+def check_terrain(
+    grid: Mapping, regions: pd.DataFrame, raw_dir: Path, grid_sha256: str
+) -> tuple[list[list[str]], str, list[str], list[str]]:
+    """`terrain` on the real files: the Terrain table, its hash, every failure, and lines for the screen.
+
+    The Köppen file is checked first: a code outside 0 to 5 or a misplaced grid would stop `terrain`
+    with an error, so those are reported with their numbers and `terrain` is not run."""
+    major, transform = koppen.read_grid(raw_dir / koppen.KoppenClimate.id / koppen.MAJOR)
+    minor, _ = koppen.read_grid(raw_dir / koppen.KoppenClimate.id / koppen.MINOR)
+    file_text, file_failures = check_koppen_file(major, minor)
+    file_failures = check_koppen_transform(transform) + file_failures
+    if file_failures:
+        rows = [["Check 3, the Köppen file", f"{file_text}: FAIL"]]
+        return rows, "", file_failures, ["terrain: not computed, because the Köppen file failed its checks"]
+    frame = terrain_mod.terrain(grid, regions, raw_dir, grid_sha256=grid_sha256)
+    digest = terrain_hash(frame)
+    moved = {k for k, d in enumerate(grid["hexes"]["displaced"]) if d}
+    table = SOURCES["b9-forests"]().parse(raw_dir / "b9-forests")
+    checks = [
+        ("1, elevation", *check_terrain_elevation(frame, moved)),
+        ("2, climate", *check_terrain_climate(frame, place_hexes(grid, CLIMATE_PLACES))),
+        ("3, the Köppen file", file_text, file_failures),
+        ("4, the forest table", *check_forest_table(table)),
+        ("5, the forest map", *check_terrain_forest(frame, place_hexes(grid, FOREST_PLACES))),
+    ]
+    grid_text, grid_failures = check_elevation_grid(etopo.read_cells(raw_dir / etopo.EtopoElevation.id / etopo.FILE))
+    koppen_text, koppen_failures = check_koppen_grid(major, transform)
+    failures = [f for _, _, fs in checks for f in fs] + check_terrain_rows(frame) + grid_failures + koppen_failures
+    screen = [
+        f"terrain: forest counts from the {frame.attrs['forest_counts']}",
+        f"terrain: elevation grid {grid_text}",
+        f"terrain: Köppen grid {koppen_text}",
+    ]
+    return terrain_table(frame, checks, digest), digest, failures, screen
+
+
 # --- session 3.3a: the spread units (PHASES 3.3a, ruling 9 and acceptance 7) ---
 
 MOVED = "the data moved; the calibration of ADR-0014 must be run again; do not edit the config"
@@ -1132,8 +1461,12 @@ def run(
     pts = places.points(tables, regions)
     pm = places.place_metrics(tables, regions)
     failures += check_places(tables, pts, pm, metrics.set_index("sa3_code")["state"])
-    hex_table, hashes, hex_failures = check_hexes(gridfile.load(grid_path), tables, regions, pts, pm)
+    grid = gridfile.load(grid_path)
+    hex_table, hashes, hex_failures = check_hexes(grid, tables, regions, pts, pm)
     failures += hex_failures
+    grid_sha256 = hashlib.sha256(grid_path.read_bytes()).hexdigest()
+    terrain_rows, terrain_digest, terrain_failures, terrain_lines = check_terrain(grid, regions, raw_dir, grid_sha256)
+    failures += terrain_failures
     notes = [
         f"Cyclones (`cyclones_100km`) cover {places.cyclone_period(tables)}. Declarations (`declared_*`) "
         f"cover disasters starting {places.declaration_period(tables)}. `black_summer_share` is the share of "
@@ -1162,6 +1495,7 @@ def run(
         notes=notes,
         hex_table=hex_table,
         scoring=scoring_lines(recomputed, badges_cfg, scored.rows),
+        terrain_table=terrain_rows,
     )
     doc = doc_path.read_text(encoding="utf-8")
     doc_path.write_text(replace_generated(doc, block), encoding="utf-8", newline="\n")
@@ -1174,7 +1508,7 @@ def run(
         path.write_text(text, encoding="utf-8", newline="\n")
     written = tuple(path.read_bytes().decode("utf-8") for path in paths)
     failures += check_report(combined, written, again)
-    return AuditResult(recon, failures, hashes)
+    return AuditResult(recon, failures, hashes, terrain_digest, terrain_lines)
 
 
 def _table(header: list[str], rows: list[list[str]]) -> list[str]:
