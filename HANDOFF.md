@@ -62,7 +62,19 @@ Targets hold: desktop p95 ≤ 16.7 ms; slowed phone p95 ≤ 22 ms and no frame o
 
 - Names cost about 2 to 4 ms of callback per base redraw on the slowed phone and nothing measurable on the desktop.
 - **Before the fix** the first perf runs with names on gave the slowed phone a longest frame of 40.0, 40.3 and 51.4 ms (the last over the 50 ms limit). Timing inside the redraw showed the first drawing of the inset labels and island names cost 9 to 12 ms more than later drawings. `NamesLayer` now measures every fixed-size string once at load (`fixedTexts` in `names.ts`), and the cost went away. Names inside hexes scale with `s` and are not pre-measured; they appear only at the city tier.
-- **Fable's frame-gap finding still stands and is now worse in kind:** the names canvas is a third large canvas the browser repaints after each base redraw. Its painting cost (outside the callback) was **not measured**.
+- **Fable's frame-gap finding still stands:** the names canvas is a third large canvas the browser repaints after each base redraw, outside the callback.
+
+### Fable's check with names on (2026-12-01): gaps between animation frames, input faster than frames
+
+Same method and gestures as for 4.2b (archived handoff). Every long gap lines up with a base redraw the map recorded; between redraws every run holds 16.7 ms.
+
+- **Without a graphics card** (how `npm run perf` runs):
+  - Desktop, 1,440 × 900: one skipped frame (33 ms) at each base redraw, as in 4.2b.
+  - Desktop at double density: 67 to 100 ms after each gesture settles (4.2b: 67 to 83).
+  - Pixel 7, processor ÷ 4: 50 to 167 ms at each redraw forced mid-gesture (4.2b: 50 to 150); 100 to 167 ms after settling (4.2b: 83 to 167).
+- **With the desktop's graphics card** (NVIDIA RTX 5060 Ti): no gap over 17 ms on the two desktop runs; one skipped frame (33 ms) on the slowed Pixel 7 run, at the first forced redraw.
+- So names add about one frame to each stall where the browser paints in software, and almost nothing with a graphics card. Renzo's own phone is still the check.
+- Also checked by Fable: the finish line re-run exits 0; with `names=0` the centre pixel of 11,499 hexes still matches Fable's colours (worst difference 0.5 of a channel); the map by eye at seven views. Name placing was not computed a second way.
 
 ## Judgment calls Renzo may want to overrule
 
@@ -87,6 +99,10 @@ Targets hold: desktop p95 ≤ 16.7 ms; slowed phone p95 ≤ 22 ms and no frame o
 - **Opus-ready:** 4.2d once this is merged; then 4.2e. Carried, pipeline: the Opus-ready list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
   - Carried from 4.2b's check: if Renzo's phone stutters at a base redraw, a ticket to cut that cost and a ruling 8 that gates the gap between frames. The names canvas adds paint cost there; measure it with the same frame-gap method.
+  - For the fidelity pass after 4.2e, seen by Fable on the built site at 1,440 × 900; each is DESIGN.md's rule at work, not a build fault:
+    - Newcastle, Wollongong and Sunshine Coast have no city label at the national view, each dropped for overlapping a bigger city's; Newcastle is still dropped at `s` = 30, under Sydney's label.
+    - Norfolk Island's inset label runs into Lord Howe Island's ring at the national view and at `s` = 30.
+    - A name inside a hex that also carries a terrain glyph is hard to read (Uriarra - Namadgi at `s` = 62).
   - 6.1's readiness pass: the memory of two 2W × 2H canvases (base and names) on a double-density screen, other browsers, a real touch screen and trackpad.
   - Carried from 4.2b's handoff: retro entries for 3.1f, 3.3e, 4.2a, 4.2b and now 4.2c; whether `fetch` retries a read timeout; the empty Grid table in `DATA_AUDIT.md`; readiness of 5.1 and 5.2; the fidelity pass after 4.2e; phases 5 and 6; DESIGN.md compare mode and search results; DESIGN.md §2.2's "0.35 at 50 people"; DESIGN.md §3.5's en dash against ruling 4 (call 1).
 - **Renzo-only:**
@@ -97,7 +113,7 @@ Targets hold: desktop p95 ≤ 16.7 ms; slowed phone p95 ≤ 22 ms and no frame o
 
 ## Not checked
 
-- **Paint cost of the names canvas** after a redraw (Fable's frame-gap method); no graphics-card run.
+- The paint cost of the names canvas on a real phone (Fable's frame-gap runs above are headless Chromium on the desktop).
 - Names by eye only at six views on desktop (national, a state view of NSW and Victoria, Sydney at 62 with 11703 selected, Bass Strait at 16), not against `design/mock.html` side by side; phone screenshots taken but not inspected.
 - Real-font widths: Vitest uses 6 px a character; the site's widths come from Bahnschrift in headless Chromium on Windows. On a Mac or phone the fallback faces change widths, and so which banners are placed.
 - Safari's and Firefox's canvas `letterSpacing` (Safari added it late); without it text would set without letter-spacing.
