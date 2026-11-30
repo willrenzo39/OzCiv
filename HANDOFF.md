@@ -35,7 +35,7 @@ None was touched (`git status` shows no change under `data/frozen/`).
 
 ## Gate status
 
-Session 3.1f: **done**, on the real files. Finish line, in order: `uv sync --locked` 0, `pytest` 0 (583), `ozciv fetch` 0 (the first try in the clean run timed out; see open items), `ozciv audit` 0, `ozciv audit` 0 (`DATA_AUDIT.md` sha256 `749a2a24…b53c` after both runs), `npm run format:check` 0.
+Session 3.1f: **done**, on the real files. Finish line, in order: `uv sync --locked` 0, `pytest` 0 (583), `ozciv fetch` 0 (the first try in the clean run timed out; see open items), `ozciv audit` 0, `ozciv audit` 0 (`DATA_AUDIT.md` unchanged by both runs; the committed file's sha256 is `dd6e6246…2203`, corrected in Fable's review, which re-ran both audits and got the committed file byte for byte), `npm run format:check` 0.
 
 | #   | Check                     | Result                                                                                                                                                                                                                                              | Evidence                                                   |
 | --- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
