@@ -1,4 +1,4 @@
-"""The site files in `public/data/` (PLAN §7; PHASES 3.3b to 3.3d).
+"""The site files in `public/data/` (PLAN §7; PHASES 3.3b to 3.3e).
 
 `load(raw_dir, grid_path)` gathers the inputs by calling what `ozciv audit` calls, in the same
 order. One function per site file takes those inputs and returns the document. `build` makes every
@@ -7,6 +7,7 @@ document, validates each one and runs every build check before it writes the fir
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import re
@@ -20,6 +21,7 @@ import pandas as pd
 from pyproj import Geod, Transformer
 
 from ozciv import curated, hexes, places, report, score
+from ozciv import terrain as terrain_mod
 from ozciv import hexmath as hm
 from ozciv.grid.inputs import POP_YEAR as POP_COLUMN
 from ozciv.grid.inputs import capital_city
@@ -41,7 +43,8 @@ CURATED_LISTS = ("wonders", "universities", "research_facilities")
 CONFIGS = {"badges.v1.json": "badges.config.json", "yields.v1.json": "yields.config.json"}
 """The two config copies (3.3c, ruling 9): site file, frozen file. Byte copies, with no schema."""
 SITE_FILES = (
-    "hexes.v1.json", "points.v1.json", "map.v1.json", "regions.v1.json", "national.v1.json", "sources.v1.json", *CONFIGS,
+    "hexes.v1.json", "points.v1.json", "map.v1.json", "regions.v1.json", "national.v1.json", "sources.v1.json", "terrain.v1.json",
+    *CONFIGS,
 )  # fmt: skip
 """Every file `build` writes, in the order it writes them."""
 HEX_COLUMNS = ("q", "r", "kind", "region", "landmass", "pop", "displaced")
@@ -72,6 +75,8 @@ class Inputs:
     """Table 1 of the A7 workbook, one row per SA2 (3.3c, ruling 3)."""
     centres: pd.DataFrame | None = None
     """Each region's population-weighted centre: `code`, `lon`, `lat` (3.3c, ruling 5)."""
+    terrain: pd.DataFrame | None = None
+    """`terrain.terrain`'s rows, one per land hex (3.3e, ruling 1)."""
 
     @cached_property
     def table(self) -> pd.DataFrame:
@@ -105,7 +110,9 @@ def load(raw_dir: Path, grid_path: Path = DEFAULT_GRID) -> Inputs:
 
     a7 = raw_dir / "a7-regional-population"
     centres = population_centres(regions, read_population_grid(a7 / POP_GRID_ZIP))
-    return Inputs(tables, regions, pts, pm, grid, hz, placed, text, sa2_rows(a7), centres)
+    grid_sha256 = hashlib.sha256(Path(grid_path).read_bytes()).hexdigest()  # as `audit.run` names the forest cache
+    land_terrain = terrain_mod.terrain(grid, regions, raw_dir, grid_sha256=grid_sha256)
+    return Inputs(tables, regions, pts, pm, grid, hz, placed, text, sa2_rows(a7), centres, land_terrain)
 
 
 def population_centres(regions: pd.DataFrame, pop_grid) -> pd.DataFrame:
@@ -153,6 +160,10 @@ def validate(name: str, doc: Mapping) -> None:
                 raise ValueError(f"hexes.{key} has {len(values)} entries, expected {doc['count']}")
     if name == "points" and len(doc["points"]) != doc["count"]:
         raise ValueError(f"points has {len(doc['points'])} entries, expected {doc['count']}")
+    if name == "terrain":
+        for key in ("terrain", "feature"):
+            if len(doc[key]) != doc["count"]:
+                raise ValueError(f"terrain.{key} has {len(doc[key])} entries, expected {doc['count']}")
     if name == "regions" and len(doc["regions"]) != doc["count"]:
         raise ValueError(f"regions has {len(doc['regions'])} entries, expected {doc['count']}")
 
@@ -716,8 +727,6 @@ RECEIPT_COLUMNS = ("id", "title", "url", "credit", "notes", "publisher", "licenc
 CURATED_SOURCES = {"b3-universities": "universities", "b4-research-facilities": "research_facilities", "b5-wonders": "wonders"}
 """The three curated lists' source ids, each tied to its list (ruling 3)."""
 NOTE_BAR = " | "
-SKIPPED_PREFIX = "b9-"
-"""The terrain sources, whose rows 3.3e adds; the first stop of ruling 5 skips them until then."""
 _MANIFEST_FIELDS = {"publisher": "publisher", "licence": "licence", "period": "reference_period"}
 
 
@@ -751,7 +760,7 @@ def check_receipts(manifest_ids: Iterable[str], receipts: pd.DataFrame, national
     metric names a source with no row (ruling 5)."""
     ids = set(receipts["id"])
     in_manifest = set(manifest_ids)
-    problems = [f"the manifest's source {s} has no row in receipts.csv" for s in sorted(in_manifest - ids) if not s.startswith(SKIPPED_PREFIX)]
+    problems = [f"the manifest's source {s} has no row in receipts.csv" for s in sorted(in_manifest - ids)]
     problems += [f"receipts.csv's dataset row {s} has no entry in the manifest" for s in sorted(ids - in_manifest - set(CURATED_SOURCES))]
     named = {s for m in national["metrics"] for s in m["sourceIds"]}
     problems += [f"national.v1.json names the source {s}, which has no row in receipts.csv" for s in sorted(named - ids)]
@@ -802,6 +811,31 @@ def sources_doc(manifest: Mapping, receipts: pd.DataFrame, tables: Mapping[str, 
     return {"version": 1, "sources": out}
 
 
+# --- session 3.3e: the terrain file ---
+
+INSET_TERRAIN = {"10803": (3, 5), "90101": (2, 1), "90102": (2, 0), "90104": (3, 0)}
+"""Each inset region's `terrain` and `feature`, by hand from DESIGN.md §4.3 (3.3e, ruling 2)."""
+
+
+def terrain_doc(hex_doc: Mapping, frame: pd.DataFrame, codes: list[str]) -> dict:
+    """`terrain` and `feature` per hex id (ruling 1): a land hex from `frame`, an inset hex from
+    `INSET_TERRAIN`, every other cell −1 and 0. `codes` are the region codes in region-index order."""
+    n = hex_doc["count"]
+    land = [k for k in range(n) if hex_doc["kind"][k] == 0]
+    if sorted(int(h) for h in frame["hex"]) != land:
+        raise ValueError(f"terrain has {len(frame)} rows, which are not the {len(land)} land hexes of hexes.v1.json")
+    terrain, feature = [-1] * n, [0] * n
+    for h, t, f in frame[["hex", "terrain", "feature"]].itertuples(index=False):
+        terrain[int(h)], feature[int(h)] = int(t), int(f)
+    for k in range(n):
+        if hex_doc["kind"][k] == INSET:
+            code = codes[hex_doc["region"][k]]
+            if code not in INSET_TERRAIN:
+                raise ValueError(f"the inset hex {k} of region {code} has no terrain in ruling 2")
+            terrain[k], feature[k] = INSET_TERRAIN[code]
+    return {"version": 1, "count": n, "terrain": terrain, "feature": feature}
+
+
 # --- build ---
 
 
@@ -845,6 +879,7 @@ def documents(
         "regions.v1.json": regions,
         "national.v1.json": national,
         "sources.v1.json": sources_doc(_json(manifest_path), read_receipts(receipts_path), inputs.tables, national),
+        "terrain.v1.json": terrain_doc(hx, inputs.terrain, _codes(inputs)),
     }
     for name, doc in docs.items():
         validate(name.split(".")[0], doc)

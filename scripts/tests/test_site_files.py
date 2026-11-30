@@ -570,18 +570,12 @@ def test_3_3c_14_sizes():
 
 # ============================== session 3.3d: Receipts ==============================
 
-# Session 3.1f put the three terrain sources in the manifest; Receipts skip `b9-` ids until 3.3e
-# adds their rows (3.3d, ruling 5), so these checks skip them too.
-MANIFEST = [
-    e
-    for e in json.loads((REPO / "data" / "raw" / "manifest.json").read_text(encoding="utf-8"))["entries"]
-    if not e["source_id"].startswith(export.SKIPPED_PREFIX)
-]
+MANIFEST = json.loads((REPO / "data" / "raw" / "manifest.json").read_text(encoding="utf-8"))["entries"]
 DATASET_IDS = [
     "a1-sa3-boundaries", "a2-sa3-allocation", "a3-mesh-blocks", "a4-census-gcp", "a5-census-wpp",
     "a6-data-by-region", "a7-regional-population", "a8-personal-income", "b1-operating-mines",
     "b2-power-stations", "b6-cyclone-tracks", "b7-disaster-declarations", "b8-fire-extent-2019-20",
-    "b10-agricultural-value",
+    "b10-agricultural-value", "b9-etopo-elevation", "b9-koppen-climate", "b9-forests",
 ]  # fmt: skip
 CURATED_IDS = ["b3-universities", "b4-research-facilities", "b5-wonders"]
 B8_PROVIDERS = [
@@ -609,16 +603,16 @@ def rows(src) -> dict[str, dict]:
 
 
 def test_3_3d_1_every_source_has_a_row(src, rows):
-    assert len(src["sources"]) == 17
+    assert len(src["sources"]) == 20  # 17, and the three terrain rows of 3.3e
     assert sorted(rows) == sorted([*DATASET_IDS, *CURATED_IDS])
     assert sorted({e["source_id"] for e in MANIFEST}) == sorted(DATASET_IDS)
     assert [s["id"] for s in src["sources"]] == sorted(rows)
-    assert Counter(s["kind"] for s in src["sources"]) == {"dataset": 14, "curated": 3}
+    assert Counter(s["kind"] for s in src["sources"]) == {"dataset": 17, "curated": 3}
     assert all(rows[i]["kind"] == "curated" for i in CURATED_IDS)
 
 
 def test_3_3d_2_the_files_are_the_manifests(rows):
-    assert sum(len(rows[i]["files"]) for i in DATASET_IDS) == 24
+    assert sum(len(rows[i]["files"]) for i in DATASET_IDS) == 29  # 24, and the five terrain files of 3.1f
     assert len(rows["a3-mesh-blocks"]["files"]) == 8
     by_file = {(e["source_id"], e["file"].rsplit("/", 1)[-1]): e for e in MANIFEST}
     listed = [(i, f) for i in DATASET_IDS for f in rows[i]["files"]]
@@ -706,9 +700,126 @@ def test_3_3d_9_the_file_is_written_as_export_writes_it():
 
 def test_3_3d_9_sizes():
     assert _gz((DATA / "sources.v1.json").read_bytes()) < 8_000  # a size is gzip -9, by 3.3b ruling 8
-    assert sum(_gz(p.read_bytes()) for p in DATA.glob("*.json")) < 300_000
+    assert sum(_gz(p.read_bytes()) for p in DATA.glob("*.json")) < 320_000  # 3.3e, acceptance 5
 
 
 def test_3_3d_9_site_files_lists_every_file():
     assert "sources.v1.json" in export.SITE_FILES
     assert sorted(export.SITE_FILES) == sorted(p.name for p in DATA.glob("*.json"))
+
+
+# ============================== session 3.3e: the terrain file ==============================
+
+AUDIT_TEXT = (REPO / "docs" / "DATA_AUDIT.md").read_text(encoding="utf-8")
+ETOPO_CREDIT = (
+    "NOAA National Centers for Environmental Information. 2022: ETOPO 2022 15 Arc-Second Global Relief Model. "
+    "NOAA National Centers for Environmental Information. doi:10.25921/fd45-gt74"
+)
+KOPPEN_CREDIT = (
+    "Bureau of Meteorology, © Commonwealth of Australia. Licensed from the Commonwealth of Australia under a "
+    "Creative Commons Attribution 4.0 International licence."
+)
+FORESTS_CREDIT = (
+    "Australian Bureau of Agricultural and Resource Economics and Sciences, Forests of Australia (2023), Australian "
+    "Bureau of Agricultural and Resource Economics and Sciences, Canberra, December. CC BY 4.0. doi:10.25814/6cay-a361"
+)
+B9_ROWS = {
+    "b9-etopo-elevation": (
+        "ETOPO 2022 global relief model, 60 arc-second surface elevation",
+        "https://www.ncei.noaa.gov/products/etopo-global-relief-model",
+        ETOPO_CREDIT,
+        ["Elevation gives hills, mountains, alpine ground and the salt lake."],
+    ),
+    "b9-koppen-climate": (
+        "Köppen climate classification of Australia, 1991 to 2020",
+        "https://www.bom.gov.au/climate/maps/averages/climate-classification/",
+        KOPPEN_CREDIT,
+        ["A hex takes the climate class that most of its land falls in."],
+    ),
+    "b9-forests": (
+        "Forests of Australia (2023)",
+        "https://data.gov.au/data/dataset/forests-of-australia-2023",
+        FORESTS_CREDIT,
+        ["A hex is forest where at least 35% of its land is open forest, closed forest, plantation or rainforest."],
+    ),
+}
+
+
+@pytest.fixture(scope="module")
+def tr() -> dict:
+    return _load("terrain.v1.json")
+
+
+def _terrain_table() -> dict[str, str]:
+    """The Terrain table of `DATA_AUDIT.md`, measure to value."""
+    section = AUDIT_TEXT.split("### Terrain", 1)[1].split("\n### ", 1)[0]
+    out = {}
+    for line in section.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if line.startswith("|") and len(cells) == 2:
+            out[cells[0]] = cells[1]
+    return out
+
+
+def test_3_3e_1_aligned_with_the_hexes(tr, hx):
+    assert tr["version"] == 1
+    assert tr["count"] == len(tr["terrain"]) == len(tr["feature"]) == 12_064 == hx["count"]
+    for k in range(hx["count"]):
+        if hx["kind"][k] in (1, 2):
+            assert (tr["terrain"][k], tr["feature"][k]) == (-1, 0), k
+        else:
+            assert 0 <= tr["terrain"][k] <= 5, k
+
+
+def test_3_3e_2_the_same_terrain_the_audit_wrote(tr, hx):
+    import hashlib
+
+    import pandas as pd
+
+    from ozciv import hexes
+
+    land = _land(hx)
+    frame = pd.DataFrame({"hex": land, "terrain": [tr["terrain"][k] for k in land], "feature": [tr["feature"][k] for k in land]})
+    table = _terrain_table()
+    digest = next(v for m, v in table.items() if m.startswith("sha256 of `terrain`")).strip("`")
+    assert hashlib.sha256(hexes.csv_text(frame, "hex").encode("utf-8")).hexdigest() == digest
+    for k, name in enumerate(["Desert", "Grassland", "Tropical", "Subtropical", "Temperate", "Alpine"]):
+        assert f"{int((frame['terrain'] == k).sum()):,}" == table[name], name
+    for bit, name in [(1, "Forest"), (2, "Hills"), (4, "Mountains"), (8, "Salt lake")]:
+        assert f"{int((frame['feature'] & bit > 0).sum()):,}" == table[name], name
+
+
+@pytest.mark.parametrize(("k", "terrain", "feature"), [(12059, 3, 5), (12060, 2, 1), (12061, 2, 0), (12062, 3, 0)])
+def test_3_3e_3_the_inset_hexes(tr, hx, k, terrain, feature):
+    assert hx["kind"][k] == 3
+    assert (tr["terrain"][k], tr["feature"][k]) == (terrain, feature)
+
+
+def test_3_3e_4_receipts(src, rows):
+    assert len(src["sources"]) == 20
+    assert sorted(i for i in rows if i.startswith("b9-")) == sorted(B9_ROWS)
+    for sid, (title, url, credit, notes) in B9_ROWS.items():
+        row = rows[sid]
+        assert (row["title"], row["url"], row["credit"], row["notes"]) == (title, url, credit, notes), sid
+        names = sorted(e["file"].rsplit("/", 1)[-1] for e in MANIFEST if e["source_id"] == sid)
+        assert sorted(f["name"] for f in row["files"]) == names
+    koppen = [e for e in MANIFEST if e["source_id"] == "b9-koppen-climate"]
+    assert {e["licence"] for e in koppen} == {rows["b9-koppen-climate"]["licence"]} == {"CC BY 4.0"}
+    assert "doi:10.25921/fd45-gt74" in rows["b9-etopo-elevation"]["credit"]
+    assert "doi:10.25814/6cay-a361" in rows["b9-forests"]["credit"]
+
+
+def test_3_3e_4_the_koppen_module_licence():
+    from ozciv.sources import SOURCES
+
+    assert SOURCES["b9-koppen-climate"].licence == "CC BY 4.0"
+
+
+def test_3_3e_5_schema_and_bytes(tr):
+    export.validate("terrain", tr)
+    assert (DATA / "terrain.v1.json").read_bytes() == export.dumps(tr)
+
+
+def test_3_3e_5_sizes():
+    assert _gz((DATA / "terrain.v1.json").read_bytes()) < 12_000  # ruling 5, gzip -9 by 3.3b ruling 8
+    assert sum(_gz(p.read_bytes()) for p in DATA.glob("*.json")) < 320_000

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "terrain.v1.schema.json",
+  "title": "terrain.v1.json: one entry per hex in each array, in the order of hexes.v1.json; the index is the hex id (PHASES 3.3e, rulings 1 and 2)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "count", "terrain", "feature"],
+  "properties": {
+    "version": { "const": 1 },
+    "count": { "type": "integer", "minimum": 0 },
+    "terrain": { "type": "array", "items": { "type": "integer", "minimum": -1, "maximum": 5 } },
+    "feature": { "type": "array", "items": { "type": "integer", "minimum": 0, "maximum": 15 } }
+  }
+}
