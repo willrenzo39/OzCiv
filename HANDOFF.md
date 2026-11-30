@@ -50,6 +50,19 @@ Also tested, outside the rows: a double click zooms 1.5× about its point; `+` t
 - The redraw after settling is under 50 ms on the slowed run, so nothing goes to 6.1 from this ticket. In this run each has three settle redraws for four gestures because the last gesture (60 and back to 30) ended on a forced redraw, leaving nothing to redraw at settle; the run prints every base redraw in order.
 - Across four runs the slowed phone's longest frame was 20.5, 20.8, 22.6 and 23.6 ms. In the two runs that printed the order, it was the forced redraw when the first drag at `s` = 14 passed the 206 px margin.
 
+### Fable's check of the frame time (2026-12-01): row 7 passes by the ticket's measure, and that measure misses a stall
+
+Ruling 8 times the map's frame callback. Fable measured the gap between animation frames instead, with input sent faster than frames, on the built site (same gestures, headless Chromium on Renzo's desktop). Every long gap lines up with a base redraw the map itself recorded; between redraws every run holds 16.7 ms.
+
+- **Without a graphics card** (how `npm run perf` runs):
+  - Desktop, 1,440 × 900: one skipped frame (33 ms) at each base redraw.
+  - Desktop at double density: 67 to 83 ms after each gesture settles.
+  - Pixel 7, processor ÷ 4: 50 to 150 ms at each redraw forced mid-gesture (callbacks of 2 to 22 ms), and 83 to 167 ms after settling.
+- **With the desktop's graphics card** (headless Chromium with GPU flags, NVIDIA RTX 5060 Ti): no gap over 17 ms during any gesture on any of the three runs.
+- **What it means.** The cost is the browser painting the base canvas after the callback returns. A graphics chip absorbs it; software painting does not. A real phone paints on its chip, so it should be nearer the second case, but that is unproven. Renzo's own phone on the built site is the check, and it is worth doing before 4.2c, not after 4.2e.
+- Also checked by Fable: the finish line re-run exits 0; the centre pixel of 11,499 hexes at nine views matches Fable's own colours (worst difference 0.5 of a channel; the 565 hexes with a settlement core were skipped); the map by eye at five views.
+- Hover width (judgment call 3): Fable wrote that line of DESIGN.md, and the builder's reading stands.
+
 ## Judgment calls Renzo may want to overrule
 
 1. **Margin**: half the map element on each side, so the base is 2W × 2H and stops covering a pan at the same zoom-out (½ s) that ruling 2 forces a redraw anyway. On a real 2× screen at 1,440 × 900 that is a 5,760 × 3,600 backing store (about 83 MB); not measured on hardware.
@@ -75,10 +88,11 @@ Also tested, outside the rows: a double click zooms 1.5× about its point; `+` t
 
 - **Opus-ready:** 4.2c once this is merged; then 4.2d and 4.2e. Carried, pipeline: the Opus-ready list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
-  - Judgment call 3 (hover width), if the other reading was meant.
+  - If Renzo's phone shows the stall at a base redraw: a ticket before 4.2c to cut that cost, and a new ruling 8 that gates the gap between frames, not the callback.
+  - 6.1's readiness pass takes the gaps in "Not checked" below: the memory of the 2W × 2H base on a double-density screen, other browsers, a real touch screen and trackpad.
   - Carried from 4.2a's handoff: the ship-loop retro entries for 3.1f, 3.3e, 4.2a and now 4.2b; whether `fetch` retries a read timeout; a ticket for the empty Grid table in `DATA_AUDIT.md` ("not now"); the readiness passes of 5.1 and 5.2; the fidelity pass after 4.2e if asked; phases 5 and 6; DESIGN.md compare mode and search results; DESIGN.md §2.2's "0.35 at 50 people" prose (formula gives 0.355).
 - **Renzo-only:**
-  1. Review and merge `p4/4.2b-map-canvas` once pushed (push and PR wait for your word).
+  1. Review and merge `p4/4.2b-map-canvas`. Before 4.2c starts, open the built site on your own phone and drag and pinch it: does it catch when the map redraws?
   2. The judgment calls above, and 4.2a's (in its archived handoff).
   3. Carried: reading EarthCiv; Fable's calls in the 4.2 tickets; whether `DATA_AUDIT.md` is ready for the first build-in-public post; after 4.2e, the sixteen screenshots and a minute on your own phone; the 3.1f and 3.3e judgment calls; `legend-mapping.csv`; salt lakes; ADR-0011; retro fixes; `ruff`.
 
