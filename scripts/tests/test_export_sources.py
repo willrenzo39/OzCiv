@@ -150,10 +150,13 @@ def test_a_manifest_source_with_no_row_stops():
         _doc(manifest=m)
 
 
-def test_a_b9_source_with_no_row_is_skipped_until_3_3e():
+def test_a_b9_source_with_no_row_stops():
+    # 3.3e: ruling 5 of 3.3d no longer skips the terrain sources.
     m, *_ = _inputs()
     m["entries"].append(_entry("b9-koppen", "k.zip"))
-    assert "b9-koppen" not in [s["id"] for s in _doc(manifest=m)["sources"]]
+    with pytest.raises(ValueError, match="b9-koppen"):
+        _doc(manifest=m)
+    assert not hasattr(export, "SKIPPED_PREFIX")
 
 
 def test_a_dataset_row_with_no_manifest_entry_stops():
@@ -223,7 +226,7 @@ def test_read_receipts_refuses_a_dataset_row_with_a_licence(tmp_path):
 
 
 def test_the_real_receipts_csv_reads():
-    assert len(export.read_receipts()) == 17
+    assert len(export.read_receipts()) == 20  # 3.3e adds the three terrain rows
 
 
 def test_build_reports_a_raw_file_it_cannot_read(tmp_path, monkeypatch):

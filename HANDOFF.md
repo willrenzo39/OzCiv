@@ -1,22 +1,21 @@
-# HANDOFF — 2026-11-30 — after session 3.1f (Opus) — terrain built; all five checks pass
+# HANDOFF — 2026-11-30 — after session 3.3e (Opus) — the terrain file; all five acceptance rows pass
 
 ## State now
 
-- **Session 3.1f is built** on branch `p3/3.1f-terrain` (from `origin/main` at `7f04613`), in one commit, **not pushed**. `p3/3.3e-credits` was merged as PR #25, so `main` already has 3.3e's re-ruled credits.
-- **Three sources** registered in `SOURCES`, all `region_keyed` false, with ruling 1's publisher, licence and period:
-  - `b9-etopo-elevation`: NOAA's OPeNDAP subset, by script (22,348,378 bytes, sha256 `36bf5018…56e5`).
-  - `b9-koppen-climate`: the two grids, `manual=True`. Their `url` is the Bureau's page, which is recorded and never requested.
-  - `b9-forests`: `aus_for23.tif`, `manual=True` (3,088,632,982 bytes), and `aus_for23_attributes.csv` by script (45,329 bytes).
-  - `data/raw/manifest.json` gains these five entries (29 in all). `source_rulings.csv`'s Köppen row has ruling 1's reason and the date 2026-11-30, and it stays `fallback`.
-- **`fetch.py`**: one retry on an HTTP answer of 500 or above, after `RETRY_PAUSE_S = 10` (ruling 3). Any other HTTP error still ends the download at once.
-- **`scripts/ozciv/terrain.py`**: `terrain(grid, regions, raw_dir)` returns 11,329 rows with `COLUMNS`. Its arithmetic is in array functions (`elevation_measures`, `climate_counts`, `terrain_class`, `feature_bits`, `Hexagons.members`, `cell_members`, `count_window`, `forest_counts`).
-  - The forest raster is read in 256-row windows, with true land rasterised onto its own grid (`all_touched=False`). Its counts are cached as `data/interim/terrain/forest_counts_r<raster>_a<table>_g<grid>_v1.csv`, named from the first 16 hex characters of each sha256 (the raster's and the table's are taken from the manifest). `frame.attrs["forest_counts"]` says `cache` or `raster`.
-  - Timing: the raster pass takes about 6 minutes. `ozciv audit` now takes about 13 minutes from the raster and about 7 from the cache.
-- **`audit.py`**: a Terrain table, the five checks of DESIGN.md §4.4, and acceptance rows 2, 3 and 5. The CLI prints the terrain hash and three screen-only lines: the forest counts' origin, the elevation grid and the Köppen grid. None of them is written to `DATA_AUDIT.md`.
-- **Terrain hash** (ruling 9): `3f35a647bf8f2721459fad8cac9cebc494c3d2e3239da3460e6af1901b416745`.
-- **Tests**: 583 pass, up from 522. New files: `test_terrain.py`, `test_terrain_sources.py` and `test_audit_terrain.py`, plus three retry tests in `test_fetch.py`.
-- Nothing is written to `public/data/` and no per-hex value is committed: the cache is under the ignored `data/interim/`. `data/frozen/`, `pyproject.toml` and `uv.lock` are untouched.
-- The previous handoff is `docs/handoff-archive/2026-11-30-after-3.3d.md`.
+- **Session 3.3e is built** on branch `p3/3.3e-terrain-file` (from `origin/main` at `a5f7ada`), in one commit, **not pushed**.
+- **`terrain.v1.json`** is written by `scripts/ozciv/export.py`: `{ version: 1, count, terrain, feature }`, 12,064 entries per array in hex-id order.
+  - Land hexes (11,329) from `terrain.terrain(grid, regions, raw_dir)`, called in `export.load` with the same grid sha256 the audit uses, so it reads the forest cache.
+  - The four inset hexes from `INSET_TERRAIN` (ruling 2). Every other cell is −1 and 0.
+  - `terrain_doc` raises if the frame's hexes are not exactly the `kind` 0 hexes, or if an inset region has no ruling.
+  - Schema: `scripts/ozciv/schemas/terrain.v1.schema.json` (`terrain` −1 to 5, `feature` 0 to 15). `validate` also checks both arrays have `count` entries.
+- **The file:** 49,039 bytes, gzip -9 2,617 bytes (limit 12,000), sha256 `0228abcfcefd006715a2a53507d58b66ceb266ad0d049ed4799334e85c42cabe`.
+- **All of `public/data/`:** 238,160 bytes gzip -9 (limit 320,000). `sources.v1.json` gzip -9: 6,292 (limit 8,000).
+- **Receipts:** `data/curated/receipts.csv` has three new rows, exactly ruling 3's; the Köppen row's `url` and `credit` are from the field note "The Bureau's terms for the Köppen grid". `sources.v1.json` has 20 rows.
+- **3.3d ruling 5's skip is gone:** `SKIPPED_PREFIX` removed from `export.py`, and the two 3.3d tests no longer filter `b9-` manifest entries.
+- **Ruling 4:** the `b9-koppen-climate` module's licence was already `CC BY 4.0` (3.1f). `ozciv fetch b9-koppen-climate` ran; it stamped the same day as before, so neither `manifest.json` nor `DATA_AUDIT.md` changed by a byte.
+- **Tests:** 602 pass, up from 583. New file `test_export_terrain.py`; 3.3e section in `test_site_files.py`.
+- The seven other site files are unchanged (git shows only `sources.v1.json` modified and `terrain.v1.json` added under `public/data/`). `data/frozen/`, `pyproject.toml`, `uv.lock` untouched. No new dependency.
+- Previous handoff: `docs/handoff-archive/2026-11-30-after-3.1f.md`.
 
 ## Frozen artifacts
 
@@ -26,64 +25,44 @@
 | `data/frozen/badges.config.json` | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` |
 | `data/frozen/yields.config.json` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` |
 
-None was touched (`git status` shows no change under `data/frozen/`).
-
-## Next session
-
-- **Renzo:** review `p3/3.1f-terrain`; when you say so, it is pushed and a PR opened.
-- **3.3e** is Opus-ready once 3.1f is merged. It reproduces the hash above from `terrain()`. The Köppen grids' headers carry no licence line, so its licence blocker stays cleared.
+None was touched.
 
 ## Gate status
 
-Session 3.1f: **done**, on the real files. Finish line, in order: `uv sync --locked` 0, `pytest` 0 (583), `ozciv fetch` 0 (the first try in the clean run timed out; see open items), `ozciv audit` 0, `ozciv audit` 0 (`DATA_AUDIT.md` unchanged by both runs; the committed file's sha256 is `dd6e6246…2203`, corrected in Fable's review, which re-ran both audits and got the committed file byte for byte), `npm run format:check` 0.
+Session 3.3e: **done**, on the real files. Finish line, in order, all exit 0: `ozciv fetch b9-koppen-climate`, `ozciv audit` (terrain hash `3f35a647…6745`, forest counts from the cache, `DATA_AUDIT.md` unchanged), `ozciv build`, `git add -A public/data`, `ozciv build`, `git diff --exit-code -- public/data`, `pytest` (602), `npm run format:check`.
 
-| #   | Check                     | Result                                                                                                                                                                                                                                              | Evidence                                                   |
-| --- | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| 1   | The five checks of §4.4   | pass. (1) alpine 18, salt lake 15, mountains 198, hills 863; displaced: mountains 8, hills 54. (2) Desert 38.8%, Grassland 37.1%, Tropical 10.3%, Subtropical 5.5%, Temperate 8.4%; 10 of 10 places. (3) codes 0–5 only, same 277,751 cells in both grids, every minor code in its block. (4) 5.02%. (5) forest on 581 hexes (5.1%); 7 of 7 places | Terrain table in `DATA_AUDIT.md`; `test_audit_terrain.py`  |
-| 2   | Every land hex has a class | pass: 11,329 rows, `terrain` 0–5 in all, sorted and unique                                                                                                                                                                                          | `check_terrain_rows`; audit exit 0                         |
-| 3   | Elevation the right way up | pass: 2161 × 2581; Kosciuszko cell 2,063 m; Kati Thanda cell −16 m                                                                                                                                                                                 | audit screen line; `test_the_elevation_grid_is_checked_…`  |
-| 4   | Rebuild is deterministic  | pass: the cache was set aside, then audit 1 read the raster and audit 2 the cache. Both printed `3f35a647…`, and the rebuilt cache was byte-identical to an earlier scratch run's                                                                    | finish-line log; cache-key tests                           |
-| 5   | Climate the right way up  | pass: 886 × 691; Cairns 1, Alice Springs 3, Longreach 4, Melbourne 5. The transform is checked against ruling 8 (centres from 112.00, −10.00; step 0.05)                                                                                             | audit screen line; `check_koppen_transform`                |
+| #   | Check                  | Result | Evidence |
+| --- | ---------------------- | ------ | -------- |
+| 1   | Aligned with the hexes | pass: 12,064 in `count` and both arrays; −1/0 exactly on `kind` 1 or 2 | `test_3_3e_1_aligned_with_the_hexes` |
+| 2   | The audited terrain    | pass: land hexes hash to `3f35a647bf8f2721459fad8cac9cebc494c3d2e3239da3460e6af1901b416745`, read from the Terrain table; counts per class and feature equal it | `test_3_3e_2_the_same_terrain_the_audit_wrote` |
+| 3   | The inset hexes        | pass: 12059 (3,5), 12060 (2,1), 12061 (2,0), 12062 (3,0) | `test_3_3e_3_the_inset_hexes` |
+| 4   | Receipts               | pass: 20 rows, three `b9-` with the manifest's files, Köppen licence `CC BY 4.0` = manifest's, credits character for character | `test_3_3e_4_receipts`, `test_3_3d_*` |
+| 5   | Schema, size, rebuild  | pass: schema validates; one-short array and `terrain` 6 fail; 2,617 < 12,000; 238,160 < 320,000; second build changes no byte | `test_export_terrain.py`, `test_3_3e_5_*`, finish line |
 
-**Review:** `verification-discipline`, `review` and `renzo-security` were applied inline, not invoked as skills. One read-only subagent (Read, Grep and Glob only) reviewed the diff before the final finish line. It found two bugs, both fixed test-first:
+**HANDOFF gate, Phase 3 → 4:** the site files of 3.3a to 3.3e are committed in `public/data/` on this branch, both configs frozen. **Met once this branch is merged.** "`DATA_AUDIT.md` complete enough to write the first build-in-public post from" is Renzo's judgment, not checked here.
 
-1. A Köppen code outside 0–5 would have raised inside `terrain()` before check 3 could report it. The audit now checks the file first and does not run `terrain()` if the file fails.
-2. Nothing checked the Köppen transform against ruling 8. Now `check_koppen_transform` does.
+**Review:** self-review of the diff against the ticket and for security, inline. No new network call (the export reuses `terrain()`, which turns off PROJ's network); no `bom.gov.au` address requested; no secrets; no dependency.
 
-`terrain()` also turns off PROJ's network now. Security: the only network calls are `ozciv fetch`'s two downloads, and no `bom.gov.au` address is ever requested (fetch's manual branch only checksums). No new dependency, no secrets.
-
-**Not checked:** the test suite in a fresh clone is reported in the session's final message, not here. No picture of the map was drawn or looked at. The Bureau's `legend-mapping.csv` is still unread. The raster's `.ovr` overview is not used. No web page was opened.
+**Not checked:** no picture of the terrain drawn; the Receipts links were not opened (by rule); the suite was not run in a fresh clone; `audit` read the forest cache, not the raster.
 
 ## Judgment calls you may want to overrule
 
-1. `b9-forests` `parse` renames the published header `VALUE *` to `VALUE` and strips the BOM (field note of 2026-11-30). It returns all 11 columns, the ruled four first.
-2. Two 3.3d tests in `test_site_files.py` now skip `b9-` manifest entries, as 3.3d ruling 5 skips them. Without that they fail, because 3.3d assumed no `b9-` entry was in the manifest yet. 3.3e should remove the skip with ruling 5's.
-3. The raster's manual `url` is the dataset page on data.gov.au, because the zip's own address was never recorded.
-4. Alpine's "south of 40°S" is judged at the centre of the hexagon being measured, which for a displaced hex is its footprint. Using the drawn centre instead changes 0 hexes.
-5. The nearest-cell fallback takes any cell with a value, on true land or not, as DESIGN.md §4.2 reads. Six hexes have exactly one climate cell.
-6. The 10-second pause applies only to a server error. The broken-file retry stays immediate.
-7. A failed Köppen file check stops terrain in the audit: the table then shows check 3 alone and the hash is empty.
+1. `export.load` now runs `terrain()`, so `ozciv build` takes several minutes longer (true land is rebuilt, about 80 s, plus the elevation and Köppen passes).
+2. `terrain.v1.json` is written after `sources.v1.json` in `SITE_FILES`.
+3. The schema caps `feature` at 15 (the four bits); the ticket names only the `terrain` bound.
+4. Two 3.3d count tests were updated beyond the ticket's list: `read_receipts()` 17 → 20 and the manifest's file count 24 → 29; 3.3d's 300,000 total became 3.3e's 320,000.
 
 ## Tier-tagged open items
 
-- **Opus-ready:**
-  - 3.3e, after 3.1f is merged.
-  - From the review, not done:
-    - `forest_nearest` ignores the affine's rotation terms (zero for this raster) and raises if a hexagon's centre is outside the raster.
-    - `grid_sha256` defaults to the frozen grid's even if another grid is passed.
-    - No test drives the forest nearest-cell wiring inside `terrain()`. The fallback never fires on the real data (every hex has forest cells).
-  - `ozciv audit` builds true land twice (about 80 s each, in 3.1e's and 3.1f's code). Carried: everything under Opus-ready in the archived handoff.
-- **Still-needs-Fable:**
-  - New: should `fetch` retry a read timeout as well as a 5xx? It happened once today, and ruling 3 covers only HTTP answers.
-  - Carried: 5.2's licence notice on Receipts and `/about`; the readiness passes of 4.2 and 5.1; phases 5 and 6; DESIGN.md compare mode and search results; the fidelity pass after 4.2.
+- **Opus-ready:** carried from the archived handoff (the `forest_nearest` affine and edge cases, `grid_sha256` default, no test of the forest fallback in `terrain()`, true land built twice in audit, and now a third time in build).
+- **Still-needs-Fable:** carried: whether `fetch` retries a read timeout; 5.2's licence notice; readiness passes of 4.2 and 5.1; phases 5 and 6; DESIGN.md compare mode and search; the fidelity pass after 4.2.
 - **Renzo-only:**
-  1. Review and merge `p3/3.1f-terrain` (push and PR when you say).
+  1. Review and merge `p3/3.3e-terrain-file` (push and PR when you say).
   2. The judgment calls above.
-  3. Optional: save `legend-mapping.csv` from the Bureau's page into `data/interim/curated/bureau/`.
-  4. Carried from the archived handoff, item 5.
+  3. The Phase 3 → 4 gate's `DATA_AUDIT.md` readiness.
+  4. Carried: TEQSA credit wording; optional `legend-mapping.csv`.
 
-## Gotchas found this session
+## Gotchas
 
-- The forest table's key column is `VALUE *`, and the file starts with a BOM.
-- The first `ozciv audit` after a raster or grid change takes about 13 minutes. Run it in the background.
-- `true_land` takes about 80 s on the real regions. Time-boxed probes should allow for it.
+- `ozciv build` now needs the three `b9-` raw folders on disk and takes minutes; run it in the background.
+- `fetch` on a hand-placed file run the same day changes nothing, so ruling 4's expected `DATA_AUDIT.md` diff can be empty.
