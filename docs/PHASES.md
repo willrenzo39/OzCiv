@@ -64,7 +64,7 @@ PLAN.md and the frozen artifacts are the spec. If the spec is wrong or silent, s
 | 1 | Ratify decisions, scaffold, prove every data source downloads | 1.0, 1.1, 1.2 | — |
 | 2 | The hex grid: Australia that looks like Australia, every region seated | 2.1, 2.2 | **2.2** grid sign-off |
 | 3 | Metrics, yields and badges from real data | 3.1a to 3.1f, 3.2, 3.3a to 3.3e | **3.2** scoring calibration |
-| 4 | Visual direction and the map renderer | 4.1, 4.2 | **4.1** visual direction |
+| 4 | Visual direction and the map renderer | 4.1, 4.2a to 4.2e | **4.1** visual direction |
 | 5 | Inspect, compare, receipts, share pages | 5.1, 5.2 | — |
 | 6 | Audit, performance, deploy, launch kit | 6.1, 6.2, 6.3, 6.4 | **6.2** end-to-end audit |
 
@@ -74,7 +74,7 @@ Order is strict, with two exceptions:
 - 3.1a (ABS core) does not need the frozen grid. It can run once 2.1 is merged, while 2.2 waits.
 - 3.2 (scoring calibration) needs 3.1d, the distribution report. 3.1e (per-hex hazards) and 3.1f (terrain) can run before or after 3.2. Sessions 3.3a to 3.3d need 3.1e and 3.2, which are merged; only 3.3e needs 3.1f.
 
-### Readiness (checked 2026-11-29, after the 3.3 readiness pass)
+### Readiness (checked 2026-11-30, after the 4.2 readiness pass)
 
 | Session | Type | Blocked by | Readiness |
 |---|---|---|---|
@@ -92,7 +92,12 @@ Order is strict, with two exceptions:
 | 3.3b The map files | AFK, Opus | 3.3a merged | **Done** 2026-11-29, merged (PR #21): `hexes.v1.json`, `points.v1.json`, `map.v1.json` and `ozciv build`; all twelve acceptance rows pass |
 | 3.3c The region files | AFK, Opus | 3.3b merged | **Done** 2026-11-29, merged (PR #22): `regions.v1.json`, `national.v1.json` and the two config copies; all fourteen acceptance rows pass |
 | 3.3d Receipts | AFK, Opus | 3.3c merged | **Done** 2026-11-29, merged (PR #23): `sources.v1.json` and `data/curated/receipts.csv`; all nine acceptance rows pass |
-| 3.3e The terrain file | AFK, Opus | 3.1f merged. 3.3d is merged, and Renzo's reading of the Bureau's terms is done: the field note of 2026-11-30 in `DATA_AUDIT.md` | **Done** 2026-11-30 on `p3/3.3e-terrain-file`, not merged: all five acceptance rows pass; `terrain.v1.json` gzip -9 2,617 bytes, land hexes hash to 3.1f's `3f35a647…6745` |
+| 3.3e The terrain file | AFK, Opus | 3.1f merged. 3.3d is merged, and Renzo's reading of the Bureau's terms is done: the field note of 2026-11-30 in `DATA_AUDIT.md` | **Done** 2026-11-30, merged (PR #27): all five acceptance rows pass; `terrain.v1.json` gzip -9 2,617 bytes, land hexes hash to 3.1f's `3f35a647…6745` |
+| 4.2a Data and the pure modules | AFK, Opus | Nothing | **Opus-ready.** Checked 2026-11-30 |
+| 4.2b The map canvas | AFK, Opus | 4.2a merged | **Opus-ready** when 4.2a is merged |
+| 4.2c Names and markers | AFK, Opus | 4.2b merged | **Opus-ready** when 4.2b is merged |
+| 4.2d Layers and the legend | AFK, Opus | 4.2c merged | **Opus-ready** when 4.2c is merged |
+| 4.2e The three layouts, the smoke test and the screenshots | AFK, Opus | 4.2d merged | **Opus-ready** when 4.2d is merged |
 | Phases 5 and 6 | | | Not checked yet. Each gets its readiness pass before it starts |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
@@ -290,7 +295,7 @@ tier-tagged hand-off list.
 - **3.1b:** the grid has 11,329 land hexes, not about 5,550. The four inset hexes are not in `grid.v1.json`, so their terrain comes from each island's own boundary, not from the sea cell they are drawn on. A wonder or facility on land with no hex (nine islands of 200 km² or more, and every smaller one) needs a rule; the nearest hex of its own region is the obvious one. (Done in the readiness pass of 2026-11-28: 3.1e, ruling 3. The inset hexes' terrain is set by hand in DESIGN.md §4.3.)
 - **3.3:** the export reads `insets.json`, checks that each cell is open sea at least three cells clear of the coast ring, and writes it with `kind` 3 (PLAN §7). It also carries each region's hex count and true area, which is all the panel needs to show a region's own enlargement factor. (Folded into the 3.3a to 3.3e tickets in the readiness pass of 2026-11-29.)
 - **4.1 and 5.x:** the on-map note and the "Where the map bends the truth" tab list the eleven enlarged cities, not only capital cities, and the other distortions that ADR-0012 lists under "What the map still gets wrong". 4.1 also decides how an inset hex is framed and whether traditional island names are shown. (Done in session 4.1: [DESIGN.md](DESIGN.md) §6.)
-- **4.2 and 6.1:** 12,059 cells are drawn, about twice what PLAN §11.2 assumed. Measure the redraw after a gesture settles against PLAN §13.4 before anything else.
+- **4.2 and 6.1:** 12,059 cells are drawn, about twice what PLAN §11.2 assumed. Measure the redraw after a gesture settles against PLAN §13.4 before anything else. (Folded into 4.2b's ruling 8 in the readiness pass of 2026-11-30.)
 
 **HANDOFF gate, Phase 2 → 3:** `grid.v1.json` frozen with hash; the hex-width decision record written in `docs/decisions/`; the "cities enlarged" factors recorded for every city the map enlarges (the UI must disclose them).
 
@@ -1651,7 +1656,7 @@ uv run --project scripts ozciv audit
 
 **Carried from the 3.3 readiness pass.** Each goes into that session's readiness pass:
 
-- **4.2:** the site files are `hexes.v1.json`, `points.v1.json`, `map.v1.json`, `regions.v1.json`, `national.v1.json`, `badges.v1.json`, `yields.v1.json`, `sources.v1.json` and, when 3.3e has run, `terrain.v1.json`. Seven have a JSON Schema in `scripts/ozciv/schemas/`, and the `zod` schemas must say the same; `badges.v1.json` and `yields.v1.json` are byte copies of the frozen configs and have none. A hex id indexes every per-hex array, the inset hexes and the sea wonders included. `blackSummer` is in thousandths, and both hazards are −1 on a cell that is not land or inset. If 3.3e is still blocked, 4.2 needs a ruling on what the terrain view draws without `terrain.v1.json`.
+- **4.2:** the site files are `hexes.v1.json`, `points.v1.json`, `map.v1.json`, `regions.v1.json`, `national.v1.json`, `badges.v1.json`, `yields.v1.json`, `sources.v1.json` and, when 3.3e has run, `terrain.v1.json`. Seven have a JSON Schema in `scripts/ozciv/schemas/`, and the `zod` schemas must say the same; `badges.v1.json` and `yields.v1.json` are byte copies of the frozen configs and have none. A hex id indexes every per-hex array, the inset hexes and the sea wonders included. `blackSummer` is in thousandths, and both hazards are −1 on a cell that is not land or inset. If 3.3e is still blocked, 4.2 needs a ruling on what the terrain view draws without `terrain.v1.json`. (3.3e is merged. Folded into the 4.2a ticket in the readiness pass of 2026-11-30.)
 - **5.1:** the site fills each badge's sentence from `badges.v1.json`. The formats round half up: the config's own example turns 5456.5 into 5,457. "Higher than N% of regions" is worked out in the browser from `regions.v1.json`; the readiness pass must define it once. `national.v1.json` carries every label, unit, period, source and table, and where the count is taken; it does not say which metrics the panel shows or in what group. A missing quantity carries the flag of its first missing part. `badge.checks` holds the conditions of the region's own badge, all passing, with the variant's condition where it applies. Up to 14 points share one hex (Lower Hunter), and 34 hexes hold more than three.
 - **5.1, wording:** (Done 2026-11-29, on Renzo's yes; ADR-0014.) The Remote Country sentence printed "0.00 people live on each square kilometre here" for Blue Mountains – South. It now reads "{population|int} people live here: fewer than one for every two square kilometres." The `dp2` format is still declared in the config and no sentence uses it.
 - **5.2:** Receipts has one row per source, with `credit` and `notes`. It carries no count of regions: the drawer lists each source's metrics from `national.v1.json`, with their `published` counts.
@@ -1691,24 +1696,363 @@ static mock (design/mock.html) and one share card. End with the tier-tagged hand
 - **3.1f** (it was part of 3.1b): terrain is DESIGN.md §4, with its five checks, for the 11,329 land hexes only. A displaced hex is measured over a one-hex footprint at its region's true place, not where it is drawn. (Folded into the 3.1f ticket.)
 - **3.2:** each badge needs the template of its one-sentence reason (DESIGN.md §5.2), written beside its thresholds. The cyclone layer's breaks (DESIGN.md §2.2) can move once the distribution is known. "Renewable Powerhouse" is a second name and icon for Powerhouse, not a twentieth colour.
 - **3.3:** the export writes `terrain` and `feature` as PLAN §7 now defines them, and the four inset hexes' terrain from the table in DESIGN.md §4.3; a list of the twelve cities with region codes, hexes drawn, true area in hexes and factor; the sentence saying where each inset region truly is; the landmass names; and each badge's name, icon id, colour and sentence template. The full list is DESIGN.md §9. (Folded into the 3.3a to 3.3e tickets in the readiness pass of 2026-11-29.)
-- **4.2:** match `design/mock.html`; do not import it, and do not treat its drawing code as a performance reference: it redraws everything on every frame. The settlement core is a second fill on every hex with people. Zoom tiers, label rules and line widths are DESIGN.md §3. Take screenshots at the mock's three views (`#view=national`, `#view=sydney`, `#view=insets`) for Renzo's comparison. There are three layouts by width (DESIGN.md §8): check the map at 390, 1,024 and 1,440 px, and at the two edges, 899 to 900 px and 1,279 to 1,280 px.
+- **4.2:** match `design/mock.html`; do not import it, and do not treat its drawing code as a performance reference: it redraws everything on every frame. The settlement core is a second fill on every hex with people. Zoom tiers, label rules and line widths are DESIGN.md §3. Take screenshots at the mock's three views (`#view=national`, `#view=sydney`, `#view=insets`) for Renzo's comparison. There are three layouts by width (DESIGN.md §8): check the map at 390, 1,024 and 1,440 px, and at the two edges, 899 to 900 px and 1,279 to 1,280 px. (Folded into the 4.2a to 4.2e tickets in the readiness pass of 2026-11-30.)
 - **5.1 and 5.2:** the Playwright journeys run at a compact viewport (1,024 × 768) as well as desktop and phone. The panel is DESIGN.md §5, the disclosure and inset hexes §6, the share image §7. PLAN §11.1 now defers to them.
 
-### Session 4.2 — Map renderer · Opus · effort high
+### Sessions 4.2a to 4.2e — what changed in the readiness pass
+
+Checked by Fable on 2026-11-30, after session 3.3e was merged and every site file was in `public/data/`. Session 4.2 as first written was one ticket: five tasks, an acceptance line and no rulings. It would not fit in half a context window, and DESIGN.md is silent on a dozen things a builder would have had to decide. It is now five tickets, each one session:
+
+| Session | What it builds | Blocked by |
+|---|---|---|
+| 4.2a | The data loader and the pure modules: geometry, borders, colours, formats, URL state | Nothing |
+| 4.2b | The map canvas: the terrain view, borders, pan and zoom, hover and select, and the frame-time harness | 4.2a merged |
+| 4.2c | Names and markers | 4.2b merged |
+| 4.2d | The other eight layers, the legend card and the layer rail | 4.2c merged |
+| 4.2e | The top bar, the compact and phone layouts, the smoke test, the screenshots and the final numbers | 4.2d merged |
+
+**Rulings shared by all five.** Each ticket adds its own.
+
+1. **Map units.** One map unit is one hex width. Hex `(q, r)` has its centre at `x = q + r ÷ 2`, `y = r × √3 ÷ 2`; `y` grows to the south, as on a canvas. Hexes are pointy-top, with corners 1 ÷ √3 from the centre. The six neighbours are the axial steps of `scripts/ozciv/hexmath.py`: east (1, 0), north-east (1, −1), north-west (0, −1), west (−1, 0), south-west (−1, 1), south-east (0, 1). A point becomes a hex by cube rounding, as `to_hex` does there. On screen, a map point `(x, y)` is at `((x − cx) × s + W ÷ 2, (y − cy) × s + H ÷ 2)`: `(cx, cy)` is the map point at the middle of the map element, `W` and `H` are its size in CSS pixels, and `s` is DESIGN.md's drawn hex width.
+2. **Loading.** The browser fetches all nine site files from `/data/` when the map mounts: 238 KB gzipped together, under the 500 KB of PLAN §13.4. No site file is imported into the client bundle. The loader checks that each file's `version` is 1 and that every per-hex array has `count` entries; if a file fails, the map's place shows one plain sentence saying the map's data could not be loaded. The full `zod` schemas run in Vitest on the committed files. `zod` is a devDependency (approved in PLAN §4.4) and stays out of the client bundle.
+3. **URL state.** Parameters: `layer` (`terrain`, the default; `gold`, `food`, `production`, `science`, `housing`, `population`, `hazards`, `badges`); `hz` (`cyclones`, the default; `fire`; `declared`), read only when `layer` is `hazards`; `badge` (a badge's id, or `renewable_powerhouse`), read only when `layer` is `badges`; `r` (a region code); `vs` (a second region code, parsed and kept for session 5.1, which uses it); and `v`, the view, written `cx,cy,s`, each with two decimals (any number of decimals is read). A default is left out of the URL. An unknown value falls back to the default and is never an error. The URL is rewritten with `history.replaceState`; nothing is pushed. `v` is new in this pass: PLAN §4.3 says all state lives in the URL but its example carries no view, and without one the screenshots and the frame-time run cannot be repeated.
+4. **Views.** The **map area** is the map element less the bands a layout reserves (4.2e, ruling 4; none until then). A view is centred in the map area; `(cx, cy)` stays the map point at the middle of the map element, so unequal bands shift it. The functions that work out a view take the map element's size, the bands and the window's width.
+   - **National view:** the largest `s` at which the box round every cell's centre (x from −68 to 76, y from 38.97 to 173.21), grown by one map unit on each side, fits the map area less 20 px on each side (8 px where the window is under 900 px wide); centred.
+   - **Region view:** centred on the middle of the box round the territory's hex centres, at the largest `s` at which that box, grown by one map unit on each side, fits 55% of the map area's width and of its height; `s` is held between the national view's and 62 (56 where the window is under 900 px wide).
+   - **On load:** `v` if given; else the region view of `r` if given; else the national view.
+   - **Limits:** `s` runs from the national view's `s` to 90. The map point at the middle of the map element stays inside the box round every cell's centre. A view from the URL is brought inside both limits.
+5. **Device pixels.** A canvas's backing store is its CSS size times the smaller of 2 and `devicePixelRatio`.
+6. **What a test can read.** The map's root element carries `data-ready` (set once the first base draw is done), `data-s`, `data-cx` and `data-cy` (each to two decimals, as `v` is written), `data-tier` (`national`, `state` or `city`), `data-layer` and `data-selected` (a region code, or empty). Playwright works out where a hex is from these and the functions of `src/lib/`. Nothing is added to `window`, with one exception in 4.2b's ruling 8.
+7. **Design tokens.** `src/lib/tokens.ts` holds every colour, ramp and size of DESIGN.md §2 and §3 that the canvas uses, under DESIGN.md's names. The HTML controls take theirs from CSS variables in `src/app/globals.css`, which replace the placeholder palette there; its dark-scheme block goes, because the design has one look. 4.2b writes them.
+8. **Icons.** `src/lib/icons.ts` holds each icon's path data, copied from `design/icons.svg`. A Vitest test reads that file and fails if any of its 32 symbols differs or is missing. The three solid icons (`wonder`, `power`, `fifo`) are filled; the rest are stroked (DESIGN.md §2.6). This is the one thing taken from `design/`: the mock itself is matched, never imported.
+9. **Next.js.** Read the guide in `node_modules/next/dist/docs/` before writing Next code. The page stays a static export; the map is a client component inside it. System fonts only, no `next/font`, no network call in the build.
+10. **Motion** is DESIGN.md §2.7. Under `prefers-reduced-motion: reduce` every duration is 0.
+11. **Reading EarthCiv.** The first task of the old ticket (read the EarthCiv fork's renderer for technique) is left out of all five tickets. PLAN §11.2 already states the technique, and no document records the fork's address. ADR-0008 says session 4.2 reads it, so leaving it out waits for Renzo's yes (`HANDOFF.md`). No ticket depends on the answer.
+
+**What is Fable's call here and may be overruled by Renzo:** the split into five; `v` in the URL; the two views' sizes; `cyclones` as the Hazards layer's first choice; the number formats of 4.2a's ruling 7; a third canvas for names, and which names take part in placing (4.2c, ruling 3); what a name does when it does not fit (4.2c, ruling 4); the order of markers and the "+n" (4.2c, ruling 6); how frame time is measured (4.2b, ruling 8); a badge's icon in place of the name inside its seat hex (4.2d, ruling 3); the legend's words (4.2d, ruling 4); how the first load is sized (4.2e, ruling 8).
+
+### Session 4.2a — Data and the pure modules · Opus · effort medium
 
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|
-| 1 | Read the renderer in the open-source EarthCiv fork of Karpathy's map for technique (cached static layer, per-frame overlays); take notes, copy nothing | Opus | Reading for a known pattern | — | notes in HANDOFF.md |
-| 2 | Data loading with schema checks; pure modules for scales, hex geometry, hit-testing and URL state | Opus | Pure functions | `tdd` | `src/lib/*` |
-| 3 | Canvas map view (PLAN §11.2): terrain, territory and state borders, coast, city banners, icons, pan/zoom/pinch with bounds | Opus | Component implementation against a mock | `frontend-design`, `renzo-code-quality` | `src/components/map/*` |
-| 4 | Layer switching, legend with national-median tick, hover and select | Opus | Same | `tdd` | same |
-| 5 | Frame-time harness and first performance pass | Opus | Measurement and fixes | `renzo-performance` | `tests/perf/*`, numbers in HANDOFF.md |
+| 1 | Types, the loader and the `zod` schemas for the nine site files | Opus | Transcription of nine contracts | `tdd` | `src/lib/data.ts`, `src/lib/schemas.ts` |
+| 2 | Hex geometry, hit-testing, the neighbour table and the border lists | Opus | Pure functions | `tdd` | `src/lib/hex.ts`, `src/lib/topology.ts` |
+| 3 | Colours: the terrain fill, the settlement core, every layer's fill, the text colour | Opus | Pure functions to written rules | `tdd` | `src/lib/tokens.ts`, `src/lib/colour.ts`, `src/lib/fills.ts`, `src/lib/layers.ts` |
+| 4 | Number formats, URL state, the two views | Opus | Pure functions | `tdd` | `src/lib/format.ts`, `src/lib/urlstate.ts`, `src/lib/view.ts` |
 
-- **Acceptance:** frame-time targets in PLAN §13.4 met in the harness; Playwright smoke test (load, pan, zoom, select a tile, switch layer) passes; screenshots at three zoom levels attached for Renzo to compare with the mock.
-- **Renzo-only checks:** (a) eyeball the screenshots against `design/mock.html`. If it reads wrong, book a 20-minute Fable fidelity session before Phase 5 rather than building the panel on a base that will change. (b) Pan and pinch the branch build on your own phone.
-- **Fallback trigger:** if the frame-time targets are still missed after the cached-layer approach is in place, stop and report. Moving to a WebGL library is a new dependency and needs your yes; it is not a call for the session to make.
+- **Type:** AFK
+- **Blocked by:** nothing. 3.3e is merged, so all nine site files are in `public/data/`.
+- **Branch:** `p4/4.2a-pure-modules`, from `main`.
+- **Readiness:** Opus-ready. Checked against the ship-loop checklist on 2026-11-30.
 
-**HANDOFF gate, Phase 4 → 5:** renderer on a branch, performance numbers recorded, Renzo's eyeball check done.
+**User stories**
+
+- As session 4.2b, I can draw the map from functions that already say where a hex is, what colour it is and which borders it has.
+- As Renzo, I know the colours on the map are DESIGN.md's, because tests pin them to numbers worked out from that document.
+
+**Out of scope**
+
+- Any component, canvas, DOM or page change. `src/app/` is not touched.
+- Names, markers and icons (4.2c); the legend's wording (4.2d); the panel's sentences (5.1).
+- Any change to a site file, a schema in `scripts/`, or a frozen artifact.
+
+**Rulings**
+
+1. **Schemas.** One `zod` schema per site file. For the seven that have a JSON Schema in `scripts/ozciv/schemas/`, the `zod` schema is strict in the same places (no extra key where the JSON Schema has `additionalProperties: false`). `badges.v1.json` and `yields.v1.json` have no JSON Schema: their `zod` schemas cover the fields the site reads and allow others.
+2. **The neighbour table and the borders** are worked out once, after loading. A cell counts as land when its `kind` is 0 or 3. For a hex of `kind` 0 and each of its six neighbours:
+   - no cell there, or a cell of `kind` 1 or 2: a **coastline** edge;
+   - a hex of `kind` 0 on another landmass: a **coast edge**;
+   - the same landmass and regions in different states (`state` in `regions.v1.json`): a **state border**;
+   - the same state and a different region: a **territory border**;
+   - the same region: nothing.
+
+   An inset hex has six coastline edges. An edge between two land hexes is listed once. A **region's boundary**, for hover and selection, is every edge of one of its hexes whose neighbour is not a hex of that region.
+3. **The terrain fill** of a land or inset hex (DESIGN.md §2.1): a salt-lake hex is `#f6efdf` and nothing more. Otherwise start from the class fill, or the "with forest" fill when the hex has forest; let `shade` be −0.15 with mountains, else −0.06 with hills, else 0, plus the grain `(u(id) − 0.5) × 0.045`; a negative `shade` mixes the fill towards black by that much, a positive one towards white. Mixing is linear in sRGB, channel by channel, kept as real numbers and rounded to whole numbers only when a colour is written out. A coast-ring cell and a sea-wonder cell are `shallow` on every layer.
+4. **The settlement core's** opacity is `0.88 × clamp((log10(pop + 1) − 3.3) ÷ 1.9, 0, 1)` (DESIGN.md §3.3). A core under 0.04 is not drawn.
+5. **A layer's fill** (DESIGN.md §2.2), from one function of the layer, the Hazards choice and the hex id:
+   - `terrain`: ruling 3.
+   - `gold`, `food`, `production`, `science`, `housing`, and `hazards` with `declared`: the region's yield of that name (`housing` and `hazard` in `yields`) picks the ramp step; `muted` is the terrain fill mixed 80% towards `neutral`; the fill is `muted` mixed towards the step by `0.14 + 0.86 × min(1, log10(pop + 1) ÷ 4.3)^1.5`. A region with no yield is `nodata`.
+   - `population`: the step is 1 plus the number of the breaks 10, 30, 100, 300, 1,000, 3,000, 10,000, 30,000 and 100,000 that `pop` is at or above. No fade.
+   - `hazards` with `cyclones`: 0 is `muted`; 1, 2 and 3 are steps 1 to 3; then 4–5, 6–7, 8–10, 11–14, 15–19, 20–29, and 30 or more.
+   - `hazards` with `fire`: `blackSummer` is in thousandths. 0 is `muted`; otherwise the step is the thousandths divided by 100 and rounded up.
+   - `badges`: the colour of the region's badge in `badges.v1.json` (a variant keeps its badge's colour). When a badge is chosen, every region with another badge, or the other variant, is `neutral`. No fade.
+   - An inset hex is coloured like a land hex.
+6. **The text colour on a fill** is `ink` where the fill's WCAG relative luminance is above 0.19, else `#fff7e6`.
+7. **Number formats**, by the `format` names of `yields.v1.json`, rounding half up: `dollars` is "$1,682"; `pct` is a share times 100 to one decimal, "7.7%"; `rank` is a whole number, "50"; `times` is one decimal and a multiplication sign, "12.2×"; `count` is a whole number with thousands separators.
+8. **The layers** are, in order, with the keys 1 to 9: Terrain, Gold, Food, Production, Science, Housing, Population, Hazards, Badges. Their icons are `terrain`, `gold`, `food`, `production`, `science`, `housing`, `population`, `hazard` and `badges`.
+
+**Finish line**
+
+```
+npm ci
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+```
+
+**Acceptance.** Every row runs in Vitest, on the committed site files unless it says otherwise.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The schemas | Each of the nine committed files passes its `zod` schema. For each of the seven with a JSON Schema, three broken copies (an extra key, a missing required key, a value of the wrong type) fail | A schema is `z.any()`; `code` is read as a number |
+| 2 | The loader's checks | With made-up files: a `version` of 2, and a per-hex array one entry short, are each refused with a message naming the file | The loader trusts `count` |
+| 3 | Geometry | Hex (0, 0) is at (0, 0) and hex (1, 1) at (1.5, 0.866); every one of the 12,064 cells is found again from its own centre, and from a point 0.49 of a unit towards each neighbour | Rows and columns are swapped; rounding is done per axis |
+| 4 | The borders | 1,462 coastline edges, 12 coast edges, 639 state borders and 3,035 territory borders; no land hex has a side with no cell | An edge is listed from both sides; an inset hex has no coastline |
+| 5 | A region's boundary | Sydney Inner City (11703) is one hex and has six edges; the four inset regions have six each; for every region the boundary edges number 6 × `hexCount` less twice the edges between its own hexes | The boundary includes edges inside the territory |
+| 6 | The grain | `u(2469)` is 0.297570 and `u(11169)` is 0.717573, to six decimals | The multiply is done in floating point |
+| 7 | Terrain fills, each channel within 1 | Hex 2469 (desert): rgb(205, 89, 51). Hex 1082 (grassland, hills): rgb(216, 163, 66). Hex 8716 (temperate, forest and mountains): rgb(38, 87, 68). Hex 11519 (alpine, forest and mountains): rgb(156, 171, 152). Hex 7430 (salt lake): rgb(246, 239, 223). Hex 12059 (Lord Howe Island's inset hex): rgb(49, 96, 53) | Forest is added to hills instead of replacing the class fill; a salt lake gets grain |
+| 8 | The settlement core | Under 0.001 at 2,000 people, and so not drawn; 0.88 at 160,000 and at hex 11169 | The core is drawn on a hex of a few hundred people |
+| 9 | The Gold layer, each channel within 1 | Hex 2469: rgb(216, 183, 148). Hex 1082: rgb(212, 175, 112). Hex 11169: rgb(130, 69, 13), the ninth step unfaded. The strength is 0.72 at 2,000 people and 1 at 20,000 | The fade starts from the class fill and not from `muted` |
+| 10 | The per-hex layers and no data | Population: 9 people is step 1, 10 is step 2, 100,000 is step 10. Cyclones: 0 is `muted`, 5 is step 4, 30 is step 10. Fire: 0 is `muted`, 1 thousandth is step 1, 100 is step 1, 101 is step 2, 1,000 is step 10. A region with no Housing yield (there are ten) is `nodata` on every one of its hexes | A break is off by one; no data is drawn as step 1 |
+| 11 | The Badges layer | A region's fill is its badge's colour; with `badge` set to `powerhouse`, a Renewable Powerhouse region is `neutral`, and the reverse | The variant is treated as the badge |
+| 12 | Text colour | On the Gold ramp, unfaded: `ink` on steps 1 to 7, `#fff7e6` on steps 8 to 10 | The threshold is applied to lightness |
+| 13 | Formats | 1682 as `dollars` is "$1,682"; 0.0773728 as `pct` is "7.7%"; 49.5069 as `rank` is "50"; 12.2291 as `times` is "12.2×"; 0.25 as `pct` is "25.0%"; 12.25 as `times` is "12.3×"; 2.5 as `count` is "3" and 1234567 is "1,234,567" | Rounding is to even |
+| 14 | URL state | `?layer=gold&r=11703&vs=20604` parses and writes back unchanged; `?layer=terrain` writes back as nothing; `?layer=moon&hz=fire` is the terrain layer with no `hz`; `v=63.00,136.83,62.00` round-trips, and `v=63,136.83,62.0` is read as the same view | A default is written; an unknown layer throws |
+| 15 | The views | In a window 1,000 px wide, with a map element of 1,000 by 800 px and no bands, the national view has `s` = 5.58 (to two decimals; the height decides it) and is centred on (4.00, 106.09); the region view of 11703 is centred on (63.00, 136.83) with `s` = 62; a view of `s` = 500 is brought to 90, and one centred on (500, 500) is brought to (76.00, 173.21) | The fit ignores the margin; the limits are not applied to a view from the URL |
+
+### Session 4.2b — The map canvas · Opus · effort high
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The base canvas and the overlay canvas; the terrain view in DESIGN.md §3.2's order | Opus | Component against a written spec and a mock | `frontend-design`, `renzo-code-quality` | `src/components/map/*` |
+| 2 | Pan, zoom and pinch with their limits; hover and select | Opus | Same | `tdd` | same |
+| 3 | The frame-time harness and the first performance pass | Opus | Measurement and fixes | `renzo-performance` | `tests/perf/*`, numbers in `HANDOFF.md` |
+
+- **Type:** AFK
+- **Blocked by:** 4.2a merged.
+- **Branch:** `p4/4.2b-map-canvas`, from `main`.
+- **Readiness:** Opus-ready when 4.2a is merged. Checked against the ship-loop checklist on 2026-11-30. It goes back to Fable only if 4.2a's modules differ from its ticket.
+
+**User stories**
+
+- As a visitor, I see Australia as a printed board, and I can drag it, zoom it and pinch it without it stuttering.
+- As a visitor, I can point at a territory and click it, and its outline tells me which one I chose.
+- As Renzo, I have frame times measured before anything else is built on the renderer.
+
+**Out of scope**
+
+- Names, markers and icons (4.2c). Any layer but Terrain, the legend and the rail (4.2d); the other controls and the layouts (4.2e). The panel, search and the keyboard's arrow keys (5.1).
+- A WebGL library or any other dependency.
+
+**Rulings**
+
+1. **The page.** `/` shows the map filling the window on `sea`, and nothing else; the placeholder text goes, and `e2e/home.spec.ts` changes with it. This ticket also writes the CSS variables of the shared ruling 7. The controls arrive in 4.2d and 4.2e.
+2. **Two canvases** (PLAN §11.2). The base canvas holds everything but hover and selection, for the cells in view and a margin round them of the builder's choosing. It is redrawn when a gesture has been still for 120 ms, when the window changes size, and when what is drawn changes. During a gesture it is also redrawn when its last drawing no longer covers the map element, or when `s` is more than twice, or less than half, the `s` it was drawn at: these are the redraws forced mid-gesture. During a gesture the last base drawing is moved and scaled as a bitmap. The overlay canvas holds the hover and selection outlines and is redrawn whenever the view or either outline changes.
+3. **What is drawn**, in DESIGN.md §3.2's order, as far as this ticket goes: sea; sea dots; coast-ring cells; land fills; settlement cores; terrain glyphs; territory borders; coast edges; coastline; state borders; inset hexes with their rings; and on the overlay, hover and selection. Each fill comes from 4.2a's one function of layer and hex, so 4.2d adds the other layers without touching the drawing.
+   - **Sea dots** (from `s` = 16): one at every lattice position in view that is not a land or inset hex, coast-ring cells included.
+   - **Coast-ring and sea-wonder cells** are `shallow`. A hair's overlap between neighbouring fills, to hide seams, is the builder's to choose.
+   - **Glyphs** (from `s` = 20) are DESIGN.md §2.1 and §3.7: none where the settlement core's opacity is above 0.37; forest's three triangles only where the hex has no hills or mountains.
+   - **Borders** take DESIGN.md §3.4's colours and widths.
+   - **An inset hex** is drawn like a land hex, with its coastline and its ring (DESIGN.md §6.1). The ring's labels are 4.2c's.
+4. **Gestures.** Dragging pans. The wheel, and a trackpad pinch, zoom about the pointer; two fingers zoom about the point between them. A double click or double tap zooms in by 1.5 about that point over `zoom-step`; the keys `+` (or `=`) and `-` zoom by 1.5 about the middle. Every one is held to the limits of the shared ruling 4. The map element has `touch-action: none`. When a gesture settles, `v` is written to the URL.
+5. **Click and hover.** A press that moves less than 6 px before release is a click. A click on a land or inset hex selects its region: `r` in the URL, `data-selected`, and the selection outline of DESIGN.md §3.4 round the region's boundary. A click anywhere else, or `Esc`, clears it. A mouse pointer over a land or inset hex draws the hover outline round that region's boundary; touch has no hover.
+6. **Selecting does not move the map** in this ticket. 5.1 decides what the panel does to the view.
+7. **Resizing** keeps the map point at the middle and `s`, then applies the limits.
+8. **Frame time** (PLAN §13.4, and the note carried from 3.1e: 12,059 cells are drawn, twice what the plan assumed).
+   - **How it is measured.** With `perf=1` in the URL, the map records, for every animation frame in which it draws anything, the time from the start of its frame callback to the end, in `window.__ozcivPerf` (the one global, present only with `perf=1`). It also records the gap between animation frames, which is reported and not gated, because the screen's refresh rounds it.
+   - **The run.** `npm run perf` runs a Playwright script in `tests/perf/`: from `v=4.00,106.09,14.00`, drag 300 px across in 2 s; zoom to `s` = 30 about the middle in 1 s; drag 300 px in 2 s; zoom to `s` = 60 and back to 30 in 2 s each way. None of it reaches a limit. Once at 1,440 × 900, with the mouse and the wheel; and once as a Pixel 7 with the processor slowed four times, with one finger and a two-finger pinch sent through Chromium's own touch input. It is not part of `npm run test:e2e` and does not run in CI: a timing is not a test of the code.
+   - **Targets**, over the frames of the gestures, base redraws forced mid-gesture included: 95th percentile at most 16.7 ms on the desktop run; at most 22 ms with no frame over 50 ms on the slowed run.
+   - **The redraw after a gesture settles** is recorded on both runs and gated on neither. If it is over 50 ms on the slowed run, say so in `HANDOFF.md`; session 6.1 owns it.
+   - **If a target is missed** with the cached base in place: stop and report the numbers. A WebGL library is a new dependency and Renzo's call (PLAN §11.2).
+
+**Finish line**
+
+As 4.2a's, then, with the build still in `out/`:
+
+```
+npm run perf
+```
+
+Its table goes into `HANDOFF.md`: for each run the 95th percentile and the longest frame of the gestures, the redraw after settling, and the margin chosen in ruling 2.
+
+**Acceptance.** Rows 1 to 6 run in Playwright on the built site, on the desktop and phone projects unless a row says otherwise. Row 7 is the perf run.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The map loads | `data-ready` is set; `data-layer` is `terrain`; `data-s`, `data-cx` and `data-cy` are the national view of the shared ruling 4 for that window | The map draws before its data is in |
+| 2 | The right colours in the right places, each channel within 3 | The pixel at the middle of the map element: at `?v=16.00,76.21,30.0`, the centre of hex 2469, it is rgb(205, 89, 51); at `?v=30.50,155.88,30.0`, halfway between two sea positions, it is `sea`; at `?v=63.00,136.83,62.0`, the centre of hex 11169, it is the settlement core over that hex's fill, rgb(245, 237, 201) | The map is drawn upside down; device pixels are not allowed for |
+| 3 | Panning and its limit | From `v=16.00,76.21,30.00`, a drag of 200 px to the left moves `data-cx` up by 6.67; dragging on, far past the grid, leaves the middle inside the box of the shared ruling 4 | The limit is applied to the map's edge |
+| 4 | Zooming and its limits | A wheel turn over a hex leaves that hex under the pointer; `s` never goes under the national view's nor over 90; `data-tier` is `national` under 14, `state` from 14 and `city` from 44 | Zoom is about the middle |
+| 5 | Selecting | A click at the centre of hex 11169 sets `data-selected` to 11703 and `r=11703` in the URL; a click on open sea clears both; `Esc` clears both; opening `/?r=11703` cold gives the region view with 11703 selected | A drag selects; `r` is pushed onto the history |
+| 6 | The view in the URL | After a drag settles the URL carries `v`; reloading that URL gives the same `data-s`, `data-cx` and `data-cy` | `v` is written on every frame |
+| 7 | Frame time | Ruling 8's targets hold on both runs, and the table is in `HANDOFF.md` | The harness measures an idle map |
+
+### Session 4.2c — Names and markers · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | Which names are drawn at each zoom tier, and where: city labels, banners, names inside hexes, island names, inset labels | Opus | A placing rule that is written down | `tdd` | `src/lib/names.ts` |
+| 2 | Markers, the icon module, and drawing all of it on the base canvas | Opus | Component against a spec and a mock | `tdd`, `frontend-design` | `src/lib/icons.ts`, `src/lib/markers.ts`, `src/components/map/*` |
+
+- **Type:** AFK
+- **Blocked by:** 4.2b merged.
+- **Branch:** `p4/4.2c-names-markers`, from `main`.
+- **Readiness:** Opus-ready when 4.2b is merged. Checked against the ship-loop checklist on 2026-11-30.
+
+**User stories**
+
+- As a visitor, I can find my city at a glance, and as I zoom in every territory gets its name.
+- As a visitor, I see at once that an enlarged city is enlarged, and that an inset hex is not in its true place.
+- As a visitor zoomed into a city, I see what is there: mines, power stations, campuses, research facilities and wonders.
+
+**Out of scope**
+
+- The legend, the on-map note and every HTML control (4.2d). A badge's icon on a seat hex (4.2d). Clicking a name: a click goes to the hex under it.
+- A name that is not in a site file. Names are the gazetted ones the pipeline wrote (ADR-0013).
+
+**Rulings**
+
+1. **Which names** (DESIGN.md §3.1). The twelve cities are `map.v1.json`'s. A city's hexes are the hexes of the regions it lists. The **other regions** are the 126 that are in no city and are not inset. Population is the metric `population`.
+   - National tier: the twelve city labels, then banners for up to 22 other regions.
+   - State tier: the twelve city labels, banners for up to 90 other regions, island names.
+   - City tier: no city label. Every region that is not inset has its name: inside the seat hex where the region has one or two hexes (234 regions), a banner where it has three or more (102). Markers. Island names.
+   - Inset labels follow their own thresholds (ruling 5).
+2. **Where and how** is DESIGN.md §3.5 and §2.4, number for number: the plate, its box, its pointer, its foot; the city label centred on the box round its city's hex centres, above their top row; the enlargement chip, written "×" and the city's `factor` to one decimal ("×4.0"), on every city whose `enlarged` is true.
+3. **Placing** is DESIGN.md §3.5's last item: city labels first, most populous city first; then banners, most populous region first, until the tier's cap is reached or the list ends. A banner that is dropped does not count towards the cap. At the city tier a banner is dropped when its box comes within 4 px of a box already placed, as at the state tier. Only city labels and banners take part in placing: a name inside a hex, an island name, an inset label and a marker are always drawn, and a banner may cover them.
+   - **The names canvas.** Names and markers are drawn on a third canvas, above the overlay, so that the selection outline sits under them (DESIGN.md §3.2). It is kept and redrawn exactly as the base canvas is (4.2b, ruling 2): placing is worked out again at each redraw, and during a gesture its last drawing moves and scales with the base. On it the order is: names inside hexes, markers, island names and inset labels, banners, city labels. PLAN §11.2 put names on the base canvas; that would put the selection over them.
+4. **A name inside a hex** is the region's `name` as written, broken only at spaces, into lines no wider than 0.84 × `s`; each line takes as many words as fit. A word wider than that stands on a line of its own. A name that needs more than three lines is not drawn at that `s`. Its colour is 4.2a's text colour on what is under it: the hex's fill, or on the terrain view the settlement core where the core's opacity is above 0.37.
+5. **Island names and inset labels.** Island names are `map.v1.json`'s `landmasses` less "Mainland" and "Tasmania", placed as DESIGN.md §3.5 says. An inset hex's label is DESIGN.md §6.1: from `s` = 5 its `shortName` in capitals; from `s` = 14 also "not in its true place" and its `truly` sentence.
+6. **Markers** (DESIGN.md §2.6), at the city tier only, for every point of `points.v1.json`, on its `hex`. The icon is by `kind`: `mine`, `power` for a power station, `campus`, `research` for a research facility; for a wonder, `wonder` where its `group` is `natural` and `wonder_built` where it is `built`, on the reversed marker. In one hex the order is wonders, campuses, research facilities, power stations (most megawatts first, one with no `mw` after the rest), mines; within a kind, by `id` as text. The first three are drawn. If there are more, "+n" follows the third, where n is the number not drawn: `font-display`, weight 600, 0.7 × `d` high, in the colour ruling 4 gives a name in that hex, starting 2 px after the third marker.
+7. **Type on a canvas.** Sizes, weights, capitals and letter-spacing are DESIGN.md §2.4. Where the browser's canvas has no way to narrow a face, the stack's own condensed faces do the work; look at how `design/mock.html` sets its canvas font, and match the result, not the code.
+
+**Finish line**
+
+As 4.2a's, then `npm run perf`, with its table in `HANDOFF.md` beside 4.2b's numbers. 4.2b's targets still hold with the names on.
+
+**Acceptance.** Rows 1 to 6 run in Vitest on the committed site files, through the pure functions that decide what is drawn, with text widths from a made-up measure of 6 px a character. Rows 7 and 8 run in Playwright on the built site.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | Who can be named | 12 cities, 210 regions in them, 126 other regions, 4 inset; the three most populous other regions are Geelong, Townsville and Toowoomba | A city's regions also get banners at the national tier |
+| 2 | The caps | In a window of 1,440 × 900: at the national view no more than 12 city labels and 22 banners are placed; at `s` = 30 no more than 90 banners; no placed banner's box is nearer than the tier's distance to a box placed before it, and no two city labels' boxes overlap | A dropped banner counts towards the cap |
+| 3 | Sydney's label | At the national and state tiers it reads "SYDNEY" with the chip "×2.6", centred on x = 61.25, with its foot 0.7 × `s` + 4 px above y = 132.50. Darwin's label has no chip. At the city tier there is no city label | The chip is drawn for Darwin |
+| 4 | Names inside hexes | At `s` = 62, "Sydney Inner City" is three lines: "Sydney", "Inner", "City". "Marrickville - Sydenham - Petersham" (11702) needs five lines at `s` = 44 and is not drawn there; at `s` = 90 it is "Marrickville", "- Sydenham -", "Petersham" | A name is cut with an ellipsis; a hyphen is treated as a place to break |
+| 5 | Islands and insets | 13 island names, none of them "Mainland" or "Tasmania"; at `s` = 5 hex 12059's label is "LORD HOWE I" alone, and at `s` = 14 it has its two further lines, the second being "truly 560 km east of Port Macquarie" | The inset's ABS name is used in place of its short name |
+| 6 | Markers | Hex 10700 (Lower Hunter) holds 14 points: three markers are drawn, the two power stations first, then a mine, and then "+11". A wonder whose `group` is `built` gets `wonder_built`. No marker is placed below the city tier | The first three are taken in file order |
+| 7 | The icons | All 32 symbols of `design/icons.svg` are in `src/lib/icons.ts`, path for path (Vitest) | An icon is redrawn by hand |
+| 8 | On the page | At `/?v=63.00,136.83,62.0` the canvas is not the same picture as with names and markers switched off by `names=0` in the URL; `data-tier` is `city` | Names are drawn under the selection outline; names vanish during a gesture |
+
+`names=0` is a test switch: it draws the map without names and markers, and is read only on load. It is not written back to the URL. From this session on, every check that reads a pixel (4.2b's row 2, and 4.2d's rows 1 and 5) adds `names=0`, so that a name or a marker cannot sit on the pixel.
+
+### Session 4.2d — Layers and the legend · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The eight other layers on the canvas, the Hazards choice, the Badges layer's icons | Opus | Wiring written rules | `tdd` | `src/components/map/*` |
+| 2 | The legend card with the on-map note, and the layer rail | Opus | Components against a spec and a mock | `frontend-design`, `renzo-code-quality` | `src/components/map/*` |
+
+- **Type:** AFK
+- **Blocked by:** 4.2c merged.
+- **Branch:** `p4/4.2d-layers-legend`, from `main`.
+- **Readiness:** Opus-ready when 4.2c is merged. Checked against the ship-loop checklist on 2026-11-30.
+
+**User stories**
+
+- As a visitor, I can switch the map between terrain and eight data layers.
+- As a visitor, the legend tells me what the colours mean, where the numbers come from and where the middle of the country sits, and it admits which cities are drawn larger than life.
+
+**Out of scope**
+
+- The compact and phone layouts, the top bar, the chips, the pill and the zoom buttons (4.2e). Until 4.2e the desktop layout of this ticket is shown at every width.
+- The links inside the on-map note. Their words are drawn as plain text; 5.2 makes them links to "Where the map bends the truth".
+- "Data & Sources" at the foot of the rail (5.2). Any change to a colour, a break or a rule of 4.2a.
+
+**Rulings**
+
+1. **Layers.** Changing layer redraws the base canvas with 4.2a's fills and cross-fades over `layer` (180 ms). The settlement core and the terrain glyphs are drawn on the terrain view only. Borders, names and markers are drawn on every layer.
+2. **Changing layer:** the layer rail (DESIGN.md §3.6: 172 px wide at the left, one row per layer with icon, name and number key, a radio group); the keys 1 to 9; the URL. The Hazards choice is three buttons in a row at the top of the legend card, in the order Cyclones, Black Summer, Declared disasters; it writes `hz`.
+3. **The Badges layer.** From `s` = 14 each region's seat hex carries its badge's icon, centred on the hex, 0.5 × `s` across, in 4.2a's text colour on that hex's fill; a Renewable Powerhouse region carries `renewable`. On this layer the icon takes the place of the name inside a seat hex and of that hex's markers: neither is drawn there. Banners and city labels are drawn as on any layer. The legend lists the 19 badges in `badges.v1.json`'s order, badges then fallback badges, each with icon, colour and name, and Renewable Powerhouse as a row of its own under Powerhouse: 20 rows. Choosing a row writes `badge` and dims the rest (4.2a, ruling 5); choosing it again clears it.
+4. **The legend card** (DESIGN.md §3.6): 318 px wide, 14 px from the map's left and foot. It is one component, which 4.2e also puts in the card the pill opens.
+   - **Terrain:** the six class swatches, forest, hills and mountains, salt lake, and "Where people live".
+   - **A yield layer** (Gold, Food, Production, Science, Housing, and Hazards with Declared disasters): the yield's `name` and `label` from `yields.v1.json` and its metric's `period` from `national.v1.json`; the ten-step ramp; under its ends the metric's `min` and `max`, and at its middle a 2 px tick with the `median`, all in the yield's format (4.2a, ruling 7); then one line of small print: the publishers, and "Colour fades where few people live." The publishers are the `publisher` in `sources.v1.json` of each of the metric's `sourceIds`, in that order, each one once, joined by " · ".
+   - **Population, Cyclones and Black Summer:** the layer's name; the `label` and `period` of the metric `population`, `cyclones_100km` or `black_summer_share`; the ramp with the first and last steps' ranges under its ends ("0 to 9" and "100,000 or more"; "1" and "30 or more"; "up to 10%" and "over 90%"); no tick; and one line of small print with that metric's publishers. Cyclones and Black Summer add a swatch of `muted` marked "none". Black Summer's small print adds: "Fire north of 20°S is left out: there the same source maps the yearly burning of the savanna."
+   - **Badges:** ruling 3.
+   - These words are the legend's. Where `design/mock.html` captions its ramp differently, this ruling wins; the mock's Gold legend was drawn before the yields were frozen.
+5. **The on-map note** closes the legend card (DESIGN.md §6, item 2), built from `map.v1.json`. Its first line names an enlarged city when the tier is state or city and a hex of an enlarged city is inside the map area: the one whose hexes' middle is nearest the middle of the map area. Otherwise it is the general line. Under it, all eleven enlarged cities with "×" and their factor to one decimal, and "Darwin is drawn at about true size".
+6. **Controls** are real buttons with text names; the rail is a radio group (DESIGN.md §8).
+
+**Finish line**
+
+As 4.2a's, then `npm run perf`, run on the terrain view and again with `layer=gold`; 4.2b's targets hold on both, and the table goes into `HANDOFF.md`.
+
+**Acceptance.** Every row runs in Playwright on the built site, on the desktop project.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | Every layer | For each of the nine layers, and each of the three Hazards choices, choosing it in the rail (and the legend's buttons) sets `data-layer` and the URL, and at `v=16.00,76.21,30.00` with `names=0` the pixel at the middle of the map element, which is the centre of hex 2469, is 4.2a's fill for that layer, each channel within 3. On Gold that is rgb(216, 183, 148) | A layer is wired to another's ramp |
+| 2 | The keys | `1` to `9` choose the nine layers in the order of 4.2a's ruling 8 | The keys are numbered from 0 |
+| 3 | The legend | On Gold the legend shows "Gold", "Median weekly household income", "August 2021", "$900", "$1,682" at the tick and "$3,272". On Housing: "2.9×", "12.2×" and "52.9×". On Black Summer it carries the 20°S sentence | The median is read from the yields and not from `national.v1.json` |
+| 4 | The on-map note | At the national view its first line is the general one. At `/?r=11703` it names Sydney with "×2.6". The list has eleven cities, and Darwin's sentence | Darwin is listed as enlarged |
+| 5 | Badges | On the Badges layer the legend has 20 rows; choosing "Mining Hub" sets `badge=mining_hub`, and at `v=16.00,76.21,30.00` with `names=0` the pixel at the middle of the map element is `neutral`, rgb(217, 207, 182), each channel within 3: hex 2469 is in Barkly, an Ag Heartland, and is not its seat hex | A fallback badge is left out of the legend |
+| 6 | Frame time | The finish line's two runs meet 4.2b's targets, and the table is in `HANDOFF.md` | The run is made with names switched off |
+
+### Session 4.2e — The three layouts, the smoke test and the screenshots · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The top bar; the compact and phone layouts: chips, the pill and its card, the zoom buttons | Opus | Components against a spec and a mock | `frontend-design`, `renzo-code-quality` | `src/components/map/*`, `src/app/*` |
+| 2 | The smoke test, the screenshots, the final frame times and the size of the first load | Opus | Test writing and measurement | `renzo-testing`, `renzo-performance` | `e2e/*`, `tests/shots/*`, `tests/size.mjs`, `reports/renderer/*` |
+| 3 | Review before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed |
+
+- **Type:** AFK
+- **Blocked by:** 4.2d merged.
+- **Branch:** `p4/4.2e-layouts`, from `main`.
+- **Readiness:** Opus-ready when 4.2d is merged. Checked against the ship-loop checklist on 2026-11-30.
+
+**User stories**
+
+- As a visitor on a phone, a tablet or a desktop, the controls are where I expect them and never cover the map I am reading.
+- As Renzo, I can lay the screenshots beside the mock and say whether it reads right.
+
+**Out of scope**
+
+- The panel and the phone's sheet; search; the menu and its list; About, All regions and Share; the arrow keys, `/` and `c` (5.1 and 5.2). The top bar is built with the wordmark alone, at DESIGN.md §8's heights, so the map's box is final.
+- Any change to what the legend says (4.2d) or to a rule of 4.2a.
+
+**Rulings**
+
+1. **The three layouts** are DESIGN.md §8, chosen by the window's width alone: desktop from 1,280 px, compact from 900 to 1,279 px, phone up to 899 px.
+   - **Desktop:** the top bar, 52 px, with the wordmark; 4.2d's rail and legend card; the zoom buttons at the bottom right.
+   - **Compact:** the top bar with the wordmark; no rail and no legend card; the layer chips 10 px under the top bar; the pill 14 px from the map's foot, ending 62 px short of its right edge; the zoom buttons.
+   - **Phone:** the map fills the screen; a 48 px bar over its top holds the wordmark's hexagon; the chips sit under the bar; the pill sits at the foot. No zoom buttons.
+2. **The chips** are a radio group of the nine layers, scrolling sideways, the active one `ink` (DESIGN.md §3.6). **The pill** holds a strip of the layer's colours and the first line of the on-map note. The strip is the layer's ten ramp steps; on Terrain the six class fills; on Badges the 19 badge colours in the legend's order. Tapping the strip opens 4.2d's legend as a card above the pill; tapping it again, or `Esc`, closes it. The note's line is plain text until 5.2.
+3. **The zoom buttons** are 34 px square; each press changes `s` by 1.5 about the middle of the map area over `zoom-step`, within the limits.
+4. **The bands a layout reserves** from the map area, for the shared ruling 4: none on the desktop; in the compact layout 48 px at the top and 52 px at the foot (DESIGN.md §8); on a phone 96 px at the top, for the bar and the chips, and 52 px at the foot.
+5. **The canvas** has `role="img"` and the text name "Map of Australia in hexes. Use search or the table of all regions to read it without the map." It is not the accessible path (PLAN §11.1). Every control is a real button with a text name.
+6. **The smoke test** is PLAN's: load, pan, zoom, select a tile, switch layer, on the desktop and phone projects, read through the attributes of the shared ruling 6.
+7. **Screenshots.** `npm run shots` runs a Playwright script in `tests/shots/` on the built site and writes PNGs to `reports/renderer/`, which are committed:
+   - at 1,440 × 900, 1,024 × 768 and 390 × 844: the national view (`/`), Sydney (`/?r=11703`) and the north-west inset hexes (`/?v=-63.20,60.20,27.00`; on the 390 px window with `s` 15);
+   - the national view on the Gold layer at the same three sizes;
+   - the national view at 899, 900, 1,279 and 1,280 px wide, 800 px high.
+
+   Sixteen pictures. They are for Renzo's eye, laid beside `design/mock.html` at `#view=national`, `#view=sydney` and `#view=insets`; no test compares pixels.
+8. **Final numbers.** `npm run perf` once more, on the terrain view and with `layer=gold`; 4.2b's targets hold. And the JavaScript of the first load: `npm run size` runs `tests/size.mjs`, which adds up the gzipped size (level 9) of every JavaScript file that `out/index.html` loads with a `<script>` tag; at most 200 KB (PLAN §13.4). Next.js 16 no longer prints this in its build output, and a bundle analyser would be a new dependency. Both results go into `HANDOFF.md`.
+
+**Finish line**
+
+As 4.2a's, then:
+
+```
+npm run perf
+npm run size
+npm run shots
+```
+
+**Acceptance.** Rows 1 to 3 run in Playwright on the built site.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The smoke test | Ruling 6's five steps pass on the desktop and phone projects | A control covers the map and takes the click |
+| 2 | The layouts | At 1,280 px wide there is a layer rail and a legend card and no chips; at 1,279 and at 900 there are chips, a pill and zoom buttons and no rail; at 899 there are chips and a pill and no zoom buttons. In each, `data-s`, `data-cx` and `data-cy` on load are the national view for that layout's map area | The compact layout is chosen by height; the phone's view sits under the bar |
+| 3 | The pill and the chips | In the compact layout, choosing the Gold chip sets `data-layer`; tapping the pill's strip shows the legend with "$1,682"; `Esc` closes it | The card opens under the pill |
+| 4 | Numbers | Ruling 8's frame times and first-load size hold and are in `HANDOFF.md`; the sixteen pictures are in `reports/renderer/` | The size is read from one chunk |
+
+- **Renzo-only checks:** (a) lay the sixteen pictures beside `design/mock.html`. If the map reads wrong, book a short Fable fidelity session before Phase 5 rather than building the panel on a base that will change. (b) Pan and pinch the branch build on your own phone for a minute (PLAN §13.4).
+
+**HANDOFF gate, Phase 4 → 5:** 4.2a to 4.2e merged, frame times and first-load size recorded, the sixteen pictures committed, Renzo's two checks done.
 
 ---
 

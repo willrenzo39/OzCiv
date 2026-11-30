@@ -228,3 +228,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** ruling 4 expected a `DATA_AUDIT.md` diff from `fetch`'s date stamp, but fetch ran the same day as 3.1f's, so there was none; a test counting `read_receipts()` rows was not in the ticket's list.
 - **Worked:** acceptance row 2 read its hash from the Terrain table rather than a literal, so the file was proven against the audit with no copied number.
 - **Rule change to propose:** a ticket that adds rows should name every test that counts them (grep for the old count when ruling it).
+
+## 2026-11-30 — the 4.2 readiness pass (Fable) — status: proposed
+- **Went wrong:** two expected values in the new tickets (a view's scale and a blended pixel) were first written from mental arithmetic and were wrong; a script caught both before the tickets were committed.
+- **Worked:** working out every golden number from the committed site files by the design's rules, so each acceptance row has a value a builder's code must reproduce; splitting one thin ticket into four before anyone built from it.
+- **Rule change to propose:** a readiness pass writes no number into an acceptance row unless a script printed it in that session.

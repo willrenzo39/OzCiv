@@ -1,21 +1,24 @@
-# HANDOFF — 2026-11-30 — after session 3.3e (Opus) — the terrain file; all five acceptance rows pass
+# HANDOFF — 2026-11-30 — after the 4.2 readiness pass (Fable) — the map renderer is now five tickets; 4.2a is ready
 
 ## State now
 
-- **Session 3.3e is built** on branch `p3/3.3e-terrain-file` (from `origin/main` at `a5f7ada`), in one commit, **not pushed**.
-- **`terrain.v1.json`** is written by `scripts/ozciv/export.py`: `{ version: 1, count, terrain, feature }`, 12,064 entries per array in hex-id order.
-  - Land hexes (11,329) from `terrain.terrain(grid, regions, raw_dir)`, called in `export.load` with the same grid sha256 the audit uses, so it reads the forest cache.
-  - The four inset hexes from `INSET_TERRAIN` (ruling 2). Every other cell is −1 and 0.
-  - `terrain_doc` raises if the frame's hexes are not exactly the `kind` 0 hexes, or if an inset region has no ruling.
-  - Schema: `scripts/ozciv/schemas/terrain.v1.schema.json` (`terrain` −1 to 5, `feature` 0 to 15). `validate` also checks both arrays have `count` entries.
-- **The file:** 49,039 bytes, gzip -9 2,617 bytes (limit 12,000), sha256 `0228abcfcefd006715a2a53507d58b66ceb266ad0d049ed4799334e85c42cabe`.
-- **All of `public/data/`:** 238,160 bytes gzip -9 (limit 320,000). `sources.v1.json` gzip -9: 6,292 (limit 8,000).
-- **Receipts:** `data/curated/receipts.csv` has three new rows, exactly ruling 3's; the Köppen row's `url` and `credit` are from the field note "The Bureau's terms for the Köppen grid". `sources.v1.json` has 20 rows.
-- **3.3d ruling 5's skip is gone:** `SKIPPED_PREFIX` removed from `export.py`, and the two 3.3d tests no longer filter `b9-` manifest entries.
-- **Ruling 4:** the `b9-koppen-climate` module's licence was already `CC BY 4.0` (3.1f). `ozciv fetch b9-koppen-climate` ran; it stamped the same day as before, so neither `manifest.json` nor `DATA_AUDIT.md` changed by a byte.
-- **Tests:** 602 pass, up from 583. New file `test_export_terrain.py`; 3.3e section in `test_site_files.py`.
-- The seven other site files are unchanged (git shows only `sources.v1.json` modified and `terrain.v1.json` added under `public/data/`). `data/frozen/`, `pyproject.toml`, `uv.lock` untouched. No new dependency.
-- Previous handoff: `docs/handoff-archive/2026-11-30-after-3.1f.md`.
+- **Phase 3 is complete on `main`** (`c2b0480`): session 3.3e was merged as PR #27. All nine site files are in `public/data/`, 238,160 bytes gzipped together.
+- **This hand-off is on branch `p4/4.2-readiness`**, docs only, from that commit, **not pushed**.
+- **Session 4.2 is now five tickets**, in `docs/PHASES.md` §6, each one Opus session:
+
+  | Session | What it builds                                                                    | Effort | Blocked by   |
+  | ------- | --------------------------------------------------------------------------------- | ------ | ------------ |
+  | 4.2a    | The data loader and the pure modules in `src/lib/`                                | medium | Nothing      |
+  | 4.2b    | The map canvas: terrain view, borders, pan and zoom, hover and select, frame time | high   | 4.2a merged  |
+  | 4.2c    | Names and markers                                                                 | medium | 4.2b merged  |
+  | 4.2d    | The other eight layers, the legend card and the layer rail | medium | 4.2c merged |
+  | 4.2e    | The top bar, the compact and phone layouts, smoke test, screenshots, final numbers | medium | 4.2d merged |
+
+- **Why five:** the old ticket was five tasks and one acceptance line with no rulings. It would not fit in half a context window, and DESIGN.md was silent on a dozen things a builder would have had to decide.
+- **What the pass ruled** (the shared rulings head the tickets): map units and the screen formula; all nine files fetched at mount, `zod` in tests only; the URL's parameters, with a new `v` for the view; the national and region views and the zoom and pan limits; what a test can read from the map's root element; tokens and icons as modules; how a border is classed; every layer's fill; number formats; what the legend shows for each layer; what a name does when it does not fit; the order of markers; how frame time is measured and where the run lives.
+- **The numbers in the acceptance rows** (edge counts, fills, views, name counts) were worked out by Fable from the committed site files by DESIGN.md's rules, with a script kept outside the repo. Two that were first written from mental arithmetic were wrong and were replaced by the script's.
+- **The Phase 3 → 4 gate:** the site files are committed and both configs are frozen. Whether `DATA_AUDIT.md` is ready for a first post is Renzo's call (Renzo-only item 4).
+- The previous handoff is `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 
 ## Frozen artifacts
 
@@ -25,44 +28,61 @@
 | `data/frozen/badges.config.json` | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` |
 | `data/frozen/yields.config.json` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` |
 
-None was touched.
+None was touched: this branch changes `docs/` and `HANDOFF.md` only.
 
-## Gate status
+## Next session
 
-Session 3.3e: **done**, on the real files. Finish line, in order, all exit 0: `ozciv fetch b9-koppen-climate`, `ozciv audit` (terrain hash `3f35a647…6745`, forest counts from the cache, `DATA_AUDIT.md` unchanged), `ozciv build`, `git add -A public/data`, `ozciv build`, `git diff --exit-code -- public/data`, `pytest` (602), `npm run format:check`.
-
-| #   | Check                  | Result | Evidence |
-| --- | ---------------------- | ------ | -------- |
-| 1   | Aligned with the hexes | pass: 12,064 in `count` and both arrays; −1/0 exactly on `kind` 1 or 2 | `test_3_3e_1_aligned_with_the_hexes` |
-| 2   | The audited terrain    | pass: land hexes hash to `3f35a647bf8f2721459fad8cac9cebc494c3d2e3239da3460e6af1901b416745`, read from the Terrain table; counts per class and feature equal it | `test_3_3e_2_the_same_terrain_the_audit_wrote` |
-| 3   | The inset hexes        | pass: 12059 (3,5), 12060 (2,1), 12061 (2,0), 12062 (3,0) | `test_3_3e_3_the_inset_hexes` |
-| 4   | Receipts               | pass: 20 rows, three `b9-` with the manifest's files, Köppen licence `CC BY 4.0` = manifest's, credits character for character | `test_3_3e_4_receipts`, `test_3_3d_*` |
-| 5   | Schema, size, rebuild  | pass: schema validates; one-short array and `terrain` 6 fail; 2,617 < 12,000; 238,160 < 320,000; second build changes no byte | `test_export_terrain.py`, `test_3_3e_5_*`, finish line |
-
-**HANDOFF gate, Phase 3 → 4:** the site files of 3.3a to 3.3e are committed in `public/data/` on this branch, both configs frozen. **Met once this branch is merged.** "`DATA_AUDIT.md` complete enough to write the first build-in-public post from" is Renzo's judgment, not checked here.
-
-**Review:** self-review of the diff against the ticket and for security, inline. No new network call (the export reuses `terrain()`, which turns off PROJ's network); no `bom.gov.au` address requested; no secrets; no dependency.
-
-**Not checked:** no picture of the terrain drawn; the Receipts links were not opened (by rule); the suite was not run in a fresh clone; `audit` read the forest cache, not the raster.
-
-## Judgment calls you may want to overrule
-
-1. `export.load` now runs `terrain()`, so `ozciv build` takes several minutes longer (true land is rebuilt, about 80 s, plus the elevation and Köppen passes).
-2. `terrain.v1.json` is written after `sources.v1.json` in `SITE_FILES`.
-3. The schema caps `feature` at 15 (the four bits); the ticket names only the `terrain` bound.
-4. Two 3.3d count tests were updated beyond the ticket's list: `read_receipts()` 17 → 20 and the manifest's file count 24 → 29; 3.3d's 300,000 total became 3.3e's 320,000.
+- **4.2a** (Opus, effort medium, branch `p4/4.2a-pure-modules` from `main`) can start once `p4/4.2-readiness` is merged. Then 4.2b to 4.2e, each after the one before is merged.
+- A 4.2 session works on the site only. It needs nothing from `data/raw/`, so unlike the pipeline sessions it can run in its own worktree.
+- **The next Fable work needs a fresh session.** The session that wrote this pass reached the hand-off line (half its context).
 
 ## Tier-tagged open items
 
-- **Opus-ready:** carried from the archived handoff (the `forest_nearest` affine and edge cases, `grid_sha256` default, no test of the forest fallback in `terrain()`, true land built twice in audit, and now a third time in build).
-- **Still-needs-Fable:** carried: whether `fetch` retries a read timeout; 5.2's licence notice; readiness passes of 4.2 and 5.1; phases 5 and 6; DESIGN.md compare mode and search; the fidelity pass after 4.2.
+- **Opus-ready:**
+  - 4.2a, once this branch is merged; then 4.2b to 4.2e in order.
+  - Carried, pipeline: everything under Opus-ready in the archived handoff (the `forest_nearest` edge cases, the `grid_sha256` default, true land built three times, the 3.3 review items).
+- **Still-needs-Fable:**
+  - The ship-loop retro entries for sessions 3.1f and 3.3e (`docs/retro.md` has the builders' three lines, not Fable's entries).
+  - Whether `fetch` retries a read timeout (from 3.1f).
+  - A ticket to fill the empty Grid table in `DATA_AUDIT.md` (found on 2026-11-30; Renzo said "not now").
+  - The readiness passes of 5.1 and 5.2. 5.2's must make Receipts and `/about` link each licence and carry the README's notice, and must turn the on-map note's two phrases into links (4.2d and 4.2e leave them as plain text).
+  - The fidelity pass after 4.2e, if Renzo's eyeball check asks for one; phases 5 and 6; DESIGN.md compare mode and search results.
 - **Renzo-only:**
-  1. Review and merge `p3/3.3e-terrain-file` (push and PR when you say).
-  2. The judgment calls above.
-  3. The Phase 3 → 4 gate's `DATA_AUDIT.md` readiness.
-  4. Carried: TEQSA credit wording; optional `legend-mapping.csv`.
+  1. Review and merge the pull request for `p4/4.2-readiness`, once it is opened.
+  2. **Reading EarthCiv.** ADR-0008 says session 4.2 reads the EarthCiv fork's renderer for technique. The tickets leave that out: PLAN §11.2 already states the technique, and no document records the fork's address. Say yes to leaving it out, or give the address and say which ticket reads it.
+  3. **Fable's calls in the tickets you may want to overrule**, listed under the shared rulings: the split into five; `v` in the URL; the two views' sizes; Cyclones as the Hazards layer's first choice; the number formats; a third canvas for names, so the selection outline sits under them; a name that does not fit is not drawn; the order of markers and the "+n"; a badge's icon in place of the name inside its seat hex on the Badges layer; the legend's words; frame time measured as the map's own work per frame, with the run kept out of CI; the first load sized by adding up the scripts the page loads.
+  4. Whether `DATA_AUDIT.md` is ready for the first build-in-public post. Fable's view: yes, apart from the empty Grid table.
+  5. After 4.2e: lay the sixteen screenshots beside `design/mock.html`, and pan and pinch the build on your own phone.
+  6. Carried: the judgment calls of 3.1f and 3.3e in their archived handoffs; optional `legend-mapping.csv`; salt lakes; ADR-0011; retro fixes in `docs/retro.md`; `ruff`.
 
-## Gotchas
+## Gate status
 
-- `ozciv build` now needs the three `b9-` raw folders on disk and takes minutes; run it in the background.
-- `fetch` on a hand-placed file run the same day changes nothing, so ruling 4's expected `DATA_AUDIT.md` diff can be empty.
+Not a phase gate: a readiness pass. The five tickets against the ship-loop pre-build checklist:
+
+| Box                                              | Result                                                                                                                       |
+| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
+| Glossary terms are defined                       | Holds: region, hex, territory, seat hex, banner, city label, enlargement chip, zoom tier, settlement core, marker, layer     |
+| Locked decisions are in an ADR or the spec       | Holds, but for EarthCiv (Renzo-only item 2)                                                                                  |
+| Stories and acceptance are behaviour             | Holds: 15, 7, 8, 6 and 4 acceptance rows, each with a "fails when"                                                              |
+| Out of scope is explicit                         | Holds                                                                                                                        |
+| Finish line is a list of commands                | Holds; `npm run perf`, `npm run size` and `npm run shots` are new scripts the tickets create                                                 |
+| Blocked-by is named                              | Holds                                                                                                                        |
+| A fresh agent could build it without asking      | See "Independent read" below                                                                                                 |
+| What is left to the builder is mechanical        | Holds for 4.2a. 4.2b to 4.2e match a mock, which is partly taste: Renzo's eyeball check and the fidelity pass cover it       |
+| The prototype pick is recorded where there is UI | Holds: direction C, DESIGN.md, `design/mock.html` (ADR-0013)                                                                 |
+| Type is AFK                                      | Holds                                                                                                                        |
+
+**Independent read.** One Opus subagent read the tickets as the builder, read-only, and recomputed their numbers from the site files. Every number it recomputed matched: the edge counts, the six fills, the Gold fills, the views, the name counts, the legend's values. It found nineteen gaps, and all are answered in the tickets as committed. The larger ones: Next.js 16 no longer prints the first-load size, so 4.2e sizes it with its own script; DESIGN.md puts the selection under names, which two canvases cannot do, so 4.2c adds a names canvas; names had no collision rule at the city tier; the phone's top band was 48 px where the bar and chips take 96; the badge icon had no position; the perf run pushed against the pan limit; and 4.2d was too big for one session, so it is now 4.2d and 4.2e. The fixed tickets were not read a second time by a fresh agent. Its own list of what it did not check: whether Playwright's wheel works under phone emulation, `zod` 3 against 4, and how Next.js 16 reads the query string in a static export.
+
+**Not checked:**
+
+- No ticket was built or tried. The golden numbers come from one implementation of DESIGN.md's rules, Fable's; 4.2a's tests will be the second.
+- Whether the frame-time targets can be met on Canvas 2D with 12,064 cells. 4.2b measures it first and stops if they cannot.
+- `design/mock.html` was searched for the points the tickets rule on, not read in full.
+- The expected pixel in 4.2b's row 2 for the settlement core assumes ordinary 8-bit blending of `lights` at 0.88 over the hex's fill.
+
+## Gotchas found this session
+
+- Two expected values written from mental arithmetic were wrong. Every number in an acceptance row should come from a script's output.
+- The mock's coordinates are the site files' own: x = q + r ÷ 2, y = r × √3 ÷ 2, in hex widths.
+- `regions.v1.json` is 178 KB of the 238 KB gzipped, and the map needs it for state borders and names, so it is fetched at mount with the rest.
