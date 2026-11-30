@@ -1,7 +1,8 @@
 // The names canvas (session 4.2c, ruling 3): names and markers on a third canvas above the overlay,
 // so the selection outline sits under them (DESIGN.md §3.2). It is the base canvas's size and is
-// redrawn with it; placing is worked out again at each redraw. Order: names inside hexes, markers,
-// island names and inset labels, banners, city labels.
+// redrawn with it; placing is worked out again at each redraw. Order: names inside hexes (on the
+// Badges layer, badge icons in their place: session 4.2d, ruling 3), markers, island names and
+// inset labels, banners, city labels.
 import type { SiteData } from "../../lib/data";
 import {
   ICON_GRID,
@@ -10,7 +11,9 @@ import {
   SOLID_ICONS,
   type IconName,
 } from "../../lib/icons";
+import { hexCentre } from "../../lib/hex";
 import type { LayerChoice } from "../../lib/layers";
+import { mapToScreen } from "../../lib/view";
 import {
   buildMarkers,
   markersInView,
@@ -27,7 +30,7 @@ import {
   type SeaLine,
   type TextStyle,
 } from "../../lib/names";
-import { FONTS, MAP, MARKER, UI } from "../../lib/tokens";
+import { FONTS, MAP, MARKER, UI, ZOOM } from "../../lib/tokens";
 import type { View } from "../../lib/view";
 import type { Margin, Size } from "./camera";
 
@@ -35,6 +38,8 @@ const PLATE_EDGE = 1.5;
 const POINTER_HALF = 5;
 const REF_SIZE = 100;
 const TAU = Math.PI * 2;
+/** A badge icon on its seat hex is this share of s across (4.2d, ruling 3). */
+const BADGE_ICON_SHARE = 0.5;
 
 /** A canvas font for a style of the display face (DESIGN.md §2.4; ruling 7: the stack's condensed faces narrow it). */
 function fontOf(style: TextStyle, size = style.size) {
@@ -56,15 +61,28 @@ export class NamesLayer {
   private readonly widths = new Map<string, number>();
   private readonly icons = new Map<IconName, Path2D>();
   private readonly measure: Measure;
+  /** Each region's seat hex and the icon its badge (or Renewable Powerhouse) carries. */
+  private readonly badgeIcons: { seat: number; icon: IconName }[];
+  private readonly seats: ReadonlySet<number>;
 
   constructor(
     private readonly ctx: CanvasRenderingContext2D,
     private readonly data: SiteData,
-    private readonly choice: LayerChoice,
+    private choice: LayerChoice,
   ) {
     this.index = buildNameIndex(data);
     this.markers = buildMarkers(data.points);
     this.marked = new Set(this.markers.map((m) => m.hex));
+    const iconOf = new Map<string, IconName>();
+    for (const b of [...data.badges.badges, ...data.badges.fallbacks]) {
+      iconOf.set(b.id, b.icon as IconName);
+      if (b.variant) iconOf.set(b.variant.id, b.variant.icon as IconName);
+    }
+    this.badgeIcons = data.regions.regions.flatMap((r) => {
+      const icon = iconOf.get(r.badge.variant ?? r.badge.id);
+      return icon ? [{ seat: r.seatHex, icon }] : [];
+    });
+    this.seats = new Set(this.badgeIcons.map((b) => b.seat));
     // Widths are measured once per string at a reference size and scaled: letter-spacing is in
     // em, so a width grows with the size.
     this.measure = (text, style) => {
@@ -91,6 +109,12 @@ export class NamesLayer {
       this.setFont(style);
       ctx.measureText(text);
     }
+  }
+
+  /** Another layer: names inside hexes and "+n" take their colour from its fills. */
+  setChoice(choice: LayerChoice) {
+    this.choice = choice;
+    this.colours.clear();
   }
 
   private setFont(style: TextStyle, size = style.size) {
@@ -138,18 +162,23 @@ export class NamesLayer {
       this.measure,
       this.marked,
     );
+    // On the Badges layer, from s = 14, a seat hex's badge icon takes the place of its name and
+    // its markers (4.2d, ruling 3).
+    const badgeIcons =
+      this.choice.layer === "badges" && view.s >= ZOOM.stateFrom;
     const markers = markersInView(
       this.markers,
       this.data.hexes,
       view,
       size,
       area,
-    );
+    ).filter((m) => !badgeIcons || !this.seats.has(m.hex));
 
-    // Names inside hexes.
+    // Names inside hexes, or badge icons.
+    if (badgeIcons) this.drawBadgeIcons(view, size, area);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    for (const n of layout.hexNames) {
+    for (const n of badgeIcons ? [] : layout.hexNames) {
       this.setFont(n.style);
       ctx.fillStyle = this.colourOf(n.seat);
       n.lines.forEach((line, k) =>
@@ -208,6 +237,39 @@ export class NamesLayer {
     for (const p of layout.placed.banners) this.plate(p, false);
     for (const p of layout.placed.cityLabels) this.plate(p, true);
     ctx.letterSpacing = "0em";
+  }
+
+  /** Each seat hex's badge icon, centred on the hex, 0.5 × s across, in 4.2a's text colour on its fill. */
+  private drawBadgeIcons(
+    view: View,
+    size: Size,
+    area: { x0: number; y0: number; x1: number; y1: number },
+  ) {
+    const { ctx } = this;
+    const { hexes } = this.data;
+    const across = BADGE_ICON_SHARE * view.s;
+    const k = across / ICON_GRID;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const b of this.badgeIcons) {
+      const c = hexCentre(hexes.q[b.seat], hexes.r[b.seat]);
+      const at = mapToScreen(view, size, c.x, c.y);
+      if (at.x < area.x0 || at.x > area.x1 || at.y < area.y0 || at.y > area.y1)
+        continue;
+      const colour = this.colourOf(b.seat);
+      ctx.save();
+      ctx.translate(at.x - across / 2, at.y - across / 2);
+      ctx.scale(k, k);
+      if (SOLID_ICONS.has(b.icon)) {
+        ctx.fillStyle = colour;
+        ctx.fill(this.icon(b.icon));
+      } else {
+        ctx.strokeStyle = colour;
+        ctx.lineWidth = ICON_STROKE;
+        ctx.stroke(this.icon(b.icon));
+      }
+      ctx.restore();
+    }
   }
 
   /** A banner, or a city label (`strong`: the plate reversed), with its pointer and chip. */

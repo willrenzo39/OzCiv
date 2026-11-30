@@ -1,9 +1,10 @@
-// The map's controller (sessions 4.2b and 4.2c): owns the view, the selection and hover, the
-// gestures, the frame loop that draws the three canvases, the root's data attributes (shared
+// The map's controller (sessions 4.2b to 4.2d): owns the view, the layer, the selection and hover,
+// the gestures, the frame loop that draws the three canvases, the root's data attributes (shared
 // ruling 6) and the URL. The names canvas is kept, moved and redrawn exactly as the base is.
-// It works on the DOM directly, outside React, so a gesture frame costs no render.
+// It works on the DOM directly, outside React, so a gesture frame costs no render; it tells React
+// when the layer changes and when the base is redrawn (for the legend and its on-map note).
 import { KIND_INSET, KIND_LAND, type SiteData } from "../../lib/data";
-import type { LayerChoice } from "../../lib/layers";
+import { layerForKey, type LayerChoice } from "../../lib/layers";
 import { MOTION } from "../../lib/tokens";
 import {
   buildTopology,
@@ -46,7 +47,13 @@ import { drawBase, drawOverlay } from "./draw";
 import { NamesLayer } from "./names";
 import { buildScene, type Scene } from "./scene";
 
-type BaseReason = "first" | "settle" | "resize" | "forced";
+type BaseReason = "first" | "settle" | "resize" | "forced" | "layer";
+
+/** What the controller tells React: the layer shown, and the view each time the base is redrawn. */
+export type MapListener = {
+  choice(choice: LayerChoice): void;
+  view(view: View, viewport: Viewport): void;
+};
 
 /** One recorded frame, with `perf=1` only (ruling 8). */
 export type PerfFrame = {
@@ -91,8 +98,9 @@ function sameView(a: View, b: View) {
 
 export class MapController {
   private readonly topo: Topology;
-  private readonly scene: Scene;
-  private readonly url: UrlState;
+  private scene: Scene;
+  private readonly scenes = new Map<string, Scene>();
+  private url: UrlState;
   private readonly perf: PerfLog | null;
   private readonly baseCtx: CanvasRenderingContext2D;
   private readonly overlayCtx: CanvasRenderingContext2D;
@@ -126,6 +134,8 @@ export class MapController {
   private viewDirty = false;
   private overlayDirty = false;
   private ready = false;
+  /** A copy of the last base drawing, fading out over the new layer (ruling 1); null when none. */
+  private fade: HTMLCanvasElement | null = null;
   private readonly resizeObserver: ResizeObserver;
   private readonly cleanups: (() => void)[] = [];
 
@@ -135,6 +145,7 @@ export class MapController {
     private readonly overlay: HTMLCanvasElement,
     private readonly namesCanvas: HTMLCanvasElement,
     private readonly data: SiteData,
+    private readonly listener: MapListener,
   ) {
     this.topo = buildTopology(data);
     const regions = data.regions.regions;
@@ -151,7 +162,7 @@ export class MapController {
       hz: this.url.hz,
       badge: this.url.badge,
     };
-    this.scene = buildScene(data, choice);
+    this.scene = this.sceneFor(choice);
     const params = new URLSearchParams(search);
     this.perf = params.get("perf") === "1" ? { frames: [] } : null;
     if (this.perf)
@@ -177,6 +188,7 @@ export class MapController {
       this.selected >= 0 ? this.regionBox(this.selected) : null,
     );
     this.root.dataset.layer = choice.layer;
+    this.listener.choice(choice);
     this.pendingBase = "first";
     this.viewDirty = true;
     this.overlayDirty = true;
@@ -194,10 +206,85 @@ export class MapController {
   }
 
   destroy() {
+    this.endFade();
     cancelAnimationFrame(this.frameId);
     if (this.settleTimer) clearTimeout(this.settleTimer);
     this.resizeObserver.disconnect();
     for (const off of this.cleanups) off();
+  }
+
+  /** What the map is showing now. */
+  get choice(): LayerChoice {
+    return { layer: this.url.layer, hz: this.url.hz, badge: this.url.badge };
+  }
+
+  /**
+   * Shows another layer, Hazards choice or chosen badge (rulings 1 to 3): the base and names are
+   * redrawn with 4.2a's fills and the last drawing cross-fades out over `layer`; the URL is rewritten.
+   */
+  setChoice(next: LayerChoice) {
+    const now = this.choice;
+    if (
+      next.layer === now.layer &&
+      next.hz === now.hz &&
+      next.badge === now.badge
+    )
+      return;
+    this.url = { ...this.url, ...next };
+    this.scene = this.sceneFor(next);
+    this.names?.setChoice(next);
+    this.root.dataset.layer = next.layer;
+    this.startFade();
+    this.pendingBase = "layer";
+    this.requestFrame();
+    this.writeUrl();
+    this.listener.choice(next);
+  }
+
+  /** One scene per layer, Hazards choice (on Hazards) and badge (on Badges), built when first shown. */
+  private sceneFor(choice: LayerChoice): Scene {
+    const key = [
+      choice.layer,
+      choice.layer === "hazards" ? choice.hz : "",
+      choice.layer === "badges" ? (choice.badge ?? "") : "",
+    ].join("|");
+    let scene = this.scenes.get(key);
+    if (!scene) this.scenes.set(key, (scene = buildScene(this.data, choice)));
+    return scene;
+  }
+
+  /**
+   * Lays a copy of the base canvas over it and fades the copy out over `layer` (180 ms; none under
+   * reduced motion). Only from a base at rest: mid-gesture the copy would not line up.
+   */
+  private startFade() {
+    this.endFade();
+    if (!this.drawn || !sameExact(this.drawn, this.view) || reducedMotion())
+      return;
+    const copy = document.createElement("canvas");
+    copy.width = this.base.width;
+    copy.height = this.base.height;
+    copy.getContext("2d")?.drawImage(this.base, 0, 0);
+    copy.className = this.base.className;
+    copy.style.width = this.base.style.width;
+    copy.style.height = this.base.style.height;
+    copy.style.transform = this.base.style.transform;
+    copy.style.pointerEvents = "none";
+    this.base.after(copy);
+    this.fade = copy;
+    const anim = copy.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: MOTION.layer,
+      easing: MOTION.ease,
+      fill: "forwards",
+    });
+    anim.onfinish = () => {
+      if (this.fade === copy) this.endFade();
+    };
+  }
+
+  private endFade() {
+    this.fade?.remove();
+    this.fade = null;
   }
 
   private listen<K extends keyof HTMLElementEventMap>(
@@ -318,9 +405,7 @@ export class MapController {
 
   /** Zooms by `factor` about a point over `zoom-step` (0 under reduced motion). */
   private zoomStep(px: number, py: number, factor: number) {
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reduced = reducedMotion();
     // A step taken while one is running starts from where the map is, towards the running
     // step's target times this factor, so two quick presses zoom by 1.5².
     const from = this.view;
@@ -428,6 +513,8 @@ export class MapController {
         );
     }
     if (baseReason) {
+      // A redraw for any other reason moves the picture: the fading copy would not line up.
+      if (baseReason !== "layer") this.endFade();
       drawBase(this.baseCtx, this.scene, this.topo, this.data.hexes.kind, {
         view: this.view,
         size: this.size,
@@ -445,6 +532,7 @@ export class MapController {
         `translate(${-this.margin.x}px, ${-this.margin.y}px)`,
       );
       this.pendingBase = null;
+      this.listener.view({ ...this.view }, this.viewport());
     }
 
     const drewOverlay = this.viewDirty || this.overlayDirty;
@@ -493,6 +581,7 @@ export class MapController {
   /** The base and names canvases always share one transform (ruling 3). */
   private setBaseTransform(transform: string) {
     this.base.style.transform = transform;
+    if (this.fade) this.fade.style.transform = transform;
     if (this.names) this.namesCanvas.style.transform = transform;
   }
 
@@ -649,7 +738,12 @@ export class MapController {
     else if (e.key === "-")
       this.zoomStep(width / 2, height / 2, 1 / ZOOM_STEP_FACTOR);
     else if (e.key === "Escape") this.select(-1);
-    else return;
+    else {
+      // Ruling 2: the keys 1 to 9 choose the nine layers.
+      const layer = layerForKey(e.key);
+      if (!layer) return;
+      this.setChoice({ ...this.choice, layer });
+    }
     e.preventDefault();
   }
 
@@ -684,6 +778,10 @@ function sizeCanvas(
   canvas.style.height = `${height}px`;
   if (canvas.width !== w) canvas.width = w;
   if (canvas.height !== h) canvas.height = h;
+}
+
+function reducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 function sameExact(a: View, b: View) {
