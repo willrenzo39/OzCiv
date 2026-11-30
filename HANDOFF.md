@@ -1,13 +1,12 @@
-# HANDOFF — 2026-12-01 — after session 4.2b (Opus) — the map canvas
+# HANDOFF — 2026-12-01 — after session 4.2c (Opus) — names and markers
 
 ## State now
 
-- **Session 4.2b is built** on branch `p4/4.2b-map-canvas`, from `origin/main` at `0b3f4d2` (4.2a merged, PR #29), in one commit, **not pushed**, no pull request.
-- New: `src/components/map/` (`HexMap.tsx`, `controller.ts`, `draw.ts`, `scene.ts`, `camera.ts`, with Vitest tests for `scene` and `camera`); `e2e/map.spec.ts`, `e2e/map-helpers.ts`, `e2e/png.ts` (a 60-line PNG reader on `node:zlib`, so no dependency); `tests/perf/` and `npm run perf`; `src/lib/tokens.test.ts`.
-- Changed: `src/app/page.tsx` (the map, nothing else), `src/app/globals.css` (shared ruling 7's variables; placeholder palette and dark block gone), `e2e/home.spec.ts`, `package.json` (the `perf` script only). **No new dependency.** `src/lib/`, `public/data/`, `scripts/` and `data/frozen/` are untouched.
-- **All seven acceptance rows hold.** The finish line exits 0, in order: `npm ci`, `format:check`, `lint`, `typecheck`, `npm test` (13 files, 166 tests), `build`, `test:e2e` (27 passed, 1 skipped: the pinch test is phone-only), `pytest` (602 passed), `npm run perf` (2 passed).
-- `grep -rl zod out/` finds nothing: `zod` stays out of the client bundle now that the site imports `src/lib/`.
-- The previous handoff is `docs/handoff-archive/2026-12-01-after-4.2a.md`.
+- **Session 4.2c is built** on branch `p4/4.2c-names-markers`, from `origin/main` at `4b2c44d` (4.2b merged, PR #30), in one commit, **not pushed**, no pull request.
+- New: `src/lib/names.ts` (who can be named, placing, names inside hexes, island names, inset labels, the colour of a name in a hex), `src/lib/markers.ts`, `src/lib/icons.ts` (the 32 paths of `design/icons.svg`), each with Vitest tests; `src/components/map/names.ts` (the names canvas); `e2e/names.spec.ts`.
+- Changed: `controller.ts` and `HexMap.tsx` (a third canvas above the overlay, sized, moved and redrawn with the base; `names=0`), `e2e/map.spec.ts` (row 2's three pixel checks add `names=0`). **No new dependency.** `public/data/`, `scripts/`, `data/frozen/` and 4.2b's `draw.ts`, `scene.ts`, `camera.ts` are untouched.
+- **All eight acceptance rows hold.** Finish line, in order, all exit 0: `npm ci`, `format:check`, `lint`, `typecheck`, `npm test` (16 files, 196 tests), `build`, `test:e2e` (35 passed, 1 skipped: the phone-only pinch test on desktop), `pytest` (602 passed), `npm run perf` (2 passed). `grep -rl zod out/` finds nothing.
+- The previous handoff is `docs/handoff-archive/2026-12-01-after-4.2b.md`.
 
 ## Frozen artifacts
 
@@ -17,97 +16,112 @@
 | `data/frozen/badges.config.json` | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` |
 | `data/frozen/yields.config.json` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` |
 
-None was touched.
+None was touched (hashes re-read this session).
 
-## How the renderer is built (what 4.2c builds on)
+## How names are built (what 4.2d builds on)
 
-- **`HexMap.tsx`** (client component): fetches the nine files with `loadSiteData()`, then hands the root and the two canvases to `MapController`. On failure its place shows "The map's data could not be loaded."
-- **`controller.ts`**: owns view, selection, hover, gestures, the rAF loop, the root's `data-*` and the URL, imperatively (no React render per frame). The base canvas is `(W + 2mx) × (H + 2my)` CSS px; during a gesture it is moved and scaled by a **CSS transform** on the element (`baseTransform` in `camera.ts`); at rest it sits at `translate(−mx, −my)`. 4.2c's names canvas should get the same size and the same transform in the same frame.
-- **`scene.ts`**: built once per data and layer. Land fills are **grouped by their written colour** (`rgbCss(hexFill(…))`), so a redraw makes a few hundred fill calls, not 12,000; no pixel changes, since a fill is rounded when written either way. Cores are grouped by opacity to three decimals. Glyph lists already apply "no glyph above core 0.37" and "forest only without hills or mountains".
-- **`draw.ts`**: `drawBase` and `drawOverlay`, both in map units through one canvas transform (line widths are px ÷ `s`). Order is DESIGN.md §3.2 up to the inset rings; the overlay holds selection then hover.
+- **`src/lib/names.ts`** is pure. `buildNameIndex(data)` once after loading; `placeNames(index, view, size, measure)` does DESIGN.md §3.5's placing in CSS px of the map element; `layoutNames(...)` adds names inside hexes, island names and inset labels over the whole names canvas (map element plus margin). Widths come from a `Measure` (6 px a character in tests).
+- **`src/components/map/names.ts`** (`NamesLayer`) draws it. The canvas is the base's size, gets the base's transform in the same frame (`setBaseTransform` in the controller), and is redrawn only where the base is. Widths are measured once per string at 100 px and scaled.
+- **`names=0`**: `NamesLayer` is not built and the canvas is `display: none`. It is read only in the controller's constructor and never written back (the URL is built from the parsed state). 4.2d's pixel rows 1 and 5 must add it.
+- **4.2d's badge icon in a seat hex** replaces the name inside the hex there (4.2d, ruling 3): `layoutNames`'s `hexNames` loop is the place; `layoutNames` takes no layer today.
 
-## Gate status — the seven acceptance rows
+## Gate status — the eight acceptance rows
 
-| #   | Row                      | Result | Evidence                                                                                                                                                                                          |
-| --- | ------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | The map loads            | Pass   | `map.spec.ts`, both projects: `data-ready`, `data-layer` terrain, `data-s/cx/cy` equal `nationalView()` of the measured element to two decimals                                                    |
-| 2   | Colours in place         | Pass   | Screenshot pixel at the middle (device pixels): 2469 rgb(205, 89, 51); sea at `30.50,155.88`; core over 11169 rgb(245, 237, 201); each within 3, both projects (phone at dpr 2.625)                 |
-| 3   | Panning and its limit    | Pass   | 200 px left moves `data-cx` by 6.67 (mouse; touch through CDP on phone); 24 more drags leave the middle at (76.00, 173.21), the box's corner                                                      |
-| 4   | Zooming and its limits   | Pass   | Wheel over an off-centre hex keeps it under the pointer; on phone a two-finger pinch keeps the hex under the midpoint; `s` stops at 90.00 and at the national `s`; tiers at 13.99/14/43.99/44/90 |
-| 5   | Selecting                | Pass   | Click at 11169's centre → `data-selected` 11703, `r=11703`, `history.length` unchanged; sea click and `Esc` clear both; a drag selects nothing; `/?r=11703` cold = `regionView()` with 11703 selected |
-| 6   | The view in the URL      | Pass   | After a drag settles `v` = `cx,cy,s` of the attributes; a drag rewrites the URL once (counted by wrapping `replaceState` in the test); reload gives the same three attributes                      |
-| 7   | Frame time               | Pass   | `npm run perf`, table below: desktop p95 0.2 ms (target 16.7); slowed phone p95 0.3 ms, longest 23.6 ms (targets 22 and 50)                                                                       |
+| #   | Row                | Result | Evidence                                                                                                                                                                                                                       |
+| --- | ------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | Who can be named   | Pass   | `names.test.ts`: 12 cities, 210 regions in them, 126 others, 4 inset; Geelong, Townsville, Toowoomba first; no city region gets a national banner; 234 named in the hex and 102 by banner at the city tier                    |
+| 2   | The caps           | Pass   | 1,440 × 900: national view 9 city labels and 21 banners (105 dropped, cap not hit); `s` = 30 ≤ 90; every banner its tier's distance (16 / 4 px) from earlier boxes at three views; no two city labels overlap              |
+| 3   | Sydney's label     | Pass   | "SYDNEY" with "×2.6", centred on x = 61.25, foot 0.7 × `s` + 4 px above the top row (y = 132.504, "132.50"), at a national and a state view; Darwin has no chip; none at `s` = 44                                          |
+| 4   | Names inside hexes | Pass   | "Sydney" / "Inner" / "City" at 62; 11702 is null at 44 (five lines) and "Marrickville" / "- Sydenham -" / "Petersham" at 90                                                                                                   |
+| 5   | Islands and insets | Pass   | 13 island names without Mainland or Tasmania; 12059 is "LORD HOWE I" alone at 5, plus "not in its true place" and "truly 560 km east of Port Macquarie" at 14                                                                 |
+| 6   | Markers            | Pass   | `markers.test.ts`: 10700's 14 points draw `power-261`, `power-260`, `mine-1017` then "+11"; built wonder → `wonder_built`, reversed; nothing at `s` = 43.99                                                                     |
+| 7   | The icons          | Pass   | `icons.test.ts` reads `design/icons.svg`: 32 symbols, one path each, equal to `ICONS`, no extras; `wonder`, `power`, `fifo` filled                                                                                             |
+| 8   | On the page        | Pass   | `names.spec.ts`, both projects: at `/?v=63.00,136.83,62.0` the map's screenshot differs from `names=0`'s, `data-tier` city; names canvas is the last of three; mid-drag it has the base's transform and the same inked pixels |
 
-Also tested, outside the rows: a double click zooms 1.5× about its point; `+` then `-` `-` zoom about the middle (two quick presses compose to 1.5²); the CSS variables equal `tokens.ts` (Vitest).
+## Frame time with names on (`npm run perf`, headless Chromium on Renzo's desktop, no graphics card)
 
-## Frame time (`npm run perf`, last run of the finish line, headless Chromium on Renzo's Windows desktop)
+Beside 4.2b's numbers (archived handoff: desktop p95 0.2 / longest 8.4 ms; phone p95 0.3 / longest 23.6 ms).
 
-| Run                                 | Gesture frames | p95    | Longest | Forced mid-gesture redraws | Redraw after settling        | Frame gap p95 (not gated) | Margin (each side) |
-| ----------------------------------- | -------------- | ------ | ------- | -------------------------- | ---------------------------- | ------------------------- | ------------------ |
-| 1,440 × 900, mouse and wheel      | 268            | 0.2 ms | 8.4 ms  | 3 (1.1, 5.5, 8.4 ms)       | 11.2, 6.5, 5.8 ms      | 50.0 ms                   | 720 × 450 px       |
-| Pixel 7, processor ÷ 4, CDP touch | 283            | 0.3 ms | 23.6 ms | 5 (2.2, 5.4, 6.8, 8.7, 23.6 ms) | 19.9, 7.1, 5.3 ms | 49.9 ms                   | 206 × 420 px       |
+Last run of the finish line:
 
-- The redraw after settling is under 50 ms on the slowed run, so nothing goes to 6.1 from this ticket. In this run each has three settle redraws for four gestures because the last gesture (60 and back to 30) ended on a forced redraw, leaving nothing to redraw at settle; the run prints every base redraw in order.
-- Across four runs the slowed phone's longest frame was 20.5, 20.8, 22.6 and 23.6 ms. In the two runs that printed the order, it was the forced redraw when the first drag at `s` = 14 passed the 206 px margin.
+| Run                               | Gesture frames | p95    | Longest | Forced mid-gesture redraws | Redraw after settling   | Frame gap p95 (not gated) | Margin (each side) |
+| --------------------------------- | -------------- | ------ | ------- | -------------------------- | ----------------------- | ------------------------- | ------------------ |
+| 1,440 × 900, mouse and wheel      | 272            | 0.2 ms | 8.7 ms  | 3 (8.7, 1.6, 5.3 ms)       | 12.3, 8.1, 7.9 ms       | 50.1 ms                   | 720 × 450 px       |
+| Pixel 7, processor ÷ 4, CDP touch | 250            | 0.3 ms | 25.6 ms | 3 (25.6, 9.6, 6.7 ms)      | 21.4, 8.4, 5.1, 5.9 ms  | 50.0 ms                   | 206 × 420 px       |
 
-### Fable's check of the frame time (2026-12-01): row 7 passes by the ticket's measure, and that measure misses a stall
+Targets hold: desktop p95 ≤ 16.7 ms; slowed phone p95 ≤ 22 ms and no frame over 50 ms. Across this run and the three before it (same build) the slowed phone's longest frame was 24.4, 25.2, 23.4 and 25.6 ms. The redraw after settling stays under 50 ms on the slowed run, so nothing goes to 6.1 from this ticket.
 
-Ruling 8 times the map's frame callback. Fable measured the gap between animation frames instead, with input sent faster than frames, on the built site (same gestures, headless Chromium on Renzo's desktop). Every long gap lines up with a base redraw the map itself recorded; between redraws every run holds 16.7 ms.
+**A base redraw's callback, names on against `names=0`** (three runs each; names on with this commit's code; `names=0` by a local, uncommitted edit of the perf script's start URL, on the build before load-time measuring was added, whose `names=0` path is the same code):
+
+| Redraw                                    | Names on (ms)      | `names=0` (ms)     |
+| ----------------------------------------- | ------------------ | ------------------ |
+| Slowed phone, first forced (s ≈ 14)       | 24.4, 25.2, 23.4   | 20.2, 23.1, 20.8   |
+| Slowed phone, first settle                | 22.9, 22.5, 22.4   | 19.8, 20.5, 21.1   |
+| Desktop, first settle (idle)              | 11.7, 11.8, 11.9   | 13.8, 11.3, 11.2   |
+| Desktop, first forced                     | 8.7, 7.7, 7.4      | 8.4, 7.0, 7.6      |
+
+- Names cost about 2 to 4 ms of callback per base redraw on the slowed phone and nothing measurable on the desktop.
+- **Before the fix** the first perf runs with names on gave the slowed phone a longest frame of 40.0, 40.3 and 51.4 ms (the last over the 50 ms limit). Timing inside the redraw showed the first drawing of the inset labels and island names cost 9 to 12 ms more than later drawings. `NamesLayer` now measures every fixed-size string once at load (`fixedTexts` in `names.ts`), and the cost went away. Names inside hexes scale with `s` and are not pre-measured; they appear only at the city tier.
+- **Fable's frame-gap finding still stands:** the names canvas is a third large canvas the browser repaints after each base redraw, outside the callback.
+
+### Fable's check with names on (2026-12-01): gaps between animation frames, input faster than frames
+
+Same method and gestures as for 4.2b (archived handoff). Every long gap lines up with a base redraw the map recorded; between redraws every run holds 16.7 ms.
 
 - **Without a graphics card** (how `npm run perf` runs):
-  - Desktop, 1,440 × 900: one skipped frame (33 ms) at each base redraw.
-  - Desktop at double density: 67 to 83 ms after each gesture settles.
-  - Pixel 7, processor ÷ 4: 50 to 150 ms at each redraw forced mid-gesture (callbacks of 2 to 22 ms), and 83 to 167 ms after settling.
-- **With the desktop's graphics card** (headless Chromium with GPU flags, NVIDIA RTX 5060 Ti): no gap over 17 ms during any gesture on any of the three runs.
-- **What it means.** The cost is the browser painting the base canvas after the callback returns. A graphics chip absorbs it; software painting does not. A real phone paints on its chip, so it should be nearer the second case, but that is unproven. Renzo's own phone on the built site is the check, and it is worth doing before 4.2c, not after 4.2e.
-- Also checked by Fable: the finish line re-run exits 0; the centre pixel of 11,499 hexes at nine views matches Fable's own colours (worst difference 0.5 of a channel; the 565 hexes with a settlement core were skipped); the map by eye at five views.
-- Hover width (judgment call 3): Fable wrote that line of DESIGN.md, and the builder's reading stands.
+  - Desktop, 1,440 × 900: one skipped frame (33 ms) at each base redraw, as in 4.2b.
+  - Desktop at double density: 67 to 100 ms after each gesture settles (4.2b: 67 to 83).
+  - Pixel 7, processor ÷ 4: 50 to 167 ms at each redraw forced mid-gesture (4.2b: 50 to 150); 100 to 167 ms after settling (4.2b: 83 to 167).
+- **With the desktop's graphics card** (NVIDIA RTX 5060 Ti): no gap over 17 ms on the two desktop runs; one skipped frame (33 ms) on the slowed Pixel 7 run, at the first forced redraw.
+- So names add about one frame to each stall where the browser paints in software, and almost nothing with a graphics card. Renzo's own phone is still the check.
+- Also checked by Fable: the finish line re-run exits 0; with `names=0` the centre pixel of 11,499 hexes still matches Fable's colours (worst difference 0.5 of a channel); the map by eye at seven views. Name placing was not computed a second way.
 
 ## Judgment calls Renzo may want to overrule
 
-1. **Margin**: half the map element on each side, so the base is 2W × 2H and stops covering a pan at the same zoom-out (½ s) that ruling 2 forces a redraw anyway. On a real 2× screen at 1,440 × 900 that is a 5,760 × 3,600 backing store (about 83 MB); not measured on hardware.
-2. **Seam overlap**: every fill's corners sit 0.5 CSS px further out than the true corner (`SEAM_PX` in `draw.ts`). Cores and glyphs have none.
-3. **Hover width — still-needs-Fable if wrong.** DESIGN.md §3.4 says hover is `select` "at half the selection width". I read the selection's width as its outer (case) width: 0.08 × `s`, 2 to 4 px. The other reading (half the cream line, 1 to 2.1 px) is one constant in `drawOverlay`.
-4. **`layer`, `hz` and `badge` in the URL are honoured** (fills through `hexFill`; core and glyphs on terrain only; `data-layer` follows), so URL state round-trips. No control changes them until 4.2d.
-5. **`v` is left out** when it equals, to two decimals, the view the URL would give without it (the region view of `r`, else the national view). It is written on settle and on select or clear, so selecting without panning still writes `v` and a reload does not move the map.
-6. **`perf=1` survives URL rewrites**, so reloading a perf page stays in perf mode.
-7. **Double click** is detected from two clicks within 300 ms and 20 px (the same for touch); its first click also selects or clears.
-8. **`+` and `-` animate over `zoom-step`**, as double click does; keys with Ctrl, Meta or Alt are ignored, so browser zoom keeps working.
-9. **The wheel** zooms by e^(−0.002 × deltaY px); a trackpad pinch (Ctrl + wheel) by e^(−0.01 × deltaY).
-10. **Settle stays 120 ms under reduced motion**: it decides when the base redraws and is not motion. Every animated duration is 0 there.
-11. **A drag starts after 6 px and then catches up from the press point**, so a 200 px drag moves the map exactly 200 px.
-12. **State borders are solid** (DESIGN.md §2.1); the mock dashes them. Borders use round caps and joins; salt-lake dashes are butt-ended.
-13. **An inset hex's coastline** is drawn with the inset (after state borders), not in the coastline pass, because its fill would cover it.
-14. **CSS variables**: §2.3's colours, `sea`, the two font stacks, radius, the two shadows and §2.7's durations, with Tailwind colour names (`bg-sea`, `text-panel`…). `html, body` do not scroll.
+1. **Ticket over DESIGN.md on breaking names**: ruling 4 breaks only at spaces; DESIGN.md §3.5 also breaks after an en dash. No region name has an en dash, so nothing differs today.
+2. **A name's box** is the plate plus 3 px each side, its foot extended to the pointer's tip (6 px under the plate), not the mock's 8.
+3. **Which city labels are tried**: one whose box reaches the map element, or whose top row's middle is inside it. A label moved inside is moved on both axes (DESIGN.md says "moved inside"; the mock moves it across only).
+4. **Banners off the map element** are not tried and not counted as dropped. Names inside hexes, markers, island names and inset labels are laid out over the whole names canvas (margin included), so they are there when a pan shows the margin; banners and city labels only inside the map element, so a pan shows none in the margin until the redraw.
+5. **Island names** are centred on the middle of the box round the landmass's hex centres.
+6. **The colour of a name over a settlement core** (core opacity above 0.37) is the text colour on the core drawn over the fill (`lights` mixed in at the core's opacity), not on `lights` alone. Both readings give `ink` for the cases tested.
+7. **Fonts on canvas**: the font stack alone narrows the face (Bahnschrift on Windows); no `fontStretch` is set, as in the mock. Letter-spacing is the canvas's `letterSpacing` in em.
+8. **Pre-measuring at load** (above): about 600 `measureText` calls in `NamesLayer`'s constructor, before the first draw. Not timed on its own.
+9. **Plates are snapped to whole pixels** when drawn (text and chip move with them); placing uses the unrounded boxes.
+10. **Inset-label oblique lines** are 11 px (DESIGN.md gives 10.5 to 11; the mock uses 11); island names 10.5 px.
+11. **Marker icons** are stroked at 1.8 on the 24-unit grid scaled to 0.7 × `d` (about 0.8 px at `d` = 15).
 
 ## Next session
 
-- **4.2c** (Opus, effort medium, branch `p4/4.2c-names-markers` from `main`) once this branch is merged. Its ticket is in `docs/PHASES.md` §6; it adds `names=0` to 4.2b's row 2 pixel checks (`e2e/map.spec.ts`).
+- **4.2d** (Opus, effort medium, branch `p4/4.2d-layers-legend` from `main`) once this branch is merged. Its ticket is in `docs/PHASES.md` §6; its pixel rows 1 and 5 add `names=0`.
 
 ## Tier-tagged open items
 
-- **Opus-ready:** 4.2c once this is merged; then 4.2d and 4.2e. Carried, pipeline: the Opus-ready list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
+- **Opus-ready:** 4.2d once this is merged; then 4.2e. Carried, pipeline: the Opus-ready list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
-  - If Renzo's phone shows the stall at a base redraw: a ticket before 4.2c to cut that cost, and a new ruling 8 that gates the gap between frames, not the callback.
-  - 6.1's readiness pass takes the gaps in "Not checked" below: the memory of the 2W × 2H base on a double-density screen, other browsers, a real touch screen and trackpad.
-  - Carried from 4.2a's handoff: the ship-loop retro entries for 3.1f, 3.3e, 4.2a and now 4.2b; whether `fetch` retries a read timeout; a ticket for the empty Grid table in `DATA_AUDIT.md` ("not now"); the readiness passes of 5.1 and 5.2; the fidelity pass after 4.2e if asked; phases 5 and 6; DESIGN.md compare mode and search results; DESIGN.md §2.2's "0.35 at 50 people" prose (formula gives 0.355).
+  - Carried from 4.2b's check: if Renzo's phone stutters at a base redraw, a ticket to cut that cost and a ruling 8 that gates the gap between frames. The names canvas adds paint cost there; measure it with the same frame-gap method.
+  - For the fidelity pass after 4.2e, seen by Fable on the built site at 1,440 × 900; each is DESIGN.md's rule at work, not a build fault:
+    - Newcastle, Wollongong and Sunshine Coast have no city label at the national view, each dropped for overlapping a bigger city's; Newcastle is still dropped at `s` = 30, under Sydney's label.
+    - Norfolk Island's inset label runs into Lord Howe Island's ring at the national view and at `s` = 30.
+    - A name inside a hex that also carries a terrain glyph is hard to read (Uriarra - Namadgi at `s` = 62).
+  - 6.1's readiness pass: the memory of two 2W × 2H canvases (base and names) on a double-density screen, other browsers, a real touch screen and trackpad.
+  - Carried from 4.2b's handoff: retro entries for 3.1f, 3.3e, 4.2a, 4.2b and now 4.2c; whether `fetch` retries a read timeout; the empty Grid table in `DATA_AUDIT.md`; readiness of 5.1 and 5.2; the fidelity pass after 4.2e; phases 5 and 6; DESIGN.md compare mode and search results; DESIGN.md §2.2's "0.35 at 50 people"; DESIGN.md §3.5's en dash against ruling 4 (call 1).
 - **Renzo-only:**
-  1. Review and merge `p4/4.2b-map-canvas`. Before 4.2c starts, open the built site on your own phone and drag and pinch it: does it catch when the map redraws?
-  2. The judgment calls above, and 4.2a's (in its archived handoff).
-  3. Carried: reading EarthCiv; Fable's calls in the 4.2 tickets; whether `DATA_AUDIT.md` is ready for the first build-in-public post; after 4.2e, the sixteen screenshots and a minute on your own phone; the 3.1f and 3.3e judgment calls; `legend-mapping.csv`; salt lakes; ADR-0011; retro fixes; `ruff`.
+  1. Review and merge `p4/4.2c-names-markers`.
+  2. **Still open from 4.2b:** open the built site on your own phone and drag and pinch it. Does it catch when the map redraws? With names on there is now a third canvas to repaint.
+  3. The judgment calls above, and 4.2a's and 4.2b's (archived handoffs).
+  4. Carried: reading EarthCiv; Fable's calls in the 4.2 tickets; `DATA_AUDIT.md` for the first build-in-public post; after 4.2e the sixteen screenshots and a minute on your phone; 3.1f and 3.3e judgment calls; `legend-mapping.csv`; salt lakes; ADR-0011; retro fixes; `ruff`.
 
 ## Not checked
 
-- **What the frame time includes.** Ruling 8 times the frame callback. In Chromium that covers the JavaScript and the recording of canvas commands; rasterising them happens after the callback, off the measured span. A slow GPU or raster thread on a real phone would not show here. Renzo's minute on a real phone (4.2e) is the check for that.
-- The runs are headless Chromium on this desktop; the slowdown is CDP's emulation, not a phone. No real touch screen, no trackpad pinch, no Safari or Firefox.
-- The frame gap p95 (33 to 50 ms) looks like how fast the harness's input reaches headless Chromium rather than the map; the cause was not investigated (it is not gated).
-- Resizing (ruling 7) and reduced motion have no automated check; hover was checked by eye on a screenshot only.
-- The `review` and `renzo-security` skills' sub-agents were not run; the review was my own read of the diff against the ticket and for security (URL input goes only through 4.2a's `parseUrlState`; `replaceState` keeps the path; no `innerHTML`; no new dependency; no secrets).
-- Next.js was read from `node_modules/next/dist/docs/`, not Context7.
+- The paint cost of the names canvas on a real phone (Fable's frame-gap runs above are headless Chromium on the desktop).
+- Names by eye only at six views on desktop (national, a state view of NSW and Victoria, Sydney at 62 with 11703 selected, Bass Strait at 16), not against `design/mock.html` side by side; phone screenshots taken but not inspected.
+- Real-font widths: Vitest uses 6 px a character; the site's widths come from Bahnschrift in headless Chromium on Windows. On a Mac or phone the fallback faces change widths, and so which banners are placed.
+- Safari's and Firefox's canvas `letterSpacing` (Safari added it late); without it text would set without letter-spacing.
+- The cost of `NamesLayer`'s load-time measuring on a slow device.
+- The `review` and `renzo-security` sub-agents were not run; the review was my own read of the diff (no `innerHTML`; text comes from site files and is drawn with `fillText`; `names` is the only new URL parameter and is compared to "0"; no dependency; no secrets).
+- Next.js was read from `node_modules/next/dist/docs/` (Server and Client Components); the change stays inside the existing client component.
 
 ## Gotchas found this session
 
-- Assigning a canvas's `width` clears it even when the value is unchanged: `sizeCanvas` in `controller.ts` only assigns on change, or the first `ResizeObserver` callback would blank the base just drawn.
-- Playwright's `webServer` runs in the config file's folder: `tests/perf/playwright.config.ts` sets `cwd: "../.."`.
-- Prettier rewrites CSS values (`rgba(245,238,221,.28)` → `rgba(245, 238, 221, 0.28)`) and wraps long font stacks; `tokens.test.ts` compares with spacing and leading zeros taken out.
-- A second zoom step started mid-animation must aim at the running step's target, or two quick `-` presses from `s` = 45 land near 29.6 instead of 20 (seen in the test before the fix).
+- The first drawing of a string on a canvas costs far more than later ones on a slowed CPU (font resolution and text shaping). Measuring the string at its size beforehand warms the same cache that `fillText` uses.
+- A site-file number written to two decimals in a ticket ("y = 132.50") is rounded: test against the computed value (132.504) and check its two-decimal form separately.

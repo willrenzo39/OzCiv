@@ -248,3 +248,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the ticket's frame-time ruling timed the map's frame callback, so the perf run passed (longest 23 ms) while the gap between frames at each base redraw was 50 to 150 ms on the slowed phone without a graphics card.
 - **Worked:** measuring a second way (gaps between animation frames, input faster than frames, with and without the graphics card) and matching each long gap to a redraw the map had recorded.
 - **Rule change to propose:** a performance ruling gates what the visitor sees (the gap between frames), and its harness says whether it ran with a graphics card.
+
+## 2026-12-01 — session 4.2c, names and markers (Opus) — status: proposed
+- **Went wrong:** the first perf run with names on put the slowed phone's longest frame at 40 to 51 ms (limit 50): the first time a string is drawn it costs about 10 ms more than later, and the inset labels first appeared inside a forced redraw mid-gesture.
+- **Worked:** timing each part of the names redraw inside the perf run found the cause in one pass; measuring every fixed-size string once at load brought the longest frame back to 23 to 25 ms, against 20 to 23 ms with `names=0`.
+- **Rule change to propose:** a perf ruling should say whether the run starts warm or cold; first-use costs (fonts, shaped text) land in whichever redraw happens to come first, so a cold start can fail or pass by luck.

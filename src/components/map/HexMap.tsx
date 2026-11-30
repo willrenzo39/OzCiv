@@ -1,6 +1,7 @@
 "use client";
 
-// The map (session 4.2b): the base canvas under the overlay canvas, inside the root element that
+// The map (sessions 4.2b and 4.2c): the base canvas, the overlay canvas, then the names canvas on
+// top (so the selection outline sits under the names), inside the root element that
 // carries the data attributes of shared ruling 6. It fetches the nine site files when it mounts
 // (shared ruling 2); if they fail, its place shows one plain sentence.
 import { useEffect, useRef, useState } from "react";
@@ -11,6 +12,7 @@ export default function HexMap() {
   const rootRef = useRef<HTMLDivElement>(null);
   const baseRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
+  const namesRef = useRef<HTMLCanvasElement>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -22,13 +24,15 @@ export default function HexMap() {
           disposed ||
           !rootRef.current ||
           !baseRef.current ||
-          !overlayRef.current
+          !overlayRef.current ||
+          !namesRef.current
         )
           return;
         controller = new MapController(
           rootRef.current,
           baseRef.current,
           overlayRef.current,
+          namesRef.current,
           data,
         );
       })
@@ -59,6 +63,11 @@ export default function HexMap() {
             className="absolute top-0 left-0 origin-top-left will-change-transform"
           />
           <canvas ref={overlayRef} className="absolute top-0 left-0" />
+          <canvas
+            ref={namesRef}
+            data-testid="names"
+            className="absolute top-0 left-0 origin-top-left will-change-transform"
+          />
         </>
       )}
     </div>
