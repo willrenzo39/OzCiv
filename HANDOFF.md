@@ -1,24 +1,14 @@
-# HANDOFF — 2026-11-30 — after the 4.2 readiness pass (Fable) — the map renderer is now five tickets; 4.2a is ready
+# HANDOFF — 2026-12-01 — after session 4.2a (Opus) — the data loader and the pure modules
 
 ## State now
 
-- **Phase 3 is complete on `main`** (`c2b0480`): session 3.3e was merged as PR #27. All nine site files are in `public/data/`, 238,160 bytes gzipped together.
-- **This hand-off is on branch `p4/4.2-readiness`**, docs only, from that commit, **not pushed**.
-- **Session 4.2 is now five tickets**, in `docs/PHASES.md` §6, each one Opus session:
-
-  | Session | What it builds                                                                    | Effort | Blocked by   |
-  | ------- | --------------------------------------------------------------------------------- | ------ | ------------ |
-  | 4.2a    | The data loader and the pure modules in `src/lib/`                                | medium | Nothing      |
-  | 4.2b    | The map canvas: terrain view, borders, pan and zoom, hover and select, frame time | high   | 4.2a merged  |
-  | 4.2c    | Names and markers                                                                 | medium | 4.2b merged  |
-  | 4.2d    | The other eight layers, the legend card and the layer rail | medium | 4.2c merged |
-  | 4.2e    | The top bar, the compact and phone layouts, smoke test, screenshots, final numbers | medium | 4.2d merged |
-
-- **Why five:** the old ticket was five tasks and one acceptance line with no rulings. It would not fit in half a context window, and DESIGN.md was silent on a dozen things a builder would have had to decide.
-- **What the pass ruled** (the shared rulings head the tickets): map units and the screen formula; all nine files fetched at mount, `zod` in tests only; the URL's parameters, with a new `v` for the view; the national and region views and the zoom and pan limits; what a test can read from the map's root element; tokens and icons as modules; how a border is classed; every layer's fill; number formats; what the legend shows for each layer; what a name does when it does not fit; the order of markers; how frame time is measured and where the run lives.
-- **The numbers in the acceptance rows** (edge counts, fills, views, name counts) were worked out by Fable from the committed site files by DESIGN.md's rules, with a script kept outside the repo. Two that were first written from mental arithmetic were wrong and were replaced by the script's.
-- **The Phase 3 → 4 gate:** the site files are committed and both configs are frozen. Whether `DATA_AUDIT.md` is ready for a first post is Renzo's call (Renzo-only item 4).
-- The previous handoff is `docs/handoff-archive/2026-11-30-after-3.3e.md`.
+- **Session 4.2a is built** on branch `p4/4.2a-pure-modules`, from `origin/main` at `7f58077`, in one commit, **not pushed**, no pull request.
+- `src/lib/` holds eleven modules and their Vitest tests; `src/test/site-files.ts` is a test-only helper that reads `public/data/` with Node's `fs`. Nothing in `src/app/`, `public/data/`, `scripts/` or `data/frozen/` changed.
+- The one new dependency is `zod` **4.6.7**, a devDependency pinned exact (PLAN §4.4). Only `src/lib/schemas.ts` imports it, and only tests import that file.
+- **All fifteen acceptance rows pass**, each as a named test (`acceptance row N: …`).
+- **The finish line exits 0, in order:** `npm ci`, `format:check`, `lint`, `typecheck`, `npm test` (10 files, 141 tests), `build`, `test:e2e` (2 passed). `uv run --project scripts pytest scripts/tests`: 602 passed, so the pipeline is untouched.
+- Every expected value in the ticket was reproduced by the code as written; none was changed.
+- The previous handoff is `docs/handoff-archive/2026-11-30-after-4.2-readiness.md`.
 
 ## Frozen artifacts
 
@@ -28,61 +18,83 @@
 | `data/frozen/badges.config.json` | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` |
 | `data/frozen/yields.config.json` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` |
 
-None was touched: this branch changes `docs/` and `HANDOFF.md` only.
+None was touched.
+
+## What 4.2b can call (one line each; types are in the files)
+
+- **`data.ts`** — `SITE_FILES`; types `SiteData`, `HexFile`, `TerrainFile`, `Region`, `MapFile`, `Point`, `MetricMeta`, `Source`, `BadgeDef`, `YieldDef`…; `KIND_*` and `FEATURE_*` constants; `class DataError` (`.file` names the file); `checkSiteData(raw)` → `SiteData` or throws; `loadSiteData(fetchFn?, base = "/data/")` → `Promise<SiteData>`, fetches all nine and checks them.
+- **`schemas.ts`** (tests only) — `SITE_FILE_SCHEMAS[name]`, one `zod` schema per file; `METRIC_IDS`.
+- **`hex.ts`** — `SQRT3`; `HEX_DIRECTIONS` (E, NE, NW, W, SW, SE); `HEX_CORNERS` (offsets, side k runs corner k → k+1); `hexCentre(q, r)` → `{x, y}`; `pointToHex(x, y)` → `{q, r}` by cube rounding; `sideEnds(q, r, side)` → the side's two ends.
+- **`topology.ts`** — `buildTopology(data)` → `Topology` (`neighbours: Int32Array` of `id*6+k`, −1 for none; `edges.{coastline, coastEdge, state, territory}` as `{hex, side}[]`; `regionHexes`; `cellAt(q, r)`); `regionIndexOf(topo, code)` → index or −1; `regionBoundary(topo, index)` → `Edge[]`, cached; `hexAtPoint(topo, x, y)` → cell id or −1.
+- **`tokens.ts`** — `MAP`, `TERRAIN_CLASSES`, `TERRAIN_FEATURES`, `RAMPS`, `UI`, `INK`, `TEXT_LIGHT`, `ZOOM` (14, 44, 90, sea dots 16, glyphs 20, territory borders 3.5), `CORE`, `BORDERS` with `lineWidth(width, s)`, `GLYPHS`, `FONTS`, `MAP_TYPE`, `MARKER`, `INSET_RING`, `MOTION`.
+- **`colour.ts`** — `type Rgb` (real-valued); `parseHex`, `mix(a, b, t)`, `applyShade(c, shade)`, `rgbCss(c)` → `"rgb(205, 89, 51)"` (rounds), `rgbHex(c)`, `relativeLuminance(c)`, `textColourOn(fill)` → `INK` or `TEXT_LIGHT`.
+- **`fills.ts`** — `hexFill(data, {layer, hz, badge}, id)` → `Rgb`, the one fill function for every layer; `terrainFill(data, id)`; `mutedFill(data, id)`; `grain(id)`; `coreOpacity(pop)`, `coreDrawn(pop)`; `fadeStrength(pop)`; `populationStep`, `cycloneStep`, `fireStep` (0 = `muted`).
+- **`layers.ts`** — `LAYER_IDS`, `LAYERS` (`{id, name, key, icon}`, keys 1–9), `HAZARD_CHOICES`, `HAZARDS` (legend names), `type LayerChoice`; `layerYield(layer, hz)`; `rampFor(layer, hz)`; `layerForKey("1"…"9")`.
+- **`format.ts`** — `formatValue(value, format)` for `dollars`, `pct`, `rank`, `times`, `count`; `roundHalfUp(value, decimals)`.
+- **`urlstate.ts`** — `type UrlState` `{layer, hz, badge, r, vs, v}`; `DEFAULT_URL_STATE`; `parseUrlState(search, {badges?, regions?})`, never throws; `writeUrlState(state)` → `"?layer=gold&r=11703"` or `""`.
+- **`view.ts`** — `type View {cx, cy, s}`, `Viewport {width, height, bands: {top, bottom}, windowWidth}`, `MapBox`; `CELL_BOX`; `cellBox(hexes)`; `territoryBox(data, topo, index)`; `nationalView(vp)`; `regionView(vp, territoryBox)`; `clampView(view, vp)`; `initialView(vp, v | null, regionBox | null)`; `zoomTier(s)`; `mapToScreen(view, vp, x, y)`, `screenToMap(view, vp, px, py)`.
+
+## Gate status — the fifteen acceptance rows (`npm test`, 141 tests, all pass)
+
+| #   | Row                            | Result | Evidence (test file: what it produced)                                                                                                                       |
+| --- | ------------------------------ | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | The schemas                    | Pass   | `schemas.test.ts`: all nine files parse; 21 broken copies (3 × 7) refused, incl. a region `code` as a number; `{}` fails all nine                            |
+| 2   | The loader's checks            | Pass   | `data.test.ts`: `version` 2 refused for each of the nine, message names the file; four arrays one short refused, naming file and array; a lying `count` refused |
+| 3   | Geometry                       | Pass   | `hex.test.ts`: (0,0)→(0,0), (1,1)→(1.5, 0.866); 0 misses over 12,064 centres and 72,384 points 0.49 towards a neighbour                                       |
+| 4   | The borders                    | Pass   | `topology.test.ts`: 1,462 coastline, 12 coast edges, 639 state, 3,035 territory; 0 land sides with no cell; no edge listed from both sides                   |
+| 5   | A region's boundary            | Pass   | `topology.test.ts`: 11703 → 6; four insets → 6 each; all 340 regions = 6 × `hexCount` − 2 × inner edges                                                     |
+| 6   | The grain                      | Pass   | `fills.test.ts`: `u(2469)` "0.297570", `u(11169)` "0.717573"                                                                                                 |
+| 7   | Terrain fills                  | Pass   | `fills.test.ts`: the six hexes within 1 per channel; every salt-lake hex exactly `#f6efdf`                                                                   |
+| 8   | The settlement core            | Pass   | `fills.test.ts`: < 0.001 at 2,000 and not drawn; 0.88 at 160,000 and at hex 11169 (248,588 people)                                                          |
+| 9   | The Gold layer                 | Pass   | `fills.test.ts`: 2469, 1082, 11169 within 1; 11169 equals step 9 exactly; strength 0.72 at 2,000, 1 at 20,000                                                |
+| 10  | The per-hex layers and no data | Pass   | `fills.test.ts`: every break in the row; 10 regions with no Housing yield, all their hexes `nodata`                                                         |
+| 11  | The Badges layer               | Pass   | `fills.test.ts`: every region's seat hex its badge's colour; `powerhouse` ↔ `renewable_powerhouse` dim each other to `neutral`                               |
+| 12  | Text colour                    | Pass   | `fills.test.ts`: `ink` on Gold steps 1–7, `#fff7e6` on 8–10                                                                                                  |
+| 13  | Formats                        | Pass   | `format.test.ts`: all eight strings of the row exactly                                                                                                       |
+| 14  | URL state                      | Pass   | `urlstate.test.ts`: the four cases of the row, plus 15 malformed inputs that fall back without throwing                                                     |
+| 15  | The views                      | Pass   | `view.test.ts`: national `s` 5.58 at (4.00, 106.09); 11703 at (63.00, 136.83) `s` 62; `s` 500 → 90; (500, 500) → (76.00, 173.21)                              |
+
+## Judgment calls Renzo may want to overrule
+
+1. **The loader also checks** that `terrain.v1.json`'s `count` equals `hexes.v1.json`'s (the ruling names only each file's own `count`). A mismatch would misalign every terrain lookup.
+2. **An inset hex beside a land hex** (none in the committed grid): the land side would count as coastline. The ruling is silent; the grid never has it, and a test would catch the count changing.
+3. **`parseUrlState` takes optional lists** of badge ids and region codes; without them it checks shape only (`^[0-9]{5}$`, `^[a-z_]{1,40}$`). 4.2b should pass both once the data is in, so an unknown `r` falls back as ruling 3 says.
+4. **`writeUrlState` writes `v` whenever it is set.** Whether a view equal to the national view counts as "a default" and is left out is the caller's (4.2b's) choice: pass `v: null` for it.
+5. **Rounding half up** is towards +∞ on the decimal as written (`2.675` → `2.68`). No yield format meets a negative number.
+6. **`tokens.ts` also carries** DESIGN.md §2.4's map type sizes, §2.6's marker sizes, §6.1's ring and §2.7's motion, so 4.2b to 4.2d need not add them; badge colours are read from `badges.v1.json`, as ruling 5 says, not copied into tokens.
 
 ## Next session
 
-- **4.2a** (Opus, effort medium, branch `p4/4.2a-pure-modules` from `main`) can start once `p4/4.2-readiness` is merged. Then 4.2b to 4.2e, each after the one before is merged.
-- A 4.2 session works on the site only. It needs nothing from `data/raw/`, so unlike the pipeline sessions it can run in its own worktree.
-- **The next Fable work needs a fresh session.** The session that wrote this pass reached the hand-off line (half its context).
+- **4.2b** (Opus, effort high, branch `p4/4.2b-map-canvas` from `main`) once this branch is merged. Its ticket is in `docs/PHASES.md` §6.
 
 ## Tier-tagged open items
 
 - **Opus-ready:**
-  - 4.2a, once this branch is merged; then 4.2b to 4.2e in order.
-  - Carried, pipeline: everything under Opus-ready in the archived handoff (the `forest_nearest` edge cases, the `grid_sha256` default, true land built three times, the 3.3 review items).
+  - 4.2b once this is merged; then 4.2c to 4.2e in order.
+  - Carried, pipeline: everything under Opus-ready in `docs/handoff-archive/2026-11-30-after-3.3e.md` (the `forest_nearest` edge cases, the `grid_sha256` default, true land built three times, the 3.3 review items).
 - **Still-needs-Fable:**
-  - The ship-loop retro entries for sessions 3.1f and 3.3e (`docs/retro.md` has the builders' three lines, not Fable's entries).
+  - The ship-loop retro entries for 3.1f, 3.3e and 4.2a (`docs/retro.md` has the builders' lines only).
   - Whether `fetch` retries a read timeout (from 3.1f).
-  - A ticket to fill the empty Grid table in `DATA_AUDIT.md` (found on 2026-11-30; Renzo said "not now").
-  - The readiness passes of 5.1 and 5.2. 5.2's must make Receipts and `/about` link each licence and carry the README's notice, and must turn the on-map note's two phrases into links (4.2d and 4.2e leave them as plain text).
-  - The fidelity pass after 4.2e, if Renzo's eyeball check asks for one; phases 5 and 6; DESIGN.md compare mode and search results.
+  - A ticket to fill the empty Grid table in `DATA_AUDIT.md` (Renzo said "not now").
+  - The readiness passes of 5.1 and 5.2 (5.2's must link each licence in Receipts and `/about`, carry the README's notice, and make the on-map note's two phrases links).
+  - The fidelity pass after 4.2e if Renzo's eyeball check asks for one; phases 5 and 6; DESIGN.md compare mode and search results.
+  - DESIGN.md §2.2's prose says a hex of 50 people gets strength 0.35; the formula gives 0.355. Prose only; no row depends on it.
 - **Renzo-only:**
-  1. Review and merge the pull request for `p4/4.2-readiness`, once it is opened.
-  2. **Reading EarthCiv.** ADR-0008 says session 4.2 reads the EarthCiv fork's renderer for technique. The tickets leave that out: PLAN §11.2 already states the technique, and no document records the fork's address. Say yes to leaving it out, or give the address and say which ticket reads it.
-  3. **Fable's calls in the tickets you may want to overrule**, listed under the shared rulings: the split into five; `v` in the URL; the two views' sizes; Cyclones as the Hazards layer's first choice; the number formats; a third canvas for names, so the selection outline sits under them; a name that does not fit is not drawn; the order of markers and the "+n"; a badge's icon in place of the name inside its seat hex on the Badges layer; the legend's words; frame time measured as the map's own work per frame, with the run kept out of CI; the first load sized by adding up the scripts the page loads.
-  4. Whether `DATA_AUDIT.md` is ready for the first build-in-public post. Fable's view: yes, apart from the empty Grid table.
-  5. After 4.2e: lay the sixteen screenshots beside `design/mock.html`, and pan and pinch the build on your own phone.
-  6. Carried: the judgment calls of 3.1f and 3.3e in their archived handoffs; optional `legend-mapping.csv`; salt lakes; ADR-0011; retro fixes in `docs/retro.md`; `ruff`.
+  1. Review and merge `p4/4.2a-pure-modules` once pushed (push and PR wait for your word).
+  2. The judgment calls above.
+  3. Carried from the readiness pass: **reading EarthCiv** (say yes to leaving it out, or give the fork's address); **Fable's calls in the 4.2 tickets** you may want to overrule (listed under the shared rulings in PHASES §6); whether `DATA_AUDIT.md` is ready for the first build-in-public post; after 4.2e, the sixteen screenshots beside `design/mock.html` and a minute on your own phone.
+  4. Carried: the judgment calls of 3.1f and 3.3e in their archived handoffs; optional `legend-mapping.csv`; salt lakes; ADR-0011; retro fixes in `docs/retro.md`; `ruff`.
 
-## Gate status
+## Not checked
 
-Not a phase gate: a readiness pass. The five tickets against the ship-loop pre-build checklist:
-
-| Box                                              | Result                                                                                                                       |
-| ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| Glossary terms are defined                       | Holds: region, hex, territory, seat hex, banner, city label, enlargement chip, zoom tier, settlement core, marker, layer     |
-| Locked decisions are in an ADR or the spec       | Holds, but for EarthCiv (Renzo-only item 2)                                                                                  |
-| Stories and acceptance are behaviour             | Holds: 15, 7, 8, 6 and 4 acceptance rows, each with a "fails when"                                                              |
-| Out of scope is explicit                         | Holds                                                                                                                        |
-| Finish line is a list of commands                | Holds; `npm run perf`, `npm run size` and `npm run shots` are new scripts the tickets create                                                 |
-| Blocked-by is named                              | Holds                                                                                                                        |
-| A fresh agent could build it without asking      | See "Independent read" below                                                                                                 |
-| What is left to the builder is mechanical        | Holds for 4.2a. 4.2b to 4.2e match a mock, which is partly taste: Renzo's eyeball check and the fidelity pass cover it       |
-| The prototype pick is recorded where there is UI | Holds: direction C, DESIGN.md, `design/mock.html` (ADR-0013)                                                                 |
-| Type is AFK                                      | Holds                                                                                                                        |
-
-**Independent read.** One Opus subagent read the tickets as the builder, read-only, and recomputed their numbers from the site files. Every number it recomputed matched: the edge counts, the six fills, the Gold fills, the views, the name counts, the legend's values. It found nineteen gaps, and all are answered in the tickets as committed. The larger ones: Next.js 16 no longer prints the first-load size, so 4.2e sizes it with its own script; DESIGN.md puts the selection under names, which two canvases cannot do, so 4.2c adds a names canvas; names had no collision rule at the city tier; the phone's top band was 48 px where the bar and chips take 96; the badge icon had no position; the perf run pushed against the pan limit; and 4.2d was too big for one session, so it is now 4.2d and 4.2e. The fixed tickets were not read a second time by a fresh agent. Its own list of what it did not check: whether Playwright's wheel works under phone emulation, `zod` 3 against 4, and how Next.js 16 reads the query string in a static export.
-
-**Not checked:**
-
-- No ticket was built or tried. The golden numbers come from one implementation of DESIGN.md's rules, Fable's; 4.2a's tests will be the second.
-- Whether the frame-time targets can be met on Canvas 2D with 12,064 cells. 4.2b measures it first and stops if they cannot.
-- `design/mock.html` was searched for the points the tickets rule on, not read in full.
-- The expected pixel in 4.2b's row 2 for the settlement core assumes ordinary 8-bit blending of `lights` at 0.88 over the hex's fill.
+- No module was used by a canvas or in a browser: 4.2b is the first caller. `loadSiteData` was tested with a fake `fetch` only.
+- That `zod` stays out of the client bundle is trivially true today (nothing imports `src/lib/` yet; `grep zod out/` finds nothing). 4.2b should run the same grep after it imports the modules.
+- The review was my own read of the diff against the ticket and for security (URL inputs, the one dependency, secrets); the `review` and `renzo-security` skills' sub-agents were not run.
+- `zod`'s API was checked against the installed package (4.6.7), not Context7.
+- The golden numbers are now matched by two implementations, Fable's script and these modules; both follow the same reading of DESIGN.md, so a shared misreading would not show.
 
 ## Gotchas found this session
 
-- Two expected values written from mental arithmetic were wrong. Every number in an acceptance row should come from a script's output.
-- The mock's coordinates are the site files' own: x = q + r ÷ 2, y = r × √3 ÷ 2, in hex widths.
-- `regions.v1.json` is 178 KB of the 238 KB gzipped, and the map needs it for state borders and names, so it is fetched at mount with the rest.
+- Vitest here does not read `tsconfig.json`'s `@/` alias, so tests import with relative paths (`../test/site-files`). Adding the alias to `vitest.config.ts` would be a one-line change if 4.2b wants it.
+- A region can span two landmasses: the side between them is a coast edge, not "nothing", because the ruling tests the landmass before the region. A naive "same region → no border" check gets this wrong.
+- `npm install zod` resolves to zod 4; its strict object is `z.strictObject`, the loose one `z.looseObject`.
