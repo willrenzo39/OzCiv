@@ -1,25 +1,90 @@
 @import "tailwindcss";
 
-/* Placeholder palette. The visual direction is decided in session 4.1. */
+/*
+ * Design tokens for the HTML controls (DESIGN.md §2.3, §2.4, §2.5 and §2.7; PHASES 4.2, shared
+ * ruling 7), under DESIGN.md's names. The canvas reads the same values from src/lib/tokens.ts;
+ * src/lib/tokens.test.ts fails if the two differ. The design has one look: no dark scheme.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --sea: #0f3d4a;
+  --panel: #f5eedd;
+  --ink: #1c1a17;
+  --muted: #6b6355;
+  --rule: #d6ccb4;
+  --track: #e6dcc4;
+  --pip: #cf5a33;
+  --seal: #cf5a33;
+  --seal-ink: #fff7e6;
+  --accent: #e2ab45;
+  --accent-ink: #b3401f;
+  --good: #2c6650;
+  --chrome: #0b2f39;
+  --chrome-ink: #f5eedd;
+  --chrome-rule: rgba(245, 238, 221, 0.28);
+  --active: rgba(226, 171, 69, 0.17);
+  --hover: rgba(245, 238, 221, 0.07);
+  --field: rgba(245, 238, 221, 0.08);
+
+  --font-display:
+    Bahnschrift, "Avenir Next Condensed", "DIN Condensed", "Roboto Condensed",
+    sans-serif-condensed, "Arial Narrow", sans-serif;
+  --font-text:
+    Bahnschrift, "Avenir Next", "Segoe UI", Roboto, system-ui, sans-serif;
+
+  --radius: 3px;
+  --radius-chip: 99px;
+  --shadow-card: 4px 4px 0 rgba(8, 30, 37, 0.55);
+  --shadow-sheet: 0 -8px 24px rgba(0, 0, 0, 0.22);
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --sheet: 240ms;
+  --rise: 280ms;
+  --layer: 180ms;
+  --zoom-step: 200ms;
+  --fly: 600ms;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-}
-
-@media (prefers-color-scheme: dark) {
+@media (prefers-reduced-motion: reduce) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --sheet: 0ms;
+    --rise: 0ms;
+    --layer: 0ms;
+    --zoom-step: 0ms;
+    --fly: 0ms;
   }
 }
 
+@theme inline {
+  --color-sea: var(--sea);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-track: var(--track);
+  --color-pip: var(--pip);
+  --color-seal: var(--seal);
+  --color-seal-ink: var(--seal-ink);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-good: var(--good);
+  --color-chrome: var(--chrome);
+  --color-chrome-ink: var(--chrome-ink);
+  --color-chrome-rule: var(--chrome-rule);
+  --color-active: var(--active);
+  --color-hover: var(--hover);
+  --color-field: var(--field);
+}
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: system-ui, sans-serif;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--sea);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-variant-numeric: tabular-nums;
 }

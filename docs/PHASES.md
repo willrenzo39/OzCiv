@@ -93,8 +93,8 @@ Order is strict, with two exceptions:
 | 3.3c The region files | AFK, Opus | 3.3b merged | **Done** 2026-11-29, merged (PR #22): `regions.v1.json`, `national.v1.json` and the two config copies; all fourteen acceptance rows pass |
 | 3.3d Receipts | AFK, Opus | 3.3c merged | **Done** 2026-11-29, merged (PR #23): `sources.v1.json` and `data/curated/receipts.csv`; all nine acceptance rows pass |
 | 3.3e The terrain file | AFK, Opus | 3.1f merged. 3.3d is merged, and Renzo's reading of the Bureau's terms is done: the field note of 2026-11-30 in `DATA_AUDIT.md` | **Done** 2026-11-30, merged (PR #27): all five acceptance rows pass; `terrain.v1.json` gzip -9 2,617 bytes, land hexes hash to 3.1f's `3f35a647…6745` |
-| 4.2a Data and the pure modules | AFK, Opus | Nothing | **Built** 2026-12-01 on `p4/4.2a-pure-modules`, not pushed: all fifteen acceptance rows pass as named Vitest tests (141 tests); finish line exits 0 |
-| 4.2b The map canvas | AFK, Opus | 4.2a merged | **Opus-ready** when 4.2a is merged |
+| 4.2a Data and the pure modules | AFK, Opus | Nothing | **Done** 2026-12-01, merged (PR #29): all fifteen acceptance rows pass as named Vitest tests (141 tests); finish line exits 0 |
+| 4.2b The map canvas | AFK, Opus | 4.2a merged | **Built** 2026-12-01 on `p4/4.2b-map-canvas`, not pushed: all seven acceptance rows pass (rows 1 to 6 as named Playwright tests on both projects); `npm run perf` desktop p95 0.2 ms, slowed phone p95 0.3 ms and longest 23.6 ms; finish line exits 0 |
 | 4.2c Names and markers | AFK, Opus | 4.2b merged | **Opus-ready** when 4.2b is merged |
 | 4.2d Layers and the legend | AFK, Opus | 4.2c merged | **Opus-ready** when 4.2c is merged |
 | 4.2e The three layouts, the smoke test and the screenshots | AFK, Opus | 4.2d merged | **Opus-ready** when 4.2d is merged |
