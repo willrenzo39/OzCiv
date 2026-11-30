@@ -1,8 +1,10 @@
+import HexMap from "../components/map/HexMap";
+
+// Session 4.2b, ruling 1: `/` is the map filling the window on `sea`, and nothing else.
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-2 p-8">
-      <h1 className="text-3xl font-semibold">OzCiv</h1>
-      <p>The map is under construction.</p>
+    <main className="relative h-dvh w-full overflow-hidden">
+      <HexMap />
     </main>
   );
 }

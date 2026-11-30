@@ -238,3 +238,13 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** two of my own extra assertions failed, not the ticket's: a same-region border check that forgot a region can span two landmasses, and DESIGN.md's prose "0.35 at 50 people" (the formula gives 0.355).
 - **Worked:** every golden number in the fifteen rows came out of the code first time; writing each row as a test named `acceptance row N` made the gate table a copy of the test output.
 - **Rule change to propose:** a design document's worked examples in prose should be printed by the same script as the acceptance values, so prose and rows cannot drift.
+
+## 2026-12-01 — session 4.2b, the map canvas (Opus) — status: proposed
+- **Went wrong:** two of my own tests were wrong, not the code: row 3's "drag far past the grid" dragged 80 map units where 97 were needed, and a second `-` pressed mid-animation compounded off the in-between view until the step aimed at the running step's target.
+- **Worked:** grouping land fills by their written colour (a few hundred fill calls instead of 12,000) and moving the cached base with a CSS transform kept the slowed phone's longest frame near 22 ms against a 50 ms limit, with no dependency; all six Playwright rows passed on the first build.
+- **Rule change to propose:** a frame-time ruling should say whether rasterisation counts; Chromium records canvas commands in the callback and rasterises later, so "callback time" alone can pass on a phone that still stutters.
+
+## 2026-12-01 — Fable's check of session 4.2b — status: proposed
+- **Went wrong:** the ticket's frame-time ruling timed the map's frame callback, so the perf run passed (longest 23 ms) while the gap between frames at each base redraw was 50 to 150 ms on the slowed phone without a graphics card.
+- **Worked:** measuring a second way (gaps between animation frames, input faster than frames, with and without the graphics card) and matching each long gap to a redraw the map had recorded.
+- **Rule change to propose:** a performance ruling gates what the visitor sees (the gap between frames), and its harness says whether it ran with a graphics card.
