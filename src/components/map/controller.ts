@@ -1,5 +1,6 @@
-// The map's controller (session 4.2b): owns the view, the selection and hover, the gestures, the
-// frame loop that draws the two canvases, the root's data attributes (shared ruling 6) and the URL.
+// The map's controller (sessions 4.2b and 4.2c): owns the view, the selection and hover, the
+// gestures, the frame loop that draws the three canvases, the root's data attributes (shared
+// ruling 6) and the URL. The names canvas is kept, moved and redrawn exactly as the base is.
 // It works on the DOM directly, outside React, so a gesture frame costs no render.
 import { KIND_INSET, KIND_LAND, type SiteData } from "../../lib/data";
 import type { LayerChoice } from "../../lib/layers";
@@ -42,6 +43,7 @@ import {
   type Tap,
 } from "./camera";
 import { drawBase, drawOverlay } from "./draw";
+import { NamesLayer } from "./names";
 import { buildScene, type Scene } from "./scene";
 
 type BaseReason = "first" | "settle" | "resize" | "forced";
@@ -94,6 +96,8 @@ export class MapController {
   private readonly perf: PerfLog | null;
   private readonly baseCtx: CanvasRenderingContext2D;
   private readonly overlayCtx: CanvasRenderingContext2D;
+  /** Null with the test switch `names=0` in the URL on load (ruling 3's last paragraph). */
+  private readonly names: NamesLayer | null;
 
   private size: Size = { width: 0, height: 0 };
   private margin: Margin = { x: 0, y: 0 };
@@ -129,6 +133,7 @@ export class MapController {
     private readonly root: HTMLElement,
     private readonly base: HTMLCanvasElement,
     private readonly overlay: HTMLCanvasElement,
+    private readonly namesCanvas: HTMLCanvasElement,
     private readonly data: SiteData,
   ) {
     this.topo = buildTopology(data);
@@ -147,17 +152,23 @@ export class MapController {
       badge: this.url.badge,
     };
     this.scene = buildScene(data, choice);
-    this.perf =
-      new URLSearchParams(search).get("perf") === "1" ? { frames: [] } : null;
+    const params = new URLSearchParams(search);
+    this.perf = params.get("perf") === "1" ? { frames: [] } : null;
     if (this.perf)
       (window as unknown as { __ozcivPerf: PerfLog }).__ozcivPerf = this.perf;
     this.selected = this.url.r ? regionIndexOf(this.topo, this.url.r) : -1;
 
     const baseCtx = base.getContext("2d", { alpha: false });
     const overlayCtx = overlay.getContext("2d");
-    if (!baseCtx || !overlayCtx) throw new Error("no 2D canvas");
+    const namesCtx = namesCanvas.getContext("2d");
+    if (!baseCtx || !overlayCtx || !namesCtx) throw new Error("no 2D canvas");
     this.baseCtx = baseCtx;
     this.overlayCtx = overlayCtx;
+    // `names=0` is read only here and never written back: writeUrl builds the query from `url`.
+    if (params.get("names") === "0") {
+      this.names = null;
+      namesCanvas.style.display = "none";
+    } else this.names = new NamesLayer(namesCtx, data, choice);
 
     this.measure();
     this.view = initialView(
@@ -228,6 +239,13 @@ export class MapController {
       this.dpr,
     );
     sizeCanvas(this.overlay, this.size.width, this.size.height, this.dpr);
+    if (this.names)
+      sizeCanvas(
+        this.namesCanvas,
+        this.size.width + 2 * this.margin.x,
+        this.size.height + 2 * this.margin.y,
+        this.dpr,
+      );
   }
 
   /** The region of the land or inset hex under a point of the map element, or −1. */
@@ -405,7 +423,9 @@ export class MapController {
       if (forcedRedraw(this.drawn.s, this.view.s, tr, this.margin, this.size))
         baseReason = "forced";
       else
-        this.base.style.transform = `translate(${tr.tx}px, ${tr.ty}px) scale(${tr.k})`;
+        this.setBaseTransform(
+          `translate(${tr.tx}px, ${tr.ty}px) scale(${tr.k})`,
+        );
     }
     if (baseReason) {
       drawBase(this.baseCtx, this.scene, this.topo, this.data.hexes.kind, {
@@ -414,8 +434,16 @@ export class MapController {
         margin: this.margin,
         dpr: this.dpr,
       });
+      this.names?.draw({
+        view: this.view,
+        size: this.size,
+        margin: this.margin,
+        dpr: this.dpr,
+      });
       this.drawn = { ...this.view };
-      this.base.style.transform = `translate(${-this.margin.x}px, ${-this.margin.y}px)`;
+      this.setBaseTransform(
+        `translate(${-this.margin.x}px, ${-this.margin.y}px)`,
+      );
       this.pendingBase = null;
     }
 
@@ -460,6 +488,12 @@ export class MapController {
         base: baseReason,
       });
     }
+  }
+
+  /** The base and names canvases always share one transform (ruling 3). */
+  private setBaseTransform(transform: string) {
+    this.base.style.transform = transform;
+    if (this.names) this.namesCanvas.style.transform = transform;
   }
 
   // ---- input ----

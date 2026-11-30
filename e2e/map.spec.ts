@@ -35,6 +35,7 @@ test("acceptance row 1: the map loads at the national view, on the terrain layer
   expect(await viewText(page)).toEqual([two(v.s), two(v.cx), two(v.cy)]);
 });
 
+// From session 4.2c every check that reads a pixel adds `names=0`, so no name or marker sits on it.
 test.describe("acceptance row 2: the right colours in the right places", () => {
   const middle = async (page: import("@playwright/test").Page) => {
     const vp = await viewport(page);
@@ -44,19 +45,19 @@ test.describe("acceptance row 2: the right colours in the right places", () => {
   test("the centre of hex 2469 is desert, rgb(205, 89, 51)", async ({
     page,
   }) => {
-    await openMap(page, "?v=16.00,76.21,30.0");
+    await openMap(page, "?v=16.00,76.21,30.0&names=0");
     expectColour(await middle(page), [205, 89, 51]);
   });
 
   test("halfway between two sea positions is sea", async ({ page }) => {
-    await openMap(page, "?v=30.50,155.88,30.0");
+    await openMap(page, "?v=30.50,155.88,30.0&names=0");
     expectColour(await middle(page), [0x0f, 0x3d, 0x4a]);
   });
 
   test("the centre of hex 11169 is its settlement core over its fill, rgb(245, 237, 201)", async ({
     page,
   }) => {
-    await openMap(page, "?v=63.00,136.83,62.0");
+    await openMap(page, "?v=63.00,136.83,62.0&names=0");
     expectColour(await middle(page), [245, 237, 201]);
   });
 });
