@@ -66,6 +66,15 @@ Targets hold on all four layers: desktop p95 ≤ 16.7 ms; slowed phone p95 ≤ 2
 
 Beside 4.2c's (archived): desktop p95 0.2 / longest 8.7 ms; slowed phone p95 0.3 / longest 25.6 ms. Under 4.2d's rail the map element is 1,268 × 900 on the desktop run (was 1,440 × 900) and 240 × 839 on the phone (was 412 × 839), so less is drawn than in 4.2b's and 4.2c's runs. The phone's 300 px drag now starts 8 px inside the map's right edge and ends over the rail (the map holds the pointer); the desktop's is centred as before.
 
+### Fable's check (2026-12-01), on the built site, separate from the build session
+
+- **Finish line** re-run on `d5ccbb4`: every command exits 0 (206 unit tests; 49 browser tests passed, 15 skipped; 602 pipeline tests; 8 perf runs).
+- **Colours:** on the nine layers, the three Hazards choices and two chosen badges, the centre pixel of about 12,000 hexes at nine views (`names=0`) matches Fable's own colours, worst difference 0.5 of a channel; the same when the layer is chosen in the page by key or button.
+- **A whole-country redraw's callback**, 1,440 × 900, by changing layer at `s` = 14: Population 195 ms before ruling 7 and 7 ms after; Badges 80 and 6; Cyclones 30 and 6; Gold 10 and 6. A graphics card did not help before: it is processor time. On the slowed phone, Population's redraws mid-gesture went from 110 ms to 17 ms.
+- **Seams:** deep inside one colour, paths of 128 move no pixel by more than 4 of 255 in a channel (stand-alone benchmark at `s` = 6.31, 14, 30 and 62); none seen in the Population picture.
+- **The note:** each enlarged city's own view names it; Gosford (`r=10201`) names Sydney; under the amended rule no region of an enlarged city names another city (206 regions, worked out from the site files).
+- **Gaps between animation frames** (input faster than frames, as for 4.2b and 4.2c): without a graphics card the pattern is unchanged, one skipped frame at a base redraw on the desktop, 50 to 83 ms on the slowed phone and at double density; with the desktop's graphics card, no gap over 17 ms on Terrain or Gold. Renzo's own phone is still the check.
+
 ## Judgment calls Renzo may want to overrule
 
 1. **The on-map note** (ruling 5 as amended) names, of the enlarged cities with a hex centre inside the map area, the one with a hex centre nearest the middle of the map area; a tie keeps the earlier in `map.v1.json`. It is worked out each time the base is redrawn (first draw, settle, resize, layer change, a redraw forced mid-gesture), not on every gesture frame.
@@ -88,7 +97,8 @@ Beside 4.2c's (archived): desktop p95 0.2 / longest 8.7 ms; slowed phone p95 0.3
 
 - **Opus-ready:** 4.2e once this is merged. Carried, pipeline: the Opus-ready list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
-  - **New, for the fidelity pass:** Black Summer's heading repeats its period, because the metric's label already ends "July 2019 to June 2020, south of 20°S". Until 4.2e the legend card (318 px) is wider than the phone's 240 px map and covers its foot.
+  - **New, for the fidelity pass:** Black Summer's heading repeats its period, because the metric's label already ends "July 2019 to June 2020, south of 20°S"; Cyclones ("since 1980") and Declared disasters ("2017 to 2026") do the same. The "none" swatch is the faded desert colour and does not match faded green country in the south-east. A number key pressed while focus is in the rail leaves focus on a row that is no longer the checked one. Until 4.2e the legend card (318 px) is wider than the phone's 240 px map and covers its foot.
+  - **New, for 4.2e's check:** this ticket's phone perf runs draw a 240 px wide map; 4.2e's are the first on the full-width phone map with all layers built. Fable runs Population and Badges there too.
   - Carried from 4.2b's check: if Renzo's phone stutters at a base redraw, a ticket to cut that cost and a ruling 8 that gates the gap between frames. The names canvas adds paint cost there.
   - Carried for the fidelity pass after 4.2e: Newcastle, Wollongong and Sunshine Coast dropped at the national view (Newcastle also at `s` = 30); Norfolk Island's inset label runs into Lord Howe Island's ring; a name in a hex with a terrain glyph is hard to read (Uriarra - Namadgi at `s` = 62).
   - 6.1's readiness pass: the memory of two 2W × 2H canvases on a double-density screen, other browsers, a real touch screen and trackpad.
