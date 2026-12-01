@@ -65,7 +65,7 @@ PLAN.md and the frozen artifacts are the spec. If the spec is wrong or silent, s
 | 2 | The hex grid: Australia that looks like Australia, every region seated | 2.1, 2.2 | **2.2** grid sign-off |
 | 3 | Metrics, yields and badges from real data | 3.1a to 3.1f, 3.2, 3.3a to 3.3e | **3.2** scoring calibration |
 | 4 | Visual direction and the map renderer | 4.1, 4.2a to 4.2g | **4.1** visual direction |
-| 5 | Inspect, compare, receipts, share pages | 5.1, 5.2 | — |
+| 5 | Inspect, compare, receipts, share pages | 5.1a to 5.1e, 5.2a to 5.2d, 5.3 | **5.3** fidelity pass |
 | 6 | Audit, performance, deploy, launch kit | 6.1, 6.2, 6.3, 6.4 | **6.2** end-to-end audit |
 
 Order is strict, with two exceptions:
@@ -74,7 +74,7 @@ Order is strict, with two exceptions:
 - 3.1a (ABS core) does not need the frozen grid. It can run once 2.1 is merged, while 2.2 waits.
 - 3.2 (scoring calibration) needs 3.1d, the distribution report. 3.1e (per-hex hazards) and 3.1f (terrain) can run before or after 3.2. Sessions 3.3a to 3.3d need 3.1e and 3.2, which are merged; only 3.3e needs 3.1f.
 
-### Readiness (checked 2026-11-30, after the 4.2 readiness pass)
+### Readiness (checked 2026-12-01, after the Phase 5 readiness pass)
 
 | Session | Type | Blocked by | Readiness |
 |---|---|---|---|
@@ -99,10 +99,22 @@ Order is strict, with two exceptions:
 | 4.2d Layers and the legend | AFK, Opus | 4.2c merged | **Done** 2026-12-01, merged (PR #32), ticket amended after Fable's check: all eight acceptance rows pass (rows 1 to 5, 7 and 8 as named Playwright tests on the desktop project, row 6 the perf run on terrain, Gold, Population and Badges, names on); fill paths of at most 128 hexes (ruling 7); finish line exits 0 |
 | 4.2e The three layouts, the smoke test and the screenshots | AFK, Opus | 4.2d merged | **Done** 2026-12-01, merged (PR #33), ticket amended (ruling 8, row 4: all four perf runs): all four acceptance rows pass (rows 1 to 3 as named Playwright tests, row 1 on both projects); `npm run perf` eight runs, desktop p95 0.2 ms, slowed phone p95 0.3 ms and longest 21.8 ms; first load 196.7 KB gzipped (157.2 KB without the `nomodule` polyfills); sixteen pictures in `reports/renderer/`; finish line exits 0 |
 | 4.2f Closing the legend card by touch | AFK, Opus | Nothing | **Done** 2026-12-01, merged (PR #34), ticket amended twice (after Fable's check: rulings 2, 5, 6, rows 5 and 7; after Renzo's second look: the chip row, rulings 7 to 9, rows 8 to 10): all ten acceptance rows pass as named Playwright tests; first load 198.0 KB; finish line exits 0 |
-| 4.2g The chip row scrolls under a finger on an iPhone | AFK, Opus | Nothing | **Opus-ready** 2026-12-01: added after Renzo's phone check of the merged 4.2f build |
-| Phases 5 and 6 | | | Not checked yet. Each gets its readiness pass before it starts |
+| 4.2g The chip row scrolls under a finger on an iPhone | AFK, Opus | Nothing | **Done** 2026-12-01, merged (PR #35): all four acceptance rows pass as named Playwright tests; Renzo's finger swiped the chips on his iPhone before the pull request; first load 198.1 KB, 158.5 KB without the `nomodule` polyfills; finish line exits 0 |
+| 5.1a The panel's figures and words | AFK, Opus | Nothing | **Opus-ready** 2026-12-01 |
+| 5.1b The panel in the desktop and compact layouts | AFK, Opus, then Renzo's phone | 5.1a merged | **Opus-ready** when 5.1a is merged. Renzo-only check on his phone, held sideways, before the pull request |
+| 5.1c The sheet: the panel on a phone | AFK, Opus, then Renzo's phone | 5.1b merged | **Opus-ready** when 5.1b is merged. Renzo-only check on his phone before the pull request |
+| 5.1d Search, the arrow keys and `/` | AFK, Opus, then Renzo's phone | 5.1c merged | **Opus-ready** when 5.1c is merged. Renzo-only check on his phone before the pull request |
+| 5.1e Compare | AFK, Opus, then Renzo's phone | 5.1d merged | **Opus-ready** when 5.1d is merged. Renzo-only check on his phone before the pull request |
+| 5.2a Receipts: the Data & Sources drawer | AFK, Opus, then Renzo's phone | 5.1e merged | **Opus-ready** when 5.1e is merged. Renzo-only check on his phone before the pull request |
+| 5.2b About, All regions, the top bar's links and the menu | AFK, Opus, then Renzo | 5.2a merged | **Opus-ready** when 5.2a is merged. **Renzo-only** before the pull request: his yes to the Acknowledgement of Country in `docs/copy/about.md`, and a check on his phone |
+| 5.2c Region pages, the address and the share image | AFK, Opus | 5.2b merged, and the two font files placed by Renzo | **Opus-ready** when 5.2b is merged. **Renzo-only** first: download the two Roboto Condensed files into `src/assets/fonts/` |
+| 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Opus-ready** when 5.2c is merged |
+| 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | Not a build ticket: Renzo lays the pictures beside the mock, Fable rules and cuts the fix tickets |
+| Phase 6 | | | Not checked yet. It gets its readiness pass before it starts |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
+
+The nine Phase 5 build tickets were checked against the same checklist on 2026-12-01. The terms are in the glossary (sheet, peek, standing, anchor hex, picking, compare view and region page were added). The locked decisions are in ADR-0015, PLAN §4.3 and §4.4, DESIGN.md §5 to §8 as amended, and the rulings. Stories and acceptance are written as behaviour, with what makes each row fail. Out of scope is explicit, and so is which earlier tests a ticket may change. Each finish line is a list of commands. Blocked-by is named. The UI tickets rest on `design/mock.html` and `design/share-card.html` (the pick of session 4.1) and, for what the mock does not show (the sheet's gestures, search, the compare view, the Receipts drawer, the menu), on DESIGN.md as written out in this pass; those are Fable's design in words, and the fidelity pass (5.3) is where Renzo's eye goes over them. All nine are AFK; six end with a Renzo-only check on his own phone before the pull request, because Chromium cannot vouch for an iPhone. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Three things are not handed to Opus: the Acknowledgement of Country (Renzo's yes), the two font files (Renzo's download), and every sentence the tickets give, which is Fable's wording and waits for Renzo's review on each pull request.
 
 ---
 
@@ -1661,7 +1673,7 @@ uv run --project scripts ozciv audit
 - **4.2:** the site files are `hexes.v1.json`, `points.v1.json`, `map.v1.json`, `regions.v1.json`, `national.v1.json`, `badges.v1.json`, `yields.v1.json`, `sources.v1.json` and, when 3.3e has run, `terrain.v1.json`. Seven have a JSON Schema in `scripts/ozciv/schemas/`, and the `zod` schemas must say the same; `badges.v1.json` and `yields.v1.json` are byte copies of the frozen configs and have none. A hex id indexes every per-hex array, the inset hexes and the sea wonders included. `blackSummer` is in thousandths, and both hazards are −1 on a cell that is not land or inset. If 3.3e is still blocked, 4.2 needs a ruling on what the terrain view draws without `terrain.v1.json`. (3.3e is merged. Folded into the 4.2a ticket in the readiness pass of 2026-11-30.)
 - **5.1:** the site fills each badge's sentence from `badges.v1.json`. The formats round half up: the config's own example turns 5456.5 into 5,457. "Higher than N% of regions" is worked out in the browser from `regions.v1.json`; the readiness pass must define it once. `national.v1.json` carries every label, unit, period, source and table, and where the count is taken; it does not say which metrics the panel shows or in what group. A missing quantity carries the flag of its first missing part. `badge.checks` holds the conditions of the region's own badge, all passing, with the variant's condition where it applies. Up to 14 points share one hex (Lower Hunter), and 34 hexes hold more than three.
 - **5.1, wording:** (Done 2026-11-29, on Renzo's yes; ADR-0014.) The Remote Country sentence printed "0.00 people live on each square kilometre here" for Blue Mountains – South. It now reads "{population|int} people live here: fewer than one for every two square kilometres." The `dp2` format is still declared in the config and no sentence uses it.
-- **5.2:** Receipts has one row per source, with `credit` and `notes`. It carries no count of regions: the drawer lists each source's metrics from `national.v1.json`, with their `published` counts.
+- **5.2:** Receipts has one row per source, with `credit` and `notes`. It carries no count of regions: the drawer lists each source's metrics from `national.v1.json`, with their `published` counts. (Ruled in the Phase 5 readiness pass, 2026-12-01: one sentence for each source, counted from those figures; 5.2a, ruling 3.)
 
 **HANDOFF gate, Phase 3 → 4:** the site files of 3.3a to 3.3d committed in `public/data/`, and `terrain.v1.json` once 3.3e's blockers clear; both configs frozen; `DATA_AUDIT.md` complete enough to write the first build-in-public post from.
 
@@ -1699,7 +1711,7 @@ static mock (design/mock.html) and one share card. End with the tier-tagged hand
 - **3.2:** each badge needs the template of its one-sentence reason (DESIGN.md §5.2), written beside its thresholds. The cyclone layer's breaks (DESIGN.md §2.2) can move once the distribution is known. "Renewable Powerhouse" is a second name and icon for Powerhouse, not a twentieth colour.
 - **3.3:** the export writes `terrain` and `feature` as PLAN §7 now defines them, and the four inset hexes' terrain from the table in DESIGN.md §4.3; a list of the twelve cities with region codes, hexes drawn, true area in hexes and factor; the sentence saying where each inset region truly is; the landmass names; and each badge's name, icon id, colour and sentence template. The full list is DESIGN.md §9. (Folded into the 3.3a to 3.3e tickets in the readiness pass of 2026-11-29.)
 - **4.2:** match `design/mock.html`; do not import it, and do not treat its drawing code as a performance reference: it redraws everything on every frame. The settlement core is a second fill on every hex with people. Zoom tiers, label rules and line widths are DESIGN.md §3. Take screenshots at the mock's three views (`#view=national`, `#view=sydney`, `#view=insets`) for Renzo's comparison. There are three layouts by width (DESIGN.md §8): check the map at 390, 1,024 and 1,440 px, and at the two edges, 899 to 900 px and 1,279 to 1,280 px. (Folded into the 4.2a to 4.2e tickets in the readiness pass of 2026-11-30.)
-- **5.1 and 5.2:** the Playwright journeys run at a compact viewport (1,024 × 768) as well as desktop and phone. The panel is DESIGN.md §5, the disclosure and inset hexes §6, the share image §7. PLAN §11.1 now defers to them.
+- **5.1 and 5.2:** the Playwright journeys run at a compact viewport (1,024 × 768) as well as desktop and phone. The panel is DESIGN.md §5, the disclosure and inset hexes §6, the share image §7. PLAN §11.1 now defers to them. (Folded into the 5.1a to 5.2d tickets in the readiness pass of 2026-12-01.)
 
 ### Sessions 4.2a to 4.2e — what changed in the readiness pass
 
@@ -2200,35 +2212,847 @@ As 4.2e's.
 - `HANDOFF.md`: bring the state up to date, do not start again. 4.2f is merged (PR #34, `main` at `5bee3e1`); the file still says "not pushed". Keep every open item, the two rulings for 5.1, Fable's check sections in short, and the Renzo-only list. Record Renzo's second phone check of 2026-12-01: the legend card closes all three ways; the arrows scroll the chips; a finger does not (this ticket, with the table above); and he reported that the map works when dragged and pinched on Terrain, Population and Badges, with no catching reported. Whether the pictures are laid beside the mock before Phase 5 or at the fidelity pass after it is not decided yet: Fable recommended after; Renzo has not said.
 - The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
 
-**HANDOFF gate, Phase 4 → 5:** 4.2a to 4.2g merged, frame times and first-load size recorded, the sixteen pictures committed, Renzo's two checks done.
+**HANDOFF gate, Phase 4 → 5:** 4.2a to 4.2g merged, frame times and first-load size recorded, the sixteen pictures committed, Renzo's phone check done.
+
+**Passed on 2026-12-01.** 4.2a to 4.2g are merged (PRs #29 to #35, `main` at `ed88fd3`). The frame times and the first-load size are in `HANDOFF.md`. The sixteen pictures are in `reports/renderer/`. Renzo's phone check is done: on his own iPhone the map drags and pinches on Terrain, Population and Badges with no catching, the legend card closes three ways, and the chips scroll by the arrows and under a finger. **Amended by Renzo on 2026-12-01:** the other check, laying the sixteen pictures beside `design/mock.html`, is not part of this gate. It moves to the fidelity pass after Phase 5 (session 5.3), which also takes every item `HANDOFF.md` lists for that pass.
 
 ---
 
 ## 7. Phase 5 — Inspect, compare, receipts, share
 
-All Opus: the design is fixed in `docs/DESIGN.md` and the data in `public/data/`.
+Nine Opus build sessions and one Fable session. The design is `docs/DESIGN.md`, the data is in `public/data/`, and the rulings below fill what DESIGN.md left open.
 
-### Session 5.1 — Inspect and compare · Opus · effort medium
+### Sessions 5.1a to 5.3 — what changed in the readiness pass
+
+Checked by Fable on 2026-12-01, after 4.2g was merged (PR #35, `main` at `ed88fd3`). Sessions 5.1 and 5.2 as first written were two tickets: a task table each, one shared acceptance line and no rulings. Neither would fit in half a context window, and DESIGN.md is silent on the sheet's gestures, search, compare, the Receipts drawer's rows, the address of a region page and how a share image is made. They are now nine build tickets, each one session, and a Fable fidelity pass:
+
+| Session | What it builds | Blocked by |
+|---|---|---|
+| 5.1a | The panel's figures and words, as pure modules; the first-load size gate | Nothing |
+| 5.1b | The panel in the desktop and compact layouts | 5.1a merged |
+| 5.1c | The sheet: the panel on a phone | 5.1b merged |
+| 5.1d | Search, the arrow keys and `/` | 5.1c merged |
+| 5.1e | Compare | 5.1d merged |
+| 5.2a | Receipts: the Data & Sources drawer | 5.1e merged |
+| 5.2b | About, All regions, the top bar's links and the menu | 5.2a merged |
+| 5.2c | Region pages, the address and the share image | 5.2b merged; Renzo has placed the two font files |
+| 5.2d | The five journeys at three sizes, the pictures and the review | 5.2c merged |
+| 5.3 | The fidelity pass (Fable, with Renzo's eye) | 5.2d merged |
+
+**Decided by Renzo on 2026-12-01** ([ADR-0015](decisions/0015-region-addresses-and-share-images.md)):
+
+- **A region's address is its page.** While a region is selected the address bar shows `/r/<slug>` with the rest of the state as the query (`/r/sydney-inner-city?layer=gold`). Whatever a visitor copies or shares then previews with that region's share image. An older `/?r=11703` link still opens and is rewritten. 5.2c builds it; until then the map keeps `?r=` as 4.2 built it.
+- **The share image is made by the site's build, in Roboto Condensed.** The build's image generator cannot see system fonts, so two font files are committed for it alone. Renzo downloads them (5.2c's Renzo-only step). Tested in the readiness pass: a static export writes `out/share/<slug>/card.png` from a route handler, about 58 KB a picture, with no new package.
+- **The pictures are laid beside the mock after Phase 5**, in the fidelity pass (5.3), not before it.
+
+**Rulings shared by all nine build tickets.** Each ticket adds its own. Shared rulings 1 to 11 of 4.2 still hold.
+
+1. **Words.** `docs/GLOSSARY.md` gained, in this pass: sheet, peek, standing, anchor hex, picking, compare view, region page. Use them.
+2. **One model, one panel.** Everything the panel shows comes from 5.1a's pure function `panelModel`, which returns plain data: strings and numbers, no functions, no site file. The panel's components render that model and nothing else, so 5.2c can make the same model at build time and put a region's figures into its page's HTML. The browser works the model out from the nine site files it already has; nothing new is fetched and no site file is imported into the client bundle.
+3. **The map area and the bands.** `Bands` gains `right`. The map area is the map element less its bands; views are centred in it, and the zoom buttons and the `+` and `−` keys zoom about its middle (Fable's ruling of 2026-12-01: today the keys use the middle of the map element).
+   - Desktop: top 0 and bottom 0; right 404 while the panel is shown, else 0.
+   - Compact: top 48 and bottom 52; right 404 while the panel is shown.
+   - Phone: top 96; right 0; bottom 52 with no sheet, 236 at the peek (184 + 52), and the half height + 52 at half and at full (at full the map is hidden, so nothing is re-fitted).
+   - **The limits follow the map area.** The smallest `s` is the national view's for the map area, and it is the map point at the middle of the map area, not of the map element, that stays inside the box round every cell's centre. (With no bands the two are the same point. Without this, a tile near the east coast could not be brought out from under the panel.) A resize still keeps the map point at the middle of the map element and `s`, then applies the limits.
+   - When the bands change, nothing moves but by ruling 4, and the view is brought inside the limits.
+   - **The controller owns the bands.** It works them out itself, through `bandsFor` in `layout.ts`, from the window's width, from whether a region is selected, and on a phone from the sheet's height, which the page tells it each time the sheet settles and which is half when a region is selected as the page loads. So the bands are right before the first view is worked out, and they follow a window that crosses 900 or 1,280 px.
+   - The map's root carries `data-bands`, written `top,right,bottom` in whole px. `e2e/map-helpers.ts` reads its bands from there.
+4. **Keeping the selection in view.** The **anchor hex** of a selection is the hex the visitor clicked or tapped; for a selection made any other way (search, an arrow key, the address) it is the region's seat hex. Whenever the selection or the bands change while a region is selected, once no gesture is under way: if the anchor hex's centre is outside the map area drawn in by `s` px on each side (by half the area's width or height where that is smaller), the map pans, at the same `s`, to put that centre at the middle of the map area, over `sheet` (240 ms; a cut under reduced motion). Otherwise nothing moves. A cold open is not this rule: its view is `v`, else the region view, for the map area the open panel leaves.
+5. **What a test can read.** The panel's root has `data-testid="panel"`, `data-region` (the code), `data-sheet` (`peek`, `half` or `full` on a phone, else empty) and, from 5.1e, `data-picking` and `data-compare` (B's code). A metric's row has `data-metric` (its id). The map's root also gets `data-compare`. Nothing is added to `window`.
+6. **Touch.** Every automated test runs in Chromium, which cannot vouch for an iPhone: three faults reached `main` in Phase 4 that only Renzo's phone found. So:
+   - Anything that opens over the map says in its ticket how it closes by touch alone, through a target of at least 36 × 36 px or a tap outside it, and has an acceptance row for that.
+   - A container the visitor scrolls with a finger takes the pointer itself (`pointer-events` is not `none` on it), and its ticket has a row that reads that.
+   - A touch test that starts beside a control starts at least 12 px from it (4.2g: Chromium moves a nearer touch onto the control).
+   - A geometry check compares boxes with boxes, and text with boxes through the rectangles of a `Range` over each text node, in the same browser. None asserts that a label fits a width in pixels: this PC draws Bahnschrift, an iPhone Avenir Next, CI neither.
+   - A ticket that changes how touch scrolls, drags, pans or taps ends with a **Renzo-only check on his own phone, before its pull request is opened**. The session's last step writes into `HANDOFF.md` how to open the build there: `npm run build`, then `node e2e/serve-out.mjs 4173`, then the PC's address on the home network with `:4173`.
+7. **The first load** (PLAN §13.4) counts what a current browser downloads: every script `out/index.html` loads, less the `nomodule` ones. At most 200 KB gzipped; 158.5 KB when Phase 5 starts. 5.1a changes `tests/size.mjs` to gate that figure before it adds anything. Fable's ruling of 2026-12-01; Renzo may overrule. If a ticket would pass the limit, the compare view and the Receipts drawer may be loaded on first use with `import()`; if that is not enough, stop and report.
+8. **`Esc` closes one thing at a time**, the first of these that is open: the share notice (5.2c); the pill's legend card; the search list; the menu; the Receipts drawer; picking; the compare view; the selection, and with it the panel. Each ticket adds its own rung in that order.
+9. **Words on the page.** Every sentence a ticket gives is written by Fable and is public wording: the builder copies it letter for letter, and Renzo reviews it on the pull request. If a sentence is needed and not given, stop and write it into `HANDOFF.md` as still-needs-Fable.
+10. **Pictures.** Each ticket that adds something to see adds pictures to `npm run shots`, under `reports/panel/`, named in its ticket. They are for the fidelity pass; no test compares pixels. A ticket that changes what one of the sixteen pictures in `reports/renderer/` shows says so, and re-takes it.
+11. **Frame time.** `npm run perf` keeps its eight runs and 4.2b's targets, and Phase 5 adds runs for its own worst cases (5.1b, 5.1c and 5.1d name them). The harness is headless Chromium on Renzo's desktop with no graphics card. The gap between frames is recorded and reported, as before.
+12. **Earlier tests.** A ticket lists the changes it allows to earlier tests. Any other change to one is a judgment call for `HANDOFF.md`.
+13. **Three sizes.** "At three sizes" means the desktop project with its window set to 1,440 × 900, the desktop project with its window set to 1,024 × 768 (compact), and the phone project. (The desktop project's own window is 1,280 × 720; a row that names a size sets it.) A row that sets the window's size runs on the desktop project only; a touch row on the phone project only.
+14. **Names in the tables.** An acceptance row names a region for the reader and identifies it by its code. The site files write a name with a hyphen ("Tumut - Tumbarumba") where this file writes a dash; a test that reads a name on the page uses the site file's spelling.
+
+**What is Fable's call here and may be overruled by Renzo:** the split into nine; the panel laid over the map with a band, and the map moving only when the selection would be hidden (ruling 4; DESIGN.md §5.6 re-centred it on every change of the sheet); how a region's standing is worded, and a track that sits at the tick when the value is the median (5.1a, ruling 2); the number formats (5.1a, ruling 3); which 28 metrics the panel shows (5.1a, ruling 4); a Close button on the panel in every layout (5.1b); the sheet's body scrolling at half as well as at full, and one thing open over a phone's map at a time (5.1c); what search matches and how it ranks (5.1d, ruling 2); which region an arrow key moves to (5.1d, ruling 5); the compare view, which DESIGN.md §5.7 only sketched (5.1e); the drawer's rows and its second tab's sentences (5.2a); the columns of All regions (5.2b); a region's figures in its page's HTML, the share image's sizes by the length of the name, and the home page's share image (5.2c). Every sentence the tickets give is Fable's wording and waits for Renzo's review on its pull request; the Acknowledgement of Country needs his own yes (5.2b).
+
+### Session 5.1a — The panel's figures and words · Opus · effort medium
 
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|
-| 1 | Inspect panel (desktop side panel, phone bottom sheet): stats, yields, national median, percentile | Opus | Component implementation | `tdd`, `frontend-design` | `src/components/panel/*` |
-| 2 | "Why this badge" block rendered from the same config the pipeline used | Opus | Single source of truth, no judgment | `tdd` | same |
-| 3 | Compare mode and chart; nearest wonders | Opus | Same | `tdd` | same |
-| 4 | Search and keyboard navigation | Opus | Same | `renzo-testing` | same |
+| 1 | The first-load size gate counts what a current browser downloads | Opus | A small change to one script | `tdd` | `tests/size.mjs` |
+| 2 | A region's standing on a metric, and the panel's number formats | Opus | Pure functions to written rules | `tdd` | `src/lib/standing.ts`, `src/lib/format.ts` |
+| 3 | The panel's model: head, badge, "Why this badge", traits, yields, the seven groups, "On this map", nearest wonders, source notes | Opus | Pure functions to written rules | `tdd` | `src/lib/panel.ts`, `src/lib/sentence.ts` |
 
-### Session 5.2 — Receipts and share · Opus · effort medium
+- **Type:** AFK
+- **Blocked by:** nothing. 4.2g is merged, and all nine site files are in `public/data/`.
+- **Branch:** `p5/5.1a-panel-model`, from `main`.
+- **Readiness:** Opus-ready. Checked against the ship-loop checklist on 2026-12-01.
+
+**User stories**
+
+- As session 5.1b, I can draw the panel from a model that already holds every word and every figure, so no component works anything out.
+- As a visitor, every comparison I read is true to the letter: "the highest" means no region is higher.
+- As Renzo, I know the first-load figure the gate checks is what a visitor's browser downloads.
+
+**Out of scope**
+
+- Any component, DOM or page change. `src/app/` and `src/components/` are not touched.
+- Search and the arrow keys (5.1d); compare (5.1e); Receipts (5.2a). The link words in a source note and in "On this map" are plain words in the model; 5.2a makes them links.
+- Any change to a site file, a schema in `scripts/`, a frozen artifact, or a rule of 4.2a. `format.ts` gains formats; its five stay as they are.
+
+**Rulings**
+
+1. **The size gate, first.** Before anything else, change `tests/size.mjs` (shared ruling 7): it adds up every script file `out/index.html` loads that is not `nomodule`, fails above 200,000 bytes, and prints that figure and, beside it, the figure with the `nomodule` scripts. Its sums move into a function in `tests/size-lib.mjs` that takes a page's HTML and a function giving a script's gzipped size, and returns the two sums; `tests/size.mjs` calls it, and a Vitest test under `src/` calls it with made-up pages (a small type declaration beside the `.mjs` is fine). `HANDOFF.md` records both figures before this ticket's code and after it.
+2. **A region's standing on a metric.** Over the regions that have a number for the metric (`R` of them): `lower` is how many have a smaller value, `same` how many others have the same value, `higher` the rest.
+   - **The sentence.** No region lower and none the same: "the lowest of R regions". None lower and some the same: "equal lowest with N other regions" ("region" for one). None higher and none the same: "the highest of R regions". None higher and some the same: "equal highest with N other regions". Otherwise "higher than P% of R regions", where P is 100 × `lower` ÷ R: a whole number from 1 up to 99, and one decimal below 1 or from 99 ("0.3", "99.1"). Rounding is half up.
+   - **The position** on a percentile track, from 0 to 100: 50 where the value equals the metric's `median` in `national.v1.json`; else 100 × `lower` ÷ R, kept as it comes (the rows below give it to two decimals). So left of the tick always means below the median, also where half the regions share one value.
+   - A value that is missing has no standing. DESIGN.md §5.3 gave "the highest" from 99.5%: on 340 regions that would call the second lowest "the lowest". It is amended.
+3. **Number formats.** Added to `format.ts`, all rounding half up:
+
+   | Format | Written | Examples |
+   |---|---|---|
+   | `whole` | A whole number with thousands separators | "248,588" |
+   | `one`, `two` | One or two decimals, with thousands separators | "336.2", "4.10" |
+   | `pct1` | A share times 100 to one decimal, then "%" | "52.6%" |
+   | `signed_pct1` | `pct1` with "+" before a figure above zero and "−" (U+2212) before one below; a value that rounds to "0.0%" has no sign | "+6.2%", "−9.0%" |
+   | `dollars` | "$" then `whole` | "$2,100,000" |
+   | `money` | From 1 billion "$2.8 billion"; from 1 million "$60.3 million"; else `dollars` | "$76,896" |
+   | `megawatts` | `whole` then " MW" | "4,058 MW" |
+   | `density` | From 100, `whole`; from 1, one decimal; under 1, two significant figures | "9,917", "0.073", "0.0028" |
+
+   `times` is 4.2a's ("30.4×").
+4. **The seven groups**, in DESIGN.md §5.3's order, with 28 of the 97 metric ids. A row's name and period are the metric's `label` and `period` in `national.v1.json`, word for word.
+
+   | Group | Rows, in order: metric id and format |
+   |---|---|
+   | People | `population` `whole` · `population_growth_5y` `signed_pct1` · `density` `density` · `median_age` `whole` · `indigenous_share` `pct1` (a plain row, below) |
+   | Money | `median_household_income_weekly` `dollars` · `median_employee_income` `dollars` · `businesses_per_1000` `one` |
+   | Housing | `median_house_price` `dollars` · `house_sales` `whole` · `price_to_income` `times` · `median_rent_weekly` `dollars` · `rent_stress_share` `pct1` |
+   | Work | `employed_residents` `whole` · `local_jobs` `whole` · `jobs_per_employed_resident` `two` · top industries (below) |
+   | Knowledge | `degree_share` `pct1` · `stem_share` `pct1` · `university_students` `whole` · `campuses_and_facilities` `whole`, with the parts `campuses` and `research_facilities` |
+   | Resources | `agricultural_value_2020_21` `money` · `mines` `whole`, with the eight `mines_` parts · `generation_mw` `megawatts`, with the eight `generation_mw_` parts · `renewable_share` `pct1` · `solar_installations_per_1000_dwellings` `one` |
+   | Hazards | `declared_disasters` `whole`, with the five `declared_` parts · `cyclones_100km` `whole` · `black_summer_share` `pct1` |
+
+   - **A row** holds: name; period; the value in its format; the standing's sentence; "national median " and the median in the row's format; the position.
+   - **A missing value** (DESIGN.md §5.4): the value reads "no data", with no standing, median or position, and a reason by its flag: `not_published` "not published for this region"; `low_count` "too few people here for a rate". `renewable_share` with `not_applicable` reads "not applicable", with "no power station here".
+   - **A chip** after the value: "estimate" for the flag `estimate`; "summed from smaller areas" for `aggregated_from_sa2`.
+   - **The parts** of a row are one line: each part above zero, largest first, ties in `national.v1.json`'s order, written as its name and its value in the row's format, joined by " · ". A part's name is its `label` after ": ", or the whole label where there is no colon. With no part above zero there is no line. Where `declared_disasters` has a parts line, it is followed by: "A declaration that names two hazards is counted under both."
+   - **`indigenous_share`** is a plain row ([ADR-0009](decisions/0009-tone-guardrails.md)): name, period and value, and the line "Of the people counted here at the 2021 Census." No standing, no median, no position. Where it is missing (two regions) it reads "no data" with its reason, like any row, and has no Census line. Like every row, it has its source note.
+   - **Top industries** is a text row named "Top industries by local jobs", with `industry_share_a`'s period and source note. Its text is the region's `topIndustries`, each as the division's name from `national.v1.json`'s `divisions`, the share as `pct1`, and "(2.9× national)" with the location quotient to one decimal, joined by " · ". Where the list is empty: "no data", with "too few local jobs here for a share".
+5. **A source note** belongs to a row's metric (to a yield's quantity; to the total of a row with parts) and holds, in order: for each of the metric's `sourceIds`, "Publisher: Title. Terms: Licence." from that source's `publisher`, `title` and `licence` in `sources.v1.json`, each source with its own terms; "Table or measure: G02." where `table` is not empty; "Counted where people live." for `residence` or "Counted where the jobs are." for `workplace`; and the link words "Open in Data & Sources". ("Terms", because the cyclone tracks carry a citation request and no licence.) It also carries the id of its first source, which 5.2a uses to open the drawer at that row.
+6. **The head.** The where-line is the state's name in full (New South Wales, Victoria, Queensland, South Australia, Western Australia, Tasmania, Northern Territory, Australian Capital Territory; `OT` is "Other Territories"), then " · " and `capitalCity` where there is one and it is not the state's own name. Then `name`, and `aka` joined by " · " (no line where there is none).
+7. **The badge** is the name and icon of the region's badge in `badges.v1.json`, or of its variant where `badge.variant` is set, and its sentence: the badge's `sentence` (the variant's, where set) with each `{id|format}` filled from the region's metrics by `sentence_formats`: `pct` a whole percentage with "%"; `times` and `dp1` one decimal; `dp2` two; `int` a whole number with thousands separators; `per100` the value times 100 as a whole number.
+8. **"Why this badge"** lists `badge.checks` in order. A check reads as the metric's `label`, a colon, the test and its threshold, then the region's value and a tick or a cross by `pass`.
+   - The test: `>=` is "at least", `<=` "at most", `<` "under". For `is`, the line is the label, a colon and "yes" or "no" by the threshold ("In a capital city: yes"), with the value written the same way.
+   - Threshold and value are written by the metric's `unit`: `share` as a percentage, the threshold with no more decimals than it needs ("20%") and the value as `pct1`; `ratio` with the threshold as written ("2.5", "1.25") and the value as `two`; `rank`, `years`, `people`, `jobs` and `count` as `whole`; `megawatts` as `megawatts`; `per_km2` with the threshold as `whole` or as written under 1 ("4,000", "0.5") and the value as `density`.
+   - Then one closing line. For a badge: "The condition passes.", "Both conditions pass." or "All three conditions pass.", then " Runner-up: Name." or, with no runner-up, " No other badge rule passes here." The runner-up's name is its badge's `name`; a variant is not worked out for it. For a fallback badge with checks: "No badge rule passes here, so the badge is the first fallback that fits." For Country Shire, which has none: "No badge rule passes here. Country Shire is the fallback for a region that fits no other."
+   - Then always: "The Indigenous population share is never used by a badge."
+9. **Traits** are the names in `badges.v1.json` of the region's `traits`, in its order.
+10. **The six yields**, in `yields.v1.json`'s order, each with: its icon (4.2a, ruling 8; `housing` and `hazard` for the last two); a short name, Gold, Food, Production, Science, Housing or Hazard; the number, or an en dash where there is none; the quantity's value in the yield's format, or "no data"; a caption; and its quantity's source note. The captions: "a week", "of local jobs", "of local jobs", "out of 100", "price to income", "declared disasters". Under the strip: "Each yield runs from 1 to 10: which tenth of regions this one falls in, on the figure underneath. For Housing and Hazard, 10 means the most pressure."
+11. **"On this map"** (DESIGN.md §6, item 4) is built from these sentences. `n` is `hexCount`, `a` is `map.v1.json`'s `hexAreaKm2` (written "679"), and the factor is `n × a ÷ areaKm2`. The true area is a whole number of km², with one decimal under 10.
+    - "Drawn as 1 hex of 679 km²." or "Drawn as 576 hexes of 679 km² each, 391,081 km² in all."
+    - Factor 1.25 or more: "Its true area is 25 km², so this tile is drawn 27 times its true size." Round the factor to one decimal; from 10.0 it is written as a whole number, and under that with its one decimal (9.957 is "10").
+    - Factor from 0.8 to under 1.25: "Its true area is 6,511 km², so it is drawn at about its true size."
+    - Factor under 0.8: "Its true area is 6,136 km², so it is drawn at 11% of its true size." A whole percentage, never under 1.
+    - Where one of `map.v1.json`'s enlarged cities lists the region: "It is one of 47 regions of Greater Sydney, which is drawn at 2.6× so each one gets a tile." The name is the city's `name`, with "the" before Australian Capital Territory, Gold Coast, Sunshine Coast and Illawarra; the number of regions is the length of the city's `regions`; the factor always has one decimal ("4.0×").
+    - "This tile sits outside its true boundary." where any hex of the territory is displaced; else "This tile sits inside its true boundary."
+    - An inset region has one sentence in place of all of these: "Drawn in open sea near the mainland, inside a dashed ring. It is not in its true place: it is truly 1,500 km north-west of the mainland.", ending with the inset's `truly`.
+    - Then the link words "Where the map bends".
+12. **Nearest wonders** are the region's three `wonders`, each with the name and `group` of its point in `points.v1.json` (`natural` gets the icon `wonder`, `built` gets `wonder_built`) and its distance: "84 km", or "in this region, 4 km" where the point's `region` is this region ("in this region" alone at 0 km). Under the list: "Straight-line distance from the centre of where the region's people live." The site files hold one name for a wonder, so the panel shows that one; DESIGN.md §6.2's fuller gazetted name is not in the data (`HANDOFF.md`).
+13. **`panelModel(data, regionIndex)`** returns all of the above as plain data (shared ruling 2). How the standings are kept between calls is the builder's choice.
+
+**Finish line**
+
+```
+npm ci
+npm run format:check
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run test:e2e
+npm run size
+```
+
+**Acceptance.** Every row runs in Vitest on the committed site files unless it says otherwise, as a test named `acceptance row N`.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The size gate | With made-up pages: scripts of 150 KB and a `nomodule` one of 100 KB pass; a 201 KB script fails; both figures are printed. `npm run size` passes on the build | The `nomodule` script is counted; only one figure is shown |
+| 2 | Standing | Sydney Inner City (11703): `median_household_income_weekly` has 288 lower and 1 the same of 340, "higher than 85% of 340 regions", position 84.71; `density` "the highest of 340 regions"; `mines` "equal lowest with 274 other regions", position 50; `declared_disasters` "equal lowest with 43 other regions", position 0; `campuses_and_facilities` "equal highest with 2 other regions"; `businesses_per_1000` "higher than 99.1% of 335 regions". Illawarra Catchment Reserve (10702) on `density`: "higher than 0.3% of 340 regions". Melbourne City (20604) on household income: position 49.71. Bathurst (10301) on `median_age`: position 50. Tumut – Tumbarumba (11302) on `renewable_share`: "higher than 63% of 121 regions". Christmas Island (90101) on `price_to_income`: none | The second lowest is called the lowest; a tie at zero sits left of the tick; a missing value is counted as zero |
+| 3 | Formats | 248588 as `whole` is "248,588"; 0.0619788 as `signed_pct1` is "+6.2%" and −0.0895522 is "−9.0%"; 336.163 as `one` is "336.2"; 4.09827 as `two` is "4.10"; 76895.7 as `money` is "$76,896", 60268100 is "$60.3 million" and 2796106307 is "$2.8 billion"; 0 as `megawatts` is "0 MW"; as `density`, 9917.42 is "9,917", 0.0727032 is "0.073" and 0.00284911 is "0.0028" | A tiny density is written "0.00"; rounding is to even |
+| 4 | The groups | Seven groups, in order People, Money, Housing, Work, Knowledge, Resources, Hazards, with 5, 3, 5, 4, 4, 5 and 3 rows (28 metrics and top industries). The household-income row is named "Median weekly household income", with the period "August 2021" and "national median $1,682" | A label is retyped; a group is out of order |
+| 5 | Sydney Inner City's rows | `population` "248,588", "higher than 99% of 340 regions", "national median 66,169"; `local_jobs` "537,341", "the highest of 340 regions"; `price_to_income` "30.4×", "national median 12.2×"; top industries "Professional, scientific and technical services 22.9% (2.9× national) · Financial and insurance services 21.3% (5.8× national) · Public administration and safety 6.7% (1.0× national)"; `indigenous_share` "1.4%" with its line and no standing, median or position; `campuses_and_facilities` "3" with the parts "University main campuses 3"; `agricultural_value_2020_21` "$76,896" with the chip "summed from smaller areas" | The Indigenous share gets a track; a part of zero is listed |
+| 6 | Parts | Goldfields (51103), `mines` "63": "Gold and silver 58 · Lithium and nickel 4 · Other minerals 1". Tumut – Tumbarumba, `generation_mw` "4,058 MW": "Hydro 4,038 MW · Biomass and waste 20 MW". Baw Baw (20501), `declared_disasters` "21": "Storm 17 · Flood 3 · Bushfire 2", then the two-hazards sentence | Parts are in file order |
+| 7 | Missing values | Christmas Island, `price_to_income`: "no data", "not published for this region". Blue Mountains – South (12402): `degree_share` "no data", "too few people here for a rate"; top industries "no data", "too few local jobs here for a share". Sydney Inner City, `renewable_share`: "not applicable", "no power station here". Over all 340 regions and the 28 metrics: 121 values read "not published for this region", 10 "too few people here for a rate", 219 "no power station here", and 264 carry the chip | A missing value is written as 0 or as a dash |
+| 8 | Source notes | Household income: "Australian Bureau of Statistics: Census of Population and Housing 2021, General Community Profile. Terms: CC BY 4.0.", "Table or measure: G02.", "Counted where people live.", first source `a4-census-gcp`. `price_to_income`: two sources, each ending "Terms: CC BY 4.0.", then "Table or measure: HOUSES_3 and Table 5.3.", and no counted sentence. `local_jobs`: "Counted where the jobs are." `declared_disasters`: its first source ends "Terms: CC BY 2.5 AU." and its second "Terms: CC BY 4.0." `cyclones_100km`: "Terms: Citation requested (Knapp et al. 2010; Gahtan et al. 2024)." | A licence is typed by hand; a second source is dropped |
+| 9 | The head | Sydney Inner City: "New South Wales · Greater Sydney", "Sydney Inner City", "Sydney · Haymarket · Glebe". North Canberra (80105): "Australian Capital Territory" alone. Christmas Island: "Other Territories". Lord Howe Island (10803): "New South Wales" | The ACT is named twice |
+| 10 | The badge | Sydney Inner City: Finance District, icon `finance`, "Finance is 21% of the jobs here: 5.8 times the national share." Tumut – Tumbarumba: Renewable Powerhouse, icon `renewable`, "Its power stations can generate 4,058 megawatts, 100% of it from wind, solar and hydro." Hawkesbury (11503): "There are 40 jobs here for every 100 working residents." Snowy Mountains (10103): "21,352 people live here, 1.5 on each square kilometre." | The variant's sentence is not used |
+| 11 | "Why this badge" | Sydney Inner City: "Financial and insurance services jobs, as a multiple of the national share: at least 2.5" with "5.76" and a tick; "Local jobs for each employed resident: at least 1.5" with "4.10" and a tick; "Both conditions pass. No other badge rule passes here."; then the Indigenous-share sentence. Tumut – Tumbarumba: "Installed generation capacity: at least 1,000 MW" with "4,058 MW"; "Share of installed generation that is hydro, wind or solar: at least 50%" with "99.5%"; "Both conditions pass. Runner-up: Ag Heartland." Blue Mountains – South: "People per square kilometre: under 0.5" with "0.0028"; "No badge rule passes here, so the badge is the first fallback that fits." Snowy Mountains: no checks, and the Country Shire line. Over all 340 regions: 541 checks, every one with a tick | A threshold of 0.2 is written "0.2" for a share |
+| 12 | The yields | Sydney Inner City: Gold 9 "$2,222" "a week"; Food 1 "0.1%"; Production 1 "2.2%"; Science 10 "87" "out of 100"; Housing 10 "30.4×"; Hazard 1 "0" "declared disasters". Christmas Island's Housing: an en dash and "no data" | A yield with no value is shown as 1 |
+| 13 | "On this map" | Sydney Inner City: "Drawn as 1 hex of 679 km². Its true area is 25 km², so this tile is drawn 27 times its true size. It is one of 47 regions of Greater Sydney, which is drawn at 2.6× so each one gets a tile. This tile sits inside its true boundary." East Pilbara (51002): "Drawn as 576 hexes of 679 km² each, 391,081 km² in all. Its true area is 390,712 km², so it is drawn at about its true size. This tile sits inside its true boundary." Ipswich Hinterland (31002): "…so it is drawn at 11% of its true size. It is one of 39 regions of Greater Brisbane, which is drawn at 1.7× so each one gets a tile. This tile sits outside its true boundary." Darwin City (70101): 17 times, and no city sentence. Christmas Island: the inset sentence, ending "truly 1,500 km north-west of the mainland." Over all regions: 185 drawn larger, 105 at about true size, 46 smaller, 4 inset; 187 sit outside their true boundary | Darwin gets the city sentence; the drawn area is used as the true area |
+| 14 | Nearest wonders | Sydney Inner City: Sydney Opera House, `wonder_built`, "in this region, 4 km"; Sydney Harbour Bridge, "4 km"; Three Sisters (Blue Mountains), `wonder`, "84 km". Alice Springs (70201): Kings Canyon, "in this region, 214 km" | "In this region" is decided by distance |
+| 15 | Plain data | For all 340 regions the model equals itself after `JSON.parse(JSON.stringify(…))`, and none of its strings contains "NaN", "undefined" or "null" | A function or a site file is left in the model |
+
+**Notes for the builder**
+
+- `HANDOFF.md`: bring the state up to date, do not start again; keep every open item and the Renzo-only list.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+### Session 5.1b — The panel in the desktop and compact layouts · Opus · effort medium
 
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|
-| 1 | Data & Sources drawer from `sources.v1.json`; About page with method, caveats and acknowledgement | Opus | Rendering known data | `tdd` | `src/components/sources/*` |
-| 2 | Accessible table of all regions; static page and share image per region | Opus | Static generation | `renzo-testing` | `/regions`, `/r/[slug]` |
-| 3 | End-to-end tests for the five core journeys (PLAN §13.3) | Opus | Test writing | `renzo-testing` | `tests/e2e/*` |
+| 1 | The panel's components, drawn from 5.1a's model | Opus | Components against a spec and a mock | `frontend-design`, `renzo-code-quality` | `src/components/panel/*` |
+| 2 | The bands with `right`, keeping the selection in view, and the `+` and `−` keys | Opus | Wiring written rules | `tdd` | `src/lib/view.ts`, `src/components/map/*` |
+| 3 | Review before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed |
+
+- **Type:** AFK, then a Renzo-only check on his phone, held sideways, before the pull request.
+- **Blocked by:** 5.1a merged.
+- **Branch:** `p5/5.1b-panel`, from `main`.
+- **Readiness:** Opus-ready when 5.1a is merged. Checked against the ship-loop checklist on 2026-12-01. It goes back to Fable only if 5.1a's model differs from its ticket.
+
+**User stories**
+
+- As a visitor on a desktop or a tablet, I click a tile and read what the place is, what it is known for and how it compares, each figure with its period and its source one press away.
+- As a visitor, the tile I clicked stays where I can see it when the panel opens.
+- As a visitor with a mouse and no keyboard, or a finger, I can close the panel.
+
+**Out of scope**
+
+- The phone. Under 900 px wide nothing new is shown until 5.1c: a selected region keeps its outline, as now.
+- Search and the arrow keys (5.1d). Compare, its buttons and the panel's footer (5.1e). Share and Copy link (5.2c). The links in a source note and in "On this map": their words are plain text until 5.2a.
+- Any change to 5.1a's model or words, to a rule of 4.2a, or to a site file.
+
+**Rulings**
+
+1. **When it shows.** The panel shows while a region is selected, however it was selected (a click, the address), and shows that region. It closes, and the selection clears, by `Esc` (shared ruling 8), by a click on the sea, as now, and by its **Close button**: a real button named "Close panel", 36 × 36 px, at the top right of the head, showing 4.2f's cross. After the button, and after `Esc` with the focus inside the panel, the focus is on the map element.
+   - How: `MapListener` gains a call that tells the page the selected region and its anchor hex; the controller gains a call to select a region or none. The bands are the controller's own (shared ruling 3). The listener object is made once, as now.
+   - A double click whose second click lands on the panel that the first one opened is one click: it does not zoom.
+2. **Where it sits.** In the desktop and compact layouts the panel lies over the right 404 px of the map element, from under the top bar to the window's foot, above the map's controls: `panel` ground, a 2 px `ink` edge at its left, 20 px of padding (DESIGN.md §5.5, §2.5). The map element keeps its size, so opening the panel redraws nothing; the right band is 404 (shared ruling 3). Whatever is placed from the map's right edge is placed from the panel's left edge while it shows: the zoom buttons, and in the compact layout the right ends of the pill and of the chip row.
+3. **Its body scrolls** inside it and takes the pointer itself (`touch-action: pan-y`, `overscroll-behavior: contain`; shared ruling 6: a tablet, and a phone held sideways, get this layout and scroll it with a finger); a wheel turn or a drag that starts on the panel never reaches the map.
+4. **What it shows** is 5.1a's model in DESIGN.md §5.2 and §5.3's order: the where-line, the name, the places inside it; the badge with its seal and sentence; "Why this badge", a `<details>` that is open in these two layouts; the traits; the six yields and their line; the seven groups; "On this map"; nearest wonders.
+   - Sizes, weights and colours are DESIGN.md §2.3 to §2.6. The mock's panel (`design/mock.html`: `.panel`, `.head`, `.badge`, `.rule`, `.yields`, `.stat`, `.track`, `.onmap`, `.wonders`) is matched, not imported.
+   - **A metric's row is a button.** Pressing it opens its source note under it, and pressing it again closes it; rows open and close on their own. **A yield's cell is a button** that shows its note under the strip, one at a time; pressing the same yield again closes it. Rows and cells carry `aria-expanded`. A note has a `track` ground and a 3 px `accent` edge at its left.
+   - **The percentile track** is 5 px high on `track`, filled in `pip` from its left to the row's position, with a 2 px `ink` tick fixed at its middle. A row with no position has no track.
+   - A tick beside a passed check is `good`; a cross is `ink`. No red anywhere (DESIGN.md §5.4).
+5. **Keeping the tile in view** is shared ruling 4, with the hex clicked as the anchor.
+6. **The `+` and `−` keys** zoom about the middle of the map area, as the zoom buttons do (shared ruling 3).
+7. **The map element can take the focus** (`tabindex="0"`, named "Map", a 2 px `accent` ring inside its edge on `:focus-visible`). 5.1d gives it the arrow keys.
+8. **For a screen reader:** the panel is an `<aside>` named "Region"; the region's name is an `<h2>` and each group's heading an `<h3>`; a polite live region says the name and the badge when the selection changes, as "Sydney Inner City. Finance District." A selection by the pointer does not move the focus into the panel.
+9. **Motion** is DESIGN.md §2.7's `rise`, each time the panel shows a region; nothing counts up. Pictures are taken once it has finished.
+10. **Earlier tests** (shared ruling 12) change only so:
+    - `e2e/map-helpers.ts` reads the bands from `data-bands`;
+    - a click, tap or drag point that the panel now covers moves into the map area, with a comment saying so;
+    - a test of the `+` and `−` keys, of the pan limit, or of the on-map note's city, in a layout that has bands, follows shared ruling 3: the middle is the map area's;
+    - a test that builds `Bands`, or reads `bandsFor`'s answer, gains `right`;
+    - the pictures `1440x900-sydney.png` and `1024x768-sydney.png` in `reports/renderer/` are re-taken: `/?r=11703` now shows the panel.
+
+    Tests that open a region and are likely to meet this: `e2e/map.spec.ts` (row 5), `e2e/layers.spec.ts` (the on-map note at `?r=11703` and `?r=10201`), `e2e/layouts.spec.ts`, `e2e/legend-close.spec.ts` and `e2e/names.spec.ts`.
+11. **Frame time** (shared ruling 11). One more run: the 1,440 × 900 gestures, from the run's usual starting `v`, on the terrain view with `r=40602` (Outback – North and East, the region with the most boundary edges, 328), so the panel is open and the largest outline is redrawn in every frame. 4.2b's desktop target holds on it.
+12. **Pictures** in `reports/panel/`: at 1,440 × 900 and at 1,024 × 768, `/?r=11703` as it opens, and the same scrolled to the Money group with the household-income row's note open; at 1,440 × 900, `/?r=90101` scrolled to Housing, for the "no data" rows. Five pictures.
+
+**Finish line**
+
+As 5.1a's, then, with the build still in `out/`:
+
+```
+npm run perf
+npm run shots
+```
+
+**Acceptance.** Every row runs in Playwright on the built site, on the desktop project, at 1,440 × 900 unless it says otherwise, written and run red before the code.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | A click opens the panel on that region | A click at the centre of hex 11169 shows the panel with `data-region` 11703: the heading "Sydney Inner City", "New South Wales · Greater Sydney", "Sydney · Haymarket · Glebe", "Finance District" and its sentence. A click on a hex of another region changes all of it to that region | The panel keeps the first region |
+| 2 | It closes three ways | With the panel open: `Esc` hides it and empties `data-selected`; so does a click on a sea hex in the map area; so does the button named "Close panel", whose box is 36 × 36 px and lies inside the panel's box, and after it the map element has the focus | The only way out is a key |
+| 3 | The bands | With the panel open `data-bands` is `0,404,0`; closed, `0,0,0`. At 1,024 × 768 they are `48,404,52` and `48,0,52`. On `/?r=11703&v=63.00,136.83,30.00`, the zoom-in button multiplies `data-s` by 1.5 and leaves the map point at the middle of the map area where it was; the `+` key gives the same view from the same start. With the panel open on an east-coast region, a long drag to the left stops with the map point at the middle of the map area inside the box of 4.2's shared ruling 4, and the middle of the map element east of it | The keys zoom about the middle of the map element; the limit holds a coastal tile under the panel |
+| 4 | The tile stays in view | A click on a land hex whose centre is more than 30 px inside the right 404 px of the map element: once the map settles, that hex's centre is within 1 px of the middle of the map area and `data-s` is unchanged. A click on a land hex well inside the map area leaves `data-cx` and `data-cy` as they were | The map re-centres on every click; a tile is left under the panel |
+| 5 | A cold open | `/?r=11703` opens with the panel shown and `data-s`, `data-cx`, `data-cy` at 62.00, 66.26 and 136.83. At 1,024 × 768: 62.00, 66.26 and 136.86 | The region view is centred in the whole map element |
+| 6 | The figures on the page | On `/?r=11703`: the row `median_household_income_weekly` shows "$2,222", "higher than 85% of 340 regions" and "national median $1,682", and its fill is 84.7% of its track's width, within 1 px; `local_jobs` shows "the highest of 340 regions"; `mines` shows "equal lowest with 274 other regions" and its fill ends at the tick; the `indigenous_share` row has no track | A number is worked out again in a component and differs from the model |
+| 7 | A source note | Pressing the household-income row shows "Australian Bureau of Statistics: Census of Population and Housing 2021, General Community Profile. Terms: CC BY 4.0.", "Table or measure: G02." and "Counted where people live."; pressing again hides it; the row's `aria-expanded` follows. Pressing the Gold yield shows the same note under the strip, and pressing Food replaces it | A source is more than one press away |
+| 8 | "Why this badge" | It is open, with two lines, each with a tick, "5.76" and "4.10", then "Both conditions pass. No other badge rule passes here." and the Indigenous-share sentence | It is closed on a desktop |
+| 9 | No data | On `/?r=90101`: the `price_to_income` row shows "no data" and "not published for this region" and has no track; the Housing yield shows an en dash and "no data" | A missing value shows as 0 |
+| 10 | Nothing to scroll for the first answers | On `/?r=11703` the foot of the yields' line is above the foot of the panel's visible body, with the body not scrolled (DESIGN.md §5.5) | The badge's reasons push the yields off the screen |
+| 11 | The panel scrolls and the map does not | A wheel turn over the panel's body raises its `scrollTop` and leaves `data-s`; a drag that starts on the panel leaves `data-cx`. The body's computed `pointer-events` is not `none` and its `touch-action` is `pan-y` | The map zooms under the panel; the body ignores a finger |
+| 12 | The controls keep clear | At 1,024 × 768 with the panel open: the boxes of the zoom buttons, the pill and the chip row do not meet the panel's box, and a chip can still be chosen | The zoom buttons sit under the panel |
+| 13 | Under 900 px nothing changes | On the phone project a tap on a tile selects it and shows no panel, and `data-bands` is `96,0,52` | Half a sheet appears before 5.1c |
+| 14 | Numbers | Every earlier test passes with only ruling 10's changes; `npm run perf` holds on nine runs and its table is in `HANDOFF.md`; `npm run size` passes, with both figures in `HANDOFF.md`; the five pictures are in `reports/panel/` | An older test was changed beyond ruling 10 |
+
+- **Renzo-only check, before the pull request is opened** (shared ruling 6): hold your phone sideways, which gives it the compact layout. Tap a tile; scroll the panel with a finger; close it with its button; drag the map beside it. (If the phone's long side is under 900 px it stays on the phone layout: say so, and this check waits for a tablet or for 6.1.) On the PC, open a few regions and say whether the panel reads right; taste goes to the fidelity pass (5.3).
+
+**Notes for the builder**
+
+- Read the guide in `node_modules/next/dist/docs/` before writing Next code.
+- `HANDOFF.md`: bring the state up to date, do not start again.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+### Session 5.1c — The sheet: the panel on a phone · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The sheet with its three heights, its grabber, its Close button and its scrolling body | Opus | A component against rulings | `frontend-design`, `renzo-code-quality` | `src/components/panel/*` |
+| 2 | The phone's bands, the pill above the sheet, and one thing open at a time | Opus | Wiring written rules | `tdd` | `src/components/map/*` |
+| 3 | Review before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed |
+
+- **Type:** AFK, then a Renzo-only check on his phone before the pull request.
+- **Blocked by:** 5.1b merged.
+- **Branch:** `p5/5.1c-sheet`, from `main`.
+- **Readiness:** Opus-ready when 5.1b is merged. Checked against the ship-loop checklist on 2026-12-01.
+
+**User stories**
+
+- As a visitor on a phone, I tap a tile and a sheet rises with what the place is; I can pull it up to read on, push it down to see the map, and put it away, all with one thumb.
+- As a visitor on a phone, I can still drag and pinch the map above the sheet.
+
+**Out of scope**
+
+- The desktop and compact layouts: 5.1b's panel is unchanged from 900 px wide.
+- Dragging the sheet by its body. Only the grabber moves it; the body scrolls. (Whether a swipe on the body should also raise the sheet is for the fidelity pass, once Renzo has used it.)
+- Search (5.1d), compare (5.1e), Share (5.2c). A WebKit project in Playwright (4.2g's ruling stands).
+
+**Rulings**
+
+1. **The sheet** is the panel under 900 px wide (DESIGN.md §5.6): the same content from the same model and the same elements as 5.1b's panel, laid out as a sheet by CSS alone, over the foot of the map with 12 px top corners, a 2 px `ink` top edge, 16 px of padding and the one soft shadow (DESIGN.md §2.5; the mock's sheet and `.grab` are matched, not imported). It has three heights, as shares of the app's own box (the `h-dvh` box of `src/app/page.tsx`), not of the screen: **peek** 184 px, **half** 52% of it and **full** 92% of it, set in CSS, so that a page can be built with the sheet already at half (5.2c). `data-sheet` says which.
+   - **It lies above** the chips, the pill and the legend card. At full it covers part of the chip row.
+2. **It opens at half**, rising from the foot over `sheet`, when a region is selected by a tap or by the address. Choosing another tile keeps the height it has. A window that becomes narrower than 900 px with a region selected shows the sheet at half.
+3. **It closes** (the selection clears) by a tap on the sea, as now, and by the **Close button**, 5.1b's, which is in the head at every height, the peek included. `Esc` works where there is a keyboard.
+4. **The grabber** is a real button named "Resize panel" across the sheet's top. Its box is 36 px high; it shows the mock's bar, 38 × 4 px in `muted`, near its top.
+   - **A tap** (a press released within 6 px) goes to the next height: peek to half, half to full, full to peek. `Enter` and `Space` do the same; `ArrowUp` and `ArrowDown` go one step up or down, and do nothing at the top or the bottom step.
+   - **A drag** moves the sheet's top with the finger, between the peek and the full height. On release it goes to the nearest of the three heights.
+   - The grabber has `touch-action: none` and keeps the pointer it took.
+   - Moving between heights takes `sheet` (240 ms); under reduced motion it is a cut.
+5. **The body** holds everything under the grabber and the head. At half and at full it scrolls up and down inside the sheet: `overflow-y: auto`, `touch-action: pan-y`, `overscroll-behavior: contain`, and it takes the pointer itself (shared ruling 6). At the peek it does not scroll, is back at its top, and shows what fits in 184 px, in order: the where-line, the name, the places inside it and the badge with its sentence. What does not fit is cut off by the sheet's foot; the sheet does not grow. The sheet's head, and its body at the peek, have `touch-action: none` and do nothing with a drag. "Why this badge" is closed when a region opens on a phone; opening it does not change the sheet's height.
+6. **The map stays live** above the sheet. The bands are shared ruling 3's, and they change once, when the sheet settles at a height, not while it is dragged. Shared ruling 4 then keeps the tile in view.
+7. **The pill sits above the sheet** at the peek and at half, 8 px over its top, and is hidden at full (DESIGN.md §3.6). The pill's legend card sits above the pill, by the gap it has now. Both are placed from the sheet's top, and move with it while it moves.
+8. **One thing open over a phone's map at a time.** Opening the legend card while the sheet is at half or at full puts the sheet at the peek. When the sheet settles above the peek, the legend card closes.
+9. **Earlier tests** change only so: on the phone project, a tap or drag point that the sheet now covers moves into the map area, with a comment; a phone test that selects a tile and then uses a point it worked out before reads the point again once the map has settled; 5.1b's row 13 is replaced by this ticket's rows; `390x844-sydney.png` in `reports/renderer/` is re-taken, since `/?r=11703` now shows the sheet.
+10. **Frame time.** One more run: the slowed Pixel 7 gestures on the terrain view with `r=40602`, the sheet at the peek, drags and pinches starting in the map area. 4.2b's phone targets hold on it. Dragging the grabber is not in the run; its test is row 3.
+11. **What Chromium cannot vouch for here**, and so what Renzo's phone checks before the pull request: that a finger scrolls the body at half and at full; that a drag on the grabber moves the sheet and never the page; that the map still pans and pinches above the sheet; that the sheet's heights are right with the phone's own bars on screen; that a tap on the Close button lands.
+12. **Pictures** in `reports/panel/`, at 390 × 844 on `/?r=11703`: the sheet at the peek, at half, and at full scrolled to the Money group. Three pictures.
+
+**Finish line**
+
+As 5.1b's.
+
+**Acceptance.** Every row runs in Playwright on the built site, on the phone project, written and run red before the code. Touch rows start at least 12 px from any control they are not aimed at.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | A tap raises the sheet at half | A tap on a tile sets `data-selected` and shows the sheet with `data-sheet` `half`, its height within 1 px of 52% of the app's box, with that region's name and badge | The sheet opens full and hides the map |
+| 2 | Three heights by tapping the grabber | On Sydney Inner City: from half, a tap on the grabber gives `full`, within 1 px of 92% of the app's box, and the element at the grabber's middle is the grabber, not a chip; the next tap gives `peek`, 184 px; the next `half`. At the peek the name and the badge's name are inside the sheet's box | The chips lie over the sheet; the peek cuts the name |
+| 3 | The grabber drags | From half, a one-finger drag on the grabber up by 300 px ends at `full`; a drag down by 60 px from there ends at `full` again (the nearest); a drag down from half to within 40 px of the peek's height ends at `peek`. During a drag `data-cx` does not change | The page scrolls under the finger; the map pans with the sheet |
+| 4 | The body scrolls and takes the pointer | At half and at full the body's computed `overflow-y` is `auto`, its `touch-action` is `pan-y` and its `pointer-events` is not `none`; a one-finger swipe up on the body raises its `scrollTop` and leaves `data-cx` and `data-sheet`. At the peek a swipe on the body leaves its `scrollTop` at 0 | The body ignores touches (4.2g's fault) |
+| 5 | It closes by touch | The button named "Close panel" has a box of 36 × 36 px inside the sheet's box at the peek, at half and at full; a tap on it hides the sheet and empties `data-selected`. With the sheet at half, a tap on a sea hex in the map area does the same | The only way out is `Esc` |
+| 6 | The map is live above the sheet | With the sheet at half: a one-finger drag in the map area moves `data-cx`; a pinch there changes `data-s`; a tap on another tile changes `data-region` and leaves `data-sheet` at `half` | The sheet's layer takes the map's touches |
+| 7 | The bands, and the tile in view | With no sheet `data-bands` is `96,0,52`; at the peek `96,0,236`; at half and at full the third number is the half sheet's height, read from its box and rounded, plus 52. A tap on a tile that the half-height sheet will cover: once the map settles, that hex's centre is within 1 px of the middle of the map area and `data-s` is unchanged. A tap on a tile high in the map area moves nothing | The tapped tile is left under the sheet |
+| 8 | The pill and the legend card | At the peek and at half the pill's box ends at or above the sheet's top and does not meet it; at full the pill is not shown. With the sheet at half, a tap on the pill's strip shows the legend card and puts the sheet at `peek`; a tap on the grabber then raises the sheet and hides the card | The card opens behind the sheet |
+| 9 | A cold open | `/?r=11703` opens with the sheet at `half` and the region view for the map area that leaves (the helper's bands) | The view is fitted to the whole screen |
+| 10 | Numbers | Every earlier test passes with only ruling 9's changes; `npm run perf` holds on ten runs; `npm run size` passes; the three pictures are in `reports/panel/` | An older test was changed beyond ruling 9 |
+
+- **Renzo-only check, before the pull request is opened** (shared ruling 6): on your own phone, tap a tile; scroll the sheet's body with a finger at half and at full; drag the grabber up and down and tap it through its three heights; drag a finger across the sheet's head: nothing should move, the page least of all; drag and pinch the map above the sheet; close the sheet with its button and again by tapping the sea; open the legend from the pill with the sheet up.
+
+**Notes for the builder**
+
+- `HANDOFF.md`: bring the state up to date, do not start again, and end it with how Renzo opens this build on his phone (shared ruling 6).
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+### Session 5.1d — Search, the arrow keys and `/` · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | What a search finds and in what order; which region an arrow key moves to | Opus | Pure functions to written rules | `tdd` | `src/lib/search.ts`, `src/lib/arrows.ts` |
+| 2 | The search field and its list in the top bar; the fly; the keys | Opus | Components against rulings | `frontend-design`, `renzo-testing` | `src/components/map/*` |
+| 3 | Review before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed |
+
+- **Type:** AFK, then a Renzo-only check on his phone before the pull request.
+- **Blocked by:** 5.1c merged.
+- **Branch:** `p5/5.1d-search`, from `main`.
+- **Readiness:** Opus-ready when 5.1c is merged. Checked against the ship-loop checklist on 2026-12-01.
+
+**User stories**
+
+- As a visitor, I type a place I know, "Byron", and land on the region that holds it with its panel open (PLAN §13.3, journey 1).
+- As a visitor who does not use the map, I reach any region's figures from the search field and the panel alone.
+- As a visitor with a keyboard, I move from a region to its neighbour with the arrow keys.
+
+**Out of scope**
+
+- The menu button and the top bar's links (5.2b). Compare (5.1e).
+- Searching for anything the site files do not name: a suburb that is not one of a region's `aka`, a facility, a city as a whole. Search knows 340 regions, the 921 places listed inside them and the 40 wonders; a fuller list of places would be a pipeline change (`HANDOFF.md`).
+- Any change to 5.1a's model or to a site file.
+
+**Rulings**
+
+1. **The field** is in the top bar in every layout (DESIGN.md §8; the mock's `.search` is matched, not imported). Desktop and compact: after the wordmark, up to 380 px wide, with a `/` key hint at its right end while it is empty. Phone: it fills the bar from the wordmark's hexagon to the bar's right padding. It is a real text field named "Search regions and places", with the placeholder "Search a place: try Byron", and follows the combobox pattern: the list is a `listbox` of `option`s, and the field's `aria-expanded`, `aria-controls` and `aria-activedescendant` follow it.
+   - **On a phone the field's text is 16 px.** An iPhone zooms the page when a field with smaller text takes the focus. The page's viewport setting is left as it is: nothing stops a visitor zooming.
+2. **What a search finds** (`src/lib/search.ts`, pure).
+   - To normalise a text: drop accents; make it lower case; drop apostrophes (`'`, `’`); turn every other run of characters that are not a to z or 0 to 9 into one space; trim.
+   - A text **matches** a query when, both normalised, the text starts with the query or holds a space followed by it. A query that is under two characters once normalised finds nothing and shows no list.
+   - A region is found by the best of: 0, its name starts with the query; 1, its name matches at a later word; 2, one of its `aka` starts with the query; 3, one of its `aka` matches at a later word; 4, a wonder whose `region` it is matches. For 2 to 4 the result carries the place that matched: the first such `aka` in the region's order, or the first such wonder in `points.v1.json`'s order.
+   - Results are ordered by that number, then by population, largest first, then by code. The list shows the first eight.
+3. **The list** opens under the field when a query finds something or finds nothing: a `panel` card with a 2 px `ink` edge and the cards' shadow, as wide as the field and at least 320 px (on a phone, from 10 px inside each edge of the window), above everything else on the page.
+   - An option is at least 44 px high and has two lines: the region's name, then its where-line (5.1a, ruling 6), with the place that matched before it where there is one: "Byron Bay · New South Wales".
+   - With more than eight results, a last line that is not an option: "15 more. Keep typing."
+   - With none: "No region or place matches." and under it "Search knows the 340 regions, the 921 places listed inside them and the 40 wonders.", the three numbers counted from the site files.
+   - The first option is the active one. `ArrowDown` and `ArrowUp` move it, stopping at the ends; the pointer moves it too. `Enter`, a click or a tap chooses.
+   - The list closes when the field loses the focus, and opens again when the field takes the focus holding a query.
+   - The list lies above whatever else is open and changes nothing under it: it is outside 5.1c's one-thing rule.
+4. **Choosing a result** selects that region with its seat hex as the anchor, so the panel opens (the sheet at half), and the map **flies** to its region view for the map area the open panel leaves: `s` changes by equal ratios and the map point at the middle of the map area moves in a straight line, over `fly` (600 ms) on `ease`. Under reduced motion it is a cut. The fly takes the place of shared ruling 4's pan for that selection. While it runs the base is moved and scaled as in a gesture, with 4.2b's forced redraws; anything else that moves the map ends it where it is: a press on the map, a wheel turn, a zoom key or button, an arrow key, or another result, which starts its own fly from there. The field is then empty and without the focus, the list is closed, and the focus is on the region's name in the panel.
+   - Choosing the region that is already selected does the same: the map flies to its region view and the focus moves.
+   - On a phone a result puts the sheet at half, whatever height it had. A selection by an arrow key keeps the sheet's height (5.1c, ruling 2). (DESIGN.md §2.7 selected the region after the fly; selecting first means a fly that is cut short still leaves the panel on the region chosen. It is amended.)
+5. **Which region an arrow key moves to** (`src/lib/arrows.ts`, pure). Seen from the selected region's seat hex centre, every other region's seat hex centre is in one of four quarters: east or west where it is at least as far across as up or down, else north or south. `ArrowRight`, `ArrowLeft`, `ArrowUp` and `ArrowDown` select the region with the nearest seat hex centre to the east, west, north and south (on a tie, the lower code); where a quarter is empty the key does nothing. With no region selected, an arrow key selects the region whose seat hex centre is nearest the middle of the map area. The anchor is the seat hex, and shared ruling 4 keeps it in view.
+   - Work in whole numbers, so ties are exact: for two seat hexes that differ by (Δq, Δr), "across" is 2Δq + Δr and four times the squared distance is (2Δq + Δr)² + 3Δr²; the other centre is east or west where (2Δq + Δr)² is at least 3Δr². Floating-point distances pick a different region in a handful of ties.
+6. **Where the keys work.** The arrow keys move the selection only while the focus is on the map element or on nothing; inside a control they are the control's own. `/` puts the focus in the search field and selects its text, unless the focus is in a text field. The other keys are unchanged.
+7. **`Esc` and the field** (shared ruling 8). With the list open, `Esc` closes it and keeps the text. In the field with no list, `Esc` empties it; in an empty field it puts the focus on the map element. None of these goes on to clear the selection.
+8. **Closing the list by touch** (shared ruling 6). A tap or a click on the map while the list is open closes it, takes the focus from the field and does nothing else: it selects nothing and starts no double tap. `MapListener`'s `tap()` answers for the search list as it does for the legend card, and one tap closes both. While the field holds text it shows a button named "Clear search", with a box of at least 36 × 36 px, that empties it and leaves the focus in it.
+9. **Frame time** (shared ruling 11). Two more runs, one on each project: on `layer=population` at the national view, the search "sydney inner" and `Enter`, recorded until the map settles. That is the longest fly the map can make (from the smallest `s` to a district) on the layer with the fewest colours. The two runs are a spec of their own under `tests/perf/`, since the gesture runs' own checks (frame count, final `s`) do not fit a fly: theirs are that `data-selected` ends as 11703 and that frames were recorded between `Enter` and the settle. 4.2b's targets hold: desktop 95th percentile at most 16.7 ms; slowed phone at most 22 ms and no frame over 50 ms, forced redraws included. If one is missed, stop and report the numbers.
+10. **What Chromium cannot vouch for here**, and so what Renzo's phone checks: that the page does not zoom when the field takes the focus; that the list can be seen and scrolled above the phone's keyboard; that the keyboard goes away when a result is chosen.
+11. **Pictures** in `reports/panel/`: the list open on "syd" at the three sizes. Three pictures.
+
+**Finish line**
+
+As 5.1b's.
+
+**Acceptance.** Rows 1 to 3 run in Vitest on the committed site files. Rows 4 to 11 run in Playwright on the built site, at three sizes unless a row names one, written and run red before the code.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | Normalising and matching | "K'gari" and "kgari" both find Maryborough (31905) by its wonder K'gari; "kati thanda" finds Outback – North and East (40602) by Kati Thanda–Lake Eyre; "opera" finds Sydney Inner City by Sydney Opera House; "ney" and "b" find nothing | An apostrophe splits a word; a match starts mid-word |
+| 2 | Order | "Byron" finds one region, Richmond Valley – Coastal (11201), by "Byron Bay". "syd" finds four, in order: Sydney Inner City (11703), North Sydney – Mosman (12104), Marrickville – Sydenham – Petersham (11702), then Auburn (12501) by "Sydney Olympic Park". "st" finds 23; the first eight are 50502, 12003, 20606, 12405, 20804, 31403, 40401 and 30102 | A place inside a region outranks a region's own name; ties are in file order |
+| 3 | Arrows | From Sydney Inner City: east is Lord Howe Island (10803), west is Marrickville – Sydenham – Petersham (11702), north is Leichhardt (12002), south is Eastern Suburbs – South (11802). From Christmas Island (90101) north is nothing. Starting at Sydney Inner City, arrow moves reach all 340 regions | A region can never be reached |
+| 4 | Journey 1 | On `/`, typing "Byron" shows one option, with "Richmond Valley - Coastal" and "Byron Bay · New South Wales". `Enter` sets `data-selected` to 11201; the panel (on the phone project the sheet, at `half`) shows that name; once the map settles, the view is 11201's region view for the bands then in force; the field is empty and the focus is on the region's name | The map flies and the panel stays shut |
+| 5 | The keys in the list | Typing "syd" shows four options in row 2's order. `ArrowDown` twice and `Enter` select 11702. Typing again, `Esc` closes the list and leaves "syd" in the field; `Esc` again empties it; `Esc` again puts the focus on the map element, and a region selected before is still selected. From the map element, `/` puts the focus in the field | `Esc` in the field clears the selection |
+| 6 | Nothing found, and more than eight | "zzz" shows "No region or place matches." and the sentence with 340, 921 and 40. "st" shows eight options and "15 more. Keep typing." "b" shows no list | The numbers are typed into the sentence |
+| 7 | Closing it by touch | On the phone project, with "syd" typed and a region selected: a tap on the map hides the list, the field no longer has the focus, and `data-selected` is unchanged. The button named "Clear search" has a box of at least 36 × 36 px, and a tap on it empties the field. On the desktop project a click on the map does the same as the tap | The tap also selects the tile under it |
+| 8 | The field on a phone | On the phone project the field's computed font size is 16 px or more; the list's box is inside the window's box and starts under the bar; each option's box is at least 44 px high; with the sheet at half, the element at an option's middle is that option | The list opens under the sheet |
+| 9 | The arrow keys | At 1,440 × 900 on `/?r=11703` with the focus on the map element: `ArrowLeft` selects 11702 and the panel follows; back on 11703, `ArrowRight` selects 10803 and, once the map settles, its seat hex's centre is inside the map area. With the focus on a row of the layer rail, `ArrowDown` changes `data-layer` and leaves `data-selected`. With nothing selected and the focus on the map element, `ArrowRight` selects the region whose seat hex centre is nearest the middle of the map area | An arrow key in the rail moves the selection |
+| 10 | The fly | At 1,440 × 900, choosing a result: `data-s` is read at one value or more strictly between its first and its last before the map settles. With reduced motion asked for, the first view read after `Enter` is the last | Reduced motion still animates |
+| 11 | Numbers | Every earlier test passes unedited; `npm run perf` holds on twelve runs, ruling 9's two among them; `npm run size` passes; the three pictures are in `reports/panel/` | The fly's frames are left out of the run |
+
+- **Renzo-only check, before the pull request is opened** (shared ruling 6): on your own phone, tap the search field: the page must not zoom. Type "byron" on the phone's keyboard: the result shows above the keyboard. Tap it: the keyboard goes, the map flies and the sheet rises. Type "st", scroll the list with a finger, then tap the map to put it away. Use the Clear button.
+
+**Notes for the builder**
+
+- `HANDOFF.md`: bring the state up to date, do not start again, and end it with how Renzo opens this build on his phone.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+### Session 5.1e — Compare · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The compare view's model | Opus | Pure functions to written rules | `tdd` | `src/lib/compare.ts` |
+| 2 | Picking a second tile, the compare view, the second outline, `vs` in the address and the `c` key | Opus | Components against rulings | `frontend-design`, `renzo-testing` | `src/components/panel/*`, `src/components/map/*` |
+| 3 | Review before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed |
+
+- **Type:** AFK, then a Renzo-only check on his phone before the pull request.
+- **Blocked by:** 5.1d merged.
+- **Branch:** `p5/5.1e-compare`, from `main`.
+- **Readiness:** Opus-ready when 5.1d is merged. Checked against the ship-loop checklist on 2026-12-01. DESIGN.md §5.7 was a sketch; it is written out in this pass, and this ticket follows it.
+
+**User stories**
+
+- As a visitor, I put a second region beside the first and read, metric by metric, where each sits against the national median and against the other (PLAN §13.3, journey 4).
+- As a visitor, I can send someone the address of a comparison.
+
+**Out of scope**
+
+- Comparing more than two regions; swapping A and B; a share image for a comparison (the address previews as A's).
+- Share and Copy link (5.2c). Any change to 5.1a's model: the compare view reuses its rows.
+- The Indigenous population share in the compare view (ruling 3).
+
+**Rulings**
+
+1. **Words.** A is the selected region. B is the second. **Picking** is the state between asking to compare and choosing B. The **compare view** is the panel showing A and B.
+2. **Picking.** With a region selected, picking starts by the `c` key (not in a text field), by the head's Compare button (a 36 × 36 px icon button named "Compare with another region", showing the `compare` icon, beside the Close button), or by the footer's button. The **footer** is new in this ticket: in the desktop and compact layouts, a strip fixed at the panel's foot that does not scroll, holding one full-width `ink` button, "Compare", with the key hint "c" (DESIGN.md §5.5; 5.2c adds Copy link beside it).
+   - While picking, the panel shows a notice under its head: "Pick a second tile on the map, or search for one." and a button, "Cancel". `data-picking` is `true`. On a phone the sheet goes to the peek, and the peek shows the notice in place of the badge.
+   - The next region chosen, by a click, a tap or a search result, becomes B. A's own tile, and A as a search result, do nothing. A click or tap on the sea, the Cancel button, `c`, the Compare buttons and `Esc` end picking and keep A; on a phone the sheet then goes back to half. The arrow keys do nothing while picking. Moving the sheet by its grabber does not end picking. `Esc` in the search field follows 5.1d's ruling 7 first.
+   - The live region (5.1b, ruling 8) says the notice's sentence when picking starts, and "Comparing Sydney Inner City with Melbourne City." when B is chosen, with the two names.
+3. **The compare view** takes the place of the panel's content (DESIGN.md §5.7):
+   - **A head** with two entries, A then B: a letter, "A" or "B"; a diamond 9 px across, `ink` for A and `pip` for B; the region's name; its where-line; its badge's name. Letters and order carry the meaning, so it does not rest on colour. Both names are `ink`: `pip` marks a quantity, not text (DESIGN.md §1, rule 2; §5.7's "names in the same two colours" is amended).
+   - **The six yields** as a table with a row for each yield and a column for each region: the number, and under it the real figure with its caption (5.1a, ruling 10).
+   - **The seven groups**, with 5.1a's rows less `indigenous_share`, which is never compared ([ADR-0009](decisions/0009-tone-guardrails.md)). A row holds: the name and period; a percentile track with the fixed 2 px tick at the middle and two diamonds, A's and B's, each centred on the track at its own position; "national median" and its value; and at the right the two values, A's over B's, each after its letter. There are no standing sentences. A region with no value has no diamond, and its value reads "no data". Chips are kept; parts are left out. Top industries is two lines of text, A's then B's. A row still opens its source note.
+   - "On this map" and nearest wonders are not in the compare view.
+   - **It closes** by a button named "Close compare" in its head (36 × 36 px), by `c`, by `Esc`, and by a click or tap on the sea: each goes back to A's panel, and the next `Esc` or sea click clears A as before. The panel's Close button clears both. In the footer, "Compare" reads "Close compare".
+   - A click or tap on another region's tile while comparing makes it the new B, and so does a search result. A's own tile, and A as a search result, do nothing: B is never A. The arrow keys do nothing while comparing.
+   - On a phone the compare view is in the sheet, which goes to half when B is chosen.
+4. **The model** (`src/lib/compare.ts`): `compareModel(data, a, b)` returns plain data built from the two regions' `panelModel`s: for each row both values, both positions and the median's text.
+5. **On the map** B's territory gets the selection outline of DESIGN.md §3.4 with `pip` in place of `select`, over the same `selectCase`. A keeps the cream outline. Choosing B moves the map only by shared ruling 4, with B's anchor hex.
+6. **The address.** B is `vs`, a region code, as 4.2's shared ruling 3 already parses: `?r=11703&vs=20604`. Opening that address cold shows the compare view. `vs` with no `r`, and `vs` equal to `r`, are dropped: by the controller when it reads the address, not in `urlstate.ts`, whose tests stand; and the address is written once when the map first loads, so the dropped `vs` leaves it. The map's root and the panel carry `data-compare`.
+7. **What Chromium cannot vouch for here**, and so what Renzo's phone checks: that the Compare, Cancel and Close compare buttons land under a thumb; that the sheet drops to the peek for picking and the map takes the next tap.
+8. **Pictures** in `reports/panel/`: `/?r=11703&vs=20604` at the three sizes, and at 1,440 × 900 the picking notice. Four pictures.
+
+**Finish line**
+
+As 5.1b's.
+
+**Acceptance.** Rows 1 and 2 run in Vitest on the committed site files. Rows 3 to 10 run in Playwright on the built site, at three sizes unless a row names one, written and run red before the code. Where a row needs a neighbouring region, the test finds one with `src/lib/arrows.ts`.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The model | For Sydney Inner City (A) and Melbourne City (20604, B): `median_household_income_weekly` has "$2,222" at position 84.71 and "$1,677" at 49.71, with "national median $1,682"; `mines` has both at position 50; `declared_disasters` has "0" at 0 and "1" at 12.94; `median_age` has "34" at 9.41 and "30" at 0.29. The yields are 9, 1, 1, 10, 10, 1 and 5, 1, 2, 10, 10, 2 | B's position is measured against A |
+| 2 | What is left out | No row for `indigenous_share`; 27 metric rows and top industries. For Sydney Inner City and Christmas Island, `price_to_income` has A at 93.64 and B with "no data" and no position | The Indigenous share is compared |
+| 3 | Journey 4 | On `/?r=11703`: start picking (the `c` key on the desktop project; the head's button on the phone project), and the notice shows with `data-picking` `true`. Search "melbourne city" and choose it. Then `data-compare` is 20604 and the address has `vs=20604`; the head names "Sydney Inner City" with "A" and "Melbourne City" with "B"; the household-income row shows "$2,222" over "$1,677", and its two diamonds' centres are at 84.7% and 49.7% of the track's width, within 1 px | The second tile replaces the first |
+| 4 | Picking by a click | At 1,440 × 900 on `/?r=11703`, press `c` and click the hex of a neighbouring region (the helper finds one): `data-compare` is that region's code and `data-selected` is still 11703. A click on hex 11169 while picking changes nothing | A's own tile becomes B |
+| 5 | Ending picking | While picking, each of `Esc`, `c`, the Cancel button and a click on the sea ends it: the notice goes, `data-picking` is not `true`, and `data-selected` is still 11703 | Cancelling clears A |
+| 6 | Closing the compare view | On `/?r=11703&vs=20604`: the button named "Close compare" has a box of 36 × 36 px; pressing it shows A's panel again, with "Why this badge", and takes `vs` from the address. From the compare view, `Esc` does the same, and a second `Esc` clears the selection. From the compare view, the panel's Close button clears both | Closing compare closes the panel too |
+| 7 | A cold open | `/?r=11703&vs=20604` opens on the compare view. `/?vs=20604` opens with nothing selected and no `vs` in the address once the map settles; `/?r=11703&vs=11703` opens A's panel alone | `vs` alone selects a region |
+| 8 | The second outline | At 1,440 × 900, the overlay canvas on `/?r=11703&vs=20604&v=39.50,149.82,62.00` is not the same picture as on `/?r=11703&v=39.50,149.82,62.00` | B has no outline on the map |
+| 9 | On a phone | On the phone project: starting to pick puts the sheet at `peek` with the notice inside its box; a tap on a neighbouring tile sets `data-compare` and puts the sheet at `half`; the buttons named "Compare with another region", "Cancel" and "Close compare" each have a box of at least 36 × 36 px | The notice is cut off at the peek |
+| 10 | Numbers | Every earlier test passes unedited; `npm run perf` holds on its twelve runs; `npm run size` passes; the four pictures are in `reports/panel/` | The compare view pushes the first load past the limit and nothing is said |
+
+- **Renzo-only check, before the pull request is opened** (shared ruling 6): on your own phone, open a region, tap Compare, tap a second tile, scroll the comparison, close it; then start again and cancel.
+
+**Notes for the builder**
+
+- `HANDOFF.md`: bring the state up to date, do not start again, and end it with how Renzo opens this build on his phone.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+### Session 5.2a — Receipts: the Data & Sources drawer · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The drawer's two models: the sources, and "Where the map bends the truth" | Opus | Pure functions to written rules | `tdd` | `src/lib/receipts.ts` |
+| 2 | The drawer, its two tabs, and every link that opens it | Opus | Components against rulings | `frontend-design`, `renzo-testing` | `src/components/sources/*`, `src/components/map/*`, `src/components/panel/*` |
+| 3 | Review before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed |
+
+- **Type:** AFK, then a Renzo-only check on his phone before the pull request.
+- **Blocked by:** 5.1e merged.
+- **Branch:** `p5/5.2a-receipts`, from `main`.
+- **Readiness:** Opus-ready when 5.1e is merged. Checked against the ship-loop checklist on 2026-12-01.
+
+**User stories**
+
+- As a visitor, I tap a tile, read a figure and open its source: who published it, under what licence, when it was fetched and how its gaps were handled (PLAN §13.3, journey 2).
+- As a sceptic, I can read in one place every way the map bends the truth.
+- As a publisher, I am credited the way my licence asks.
+
+**Out of scope**
+
+- The menu's "Data & Sources" item (5.2b). About and All regions (5.2b).
+- Any change to `sources.v1.json`, to a source's wording or to a licence: the drawer shows what 3.3d and 3.3e wrote.
+- The quirks of `DATA_AUDIT.md` one by one: the drawer shows each source's own notes and links to the audit log (ruling 4).
+
+**Rulings**
+
+1. **The drawer** opens over the page: named "Data & Sources", `role="dialog"`, `aria-modal="true"`, with the heading "Data & Sources". Desktop and compact: at the right, 560 px wide (the window's width less 28 px where that is smaller), from the window's top to its foot, over the top bar and the panel, `panel` ground with a 2 px `ink` edge at its left; all the rest of the window, the top bar included, is covered by a flat `rgba(8,30,37,.55)` scrim. Phone: it covers the whole window.
+   - **Opening** it closes the pill's legend card, the search list and the menu, and puts the focus on its heading, or on a source's entry when it is opened at one (ruling 3); `Tab` stays inside it while it is open.
+   - **It closes** by a button named "Close Data & Sources" (36 × 36 px, top right, 4.2f's cross), by `Esc` (shared ruling 8), and by a click or tap on the scrim. Closing returns the focus to the control that opened it, if that control is still shown; otherwise, and when it was opened from the address, to the map element.
+   - **Its body scrolls** and takes the pointer itself (`overscroll-behavior: contain`).
+   - Its code is loaded when it is first opened (`import()`), so the first load does not carry it (shared ruling 7).
+2. **Two tabs**, a `tablist`: "Sources" and "Where the map bends the truth". `ArrowLeft` and `ArrowRight` move between them.
+3. **Sources** has one entry for each source of `sources.v1.json`, in the file's order (20 today), with `data-source` its id:
+   - the `title`, as a heading and as a link to `url` that opens in a new tab (`rel="noopener noreferrer"`);
+   - `publisher`, `period` and `licence` on one line, joined by " · ";
+   - by `method`: "Fetched by script on 28 November 2026.", "Downloaded by hand on 30 November 2026." or "Compiled by OzCiv; last read on 29 November 2026.", the date from `retrieved`;
+   - how much it covers, counted from `national.v1.json`: with N the metrics that list this source and L the smallest `published` among them, "Behind N of the map's figures. The least complete has a value for L of 340 regions."; where L is 340, "Behind N of the map's figures, each with a value for all 340 regions."; where N is 1, "Behind 1 of the map's figures, with a value for L of 340 regions." (or "for all 340 regions."); where N is 0, "Behind the terrain drawn on the map.";
+   - its `notes`, as a plain list with no words before it;
+   - "Credit: " and its `credit`, whole;
+   - for a dataset, a closed `<details>` named "Files and checksums (N)" with each file's name as a link to its `url`, its size in bytes with thousands separators, and its `sha256`; for a curated list, "44 rows in the list." from `rows`.
+
+   A source note's link (5.1a, ruling 5) opens the drawer on this tab with that source's entry scrolled into view, focused and marked by a 3 px `accent` edge at its left.
+4. **Where the map bends the truth** (DESIGN.md §6, item 3). Numbers marked "from the data" are worked out from the site files, not typed.
+   - The tab's own heading, "Where the map bends the truth".
+   - A paragraph: "Every region gets a tile, even when it is smaller than one 28 km hex. So eleven cities are drawn larger than life, and the country just outside them is drawn smaller. Statistics are always counted on true boundaries. Only the drawing bends." A Vitest test fails if `map.v1.json` does not have eleven enlarged cities or `hexes.v1.json`'s `widthKm` is not 28.
+   - A table with the column headings "City", "Regions", "Drawn at" and "True area against drawn area", and a row for each enlarged city, in `map.v1.json`'s order: its `shortName`; its number of regions; "×2.6" from `factor`, to one decimal; and a pair of bars on one scale, on which the largest `hexes` among the eleven is the full width: `trueAreaHexes` as a solid `ink` bar with its number to one decimal ("18.2"), over `hexes` as an outlined bar with its whole number. Under it, the key: "true area, in hexes" and "hexes drawn".
+   - Then six sentences, as a list:
+     1. "Darwin is drawn at about its true size (0.9×): 4 regions on 4 hexes." (from the data: the city that is not enlarged)
+     2. "A tile can sit outside its true boundary: 187 of the 340 regions do, and each says so in its panel." (from the data)
+     3. "Regions beside an enlarged city are drawn smaller than life. Ipswich Hinterland is 9 hexes of land and 1 hex on the map." (from the data: region 31002's true area in hexes, to a whole number, and its `hexCount`)
+     4. "A hex is the smallest thing the map can draw. Jervis Bay is drawn at 10 times its true area." (from the data: region 90103's factor)
+     5. "Nine islands of 200 km² or more are too small for a hex and are not drawn. Their people still count in their regions." ([ADR-0012](decisions/0012-hex-width-and-grid-freeze.md) names the nine)
+     6. "Four far-offshore regions sit in open sea near the mainland, each inside a dashed ring. They are not in their true positions." (from the data: the number of insets)
+   - Then, under the heading "Not about the drawing": the fourth note of `a4-census-gcp`, word for word ("The Census was taken during lockdowns in Sydney, Melbourne and Canberra."); "Every other gap and rule is listed with its source, under Sources."; and "The full audit log is in the project's repository." as a link to that address and `/blob/main/docs/DATA_AUDIT.md`, opened like a source's title; the address is one constant in `src/lib/site.ts`, the same as `REPO_URL` in `scripts/ozciv/fetch.py`.
+   - DESIGN.md's mock named Bondi and St Kilda as districts on the wrong side of a harbour. On the frozen grid Bondi's tile is level with North Sydney's, not north of it, so the two examples are not used; sentence 2 says what the data shows. DESIGN.md §6 is amended.
+5. **What opens it.** The button "Data & Sources" at the foot of the layer rail (desktop; DESIGN.md §3.6): the first tab. The link words in the on-map note, in the legend card and on the pill's note line: the second tab. The link words "Where the map bends" in the panel's "On this map": the second tab. A source note's "Open in Data & Sources": ruling 3. All of these become real buttons or links now; until this ticket they were plain text.
+6. **From another page.** `sources` in the address, read on load only and never written back: `?sources=1` opens the drawer on the first tab, `?sources=bends` on the second. 5.2b's pages link to these.
+7. **What Chromium cannot vouch for here**, and so what Renzo's phone checks: that a finger scrolls the drawer; that the Close button and the tabs land; that the page behind does not scroll with it.
+8. **Pictures** in `reports/panel/`: each tab at 1,440 × 900 and at 390 × 844. Four pictures.
+
+**Finish line**
+
+As 5.1b's.
+
+**Acceptance.** Rows 1 and 2 run in Vitest on the committed site files. Rows 3 to 11 run in Playwright on the built site, at three sizes unless a row names one, written and run red before the code.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The sources | 20 entries in the file's order. `a4-census-gcp`: "Behind 12 of the map's figures. The least complete has a value for 335 of 340 regions.", four notes, "Fetched by script on 28 November 2026." `a1-sa3-boundaries`: "Behind 2 of the map's figures, each with a value for all 340 regions." `b10-agricultural-value`: "Behind 1 of the map's figures, with a value for 264 of 340 regions." `b9-forests`: "Behind the terrain drawn on the map.", "Downloaded by hand on 30 November 2026." `b3-universities`: "Compiled by OzCiv; last read on 29 November 2026.", "44 rows in the list." `a3-mesh-blocks` lists 8 files. `b6-cyclone-tracks`'s credit holds `doi:10.1175/2009BAMS2755.1` and `doi:10.25921/82ty-9e16`. The last note of `b2-power-stations` is "Station records are dated from June 2004 to March 2026." | A source the pipeline used is not shown; a credit is cut |
+| 2 | Where the map bends | Eleven rows, in order Sydney, Melbourne, Brisbane, Perth, Adelaide, Canberra, Hobart, Gold Coast, Sunshine Coast, Newcastle, Wollongong. Sydney: 47 regions, "×2.6", 18.2 and 47. Adelaide: "×4.0". The six sentences read as ruling 4 gives them, with 0.9×, 4 and 4; 187 and 340; 9 and 1; 10; and four | Darwin is in the table; a number is typed and drifts from the data |
+| 3 | Journey 2 | On `/`, select hex 11169's region, press the household-income row, and press "Open in Data & Sources" in its note. The drawer shows the Sources tab; the entry with `data-source` `a4-census-gcp` is in view and has the focus, and shows "Census of Population and Housing 2021, General Community Profile", "Australian Bureau of Statistics", "CC BY 4.0" and "Fetched by script on 28 November 2026." | The drawer opens at its top |
+| 4 | What opens it | At 1,440 × 900: the rail's "Data & Sources" button opens the first tab; the on-map note's link in the legend card opens the second; on `/?r=11703`, "Where the map bends" in "On this map" opens the second. At 1,024 × 768 and on the phone project, the pill's note line opens the second | A link is still plain text |
+| 5 | It closes three ways | The button named "Close Data & Sources" has a box of 36 × 36 px; pressing it hides the drawer and puts the focus back on the control that opened it. `Esc` hides it and leaves a selected region selected. At 1,440 × 900 a click on the scrim hides it, and a click where the search field lies under the scrim does not put the focus in the field. At 1,024 × 768, opened from the pill's note with the legend card open, the card is closed and one `Esc` hides the drawer. On the phone project a tap on the Close button hides it. Opened by `/?sources=1`, closing it puts the focus on the map element | `Esc` also clears the selection; the focus is lost; the top bar can be used through the drawer |
+| 6 | The tabs | The two tabs are named "Sources" and "Where the map bends the truth"; `ArrowRight` on the first shows the second, which holds the heading, the table and "Not about the drawing"; `Tab` from the drawer's last control comes back inside it | The focus walks out under the drawer |
+| 7 | The bars | On the second tab: Sydney's outlined bar is the widest; Sydney's solid bar is 18.2 ÷ 47 of its outlined bar's width, within 1 px; Newcastle's outlined bar is 3 ÷ 47 of Sydney's, within 1 px | Each row has its own scale |
+| 8 | It scrolls under a finger | On the phone project the drawer's body has `overflow-y` `auto` and `pointer-events` not `none`; a one-finger swipe up raises its `scrollTop`; `data-cx` is unchanged | The map pans behind the drawer |
+| 9 | From the address | `/?sources=bends` opens with the drawer on the second tab; `/?sources=1` on the first; neither is in the address once the map settles | The parameter is written back |
+| 10 | Links and loading | Each of the 20 titles is a link with `target="_blank"` and `rel` holding `noopener` and `noreferrer`. No script that `out/index.html` loads holds the words "Files and checksums" | A publisher's page opens with access to this one; the drawer rides on the first load |
+| 11 | Numbers | Every earlier test passes unedited, but for a test that read a link's words as plain text, which now finds a link; `npm run perf` holds; `npm run size` passes; the four pictures are in `reports/panel/` | An older test was changed beyond that |
+
+- **Renzo-only check, before the pull request is opened** (shared ruling 6): on your own phone, open a region, tap a figure, tap "Open in Data & Sources"; scroll the drawer with a finger; switch tabs; open a "Files and checksums"; close it. Read the second tab's sentences: they are public wording.
+
+**Notes for the builder**
+
+- `HANDOFF.md`: bring the state up to date, do not start again, and end it with how Renzo opens this build on his phone.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+### Session 5.2b — About, All regions, the top bar's links and the menu · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The table of all regions, from 5.1a's model | Opus | Pure function, then a static page | `tdd`, `renzo-testing` | `src/lib/table.ts`, `src/app/regions/*` |
+| 2 | The About page, from `docs/copy/about.md` | Opus **S** | Transcription | `renzo-code-quality` | `src/app/about/*` |
+| 3 | The top bar's links, the menu, and the frame of the two pages | Opus | Components against rulings | `frontend-design` | `src/components/map/*`, `src/components/site/*` |
 | 4 | Review before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed |
 
-- **Acceptance (5.1 + 5.2):** all five journeys pass in Playwright on desktop and phone viewports; every number in the panel carries its source and year; every badge shows its formula, thresholds and the tile's own values; the sources drawer lists every entry in the manifest; the static build contains one page and one share image per region.
+- **Type:** AFK, then two Renzo-only steps before the pull request: his yes to the Acknowledgement of Country, and a check on his phone.
+- **Blocked by:** 5.2a merged.
+- **Branch:** `p5/5.2b-pages`, from `main`.
+- **Readiness:** Opus-ready when 5.2a is merged. Checked against the ship-loop checklist on 2026-12-01. The About page's words are in `docs/copy/about.md`, a draft that Renzo reviews; the page is built from it as it stands.
 
-**HANDOFF gate, Phase 5 → 6:** feature-complete on a branch; open findings from `review` listed by severity.
+**User stories**
+
+- As a visitor who cannot use the map, I read every region's figures in a table, and sort it by any column (PLAN §11.1).
+- As a visitor, I find out what OzCiv is, how it is made and whose work it stands on.
+- As a visitor on a phone, I reach About, All regions and Data & Sources from a menu.
+
+**Out of scope**
+
+- Region pages, the share image, Share and Copy link (5.2c). The Region links in the table go to `/?r=<code>` until 5.2c changes them.
+- Writing or changing the About page's words. If a sentence in `docs/copy/about.md` cannot be set as written, stop.
+- A Markdown library: it would be a new dependency. The page's words are set in its own JSX.
+- Filtering or searching the table. A column for the Indigenous population share (ruling 2).
+
+**Rulings**
+
+1. **Two static pages**, `/about` and `/regions`, built by server components that read the site files from `public/data/` with `fs` at build time. They share a frame: the top bar with the wordmark as a link to `/` named "OzCiv, back to the map" (a link, not a heading: each page has its own `<h1>`), and the links "Map", "About" and "All regions", the current one with `aria-current="page"`; no search field and no menu. Their titles are "About | OzCiv" and "All regions | OzCiv". Their ground is `panel`, their text `ink`, their type DESIGN.md §2.4's. **They scroll**: `src/app/globals.css` stops the page scrolling for the map; that rule now applies only where the page holds the map, by a selector on a marker the map's page carries (`html:has(…)`), under the one root layout. A second root layout is not used: moving between layouts is a full page load. 5.2c's region pages carry the same marker.
+2. **All regions.** `regionsTable(data)` in `src/lib/table.ts` is pure and returns plain data, built from 5.1a's model:
+   - **Columns**, 36: Region; State (the abbreviation; "Other Territories" for `OT`); Badge (its name); the six yields under their short names; then the 27 metrics of 5.1a's ruling 4 without `indigenous_share`, in the panel's order. A metric's heading is its `label`, with its `period` under it in small print.
+   - **Cells** hold the model's own text: "248,588", "no data", "not applicable". A yield with no value reads "no data".
+   - **The page**: an `<h1>` "All regions"; then "Every region with its badge, its six yields and 27 of its panel's figures, as a table. Press a column's heading to sort by it. A region's name opens it on the map."; then "The Aboriginal and Torres Strait Islander share of each region's population is in its panel and not in this table: it is never ranked."; then the table; then, under the heading "Columns", each metric column's label, period and source note (5.1a, ruling 5, without the link words), and a link "Data & Sources" to `/?sources=1`.
+   - **All 340 rows are in the page's HTML**, so the table reads with JavaScript off. It opens sorted by Region, A to Z.
+   - **Sorting.** Each heading holds a button. Pressing it sorts by that column: a text column A to Z, a number column largest first; pressing the column the table is sorted by reverses it (so the first press on Region, which the table opens on, gives Z to A). Numbers sort by their values, not their text; text by `localeCompare` in English. A cell with no value ("no data", "not applicable") is last in both directions. Rows that tie stay in Region order, A to Z, in both directions. The `<th>` carries `aria-sort`.
+   - **The Region cell** is a link to the region on the map.
+   - **The table scrolls sideways** inside a box that takes the pointer itself (shared ruling 6), and the Region column stays in view while it does. The page scrolls up and down as a whole; the heading row is not held.
+3. **About** is `docs/copy/about.md`, word for word, under the page's own `<h1>`, "About OzCiv", in a column up to 680 px wide: each `##` is an `<h2>`, in order; each paragraph a `<p>`; each `-` list a `<ul>`; `**words**` are `<strong>`; `[words](address)` is a link. What is above the file's `---`, and its closing comment, are notes and are not on the page. `REPO` is the constant of 5.2a's ruling 4.
+4. **The top bar on the map.** Desktop: after the search field, the links "About" and "All regions". Compact and phone: a **menu button** at the bar's right end, named "Menu", with a box of at least 40 × 40 px and `aria-expanded`; the search field ends before it. It opens a `panel` card under it (2 px `ink` edge, the cards' shadow) with three items, each at least 44 px high: "About", "All regions" and "Data & Sources", which opens the drawer on its first tab.
+   - **The menu closes** by its button, by `Esc` (shared ruling 8), by choosing an item, and by a tap or a click outside it; on the map that tap closes the menu and does nothing else, through `tap()`.
+   - Like the search list, the menu lies above whatever is open and changes nothing under it. DESIGN.md §8's fourth item, "Share this map", arrives in 5.2c.
+5. **What Chromium cannot vouch for here**, and so what Renzo's phone checks: that the two pages scroll under a finger; that the table scrolls sideways under a finger with its first column held; that the menu's items land.
+6. **Pictures** in `reports/panel/`: About and All regions at 1,440 × 900 and at 390 × 844, and the open menu at 390 × 844. Five pictures.
+
+**Finish line**
+
+As 5.1b's.
+
+**Acceptance.** Row 1 runs in Vitest on the committed site files. Rows 2 to 9 run in Playwright on the built site, written and run red before the code.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The table's model | 340 rows and 36 columns, in ruling 2's order. Sydney Inner City's row starts "Sydney Inner City", "NSW", "Finance District", then 9, 1, 1, 10, 10, 1, then "248,588", "+6.2%", "9,917", "34", "$2,222". Christmas Island's `price_to_income` cell is "no data". No column is `indigenous_share` | The table works its figures out again and they differ from the panel's |
+| 2 | It reads without JavaScript | With JavaScript off, `/regions` shows 340 rows in the table's body, the first being Adelaide City, and Sydney Inner City's row holds "$2,222" | The rows are drawn by a script |
+| 3 | Sorting | Pressing "Estimated resident population" puts Wyndham (21305, "352,795") first and sets `aria-sort` to `descending`; pressing it again puts Illawarra Catchment Reserve (10702, "5") first. Pressing "Median price of established houses sold" puts Eastern Suburbs – North (11801, "$4,400,000") first and the nine "no data" rows last; pressing it again puts Outback – South (31503, "$176,500") first, and the nine are still last, in Region order. Pressing "Region" once, from the table as it opens, puts Young – Yass first; pressing it again puts Adelaide City (40101) first | "no data" sorts as zero; "$850,000" sorts before "$90,000" |
+| 4 | The Region link | On `/regions`, the link "Sydney Inner City" opens the map with `data-selected` 11703 and the panel on it | The link goes to a page that does not exist yet |
+| 5 | It scrolls on a phone | On the phone project: a one-finger swipe up on `/regions` and on `/about` scrolls the page. The table's box has `overflow-x` `auto` and `pointer-events` not `none`; a one-finger swipe to the left on it raises its `scrollLeft`, and the Region column's left edge has not moved | The map's no-scroll rule still holds the page |
+| 6 | About | `/about` has the `<h1>` "About OzCiv" and, in order, the eight headings of `docs/copy/about.md`, the first being "Acknowledgement of Country"; it holds "OzCiv was inspired by Andrej Karpathy's usaciv, a hex map of the United States built from county data."; its link "Every way the map bends the truth" opens the map with the drawer on its second tab | A heading is reworded |
+| 7 | The links and the menu | At 1,440 × 900 the top bar's "About" and "All regions" open those pages. At 1,024 × 768 and on the phone project: the button named "Menu" has a box of at least 40 × 40 px; it opens a list of three items, each at least 44 px high; "Data & Sources" opens the drawer; opened again, a tap on the map closes the menu and leaves `data-selected` as it was; opened again, `Esc` closes it; "About" opens `/about` | The menu has no way out by touch |
+| 8 | The pages' frame | On `/about` and `/regions` the wordmark's link opens `/`; the link for the page itself has `aria-current="page"` | The pages have no way back to the map |
+| 9 | The map still does not scroll, and numbers | On `/` a wheel turn over the top bar leaves the document's scroll position at 0. Every earlier test passes unedited; `npm run size` passes; `npm run perf` holds; the five pictures are in `reports/panel/` | The pages' scrolling leaks onto the map |
+
+- **Renzo-only, before the pull request is opened:** (a) say yes to the Acknowledgement of Country in `docs/copy/about.md`, or give your own words; (b) on your own phone, open the menu and each of its items; scroll About; scroll the table down and sideways with a finger; tap a region's name.
+
+**Notes for the builder**
+
+- Read the guide in `node_modules/next/dist/docs/` before writing Next code: these are the first pages beside `/`.
+- `HANDOFF.md`: bring the state up to date, do not start again, and end it with how Renzo opens this build on his phone.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+### Session 5.2c — Region pages, the address and the share image · Opus · effort high
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | A page for each region, with its figures in its HTML and its own title and share tags | Opus | Static generation against rulings | `tdd`, `renzo-testing` | `src/app/r/[slug]/*` |
+| 2 | The address follows the selection: `/r/<slug>` | Opus | Wiring written rules | `tdd` | `src/lib/urlstate.ts`, `src/components/map/*` |
+| 3 | The share image for each region, and one for the home page | Opus | A picture built to a design | `frontend-design` | `src/app/share/*`, `src/lib/sharemap.ts` |
+| 4 | Share and Copy link | Opus | Components against rulings | `renzo-code-quality` | `src/components/panel/*`, `src/components/map/*` |
+| 5 | Review before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed |
+
+- **Type:** AFK, after one Renzo-only step.
+- **Blocked by:** 5.2b merged. **And Renzo-only, before the session starts:** download Roboto Condensed and put `RobotoCondensed-Regular.ttf` and `RobotoCondensed-Bold.ttf` (the static files, not the variable one) in `src/assets/fonts/`, with the licence text that comes with them as `src/assets/fonts/LICENSE.txt`. If the files are not there, the session stops at once and says so.
+- **Branch:** `p5/5.2c-region-pages`, from `main`.
+- **Readiness:** Opus-ready when 5.2b is merged and the font files are in place. Checked against the ship-loop checklist on 2026-12-01. Both of Renzo's decisions of that day are in [ADR-0015](decisions/0015-region-addresses-and-share-images.md).
+
+**User stories**
+
+- As a visitor, whatever I copy from the address bar or send with my phone's share button opens the map on the region I was reading, and previews with that region's own picture.
+- As someone who is sent a region's link, I open it cold and get the same view (PLAN §13.3, journey 5), and I can read the region's figures even before the map has loaded.
+- As Renzo, a post about one region carries a picture that states nothing the page does not.
+
+**Out of scope**
+
+- A share image for a comparison or for a layer: `/r/<slug>?vs=…` previews as the region's own image.
+- A sitemap, `robots.txt` and the site's final address (6.3). Checking the previews on X and LinkedIn themselves (6.3).
+- Any change to 5.1a's model, to DESIGN.md §7's layout, or to a site file.
+
+**Rulings**
+
+1. **A region page.** `/r/[slug]` has one static page for each of the 340 `slug`s of `regions.v1.json` (`generateStaticParams`; an unknown slug is the 404 page). It is the map, opened with that region selected, exactly as `/?r=<code>` opens today: the same components, the same data loading.
+   - **Its figures are in its HTML.** At build time the page works out the region's `panelModel` (shared ruling 2) from the site files, read with `fs`, and hands the region's code and that model to the map's component as props, so the panel's words are in the page as built: with JavaScript off, or before the site files arrive, the region's name, badge, yields and rows can be read. When the data has loaded, the browser's own model takes over; it is the same model.
+   - **The first render uses the props alone**, on the server and in the browser: it reads nothing from `window` or the address, and its markup is the same at every width, since the panel and the sheet are one set of elements laid out by CSS (5.1c, ruling 1), with the sheet at half. The address is read, and the data fetched, after the page has mounted. So nothing differs between the built HTML and the browser's first pass. In that HTML "Why this badge" is open; on a phone it is closed once the page's script runs. An address that names another region (`r=`) or a second one (`vs=`) shows the built panel until the script has read it.
+   - Both `[slug]` routes set `dynamicParams = false`.
+   - **The page's title follows the selection** on every map page: a region's title while one is selected, the home title while none is.
+   - **Its title** is the region's name, " · ", its badge's name, " | OzCiv". **Its description** is the badge's sentence. **Its share tags** are `og:title`, `og:description`, `og:image` (ruling 5's picture, with its width 1200 and height 630), `og:url`, and `twitter:card` `summary_large_image`. Its canonical link is `/r/<slug>`.
+   - **The site's address** for those tags comes from the environment variable `OZCIV_SITE_URL` through `metadataBase`, and is `http://localhost:3000` when it is not set. 6.3 sets it. Nothing else reads it.
+   - **The home page** gets a title, "OzCiv: Australia in 11,329 hexes, every number sourced" (the number counted from `hexes.v1.json`: its cells of `kind` 0), the description "A hex map of Australia. Each of 340 regions is a tile carrying real public figures, each with its source.", and the same tags with ruling 6's picture.
+2. **The address follows the selection** (Renzo, 2026-12-01). 4.2's shared ruling 3 changes in one way: the selected region is in the path, not in `r`.
+   - With a region selected the address is `/r/<slug>` and the rest of the state as the query: `/r/sydney-inner-city?layer=gold&vs=20604`. With none it is `/` and the query. It is still rewritten with `history.replaceState`; nothing is pushed and no page is loaded.
+   - `r=<code>` in a query is still read on load, on `/` and on a region page, and wins over the path; the address is then rewritten without it. A code that names no region is ignored, as now, and the path stands. `vs` stays a code.
+   - How: `src/lib/urlstate.ts` gains a pair that reads and writes the whole address, path and query, given the regions' slugs. `parseUrlState` and `writeUrlState` stay as they are, with their tests; the controller uses the new pair.
+   - `e2e/serve-out.mjs` already serves `/r/<slug>` from `out/r/<slug>.html`. An address with a trailing slash is not written by the site and is not this ticket's.
+   - 5.2b's Region links become `/r/<slug>`.
+3. **Share and Copy link.**
+   - **The share notice** is where every one of these controls answers, in every layout: a `panel` card with a 2 px `ink` edge and the cards' shadow, centred under the top bar, above everything but the Receipts drawer, with `role="status"`. It says "Link copied" for 2 s and goes. Where the browser will not copy (a page that is not secure has no clipboard), it holds instead the words "Copy this address:", the address in a read-only field, selected, and a button named "Close" (36 × 36 px); it then stays until that button, `Esc` (the first rung of shared ruling 8 while it is shown) or a tap or click outside it.
+   - The panel's head gets a **Share** button beside Compare: a 36 × 36 px icon button named "Share this region", showing the `share` icon. Where the browser has `navigator.share` it opens the phone's own share sheet with the page's title and the address as it stands. Where it has not, it does what Copy link does.
+   - The footer (5.1e) gets a second button, **Copy link**, beside Compare, the two of equal width, Compare filled `ink` and Copy link outlined (the mock's `.btn.pri` and `.btn`): it copies the address as it stands, and the share notice answers.
+   - The top bar gets "Share" after "All regions" (desktop), and the menu a fourth item, "Share this map" (compact and phone): the same as the Share button, for whatever the address is.
+4. **The share image is made by the build.** A route handler, `src/app/share/[slug]/card.png/route.tsx`, static (`dynamic = "force-static"`, with `generateStaticParams`), returns `next/og`'s `ImageResponse` at 1,200 × 630, so `next build` writes `out/share/<slug>/card.png` for all 340 regions. (Tested in the readiness pass on Next 16.4.6 with the webpack builder: the export wrote the files, 58 KB each for a card with an SVG map. An `opengraph-image.tsx` file was written without `.png`, so it is not used. The repository builds with Turbopack: build one card first and confirm the file is written. If Turbopack does not write it, stop and report; do not change the builder.)
+   - **Type.** The two font files are read with `fs` once, at the module's top, and given to `ImageResponse` as "Roboto Condensed" at weights 400 and 700. Text takes 700 where `design/share-card.html` sets it at 600 or more, and 400 elsewhere. No other font is used and nothing is fetched.
+   - **Layout** is DESIGN.md §7 and `design/share-card.html`, matched and not imported: its measures, sizes and colours are the card's, where this ruling does not give its own. The generator lays out with flex boxes only: every box with more than one child says `display: flex`, and there is no grid and no `<br>`; where the design breaks a line, the card uses two boxes.
+   - **The name** is in capitals at 78 px where it has up to 22 characters, 64 px up to 30, and 52 px beyond (296, 39 and 5 regions), on lines 0.94 apart.
+   - **The left side** holds, from 5.1a's model: the wordmark; the where-line; the name; the places inside; the 4 px rule; the seal (the badge's icon from `src/lib/icons.ts` on a `seal` hexagon, 76 × 86 px) with the badge's name and sentence; and the six yields in a boxed strip, each with its short name, its number at 50 px, ten pips of 5 × 10 px, its real figure and, under that, a card caption short enough for the cell: "a week", "of jobs", "of jobs", "of 100", "to income" and "disasters".
+   - **The map** at the right is one SVG from a pure function, `shareMapSvg(data, regionIndex)` in `src/lib/sharemap.ts`, which returns a string; the card shows it as an image from a data address, never as raw HTML. It holds the terrain view of 4.2a's fills with shade and grain, the settlement cores, every border of DESIGN.md §3.4 at the widths `s` gives, an inset hex's dashed ring (DESIGN.md §6.1) without its label, and the region's boundary as selected at fixed widths of 11 px and 5.5 px. No names, glyphs, sea dots or markers. The middle of the box round the territory's hex centres is drawn at the card's point (914, 315), as the design draws it. `s` is 46, or less where the territory needs it: the largest `s` at which that box, grown by one map unit on each side, fits 55% of 532 px across and 55% of 630 px down. (DESIGN.md §7 said the seat hex and the height alone; for a district they are the same, and a wide territory must fit across too. §7 is amended.)
+   - **The locator** (196 × 176 px, top right): every hex that has a region, the four inset hexes among them, as a mark in flat `ink`, fitted inside the card with 9 px to spare on each side, with the region's seat hex marked in `pip` by a ring 17 px across with a 2.5 px line and a 5 px dot.
+   - **The foot strip** is the design's. At the left, for a region in an enlarged city, the enlargement mark in its outlined form and "Sydney is drawn at 2.6 times its true size" (the city's `shortName`, and its `factor` to one decimal); at the right, two lines: "Every number sourced" and "Sources on the region's page". (The publishers' names in full do not fit the strip. §7 is amended.)
+   - The card states nothing the region page does not.
+   - **Look at what was made.** Open the five pictures of ruling 11. Anything cut off, overlapping or run out of its box goes into `HANDOFF.md` with the picture's name, for the fidelity pass; do not tune sizes beyond these rulings.
+5. **A region page's `og:image`** is `/share/<slug>/card.png`.
+6. **The home page's share image**, `/share-card.png`, from a second static route handler, `src/app/share-card.png/route.tsx`, in the same type: at the left the wordmark, "AUSTRALIA IN 11,329 HEXES" at 78 px and "340 regions. Every number sourced."; at the right the whole map on the terrain view with state borders and coastline, fitted to the space above the foot strip with 20 px to spare, and no locator; in the foot strip, at the left "Eleven cities are drawn larger than life." and at the right "Every number sourced" over "Sources on every region's page". DESIGN.md §7 gains it. Fable's design in words; the fidelity pass looks at it.
+7. **The About page** gains its last line (the comment at the foot of `docs/copy/about.md`), and `PLAN.md` §4.4 already lists the font files.
+8. **Sizes and time.** `tests/size.mjs` also checks `out/r/sydney-inner-city.html`, against the same limit. `HANDOFF.md` records how long `npm run build` takes before and after this ticket, and the size of `out/`. If the build takes more than five minutes, say so; 6.1 owns it.
+9. **Earlier tests** change only so: where a test reads `r=<code>` in the address after a selection, it now reads the path (`e2e/map.spec.ts`, row 5's "sets … `r=11703` in the URL", is the one known); a test that opens `/?r=<code>` still opens it, and where it then reads the address it reads the path; `openMap` in `e2e/map-helpers.ts` may take a path; 5.2b's row 7 counts four items in the menu, not three; a test of 5.1e's footer finds two buttons.
+10. **What Chromium cannot vouch for here.** Over the home network the page is not secure, so a phone there shows the share notice's read-only field and not its share sheet. The share sheet itself, and the previews on X and LinkedIn, are checked on the preview deploy (6.3). Nothing in this ticket changes how touch scrolls or drags, so it has no phone check before its pull request.
+11. **Pictures** in `reports/panel/`: copies of four cards from `out/share/` (sydney-inner-city; east-pilbara; augusta-margaret-river-busselton, the longest name; christmas-island, an inset region with "no data") and the home card. Five pictures.
+
+**Finish line**
+
+As 5.1b's.
+
+**Acceptance.** Rows 1 and 2 run in Vitest on the committed site files. Rows 3 to 10 run in Playwright on the built site, or in a Node test that reads `out/`, written and run red before the code.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The address, written and read | A state with region 11703 and layer `gold` writes `/r/sydney-inner-city?layer=gold`; with no region and layer `gold`, `/?layer=gold`; with region 11703 and `vs` 20604, `/r/sydney-inner-city?vs=20604`. Reading `/r/sydney-inner-city?layer=gold` gives 11703 and `gold`; reading `/?r=11703` gives 11703; reading `/r/sydney-inner-city?r=20604` gives 20604; reading `/r/no-such-place` gives no region | The path and `r` disagree and the path wins |
+| 2 | The share map | For 11703: `s` is 46, the SVG is centred on hex 11169's centre, and the hex at its middle is filled with 11169's terrain fill. For East Pilbara (51002): `s` is under 46 and its whole territory's box is inside the picture. The SVG holds no `<text>` | A wide territory runs off the card |
+| 3 | One page and one picture for each region | `out/r/` holds 340 pages and `out/share/` 340 `card.png` files, one for each slug; each picture starts with the PNG signature, is 1,200 × 630 by its header, and is under 300,000 bytes; `out/share-card.png` is the same size | A region is left out; a picture is a different size |
+| 4 | The figures are in the HTML | On the desktop project, with JavaScript off, `/r/sydney-inner-city` shows "Sydney Inner City", "Finance District", "Finance is 21% of the jobs here: 5.8 times the national share." and, in the household-income row, "$2,222" | The page is empty until its script runs |
+| 5 | Title and share tags | `out/r/sydney-inner-city.html` has the title "Sydney Inner City · Finance District \| OzCiv", an `og:image` whose address ends `/share/sydney-inner-city/card.png` and starts with `http`, `og:image:width` 1200, and `twitter:card` `summary_large_image`. `out/index.html` has the home title and an `og:image` ending `/share-card.png` | The image's address is relative; every page shares the home card |
+| 6 | Journey 5 | At three sizes: `/r/sydney-inner-city?layer=gold` opened cold has `data-selected` 11703, `data-layer` `gold`, the panel (the sheet at `half` on the phone project) on that region and the region view; `/share/sydney-inner-city/card.png` answers with a PNG | The page opens on the national view |
+| 7 | The address follows the selection | On `/`, a click on hex 11169 makes the path `/r/sydney-inner-city`; a click on another region's hex makes it that region's; `Esc` makes it `/`. `/?r=11703&layer=gold` becomes `/r/sydney-inner-city?layer=gold`. After a drag settles on a region page, a reload of the address gives the same `data-s`, `data-cx` and `data-cy`. No page load happens in any of these (the map's root is the same element throughout) | Selecting a region reloads the page |
+| 8 | Share and Copy link | At 1,440 × 900 on `/r/sydney-inner-city`, with the clipboard allowed: "Copy link" puts the address as it stands on the clipboard, and the share notice shows "Link copied" and then goes. With `navigator.share` replaced by a test's own function, the button named "Share this region" calls it with that address and the title "Sydney Inner City · Finance District \| OzCiv". On the phone project with neither a clipboard nor `navigator.share`, the Share button shows the notice with "Copy this address:" and a read-only field holding the address; its button named "Close" has a box of 36 × 36 px and a tap on it puts the notice away; shown again, a tap on the map does. The Share button's box is 36 × 36 px. After a click on another region's tile the document's title is that region's | Copy link fails silently where there is no clipboard; a phone has nowhere to show the answer |
+| 9 | The card | In `out/share/sydney-inner-city/card.png`: the pixel at (10, 10) is `panel`, and the pixel at (914, 315) is the settlement core over hex 11169's fill, rgb(245, 237, 201), each channel within 8. The pictures of Sydney Inner City and East Pilbara are not the same bytes | Every region gets the same card |
+| 10 | Numbers | Every earlier test passes with only ruling 9's changes; `npm run size` passes for `/` and for the region page; `npm run perf` holds; the build's time and `out/`'s size are in `HANDOFF.md`; the five pictures are in `reports/panel/` | An older test was changed beyond ruling 9 |
+
+- **Renzo-only check:** look at the five pictures in `reports/panel/`. They are what a post will show. Taste goes to the fidelity pass (5.3).
+
+**Notes for the builder**
+
+- Read the guide in `node_modules/next/dist/docs/` before writing Next code: the static-export guide, `generateStaticParams`, `generateMetadata` and `ImageResponse`.
+- `HANDOFF.md`: bring the state up to date, do not start again.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+### Session 5.2d — The five journeys at three sizes, the pictures and the review · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The five journeys of PLAN §13.3, end to end, at three sizes | Opus | Test writing | `renzo-testing` | `e2e/journeys.spec.ts` |
+| 2 | Nothing leaves the site; the final frame times, sizes and pictures | Opus | Measurement | `renzo-testing` | numbers in `HANDOFF.md`, `reports/panel/*` |
+| 3 | Review of the whole of Phase 5 before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed by severity |
+
+- **Type:** AFK
+- **Blocked by:** 5.2c merged.
+- **Branch:** `p5/5.2d-journeys`, from `main`.
+- **Readiness:** Opus-ready when 5.2c is merged. Checked against the ship-loop checklist on 2026-12-01.
+
+**User stories**
+
+- As Renzo, I have one test file that walks the five journeys a visitor makes, on a desktop, a tablet and a phone, on the site exactly as it will be deployed.
+- As a visitor, the page I open talks to no one but the site itself.
+
+**Out of scope**
+
+- New features, and fixes larger than a line or two: a journey that fails for a real fault is reported in `HANDOFF.md` with its evidence, not patched around.
+- Lighthouse, the largest contentful paint and a real phone's stutter (6.1). The deploy (6.3).
+
+**Rulings**
+
+1. **The journeys** are written once and run at three sizes (shared ruling 13), each from a cold load of the built site, by what a visitor does: typing, clicking, tapping, scrolling and pressing keys. None opens a page at an address that skips a step: journeys 1 to 4 start at `/`, and journey 5 at the region page's address. Journeys 2, 3 and 4 reach Sydney Inner City as a visitor would, by searching "sydney inner" and choosing it. Journey 2 then closes the panel and taps the tile itself, which the fly has left large enough to tap.
+   1. Load the map, search "Byron", land on Richmond Valley – Coastal with its panel open.
+   2. Tap a tile, read a figure, open its source in Receipts.
+   3. Open "Why this badge" and see every condition with its threshold and the region's value.
+   4. Compare two tiles and read the chart.
+   5. Open a region's link cold and get the same view; its share image exists.
+2. **Nothing leaves the site.** During every journey the test records each request the page makes; every one that has a host (a `data:` or `blob:` address has none) goes to the test server's own address. The one link out, a source's title in Receipts, is checked by its `href`, not followed.
+3. **The honesty checks of PLAN §13.5**, as tests on Sydney Inner City and on Christmas Island, at 1,440 × 900: each of the panel's 29 rows, the Indigenous share and top industries among them, shows a period and opens a source note that names a publisher; every yield has its real figure or "no data"; the badge shows its rule; the second tab of Receipts lists the eleven cities.
+4. **Final numbers** in `HANDOFF.md`: `npm run perf` on all its runs, with 4.2b's targets; `npm run size` for `/` and for a region page, both figures; the build's time and `out/`'s size.
+5. **Pictures.** `npm run shots` is run once more and every picture under `reports/renderer/` and `reports/panel/` is committed as it then is, with a list in `HANDOFF.md` of which changed since its ticket.
+6. **The review** covers every file Phase 5 added or changed, against PLAN, DESIGN.md and the tickets. The security pass looks at least for: a value from the address reaching the page unchecked (`r`, `vs`, `sources`, the slug); any `dangerouslySetInnerHTML`; a link out without `rel="noopener noreferrer"`; a request to another host; the clipboard and share calls. Findings are fixed or listed by severity: this list is the phase gate's.
+
+**Finish line**
+
+As 5.1b's.
+
+**Acceptance.** Every row runs in Playwright on the built site, at three sizes.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | Journey 1 | Typing "Byron" and choosing the result ends with `data-selected` 11201 and the panel (the sheet on the phone project) naming "Richmond Valley - Coastal" | Search finds the place and the panel stays shut |
+| 2 | Journey 2 | After ruling 1's search and the panel's Close button: a tap on hex 11169, a press on the household-income row, and a press on "Open in Data & Sources" end with the drawer on the entry `a4-census-gcp`, showing "CC BY 4.0" | The source is named and cannot be opened |
+| 3 | Journey 3 | On Sydney Inner City, "Why this badge" (opened by a tap on the phone project) shows two conditions, "at least 2.5" with "5.76" and "at least 1.5" with "4.10", each with a tick | A condition shows without its threshold |
+| 4 | Journey 4 | From Sydney Inner City, Compare, then the search "melbourne city": the compare view names both, and the household-income row reads "$2,222" over "$1,677" with two diamonds on its track | The chart shows one region |
+| 5 | Journey 5 | `/r/sydney-inner-city` opened cold shows the region view and the panel on Sydney Inner City; `/share/sydney-inner-city/card.png` answers with a PNG of 1,200 × 630 | The link opens the national view |
+| 6 | Nothing leaves the site | Over the five journeys every request's host is the test server's | A font, a script or a picture comes from elsewhere |
+| 7 | Honesty | Ruling 3's four checks hold for 11703 and 90101 | A figure has no period; a yield has no real figure |
+| 8 | Numbers and review | Ruling 4's numbers and ruling 5's list are in `HANDOFF.md`; every earlier test passes unedited; the review's findings are fixed or listed by severity | A finding is left out of the hand-off |
+
+**Notes for the builder**
+
+- `HANDOFF.md`: bring the state up to date, do not start again. Its gate section lists, for Phase 5 → 6, every acceptance row of 5.1a to 5.2d as pass, fail or not run, each with its test's name.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+### Session 5.3 — The fidelity pass · **Fable** · effort high · with Renzo
+
+Added on 2026-12-01, when Renzo moved the picture review from before Phase 5 to after it. One Fable session, with Renzo looking at the pictures. It writes no code.
+
+- **Type:** Fable gate, with a Renzo-only step inside it. **Blocked by:** 5.2d merged.
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | Renzo lays the pictures in `reports/renderer/` beside `design/mock.html` at `#view=national`, `#view=sydney` and `#view=insets`, the pictures in `reports/panel/` beside the mock's panel and sheet, and the five share cards beside `design/share-card.html`, and says what reads wrong | Renzo | Taste | — | a list |
+| 2 | Rule each item on Renzo's list and each item carried for this pass: fix, leave, or change the design | Fable | Judgment on what matters to a visitor | `fable-orchestration`, `frontend-design` | rulings in this file; `docs/DESIGN.md` amended |
+| 3 | Cut the fixes into Opus-ready tickets (5.3a onward), each passing the ship-loop checklist | Fable | The seam is a file | `ship-loop` | tickets in this file |
+
+- **Carried into this pass** (from `HANDOFF.md`, as it stood on 2026-12-01):
+  - After a touch tap on the map closes the legend card with the focus inside it, the focus is on the page, not the strip.
+  - Black Summer's, Cyclones' and Declared disasters' legend headings repeat their period; the legend's "none" swatch is the desert colour; a number key pressed in the rail leaves the focus on a row that is no longer checked.
+  - Newcastle, Wollongong and the Sunshine Coast are dropped at the national view; Norfolk Island's label runs into Lord Howe's ring; a name in a hex with a terrain glyph is hard to read; in the compact Gold picture the inset hexes have no names.
+  - On a narrow phone the pill's note can wrap to three lines and grow past its band; at 360 × 640 the open legend card's foot is 10 px under the pill's top.
+  - A drag that starts 1 to 4 px under the chip row does nothing in Chromium; not known on an iPhone.
+  - Whether a swipe on the sheet's body should raise the sheet (5.1c left it out); what the peek cuts off for a long name or a long badge sentence; a phone held sideways that is still under 900 px wide, where the half sheet leaves the map about 40 px.
+  - The share cards: anything the 5.2c session reports as cut off or overlapping; the type's weights and the name's three sizes, which were set without a rendering.
+  - A wonder's fuller gazetted name in the panel: DESIGN.md §6.2 promised it and the site files hold one name.
+  - The home page's share image, which was designed in words only (5.2c, ruling 6).
+  - Every judgment call the Phase 5 build sessions list for Fable.
+- **Acceptance:** every item is ruled, in writing, as fixed by a named ticket, left as it is with a reason, or Renzo-only; no item is deferred to Phase 6 without Renzo's name against it. Each ticket it cuts passes the ship-loop checklist.
+
+```
+Kickoff: Read HANDOFF.md, then session 5.3 in docs/PHASES.md. Renzo has the pictures open beside
+the mock. Take his list and the carried items, rule each one, amend docs/DESIGN.md where the design
+changes, and cut Opus-ready tickets. End with the tier-tagged hand-off list.
+```
+
+**HANDOFF gate, Phase 5 → 6:** 5.1a to 5.2d merged; the fidelity pass (5.3) done and its fixes merged or listed with Renzo's name against each; open findings from `review` listed by severity.
 
 ---
 
@@ -2315,7 +3139,7 @@ A phase gate is passed only when every acceptance check in that phase is listed 
 
 | Skill | Where |
 |---|---|
-| `fable-orchestration` | This plan; start and end of every Fable session (2.2, 3.2, 4.1, 6.2) |
+| `fable-orchestration` | This plan; start and end of every Fable session (2.2, 3.2, 4.1, 5.3, 6.2) |
 | `ship-loop` | The readiness pass before each build session, and the retro after it |
 | `grill-with-docs` | 1.0 |
 | `writing-for-agents` | 1.1 (project `CLAUDE.md`) |
@@ -2323,10 +3147,10 @@ A phase gate is passed only when every acceptance check in that phase is listed 
 | `tdd` | Every Opus build session |
 | `renzo-code-quality`, `renzo-testing` | Fire on their own in build sessions; named where they carry the task |
 | `verification-discipline` | Opus sessions only, before any "done" claim |
-| `review` | 3.3d, 5.2, 6.2 |
-| `renzo-security` | 1.1, 3.3d, 5.2, 6.1 |
+| `review` | 3.3d, 4.2e to 4.2g, 5.1b to 5.2d, 6.2 |
+| `renzo-security` | 1.1, 3.3d, 4.2e to 4.2g, 5.1b to 5.2d, 6.1 |
 | `why-when-what` | 3.2, 4.1 |
-| `frontend-design` | 4.1, 4.2, 5.1 |
+| `frontend-design` | 4.1, 4.2, 5.1, 5.2, 5.3 |
 | `renzo-performance` | 4.2, 6.1 |
 | `improve-codebase-architecture` | 6.1 |
 | `renzo-deploy` | 6.3 |

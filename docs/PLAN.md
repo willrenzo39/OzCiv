@@ -126,8 +126,8 @@ Each `data/raw/manifest.json` entry records: source id, URL, bytes, sha256, lice
 
 | Route | Content |
 |---|---|
-| `/` | The map. All state lives in the URL: `?layer=gold&r=11703&vs=20604` |
-| `/r/[slug]` | One static page per region with its stats and a share image. This is what gets pasted into X and LinkedIn |
+| `/` | The map. All state lives in the URL: `?layer=gold&vs=20604`, and the selected region in the path (next row) |
+| `/r/[slug]` | One static page per region with its stats and a share image. This is what gets pasted into X and LinkedIn. It is the map opened on that region, and it is the address the map shows while that region is selected (Renzo, 2026-12-01, [ADR-0015](decisions/0015-region-addresses-and-share-images.md)); an older `/?r=11703` still opens |
 | `/regions` | A plain sortable table of every region and metric: the accessible view of the map |
 | `/about` | Method, caveats, acknowledgement, credit to Karpathy, licence notices |
 
@@ -139,6 +139,7 @@ Every route is static. Start with Next.js static export; if a needed feature fig
 - **Pipeline:** `geopandas`, `shapely`, `pyproj`, `pandas`, `pyarrow`, `openpyxl`, `httpx`, `ortools`, `rasterio`, `jsonschema`, `matplotlib`, `pytest`; `xarray` and `netCDF4` were listed for the drought layer, which was cut in session 1.2. They are not approved for anything else.
 
 - **Tooling:** `uv` manages the Python environment and lockfile (approved with the list).
+- **Fonts:** added 2026-12-01 (Renzo, [ADR-0015](decisions/0015-region-addresses-and-share-images.md)): two font files, `RobotoCondensed-Regular.ttf` and `RobotoCondensed-Bold.ttf`, committed under `src/assets/fonts/` with their licence text. They are used only by the build's share-image generator, which is `next/og`, a part of `next`. The site itself still uses system fonts.
 
 No map library, no chart library, no state library, no analytics.
 
@@ -659,7 +660,7 @@ The file is seeded today with the findings from this planning session.
 | Same, phone emulation at 4× CPU slowdown | 95th percentile ≤ 22 ms, no frame over 50 ms |
 | Real phone | Renzo pans and pinches for a minute without visible stutter |
 | Data needed for first paint | ≤ 500 KB compressed |
-| JavaScript for first load | ≤ 200 KB compressed |
+| JavaScript for first load | ≤ 200 KB compressed, counting what a current browser downloads: the `nomodule` polyfills are left out (Fable's ruling, 2026-12-01; PHASES §7, shared ruling 7) |
 | Largest contentful paint on a throttled 4G profile | ≤ 2.5 s |
 | Lighthouse, phone, median of three | Performance ≥ 90, Accessibility ≥ 95 |
 
