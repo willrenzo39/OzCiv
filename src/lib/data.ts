@@ -199,14 +199,19 @@ export type BadgeDef = {
   name: string;
   icon: string;
   colour: string;
-  variant?: { id: string; name: string; icon: string };
+  /** With `{metric|format}` placeholders, filled by sentence.ts. */
+  sentence: string;
+  variant?: { id: string; name: string; icon: string; sentence: string };
 };
+
+export type TraitDef = { id: string; name: string };
 
 /** badges.v1.json: a byte copy of the frozen config. Only the fields the site reads are typed. */
 export type BadgesFile = {
   version: 1;
   badges: BadgeDef[];
   fallbacks: BadgeDef[];
+  traits: TraitDef[];
 };
 
 export type YieldFormat = "dollars" | "pct" | "rank" | "times" | "count";
