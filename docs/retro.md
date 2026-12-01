@@ -317,3 +317,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the first build passed all fourteen rows, yet the code review found four real faults no row reached: a keep-in-view pan kept running after Esc or a new selection, a double click could select a second region mid-pan, a waiting re-check survived the visitor's own drag, and the panel's breakpoint was read two ways. My first fix for the double click then swallowed a quick first click on a cold-opened panel.
 - **Worked:** writing all fourteen rows red before any code (13 went green on the first build), and running the full e2e suite early, which listed exactly the earlier tests ruling 10 had predicted.
 - **Rule change to propose:** a ticket that adds an animation the map runs by itself names what stops it (a new selection, a band change, the visitor's gesture) and has a row for each.
+
+## 2026-12-02 — session 5.1c (Opus) — status: proposed
+- **Went wrong:** all eleven rows passed, yet the code review found that a drag cut short (the sheet closed or the phone turned mid-drag, a second finger) left the dragged height stuck on the page; and the spec read found three rows tested more loosely than written (one sample of `data-cx` per drag, Close tapped at one height, the box not re-read after the turn back).
+- **Worked:** writing all rows red first (ten of eleven went green on the first build), and keeping the arrangement to one media query held equal to its constant by a unit test, so the CSS, `data-sheet` and the bands never disagreed in any test.
+- **Rule change to propose:** a ticket that adds a drag names what happens when the drag is cut short (the element goes away, a second pointer, a lost capture) and has a row for it.

@@ -1,134 +1,114 @@
-# HANDOFF — 2026-12-02 — after session 5.1b (Opus), merged; 5.1c ruled and ready
+# HANDOFF — 2026-12-02 — after session 5.1c (Opus), built; waiting for Fable's check
 
 ## State now
 
-- `main` is at `01e67b4`: Phases 1 to 4, the Phase 5 readiness pass (PR #36), session 5.1a (PR #37) and **session 5.1b (PR #38)** are merged, each checked by Fable.
-- **Session 5.1c is next**, on branch `p5/5.1c-sheet`, cut from `main` with one commit already on it: Fable's amendments to the ticket (rulings 13 and 14, row 11: a phone held sideways gets the panel at the right, not a sheet). Everything below this line about 5.1b is as it was at the merge; its touch check on a real device is still deferred, and 5.1c's phone check covers it.
-- Session 5.1b was built on branch `p5/5.1b-panel`: the build `f888fcb`, Fable's check `acbe301`, the two fixes Fable sent back `9046c69`, and Fable's look at those fixes (below). Renzo's phone could not do the touch check (below), so it is deferred.
-- What it wrote: the panel, `src/components/panel/` (`Panel.tsx`, `MetricRow.tsx`, `Yields.tsx`, `SourceNote.tsx`), drawn from 5.1a's `panelModel` and nothing else; `Bands` gains `right` (`src/lib/view.ts`: the map area, its middle, the limits on that middle); `bandsFor(width, selected)` and `panelShows` (`layout.ts`); in `controller.ts` the listener's `select`, `selectRegion`, `data-bands`, the anchor hex, the keep-in-view pan, `+`/`−` about the map area's middle; the on-map note's city uses the map area (`legendModel.ts`); `rise` in `globals.css`; `MOTION.sheet` (240) in `tokens.ts`. 5.1a's model and words, 4.2a's rules, the site files and `data/frozen/` are untouched (hashes below).
-- The hand-off before this one is `docs/handoff-archive/2026-12-02-after-5.1a.md`.
+- `main` is at `01e67b4` (Phases 1 to 4, the Phase 5 readiness pass, 5.1a and 5.1b merged). **Session 5.1c is built** on branch `p5/5.1c-sheet`: Fable's ticket amendments `0bae7ec`, then this session's one commit. Not pushed; no pull request. **Ruling 13 (the sideways window) is built too**: nothing of the ticket is left.
+- Next: **Fable checks the build**, then **Renzo's phone check** (below), then Renzo says when to push and open the pull request.
+- What it wrote: the sheet in `src/components/panel/Panel.tsx` (the `Grabber`, the panel keyed by its arrangement with its content keyed by region, `--pad` for 20/16 px padding) and `src/app/globals.css` (the sheet's media query, the three heights as `--sheet-h` on the map's `<main>`, the sheet's frame and phone sizes, unlayered so they win over the utilities); `SHEET_QUERY`, the heights, `nearestSheet` and the phone's bands in `layout.ts`; `setSheet` and the arrangement in `controller.ts`; the sheet's height, ruling 8 and the controls' positions in `HexMap.tsx`; `data-testid="app"` in `page.tsx`. Tests: `e2e/sheet.spec.ts` (new), the tenth perf run, four pictures.
+- The hand-off before this one is `docs/handoff-archive/2026-12-02-after-5.1b.md`.
 
-## Session 5.1b: the acceptance rows
+## Session 5.1c: the acceptance rows
 
-All in `e2e/panel.spec.ts`, each a test named `acceptance row N: …`, desktop project at 1,440 × 900 unless noted.
+In `e2e/sheet.spec.ts`, each a test named `acceptance row N: …`; rows 1 to 10 on the phone project (Pixel 7, touch through CDP, slow drags), row 11 on the desktop project.
 
 | # | Check | Result |
 | --- | --- | --- |
-| 1 | A click opens the panel on that region | Pass |
-| 2 | It closes three ways (also: focus on the map after Esc from inside the panel; at 1,024 × 768 with the body scrolled to its foot the Close button has not moved and still closes it). Its focus-ring clause is the test `acceptance row 2: the map's focus ring is painted` (`accent` 1 px inside the corner after `Tab`; not after a mouse click) | Pass |
-| 3 | The bands (`0,404,0` / `0,0,0`; `48,404,52` / `48,0,52`; button and `+` about the map area's middle; the limit) | Pass |
-| 4 | The tile stays in view | Pass |
-| 5 | A cold open: 62.00, 66.26, 136.83; at 1,024 × 768 62.00, 66.26, 136.86 | Pass |
-| 6 | The figures on the page (fill 84.7% of the track within 1 px; `mines` at the tick) | Pass |
-| 7 | A source note (row and yield) | Pass |
-| 8 | "Why this badge" | Pass |
-| 9 | No data (`/?r=90101`) | Pass |
-| 10 | Nothing to scroll for the first answers | Pass |
-| 11 | The panel scrolls and the map does not | Pass |
-| 12 | The controls keep clear (1,024 × 768) | Pass |
-| 13 | Under 900 px nothing changes (phone project) | Pass |
-| 14 | Numbers | The test checks the five pictures in `reports/panel/`; the rest is the finish line below |
+| 1 | A tap raises the sheet at half (52% of the app box within 1 px) | Pass |
+| 2 | Three heights by tapping the grabber; at full the grabber is on top of the chips; at the peek the name and badge name are inside | Pass |
+| 3 | The grabber drags (up 300 → full; down 60 → full; to 30 px above the peek → peek); `data-cx` and `scrollY` read after every move | Pass |
+| 4 | The body scrolls and takes the pointer at half and full; not at the peek | Pass |
+| 5 | Close is 36 × 36 inside the sheet and closes it, tapped at each of the three heights; a sea tap closes it | Pass |
+| 6 | The map pans, pinches and takes a tap above the sheet; the height stays half | Pass |
+| 7 | The bands (`96,0,52`; `96,0,236`; half's rounded box + 52 at half and full) and the tile in view | Pass |
+| 8 | The pill above the sheet, hidden at full; the legend card puts the sheet at the peek; raising the sheet closes the card | Pass |
+| 9 | A cold open: half, and the region view for the helper's bands | Pass |
+| 10 | Numbers: the four pictures (the test); the rest is the finish line below | Pass |
+| 11 | A sideways window: 888 × 378 panel 344 wide from 48 px to the foot, bands `96,344,52`, controls clear, Close fixed when scrolled; 412 × 915 sheet at half; back to 888 × 378 panel at the right (box re-read); Esc `96,0,52`; 600 × 378 sheet | Pass |
 
-Also in the file: `ruling 1: a double click whose second click lands on the panel it opened is one click`. All fourteen rows were run red on `main`'s build before any code (14 failed).
+Also: `ruling 4: the grabber's keys` (Arrow keys stop at the ends; Enter and Space; 36 px; `touch-action: none`) and `ruling 5: a drag on the sheet's head moves nothing`. All eleven rows were run red on the unchanged build first (11 failed).
 
-**Finish line** on the final code, in order (`npm ci`, `format:check`, `lint`, `typecheck`, `test`, `build`, `test:e2e`, `size`, `perf`, `shots`): every step exit 0, last run after Fable's two fixes. 281 unit tests (273 before); e2e 100 passed, 62 skipped (skips are rows meant for the other project). Both new row-2 checks were run red before the fixes.
+**Finish line** on the final code, in order (`npm ci`, `format:check`, `lint`, `typecheck`, `test`, `build`, `test:e2e`, `size`, `perf`, `shots`): every step exit 0. 290 unit tests (281 before); e2e 112 passed, 74 skipped (rows meant for the other project).
 
-**First load** (shared ruling 7): before this ticket **158.5 KB**, **198.1 KB** with the `nomodule` polyfills; after it **166.9 KB** and **206.4 KB**. The gate is 200 KB on the first figure. The panel's modules are in the first load; no `import()` was needed.
+**First load** (shared ruling 7): before this ticket **166.9 KB**, **206.4 KB** with the `nomodule` polyfills; after it **168.2 KB** and **207.7 KB**. 31.8 KB left under 200 KB for 5.1d to 5.2c.
 
-**Frame time** (`npm run perf`, nine runs; this PC, headless Chromium, no graphics card):
+**Frame time** (`npm run perf`, ten runs; this PC, headless Chromium, no graphics card):
 
 | Run | Gesture frames | p95 | Longest | Forced redraws (longest) | Longest settle redraw | Gap p95 (not gated) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Desktop, terrain | 265 | 0.2 ms | 5.0 ms | 3 (5.0) | 8.4 ms | 50.0 ms |
-| Desktop, gold | 274 | 0.2 ms | 3.8 ms | 3 (3.8) | 5.8 ms | 50.0 ms |
-| Desktop, population | 266 | 0.2 ms | 3.6 ms | 3 (3.6) | 6.6 ms | 50.0 ms |
-| Desktop, badges | 270 | 0.2 ms | 3.8 ms | 3 (3.8) | 7.1 ms | 50.0 ms |
-| **Desktop, terrain, `r=40602` (panel open)** | 267 | 0.2 ms | 5.5 ms | 3 (5.5) | 6.2 ms | 50.0 ms |
-| Phone ÷4, terrain | 253 | 0.3 ms | 18.9 ms | 3 (18.9) | 17.1 ms | 50.0 ms |
-| Phone ÷4, gold | 248 | 0.3 ms | 19.4 ms | 5 (19.4) | 18.0 ms | 50.0 ms |
-| Phone ÷4, population | 261 | 0.3 ms | 22.2 ms | 5 (22.2) | 18.0 ms | 50.0 ms |
-| Phone ÷4, badges | 255 | 0.3 ms | 22.1 ms | 3 (22.1) | 16.6 ms | 50.0 ms |
+| Desktop, terrain | 272 | 0.2 ms | 5.0 ms | 3 (5.0) | 6.4 ms | 50.0 ms |
+| Desktop, gold | 270 | 0.2 ms | 3.7 ms | 3 (3.7) | 5.7 ms | 50.0 ms |
+| Desktop, population | 268 | 0.2 ms | 4.0 ms | 3 (4.0) | 6.5 ms | 50.0 ms |
+| Desktop, badges | 271 | 0.2 ms | 4.0 ms | 3 (4.0) | 6.8 ms | 50.0 ms |
+| Desktop, terrain, `r=40602` (panel open) | 272 | 0.2 ms | 5.7 ms | 3 (5.7) | 6.2 ms | 50.0 ms |
+| Phone ÷4, terrain | 257 | 0.3 ms | 20.1 ms | 5 (20.1) | 15.7 ms | 50.0 ms |
+| Phone ÷4, gold | 260 | 0.3 ms | 19.9 ms | 3 (19.9) | 15.9 ms | 50.0 ms |
+| Phone ÷4, population | 259 | 0.3 ms | 18.4 ms | 5 (18.4) | 16.3 ms | 50.0 ms |
+| Phone ÷4, badges | 263 | 0.3 ms | 20.5 ms | 5 (20.5) | 17.6 ms | 50.0 ms |
+| **Phone ÷4, terrain, `r=40602`, sheet at the peek** | 243 | 0.5 ms | 20.2 ms | 5 (20.2) | 14.5 ms | 50.0 ms |
 
-4.2b's targets hold on all nine (desktop p95 ≤ 16.7 ms; phone p95 ≤ 22 ms, longest ≤ 50 ms).
+4.2b's targets hold on all ten (desktop p95 ≤ 16.7 ms; phone p95 ≤ 22 ms, longest ≤ 50 ms). The nine earlier runs' gestures are unchanged; the tenth taps the grabber twice (half → full → peek) and drags and pinches about the middle of the map area the peek leaves.
 
-**Pictures:** five in `reports/panel/` (`1440x900-sydney`, `1440x900-sydney-money`, `1024x768-sydney`, `1024x768-sydney-money`, `1440x900-christmas-housing`); `reports/renderer/1440x900-sydney.png` and `1024x768-sydney.png` re-taken (they now show the panel). `npm run shots` left the other fourteen renderer pictures byte-identical. After the fixes it changed exactly the three scrolled panel pictures (`-money` at both sizes and `christmas-housing`), as Fable expected.
+**Pictures:** four new in `reports/panel/` (`390x844-sydney-peek`, `-half`, `-full-money`, `888x378-sydney`); `reports/renderer/390x844-sydney.png` re-taken (it shows the sheet now). `npm run shots` left the other fifteen renderer pictures and 5.1b's five panel pictures byte-identical.
 
-## Earlier tests changed (shared ruling 12)
+## Earlier tests changed (ruling 9)
 
-Within ruling 10: `e2e/map-helpers.ts` reads `data-bands` (new `bandsOf`); `map.spec.ts` row 5's sea point moved into the map area; `map.spec.ts` row 3's pan limit and ruling 4's `+`/`−`, and `names.spec.ts`'s `+` on the phone, follow the map area's middle; every `Bands` literal gains `right` (`layouts.spec.ts`, `camera.test.ts`, `legendModel.test.ts`, `names.test.ts`, `view.test.ts`, `layout.test.ts`, whose `bandsFor` calls gain the new second argument). `map.spec.ts` row 3 now compares the edge within 0.011 rather than as a two-decimal string, because it is worked out from the rounded attributes plus the band shift (it failed once on 173.20 against 173.21).
-**Outside ruling 10 (judgment call):** `src/lib/tokens.test.ts` gains one assertion, that `--sheet` equals the new `MOTION.sheet`. Nothing was loosened.
+Within ruling 9: 5.1b's row 13 removed from `e2e/panel.spec.ts` (and its now-unused imports); `e2e/map.spec.ts` row 5: the sea search stays between the top and foot bands, and Sydney's point is read again once the map has settled, before the Esc check and the drag.
+**Outside ruling 9 (judgment calls):**
+- `map.spec.ts` "ruling 4: a double click…": on the phone the click point moves to the middle of the map area the half sheet leaves. The old point (0.4 × height) is not under the sheet, but it is within `s` of the new map area's edge, so the first click's keep-in-view pan moved the map under the second click.
+- `layout.test.ts`: one title changed ("…where the sheet waits for 5.1c" → "…when nothing is said of its panel"); its assertion is unchanged. New tests added beside it.
 
-## Judgment calls (5.1b)
+## Judgment calls (5.1c)
 
-1. **Anchor within a region.** A click on another hex of the selected region updates the anchor and moves nothing (the selection has not changed).
-2. **What stops the keep-in-view pan** (the ticket is silent): a new selection, a band change (Esc, Close, a resize across 900/1,280) or the visitor dragging, pinching or turning the wheel stops it where it is; a zoom step that cuts it short (a double click) checks again once the map settles.
-3. **The second click of a double click only zooms**; it no longer selects the region under it (a pan the first click started can move a different region there). Before 5.1b both clicks selected the same region, so nothing visible changes in the usual case.
-4. **A click on the panel within 300 ms of the map press that opened it does nothing** (ruling 1's double click: otherwise the second click could press a row, a yield or Close).
-5. **The panel shows from `window.innerWidth` ≥ 900**, read the same way as the controller's bands, not from a media query.
-6. ~~The panel's head scrolls with its body~~ — **ruled otherwise** by Fable (ruling 3 as amended): the head (where-line, name, places, Close) is now a sibling above the scrolling `panel-body`, and stays put. The map's focus ring is a separate element above the canvases (`data-testid="map-focus-ring"`, `pointer-events: none`, shown by `peer-focus-visible`); while the panel is open its right edge lies under the panel.
-7. **Yield captions wrap** ("price to income", "declared disasters" ran into the next cell at `nowrap`); the figure itself stays on one line. The mock had shorter captions.
-8. **"not applicable" is `muted`** like "no data"; DESIGN.md §5.4 names `muted` only for `not_published`.
-9. **The map element has `role="region"`** so its name "Map" is announced; a tick or cross in "Why this badge" is the symbol only (no hidden words: none were given).
-10. **Test hooks** beyond shared ruling 5: `data-testid` `panel-body`, `track`, `track-fill`, `track-tick`, `check` (with `data-pass`), `yield-note`, `yields-line`. Nothing was added to `window`.
-11. `frontend-design` was not loaded: DESIGN.md and the mock fix every size and colour; the work was matching, not designing.
+1. **The bands change at the tap that selects** (half, while the sheet is still rising), as 5.1b's do for the panel; later heights reach the controller only when the sheet settles (ruling 6). Shared ruling 3 says the height is half "when a region is selected as the page loads"; I read a tap the same way.
+2. **The sheet rises from the foot on a cold open too** (ruling 2 says "by a tap or by the address"), and whenever it appears after a window turns upright.
+3. **The sheet's layout is unlayered CSS** in `globals.css` under the one media query, hooked by `sheet-*` class names; it overrides the panel's utilities. The sideways panel's 344 px and 48 px use Tailwind's `max-[899.98px]:`; the sheet's rules override those where the query matches. Unit tests hold the query and the three heights equal between the CSS and `layout.ts`.
+4. **Phone sizes (24 / 17 / 23 px, seal 40 × 45, head padding 2/16/10, Close at the head's top, yields 10 px down) apply to the sheet only**; the sideways panel keeps 5.1b's sizes (ruling 13: "5.1b's in every way but these").
+5. **A drag is a press that has moved more than 6 px at any point**; once it has, it ends at the nearest height even if released near where it started. A click within 500 ms of a drag's end is skipped once (the browser's click of the drag). A second finger on the grabber is ignored.
+6. **The sheet's numbers are written twice**, in CSS (ruling 1: "set in CSS") and in `layout.ts` for the bands and the drag; a unit test holds them equal.
+7. **Test hooks:** `data-testid="app"` on the app box (rows 1, 2, 9 read its height); `data-sheet` is also on the map's `<main>` (it sets `--sheet-h`).
+8. `frontend-design` was not loaded: DESIGN.md and the mock fix every size; the work was matching.
 
-## Reviews of the diff (5.1b)
+## Reviews of the diff (5.1c)
 
-- `review`, three reads in parallel. **Security** (`renzo-security`, OWASP): nothing; no new dependency, no HTML sink, no network call. **Quality**: four warnings, all fixed: the pan was not stopped by a new selection, Esc or a band change; a double click mid-pan could select another region; a waiting re-check survived the visitor's own gesture; the breakpoint was read two ways. Also fixed: `aria-controls` only while the note is open; a `bands` redraw no longer overwrites a pending `resize`/`first` reason; `selectRegion` takes any negative as none. **Spec**: rows 1 to 13 each test what they say; fixed: focus after Close no longer relies on the browser focusing the clicked button (Safari does not), and tests added for Esc's focus and the double click.
-- Left as they are: the 404 px is written as literal classes in `HexMap.tsx` and `Panel.tsx` beside `PANEL_WIDTH` (Tailwind needs literal class names); `model.badge.icon as IconName` (5.1a throws on an unknown badge); a row button's accessible name is the whole row.
-
-## Fable's check of 5.1b, `f888fcb` (2026-12-02)
-
-- **The finish line re-ran green**, in the ticket's order, all ten steps exit 0: 281 unit tests; e2e 99 passed, 61 skipped; first load 166.9 KB (206.4 KB with the polyfills); `perf` nine runs, desktop p95 0.2 ms and longest 5.7 ms with `r=40602`, phone p95 0.4 ms and longest 22.0 ms; `shots` left every picture byte-identical.
-- **Rows 1 to 13 hold on Fable's own measurements**: a separate Playwright script (not in the repository) against `out/`, with its expectations worked out from the ticket, the site files and 5.1a's model. Among them: twelve region views at two window sizes match Fable's own working of the region view; the zoom button and `+` give `45.00,60.76,136.83`; at the pan limit the map area's middle is at x 76.00 and the element's at 79.26; a hex clicked 179 px under the panel ends 0.03 px from the map area's middle.
-- **The page's panel is the model, word for word, in all 340 regions**, and nothing else is on it but the three fixed headings and the ticks; every track's fill is its position within 1 px. 175 presses in five regions: every row's and yield's note is the model's. The yields' line is above the fold at 1,440 × 900 in all 340.
-- **By touch, in Chromium at 1,024 × 768:** a finger scrolls the panel and leaves the map; a finger beside the panel pans the map and leaves the panel; a tap on a tile the panel then covers leaves the panel open and presses nothing on it. Also read: `Esc` closes the legend card before the selection; the pan is a cut under reduced motion; a window crossing 900 px drops and restores the panel and the bands; no console error on any page.
-- **Two faults went back to the builder and are fixed in `9046c69`** (the ticket was amended: rulings 3 and 7, row 2):
-  1. **The Close button scrolls away** with the head (judgment call 6). Ruled: the head does not scroll. With the body scrolled 600 px the button was 590 px above the panel.
-  2. **The map's focus ring is never painted.** `outline-none` sets Tailwind's outline style to `none`, which `focus-visible:outline-2` then reads (computed `outline-style: none` with the map focused by `Tab`); and with the style forced to `solid` the canvases still paint over it.
-- **Ruled, as the build has them** (the ticket says so now): judgment calls 1 to 5 and 7 to 10; "not applicable" in `muted` (DESIGN.md §5.4); the extra assertion in `tokens.test.ts`; the changes to earlier tests, all within ruling 10. A double click selects with its first click and zooms with its second: two quick clicks 12 px apart on two regions now select the first, where 4.2 selected the second.
-- **Commit `02dfa46`** under the build changes two lines of `HANDOFF.md` that the build's own hand-off then replaced. It stays: removing it would rewrite the branch, and a squash merge leaves nothing of it.
-- **Out of scope, confirmed:** no site file, package file, pipeline file or frozen artifact changed (hashes re-read).
-- **Not 5.1b's, and not known on a real phone:** in Chromium's touch emulation, after a fast finger drag on the map the next tap on any button (Close, a chip, a zoom button) makes no click; a second tap does, and a slow drag does not cause it. 4.2's controls do the same, so it is older than this ticket. Renzo's phone check now asks for it.
-- **Fable's look at the fixes, `9046c69`:** the finish line re-ran green on it (281 unit tests; e2e 100 passed, 62 skipped; first load 166.9 KB; `perf` holds on nine runs; `shots` byte-identical). Fable's script again: rows 1 to 13 hold; all 340 regions still match the model word for word. With the body at its foot the Close button's box has not moved and it closes the panel, by mouse and by a finger's tap. With the map focused by `Tab` the ring is `accent` at 0 and 1 px inside the left, top and foot edges and gone at 2 px, at 1,440 × 900 and at 1,024 × 768 with the panel open; it is not painted after a mouse click, and it takes no pointer. A finger's drag on the head moves nothing.
-- **For the fidelity pass:** at 932 × 430 (a large phone held sideways) the panel is 404 × 378 px, its head 103 px, and the map area beside it 528 × 278 px. Nothing marks where the head ends once the body is scrolled under it. First load has 33.1 KB left for 5.1c to 5.2c.
+- `review`, three reads in parallel. **Security** (`renzo-security`, OWASP): nothing; no new sink, network call, dependency or `window` write. **Quality**: no critical findings; fixed: a drag cut short (the sheet closed or the phone turned mid-drag, a second finger, lost capture) left the inline height and the no-transition mark on `<main>` (now cleared, and a second finger is ignored); added the heights' CSS/TS parity test; a note at the `sheet-*` hooks. **Spec**: fixed: row 3 now reads `data-cx` after every move, row 5 taps Close at all three heights, row 11 re-reads the panel's box after the turn back, `map.spec.ts` re-reads Sydney after settling; matched the mock's 10 px yields gap and Close at the head's top.
+- Left as they are: the grabber says nothing of the current height to a screen reader (no sentence was given: shared ruling 9); `.follows-sheet`'s transition applies at every width; the controller learns a change of arrangement only on a resize of the map (an aspect flip always is one).
+- A reviewer worried that releasing a drag could flash the old height for a frame: the inline height is removed and React commits the new `data-sheet` inside the same pointer event, before any paint. Not seen in tests; Renzo's phone check covers it.
 
 ## Not checked
 
-- **Any real touch device or other browser**: everything ran in Chromium. The sideways-phone check is Renzo's (below).
-- Whether the panel "reads right" to a person; taste goes to the fidelity pass (5.3).
-- The focus ring's look (`:focus-visible` on the map) was not looked at in a picture.
-- The live region was checked only by reading the code (no screen reader run).
+- **Any real touch device or other browser**: everything ran in Chromium. Renzo's check is below.
+- At 390 × 844 the half sheet cuts the foot of the yields' line ("pressure." is clipped; `390x844-sydney-half.png`). DESIGN.md §5.6 says half shows all of §5.2; no row measures it. For the fidelity pass (5.3).
+- Whether the sheet "reads right" to a person; taste goes to 5.3. The sheet was not looked at with reduced motion.
 
 ## Renzo-only check before the pull request (shared ruling 6)
 
-**Result, 2026-12-02:** Renzo's iPhone held sideways gives the page a window of **888 × 378 px** in Chrome (the screen is 956 × 440; the browser keeps the page clear of the notch and the home bar). That is under 900, so it gets the phone layout: a tap selects and no panel shows, as row 13 says. Nothing in 5.1b is at fault. **The touch check of the panel is deferred** to a tablet, or to 6.1's device pass; until then Chromium's emulation is all that has touched it. The steps, for whoever has a tablet:
+**How to open this build on your phone.** On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173` (it listens on every interface; Windows may ask to allow Node through the firewall). On the phone, on the same home network, open the PC's address with `:4173` (for example `http://192.168.1.20:4173`; `ipconfig` shows the PC's IPv4 address). Stop the server with Ctrl+C when done.
 
-On the PC: `npm run build`, then `node e2e/serve-out.mjs 4173` (it listens on every interface; Windows may ask to allow Node through the firewall), then open the PC's address on the home network with `:4173` on the phone. Hold the phone sideways (compact layout). Tap a tile; scroll the panel with a finger; close it with its button while it is scrolled; drag the map beside it; flick the map fast, then tap Close once (Fable's check: Chromium's emulation loses that tap). If the phone's long side is under 900 px it stays on the phone layout: say so, and this check waits for a tablet or for 6.1. On the PC, open a few regions and say whether the panel reads right.
+Then: tap a tile; scroll the sheet's body with a finger at half and at full; drag the grabber up and down and tap it through its three heights; drag a finger across the sheet's head (nothing should move, the page least of all); drag and pinch the map above the sheet; close the sheet with its button and again by tapping the sea; open the legend from the pill with the sheet up. Turn the phone sideways with a region selected: the panel should move to the right, the map beside it. Sideways, scroll the panel; close it with its button while scrolled; drag the map beside it; flick the map fast, then tap Close once. Turn it upright: the sheet should be back at half. Say whether the heights look right with the phone's own bars on screen.
 
 ## Tier-tagged open items
 
-- **Opus-ready:** 5.1c once 5.1b is merged (5.1b's two fixes are done); then 5.1d to 5.2d, each when the one before is merged. Carried, pipeline: the list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
+- **Opus-ready:** 5.1d once 5.1c is merged; then 5.1e to 5.2d in turn. Carried, pipeline: the list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
-  - **Ruled 2026-12-02: the sheet on a short window.** A phone held sideways is 888 × 378 px and gets the phone layout, where a sheet would leave the map about 46 px. 5.1c's ruling 13 gives a sideways window the panel at the right; Renzo may overrule it at the phone check.
-  - Fable's checks of 5.1c onward.
-  - After a fast finger drag on the map, Chromium's emulation loses the next tap on a button (Fable's check above): real phones, then a fix if it is real.
-  - **From 5.1a, latent:** `roundHalfUp` (4.2a) rounds a negative half towards zero, and `whole`/`one`/`two` write a negative with a hyphen, not U+2212. No row with those formats shows a negative today.
+  - Fable's check of 5.1c (judgment calls 1 to 8 and the two test changes outside ruling 9).
+  - For 5.3: the half sheet clips the yields' line at 390 × 844 (above); the grabber has no spoken height.
+  - After a fast finger drag on the map, Chromium's emulation loses the next tap on a button: real phones, then a fix if it is real.
+  - **From 5.1a, latent:** `roundHalfUp` rounds a negative half towards zero, and `whole`/`one`/`two` write a negative with a hyphen, not U+2212. No row with those formats shows a negative today.
   - The gap between frames is still recorded and not gated (50.0 ms p95 on every run).
   - The fidelity pass, 5.3, with its carried list in the ticket.
   - Phase 6's readiness pass: `OZCIV_SITE_URL`, a sitemap, the share previews on X and LinkedIn; memory of the canvases at double density; other browsers; a real trackpad.
-  - Not built, by ruling: search knows only region names, the 921 places listed inside them and the 40 wonders; the panel shows a wonder's one name, not its fuller gazetted name (DESIGN.md §6.2; not in the data).
+  - Not built, by ruling: search knows only region names, the 921 places inside them and the 40 wonders; the panel shows a wonder's one name (DESIGN.md §6.2).
   - Retro entries in the ship-loop template for 3.1f, 3.3e and 4.2a to 4.2e. Whether `fetch` retries a read timeout. The empty Grid table in `DATA_AUDIT.md`.
   - The flaky test environment: headless Chromium sometimes holds a page's first frame about 4.9 s; `openMap` waits 15 s.
 - **Renzo-only:**
-  1. Say when to push `p5/5.1b-panel` and open its pull request. Then review and merge it. Fable's rulings above (the head that does not scroll; which click of a double click selects) are yours to overrule.
-  - **A frozen sentence that overstates** (found by 5.1a): Tumut – Tumbarumba's badge sentence reads "100% of it from wind, solar and hydro" (its share is 99.5%; it is visible in the panel now). Changing it means a new sentence format in `data/frozen/badges.config.json`, which is yours to allow; Fable's advice is to allow it before the 6.2 audit.
-  2. Before 5.2c: download Roboto Condensed (`RobotoCondensed-Regular.ttf` and `RobotoCondensed-Bold.ttf`) into `src/assets/fonts/`, with its licence text as `LICENSE.txt`.
-  3. Before 5.2b's pull request: yes to the Acknowledgement of Country in `docs/copy/about.md`, or your own words.
-  4. The phone checks for 5.1c to 5.2b, each before its pull request.
-  5. On each pull request: the sentences the ticket put on the page (Fable's wording). 5.1b adds none of its own beyond "Close panel", "Region", "Map", "Why this badge", "On this map" and "Nearest wonders".
-  6. The retro entries marked `proposed`, this session's among them.
-  7. Carried: the judgment calls of 4.2a to 4.2g (archived hand-offs); reading EarthCiv; `DATA_AUDIT.md` for the first build-in-public post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
+  1. The phone check above, then say when to push `p5/5.1c-sheet` and open its pull request; review and merge it. Ruling 13 (a sideways phone gets the panel at the right) is Fable's and yours to overrule.
+  2. **A frozen sentence that overstates** (found by 5.1a): Tumut – Tumbarumba's badge sentence reads "100% of it from wind, solar and hydro" (99.5%). Changing it is a new sentence format in `data/frozen/badges.config.json`; Fable advises allowing it before the 6.2 audit.
+  3. Before 5.2c: download Roboto Condensed (`RobotoCondensed-Regular.ttf`, `RobotoCondensed-Bold.ttf`) into `src/assets/fonts/`, with its licence as `LICENSE.txt`.
+  4. Before 5.2b's pull request: yes to the Acknowledgement of Country in `docs/copy/about.md`, or your own words.
+  5. The phone checks for 5.1d to 5.2b, each before its pull request.
+  6. On each pull request: the sentences the ticket put on the page. 5.1c adds one name of its own: "Resize panel" (the ticket's).
+  7. The retro entries marked `proposed`, this session's among them.
+  8. Carried: the judgment calls of 4.2a to 4.2g (archived hand-offs); reading EarthCiv; `DATA_AUDIT.md` for the first build-in-public post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
 
 ## Frozen artifacts
 
@@ -142,10 +122,10 @@ None was touched (hashes re-read this session).
 
 ## Next session
 
-**5.1c, Opus, effort medium**, on `p5/5.1c-sheet`. Kickoff: "Read HANDOFF.md, then session 5.1c in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
+**Fable's check of 5.1c**, then Renzo's phone check. After the merge: **5.1d, Opus, effort medium**, on a branch from `main`. Kickoff: "Read HANDOFF.md, then session 5.1d in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
 
 ## Gotchas found this session
 
-- A geometry check worked out from the two-decimal `data-*` attributes is good to about 0.01 map units; compare within that, not as strings.
-- Playwright's `boundingBox()` can give 35.99999 for a 36 px box: compare sizes rounded.
-- A click guard keyed on the panel's mount time also swallows a quick first click on a panel opened cold from the address; key it on the map press that opened the panel.
+- The sheet rises from the foot on a cold open: a test that taps the grabber waits for it (about 700 ms), or the tap lands on the sheet's body.
+- The grabber moves with the sheet's top: find it again before each tap.
+- Prettier wraps a long `@media` query across lines; a test that reads the CSS compares with whitespace folded.

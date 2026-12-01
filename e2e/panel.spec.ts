@@ -1,19 +1,17 @@
 // Session 5.1b's acceptance rows 1 to 14, on the built site: the panel in the desktop and compact
 // layouts (PHASES §7). Every row runs on the desktop project with the window at 1,440 × 900 unless
-// it says otherwise; row 13 is a touch row and runs on the phone project only.
+// it says otherwise. Row 13 (under 900 px nothing changes) is replaced by 5.1c's rows, in
+// e2e/sheet.spec.ts (5.1c, ruling 9).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { hexCentre } from "../src/lib/hex";
 import { CELL_BOX, mapToScreen, screenToMap } from "../src/lib/view";
 import {
-  bandsOf,
   data,
   expectColour,
   hexOnPage,
   hexUnder,
-  isPhone,
-  mapRoot,
   mapState,
   openMap,
   pixelAt,
@@ -574,19 +572,4 @@ test.describe("desktop and compact", () => {
       expect([png.width, png.height]).toEqual([width, height]);
     }
   });
-});
-
-test("acceptance row 13: under 900 px nothing changes", async ({
-  page,
-}, info) => {
-  test.skip(!isPhone(info), "touch only");
-  const map = await openMap(page, "?v=63.00,136.83,30.00");
-  const sydney = await hexOnPage(page, 11169);
-  await new Pointer(page, true).click(sydney.x, sydney.y);
-  await expect(map).toHaveAttribute("data-selected", "11703");
-  await page.waitForTimeout(400);
-  await expect(panel(page)).toHaveCount(0);
-  await expect(map).toHaveAttribute("data-bands", "96,0,52");
-  expect(await bandsOf(page)).toEqual({ top: 96, right: 0, bottom: 52 });
-  await expect(mapRoot(page)).toBeVisible();
 });

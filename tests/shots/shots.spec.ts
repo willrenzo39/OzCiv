@@ -68,6 +68,59 @@ const PANEL_SHOTS: PanelShot[] = [
   },
 ];
 
+// Session 5.1c, ruling 12: four more, at 390 × 844 on `/?r=11703` the sheet at the peek, at half,
+// and at full scrolled to the Money group; at 888 × 378 (a phone held sideways) the panel as it opens.
+type SheetShot = {
+  name: string;
+  width: number;
+  height: number;
+  /** How many presses of the grabber from half: one gives full, two the peek. */
+  presses: number;
+  group?: string;
+};
+
+const SHEET_SHOTS: SheetShot[] = [
+  { name: "390x844-sydney-peek", width: 390, height: 844, presses: 2 },
+  { name: "390x844-sydney-half", width: 390, height: 844, presses: 0 },
+  {
+    name: "390x844-sydney-full-money",
+    width: 390,
+    height: 844,
+    presses: 1,
+    group: "Money",
+  },
+  { name: "888x378-sydney", width: 888, height: 378, presses: 0 },
+];
+
+for (const shot of SHEET_SHOTS) {
+  test(`panel ${shot.name}`, async ({ page }) => {
+    await page.setViewportSize({ width: shot.width, height: shot.height });
+    await page.goto("/?r=11703");
+    await expect(page.getByTestId("map")).toHaveAttribute("data-ready", "true");
+    const panel = page.getByTestId("panel");
+    await expect(panel).toBeVisible();
+    for (let i = 0; i < shot.presses; i++) {
+      await page.getByRole("button", { name: "Resize panel" }).click();
+      await page.waitForTimeout(400);
+    }
+    if (shot.group) {
+      const heading = panel.getByRole("heading", {
+        level: 3,
+        name: shot.group,
+        exact: true,
+      });
+      await heading.evaluate((h) => {
+        const body = h.closest<HTMLElement>("[data-testid=panel-body]")!;
+        body.scrollTop +=
+          h.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
+      });
+    }
+    // Past the sheet's move, `rise`, any pan that keeps the tile in view, and the names.
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: join(PANEL_OUT, `${shot.name}.png`) });
+  });
+}
+
 for (const shot of PANEL_SHOTS) {
   test(`panel ${shot.name}`, async ({ page }) => {
     await page.setViewportSize({ width: shot.width, height: shot.height });

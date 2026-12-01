@@ -48,7 +48,13 @@ import {
   type Tap,
 } from "./camera";
 import { drawBase, drawOverlay } from "./draw";
-import { bandsFor, zoomButtonPoint } from "./layout";
+import {
+  bandsFor,
+  SHEET_QUERY,
+  zoomButtonPoint,
+  type Arrangement,
+  type SheetHeight,
+} from "./layout";
 import { NamesLayer } from "./names";
 import { buildScene, type Scene } from "./scene";
 
@@ -134,6 +140,16 @@ export class MapController {
   private selected = -1;
   /** The selection's anchor hex (§7, shared ruling 4), or −1. */
   private anchor = -1;
+  /** 5.1c, ruling 13: the media query that says the panel is a sheet. */
+  private readonly sheetQuery = window.matchMedia(SHEET_QUERY);
+  /** The arrangement the bands were last worked out for. */
+  private arranged: Arrangement = this.arrangement();
+  /**
+   * The sheet's height as the page last said it settled (5.1c, ruling 6; §7, shared ruling 3): half
+   * when a region is selected as the page loads, when a selection is made with none before, and
+   * when the window comes to show the sheet (ruling 2).
+   */
+  private sheet: SheetHeight = "half";
   /** A check of shared ruling 4 that waits for the gesture under way to end. */
   private keepPending = false;
   private hover = -1;
@@ -286,6 +302,20 @@ export class MapController {
     else this.select(index, regions[index].seatHex);
   }
 
+  /**
+   * The page says the sheet has settled at a height (5.1c, ruling 6): the bands change then, and
+   * not while the sheet is dragged; shared ruling 4 then keeps the tile in view.
+   */
+  setSheet(height: SheetHeight) {
+    if (height === this.sheet) return;
+    this.sheet = height;
+    if (this.applyBands()) this.keepInView();
+  }
+
+  private arrangement(): Arrangement {
+    return this.sheetQuery.matches ? "sheet" : "side";
+  }
+
   /** One scene per layer, Hazards choice (on Hazards) and badge (on Badges), built when first shown. */
   private sceneFor(choice: LayerChoice): Scene {
     const key = [
@@ -349,9 +379,14 @@ export class MapController {
     return {
       width: this.size.width,
       height: this.size.height,
-      // §7, shared ruling 3: the bands are the controller's own, from the window's width and
-      // whether a region is selected.
-      bands: bandsFor(window.innerWidth, this.selected >= 0),
+      // §7, shared ruling 3: the bands are the controller's own, from the window's width, whether
+      // a region is selected and, on a phone, the panel's arrangement and the sheet's height. The
+      // map element fills the app's own box under 900 px, so its height is the box's.
+      bands: bandsFor(window.innerWidth, this.selected >= 0, {
+        arrangement: this.arranged,
+        sheet: this.sheet,
+        appHeight: this.size.height,
+      }),
       windowWidth: window.innerWidth,
     };
   }
@@ -448,6 +483,9 @@ export class MapController {
     }
     // A pan for the last selection stops where it is: its target was worked out for that one.
     this.stopPan();
+    // 5.1c, ruling 2: a selection made with none before opens the sheet at half; choosing another
+    // tile keeps the height it has.
+    if (this.selected < 0 && index >= 0) this.sheet = "half";
     this.selected = index;
     this.anchor = index >= 0 ? anchor : -1;
     this.root.dataset.selected =
@@ -928,11 +966,18 @@ export class MapController {
       this.drawn
     )
       return;
+    // 5.1c, ruling 13: a window that comes to show the sheet shows it at half (ruling 2).
+    const arrangement = this.arrangement();
+    if (arrangement !== this.arranged) {
+      this.arranged = arrangement;
+      if (arrangement === "sheet") this.sheet = "half";
+    }
     this.view = clampView(this.view, this.viewport());
     this.viewDirty = true;
     this.overlayDirty = true;
     this.pendingBase = this.drawn ? "resize" : "first";
-    // A window that crosses 900 or 1,280 px changes the bands: shared ruling 4 then applies.
+    // A window that crosses 900 or 1,280 px, or turns between upright and sideways, changes the
+    // bands: shared ruling 4 then applies.
     if (this.applyBands()) this.keepInView();
     this.requestFrame();
   }

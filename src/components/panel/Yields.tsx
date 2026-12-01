@@ -15,7 +15,7 @@ export function Yields({ yields }: { yields: PanelModel["yields"] }) {
   const shown = yields.strip.find((y) => y.id === open) ?? null;
   return (
     <>
-      <div className="mx-5 mt-3.5 grid grid-cols-6 rounded-[3px] border-2 border-ink">
+      <div className="sheet-yields mx-(--pad) mt-3.5 grid grid-cols-6 rounded-[3px] border-2 border-ink">
         {yields.strip.map((y, i) => {
           const n = Number(y.number);
           const none = !Number.isFinite(n);
@@ -35,7 +35,7 @@ export function Yields({ yields }: { yields: PanelModel["yields"] }) {
                 {y.name}
               </span>
               <span
-                className={`${DISPLAY} mt-0.5 mb-[3px] block text-[27px] leading-none [font-stretch:84%] ${none ? "font-normal text-muted" : "font-bold"}`}
+                className={`sheet-yield ${DISPLAY} mt-0.5 mb-[3px] block text-[27px] leading-none [font-stretch:84%] ${none ? "font-normal text-muted" : "font-bold"}`}
               >
                 {y.number}
               </span>
@@ -66,12 +66,12 @@ export function Yields({ yields }: { yields: PanelModel["yields"] }) {
           id={noteId}
           testId="yield-note"
           note={shown.source}
-          className="mx-5 mt-1.5"
+          className="mx-(--pad) mt-1.5"
         />
       )}
       <p
         data-testid="yields-line"
-        className="mx-5 mt-[5px] text-[11px] leading-[1.35] text-muted"
+        className="mx-(--pad) mt-[5px] text-[11px] leading-[1.35] text-muted"
       >
         {yields.note}
       </p>

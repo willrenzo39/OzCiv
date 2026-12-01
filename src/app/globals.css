@@ -93,6 +93,113 @@
   }
 }
 
+/*
+ * The phone's sheet (PHASES 5.1c; DESIGN.md §5.6). `--sheet-h` is the sheet's height, set on the
+ * map's `<main>`: 0 with no sheet. The pill and the pill's legend card are placed from it, so they
+ * move with the sheet. While the grabber is dragged the page sets it inline in px and marks the
+ * main `data-sheet-dragging`, and nothing follows by a transition.
+ */
+.sheet-host {
+  --sheet-h: 0px;
+}
+
+.follows-sheet {
+  transition: bottom var(--sheet) var(--ease);
+}
+
+@keyframes sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/*
+ * 5.1c, ruling 13: the one test of which arrangement. Where this matches the panel is a sheet;
+ * elsewhere it is the panel at the right (5.1b's; 344 px wide in a sideways window). SHEET_QUERY in
+ * src/components/map/layout.ts is the same query, and layout.test.ts holds the two equal. These
+ * rules are outside Tailwind's layers, so they win over the panel's utility classes.
+ */
+@media (max-width: 899.98px) and (max-aspect-ratio: 1/1),
+  (max-width: 639.98px) {
+  /* Ruling 1: peek 184 px, half 52% and full 92% of the app's own box (the map's <main> fills it). */
+  .sheet-host[data-sheet="peek"] {
+    --sheet-h: 184px;
+  }
+  .sheet-host[data-sheet="half"] {
+    --sheet-h: 52%;
+  }
+  .sheet-host[data-sheet="full"] {
+    --sheet-h: 92%;
+  }
+
+  /* Over the foot of the map: 12 px top corners, a 2 px `ink` top edge, the one soft shadow. */
+  .sheet {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    height: var(--sheet-h);
+    overflow: hidden;
+    border-left-width: 0;
+    border-top: 2px solid var(--ink);
+    border-radius: 12px 12px 0 0;
+    box-shadow: var(--shadow-sheet);
+    transition: height var(--sheet) var(--ease);
+    animation: sheet-rise var(--sheet) var(--ease);
+  }
+
+  .sheet-grab {
+    display: flex;
+  }
+
+  /* Ruling 5: the head does nothing with a drag; nor does the body at the peek, which does not scroll. */
+  .sheet-head {
+    padding-top: 2px;
+    padding-bottom: 10px;
+    touch-action: none;
+  }
+  .sheet-host[data-sheet="peek"] .sheet-body {
+    overflow-y: hidden;
+    touch-action: none;
+  }
+
+  /* DESIGN.md §2.4 and §2.6, on a phone. */
+  .sheet-close {
+    top: 0;
+  }
+  .sheet-name {
+    font-size: 24px;
+  }
+  .sheet-yields {
+    margin-top: 10px;
+  }
+  .sheet-badge {
+    grid-template-columns: 40px 1fr;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .sheet-seal {
+    width: 40px;
+    height: 45px;
+  }
+  .sheet-seal svg {
+    width: 20px;
+    height: 20px;
+  }
+  .sheet-badge-name {
+    font-size: 17px;
+  }
+  .sheet-yield {
+    font-size: 23px;
+  }
+}
+
+[data-sheet-dragging] .sheet,
+[data-sheet-dragging] .follows-sheet {
+  transition: none;
+}
+
 html,
 body {
   height: 100%;

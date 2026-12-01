@@ -7,7 +7,9 @@
 // buttons except on a phone. The map element holds three canvases (base, overlay, then names on
 // top, so the selection outline sits under the names) and carries the data attributes of shared
 // ruling 6. It fetches the nine site files when it mounts (shared ruling 2); if they fail, its place
-// shows one plain sentence.
+// shows one plain sentence. While a region is selected the panel shows (5.1b): at the right from
+// 900 px and in a sideways window, else as the phone's sheet (5.1c), whose height this page keeps
+// and tells the controller each time it settles.
 import {
   useCallback,
   useEffect,
@@ -24,7 +26,13 @@ import { Panel } from "../panel/Panel";
 import { MapController } from "./controller";
 import { LayerChips } from "./LayerChips";
 import { LayerRail } from "./LayerRail";
-import { COMPACT_FROM, DESKTOP_FROM } from "./layout";
+import { MOTION } from "../../lib/tokens";
+import {
+  DESKTOP_FROM,
+  SHEET_QUERY,
+  type Arrangement,
+  type SheetHeight,
+} from "./layout";
 import { Legend } from "./Legend";
 import { Pill } from "./Pill";
 import { TopBar } from "./TopBar";
@@ -33,15 +41,19 @@ import { ZoomButtons } from "./ZoomButtons";
 const LEGEND_ID = "legend";
 
 /**
- * Whether the window is the desktop or compact layout's, where the panel shows (5.1b): read from
- * `window.innerWidth`, as the controller reads it for the bands, so the two never disagree.
+ * 5.1c, ruling 13: whether the panel is a sheet, from the one media query the CSS also uses (and
+ * the controller, for the bands), so the CSS, `data-sheet` and the bands never disagree.
  */
-function subscribeWide(onChange: () => void) {
-  window.addEventListener("resize", onChange);
-  return () => window.removeEventListener("resize", onChange);
+function subscribeSheet(onChange: () => void) {
+  const query = window.matchMedia(SHEET_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
 }
-const wideNow = () => window.innerWidth >= COMPACT_FROM;
-const wideOnServer = () => false;
+const sheetNow = () => window.matchMedia(SHEET_QUERY).matches;
+const sheetOnServer = () => false;
+
+const reducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** Whether the focus is inside the legend card. */
 function focusInLegend(): boolean {
@@ -74,7 +86,25 @@ export default function HexMap() {
   const panelRef = useRef<HTMLElement>(null);
   /** When the last press on the map went down, for the panel's double-click rule (5.1b, ruling 1). */
   const mapPressedAt = useRef(-Infinity);
-  const wide = useSyncExternalStore(subscribeWide, wideNow, wideOnServer);
+  const mainRef = useRef<HTMLElement>(null);
+  const arrangement: Arrangement = useSyncExternalStore(
+    subscribeSheet,
+    sheetNow,
+    sheetOnServer,
+  )
+    ? "sheet"
+    : "side";
+  /** The sheet's height (5.1c, ruling 1); the controller is told it each time the sheet settles. */
+  const [sheet, setSheet] = useState<SheetHeight>("half");
+  /** Whether a region was selected, for the listener, which is made once. */
+  const selectedRef = useRef(-1);
+  // 5.1c, ruling 2: a window that comes to show the sheet shows it at half. (The controller does the
+  // same for the bands.)
+  const [arranged, setArranged] = useState(arrangement);
+  if (arranged !== arrangement) {
+    setArranged(arrangement);
+    if (arrangement === "sheet") setSheet("half");
+  }
 
   useEffect(() => {
     legendOpenRef.current = legendOpen;
@@ -109,6 +139,9 @@ export default function HexMap() {
                 panelRef.current?.contains(document.activeElement)
               )
                 rootRef.current?.focus();
+              // 5.1c, ruling 2: the sheet opens at half; another tile keeps the height it has.
+              if (index >= 0 && selectedRef.current < 0) setSheet("half");
+              selectedRef.current = index;
               setSelected(index);
             },
             // A tap on the map while the pill's card is open closes the card and does nothing else.
@@ -196,7 +229,56 @@ export default function HexMap() {
     () => (data && selected >= 0 ? panelModel(data, selected) : null),
     [data, selected],
   );
-  const panelShown = wide && model !== null;
+  // The panel shows while a region is selected, in every layout: under 900 px as the sheet, or in a
+  // sideways window at the right (5.1c, ruling 13).
+  const panelShown = model !== null;
+  const sheetShown = panelShown && arrangement === "sheet";
+  const sideShown = panelShown && arrangement === "side";
+
+  // 5.1c, ruling 6: the controller is told the sheet's height once it settles, not while it moves.
+  // Ruling 8: when the sheet settles above the peek, the legend card closes.
+  useEffect(() => {
+    if (!sheetShown) return;
+    const timer = setTimeout(
+      () => {
+        controllerRef.current?.setSheet(sheet);
+        if (sheet === "peek") return;
+        if (focusInLegend()) stripRef.current?.focus();
+        setLegendOpen(false);
+      },
+      reducedMotion() ? 0 : MOTION.sheet,
+    );
+    return () => clearTimeout(timer);
+  }, [sheet, sheetShown]);
+
+  // 5.1c, ruling 4: while the grabber is dragged the sheet's top follows the finger, and so do the
+  // pill and its card, with no transition; on release the sheet goes to the nearest height.
+  const dragSheet = useCallback((px: number) => {
+    const main = mainRef.current;
+    if (!main) return;
+    main.dataset.sheetDragging = "";
+    main.style.setProperty("--sheet-h", `${px}px`);
+  }, []);
+  const endDrag = useCallback(() => {
+    const main = mainRef.current;
+    if (!main) return;
+    delete main.dataset.sheetDragging;
+    main.style.removeProperty("--sheet-h");
+  }, []);
+  const settleSheet = useCallback(
+    (next: SheetHeight) => {
+      endDrag();
+      setSheet(next);
+    },
+    [endDrag],
+  );
+  // A drag cut short by the sheet going away (a close, Esc, the phone turned) leaves nothing behind.
+  useEffect(() => endDrag, [sheetShown, arrangement, endDrag]);
+  // Ruling 8: opening the legend card while the sheet is at half or at full puts it at the peek.
+  const toggleLegend = () => {
+    if (!legendOpen && sheetShown && sheet !== "peek") setSheet("peek");
+    setLegendOpen((o) => !o);
+  };
 
   return (
     <div className="grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] min-[900px]:grid-rows-[52px_minmax(0,1fr)] min-[1280px]:grid-cols-[172px_minmax(0,1fr)]">
@@ -206,7 +288,13 @@ export default function HexMap() {
         onChoose={chooseLayer}
         className="hidden min-[1280px]:col-start-1 min-[1280px]:row-start-2 min-[1280px]:flex"
       />
-      <main className="relative col-start-1 row-start-1 overflow-hidden min-[900px]:row-start-2 min-[1280px]:col-start-2">
+      {/* 5.1c: `data-sheet` here sets `--sheet-h`, the sheet's height in CSS (globals.css), which
+          the pill and its legend card are placed from. */}
+      <main
+        ref={mainRef}
+        data-sheet={sheetShown ? sheet : undefined}
+        className="sheet-host relative col-start-1 row-start-1 overflow-hidden min-[900px]:row-start-2 min-[1280px]:col-start-2"
+      >
         {/* 5.1b, ruling 7: the map element can take the focus; 5.1d gives it the arrow keys. */}
         <div
           ref={rootRef}
@@ -253,12 +341,13 @@ export default function HexMap() {
           data-testid="map-focus-ring"
           className="pointer-events-none absolute inset-0 hidden border-2 border-accent peer-focus-visible:block"
         />
-        {/* 5.1b, ruling 2: what is placed from the map's right edge is placed from the panel's
-            left edge while it shows. */}
+        {/* 5.1b, ruling 2, and 5.1c, ruling 13: what is placed from the map's right edge is placed
+            from the panel's left edge while it shows; in a sideways window the chip row ends at it,
+            and the pill and its card end 10 px short of it. The sheet lies over all three. */}
         <LayerChips
           layer={layer}
           onChoose={chooseLayer}
-          className={`top-[56px] min-[900px]:top-[10px] min-[1280px]:hidden ${panelShown ? "min-[900px]:right-[404px]" : ""}`}
+          className={`top-[56px] min-[900px]:top-[10px] min-[1280px]:hidden ${sideShown ? "right-[344px] min-[900px]:right-[404px]" : ""}`}
         />
         {data && choice && (
           <>
@@ -269,7 +358,7 @@ export default function HexMap() {
               seen={seen}
               onChange={change}
               onClose={closeLegend}
-              className={`${legendOpen ? "flex" : "hidden"} flex-col right-[10px] bottom-[58px] left-[10px] z-20 min-[900px]:right-auto min-[900px]:bottom-[62px] min-[900px]:left-[14px] min-[900px]:w-[318px] min-[1280px]:bottom-[14px] min-[1280px]:block`}
+              className={`follows-sheet ${legendOpen ? "flex" : "hidden"} flex-col ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+58px)] left-[10px] z-20 min-[900px]:right-auto min-[900px]:bottom-[62px] min-[900px]:left-[14px] min-[900px]:w-[318px] min-[1280px]:bottom-[14px] min-[1280px]:block`}
             />
             <Pill
               data={data}
@@ -278,8 +367,8 @@ export default function HexMap() {
               open={legendOpen}
               legendId={LEGEND_ID}
               stripRef={stripRef}
-              onToggle={() => setLegendOpen((o) => !o)}
-              className={`right-[10px] bottom-[8px] left-[10px] min-[900px]:bottom-[14px] min-[900px]:left-[14px] min-[1280px]:hidden ${panelShown ? "min-[900px]:right-[466px]" : "min-[900px]:right-[62px]"}`}
+              onToggle={toggleLegend}
+              className={`follows-sheet ${sheetShown && sheet === "full" ? "invisible" : ""} ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+8px)] left-[10px] min-[900px]:bottom-[14px] min-[900px]:left-[14px] min-[1280px]:hidden ${panelShown ? "min-[900px]:right-[466px]" : "min-[900px]:right-[62px]"}`}
             />
           </>
         )}
@@ -289,8 +378,11 @@ export default function HexMap() {
         />
         {panelShown && (
           <Panel
-            key={model.code}
+            key={arrangement}
             model={model}
+            sheet={sheetShown ? sheet : null}
+            onSheet={settleSheet}
+            onDrag={dragSheet}
             onClose={closePanel}
             panelRef={panelRef}
             mapPressedAt={mapPressedAt}
