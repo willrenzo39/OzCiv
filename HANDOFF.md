@@ -12,6 +12,12 @@
 
 The finish line re-ran green and the closing behaviour passed 62 checks on a touch phone at 440 × 763, the compact layout and the desktop. One fault, from the ticket's own ruling: with `min-w-0` the Hazards buttons became equal thirds and "Declared disasters" ran out of its button and under the cross (84 px against 105 at 1,024). The ticket was amended (rulings 2, 5, 6; rows 5 and 7) and rebuilt.
 
+## Fable's check of `6e33934` (2026-12-01)
+
+- The finish line re-ran green: 221 unit tests, 77 e2e passed and 39 skipped, 602 pytest, 8 perf runs (desktop p95 0.2 ms, longest 5.3 ms; slowed phone p95 0.3 ms, longest 21.1 ms), 197.0 KB, sixteen pictures unchanged.
+- Fable's own script, 93 checks, 92 pass: the closing behaviour on a touch phone at 440 × 763 in two fonts, the compact layout and the desktop (62); the focus rule and the Hazards order (12 of 13); nothing under the close button at six sizes from 320 to 1,024 px, in three fonts, on thirteen legend states (18). Looked at the open card on Hazards at 1,024 px and on Terrain at 390 px.
+- **The one that fails, ruled as a known gap:** on a touch screen, a tap on the map with the focus inside the card closes the card and selects nothing, but the focus ends on the page, not the strip. The browser's own `mousedown` follows the tap and moves it. Ruling 5 holds for a keyboard and a mouse (row 7). Nothing shows to a touch user; it goes to the fidelity pass.
+
 ## Renzo's phone check of 2026-12-01 (Chrome on an iPhone, 440 px wide), so far
 
 - The page loads, the chips change layer, drag and pinch work.
@@ -97,10 +103,11 @@ Seven script files, gzip level 9: **197.0 KB**, limit 200 KB (+0.3 KB for 4.2f).
   - **Ruled by Fable, 2026-12-01:** the `+` and `−` keys follow the buttons and zoom about the middle of the map area. Goes into 5.1's ticket, which adds the other keys.
   - On a narrow phone the pill's note can wrap to three lines and grow past the 52 px band, and the open card (58 px from the foot) would then overlap it. At 390 and 412 px it is two lines. The strip's tap target is the pill's height (about 40 px) by 60 px. At 360 × 640 the open card's foot is 10 px under the pill's top.
   - **Flaky test environment:** with eight Playwright workers, headless Chromium sometimes holds a page's first animation frame for about 4.9 s, on a bare page too. `openMap` waits 15 s; 4.2f's row 5 tests (twelve to fifteen page loads each) allow 300 s.
+  - **For the fidelity pass** (new, from Fable's check of 4.2f): after a touch tap on the map closes the card with the focus inside it, the focus is on the page, not the strip (move it on the `click` that follows the tap).
   - **For the fidelity pass** (carried): Black Summer's, Cyclones' and Declared disasters' headings repeat their period; the "none" swatch is the desert colour; a number key pressed in the rail leaves focus on a row that is no longer checked; Newcastle, Wollongong and Sunshine Coast dropped at the national view; Norfolk Island's label runs into Lord Howe's ring; a name in a hex with a terrain glyph is hard to read; in the compact Gold picture the inset hexes have no names.
   - **For Fable's check** (carried from 4.2d): the gaps between frames are still not gated (50 ms p95 here as before).
   - 6.1's readiness pass (carried): memory of two 2W × 2H canvases at double density, other browsers, a real touch screen and trackpad.
-  - Carried: retro entries for 3.1f, 3.3e, 4.2a to 4.2f; whether `fetch` retries a read timeout; the empty Grid table in `DATA_AUDIT.md`; readiness of 5.1 and 5.2; phases 5 and 6; DESIGN.md compare mode and search results; DESIGN.md §2.2's "0.35 at 50 people"; DESIGN.md §3.5's en dash against 4.2c's ruling 4. PHASES' readiness rows for 4.2b to 4.2e still say "not pushed" though they are merged.
+  - Carried: retro entries for 3.1f, 3.3e, 4.2a to 4.2f; whether `fetch` retries a read timeout; the empty Grid table in `DATA_AUDIT.md`; readiness of 5.1 and 5.2; phases 5 and 6; DESIGN.md compare mode and search results; DESIGN.md §2.2's "0.35 at 50 people"; DESIGN.md §3.5's en dash against 4.2c's ruling 4.
 - **Renzo-only:**
   1. **On your own phone, open the card and close it three ways:** a tap on the map, the close button, the strip. Then drag and pinch with the card open (4.2f's check).
   2. **Pan and pinch the build on your phone for a minute** (PLAN §13.4; open since 4.2b): does it catch when the map redraws? The rest of the 2026-12-01 check passed (above).
