@@ -275,3 +275,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Rule change to propose:** a ruling that opens anything over the map says how it closes by touch alone, with a target of at least 36 px or a tap outside, and has an acceptance row for it.
 - **Evidence:** the tap log of 2026-12-01 (in `HANDOFF.md`'s account of the phone check); `e2e/legend-close.spec.ts`.
 - **Post seed:** Tried a legend card that opens from a small colour strip. Broke on a real phone: no Esc key, so the strip was the only way out. Fixed with tap-outside and a close button. Would do differently: write the way out into the ruling before the way in.
+
+## 2026-12-01 — session 4.2f, closing the legend card by touch (Opus) — status: proposed
+- **Went wrong:** the ticket said the card's first row must clear the close button, but on Badges the second row reached 3.2 px under it and on Hazards at 1,024 px the narrowed row was 1 px short; and acceptance row 1 as written could not catch a missing `lastTap = null`, because its closing click was the first click after load.
+- **Worked:** row 5's geometric check (box overlap, `Range` rects, `elementFromPoint`) over twelve cases at three sizes found both layout misses on the first green run; a mutation run proved the added ruling-1 test catches the double click.
+- **Rule change to propose:** a ruling that adds a guard line (`lastTap = null`) names the input sequence that needs it, so the acceptance row can exercise that sequence and not only the first click.

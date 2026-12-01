@@ -54,6 +54,11 @@ type BaseReason = "first" | "settle" | "resize" | "forced" | "layer";
 export type MapListener = {
   choice(choice: LayerChoice): void;
   view(view: View, viewport: Viewport): void;
+  /**
+   * Asked first on every tap or click on the map (4.2f, ruling 1): true when the page used it (the
+   * pill's open legend card closed), and then the map does nothing else with it.
+   */
+  tap(): boolean;
 };
 
 /** One recorded frame, with `perf=1` only (ruling 8). */
@@ -709,6 +714,11 @@ export class MapController {
 
   /** Ruling 5: a click selects the region of a land or inset hex, and clears it anywhere else. */
   private onClick(x: number, y: number, t: number) {
+    // 4.2f, ruling 1: a tap that closes the legend card selects nothing and starts no double click.
+    if (this.listener.tap()) {
+      this.lastTap = null;
+      return;
+    }
     this.select(this.regionAt(x, y));
     const tap = { t, x, y };
     if (isDoubleClick(this.lastTap, tap)) {

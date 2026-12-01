@@ -39,6 +39,13 @@ export default function HexMap() {
   );
   /** Whether the pill's legend card is open (compact and phone layouts). */
   const [legendOpen, setLegendOpen] = useState(false);
+  /** The same, for the controller's listener, which is made once (4.2f, ruling 1). */
+  const legendOpenRef = useRef(false);
+  const stripRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    legendOpenRef.current = legendOpen;
+  }, [legendOpen]);
 
   useEffect(() => {
     let disposed = false;
@@ -61,6 +68,13 @@ export default function HexMap() {
           {
             choice: setChoice,
             view: (view, viewport) => setSeen({ view, viewport }),
+            // A tap on the map while the pill's card is open closes the card and does nothing else.
+            tap: () => {
+              if (!legendOpenRef.current) return false;
+              legendOpenRef.current = false;
+              setLegendOpen(false);
+              return true;
+            },
           },
         );
         setData(loaded);
@@ -113,6 +127,10 @@ export default function HexMap() {
     (factor: number) => controllerRef.current?.zoomButton(factor),
     [],
   );
+  const closeLegend = useCallback(() => {
+    setLegendOpen(false);
+    stripRef.current?.focus();
+  }, []);
   const layer = choice?.layer ?? null;
 
   return (
@@ -168,6 +186,7 @@ export default function HexMap() {
               choice={choice}
               seen={seen}
               onChange={change}
+              onClose={closeLegend}
               className={`${legendOpen ? "block" : "hidden"} right-[10px] bottom-[58px] left-[10px] z-20 min-[900px]:right-auto min-[900px]:bottom-[62px] min-[900px]:left-[14px] min-[900px]:w-[318px] min-[1280px]:bottom-[14px] min-[1280px]:block`}
             />
             <Pill
@@ -176,6 +195,7 @@ export default function HexMap() {
               seen={seen}
               open={legendOpen}
               legendId={LEGEND_ID}
+              stripRef={stripRef}
               onToggle={() => setLegendOpen((o) => !o)}
               className="right-[10px] bottom-[8px] left-[10px] min-[900px]:right-[62px] min-[900px]:bottom-[14px] min-[900px]:left-[14px] min-[1280px]:hidden"
             />

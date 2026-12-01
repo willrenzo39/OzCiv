@@ -1,7 +1,7 @@
 // The pill (session 4.2e, ruling 2; DESIGN.md §3.6 and §8): a strip of the layer's colours and the
 // first line of the on-map note. The strip is a button that opens and closes the legend card above
 // the pill. The note's line is plain text until 5.2. Compact and phone layouts only.
-import { useMemo } from "react";
+import { useMemo, type Ref } from "react";
 import type { SiteData } from "../../lib/data";
 import type { LayerChoice } from "../../lib/layers";
 import type { View, Viewport } from "../../lib/view";
@@ -15,6 +15,7 @@ export function Pill({
   seen,
   open,
   legendId,
+  stripRef,
   onToggle,
   className = "",
 }: {
@@ -24,6 +25,8 @@ export function Pill({
   /** Whether the legend card is open. */
   open: boolean;
   legendId: string;
+  /** The strip, which takes the focus when the card's close button closes it (4.2f). */
+  stripRef?: Ref<HTMLButtonElement>;
   onToggle: () => void;
   className?: string;
 }) {
@@ -38,6 +41,7 @@ export function Pill({
       className={`absolute z-10 flex items-center gap-2 rounded-[3px] border-2 border-ink bg-panel px-2.5 py-1.5 text-[11.5px] leading-[1.25] text-ink shadow-[var(--shadow-card)] ${className}`}
     >
       <button
+        ref={stripRef}
         type="button"
         aria-label="Legend"
         aria-expanded={open}
