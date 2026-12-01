@@ -1,9 +1,10 @@
-# HANDOFF — 2026-12-02 — after session 5.1b (Opus)
+# HANDOFF — 2026-12-02 — after session 5.1b (Opus), merged; 5.1c ruled and ready
 
 ## State now
 
-- `main` is at `05e5fd6`: Phases 1 to 4, the Phase 5 readiness pass (PR #36) and session 5.1a (PR #37, checked by Fable) are merged.
-- Session 5.1b is built on branch `p5/5.1b-panel`: the build `f888fcb`, Fable's check `acbe301`, the two fixes Fable sent back `9046c69`, and Fable's look at those fixes (below). **Not pushed**, no pull request. **Renzo's phone cannot do the touch check** (below), so it is deferred; the pull request waits only for his word.
+- `main` is at `01e67b4`: Phases 1 to 4, the Phase 5 readiness pass (PR #36), session 5.1a (PR #37) and **session 5.1b (PR #38)** are merged, each checked by Fable.
+- **Session 5.1c is next**, on branch `p5/5.1c-sheet`, cut from `main` with one commit already on it: Fable's amendments to the ticket (rulings 13 and 14, row 11: a phone held sideways gets the panel at the right, not a sheet). Everything below this line about 5.1b is as it was at the merge; its touch check on a real device is still deferred, and 5.1c's phone check covers it.
+- Session 5.1b was built on branch `p5/5.1b-panel`: the build `f888fcb`, Fable's check `acbe301`, the two fixes Fable sent back `9046c69`, and Fable's look at those fixes (below). Renzo's phone could not do the touch check (below), so it is deferred.
 - What it wrote: the panel, `src/components/panel/` (`Panel.tsx`, `MetricRow.tsx`, `Yields.tsx`, `SourceNote.tsx`), drawn from 5.1a's `panelModel` and nothing else; `Bands` gains `right` (`src/lib/view.ts`: the map area, its middle, the limits on that middle); `bandsFor(width, selected)` and `panelShows` (`layout.ts`); in `controller.ts` the listener's `select`, `selectRegion`, `data-bands`, the anchor hex, the keep-in-view pan, `+`/`−` about the map area's middle; the on-map note's city uses the map area (`legendModel.ts`); `rise` in `globals.css`; `MOTION.sheet` (240) in `tokens.ts`. 5.1a's model and words, 4.2a's rules, the site files and `data/frozen/` are untouched (hashes below).
 - The hand-off before this one is `docs/handoff-archive/2026-12-02-after-5.1a.md`.
 
@@ -109,7 +110,7 @@ On the PC: `npm run build`, then `node e2e/serve-out.mjs 4173` (it listens on ev
 
 - **Opus-ready:** 5.1c once 5.1b is merged (5.1b's two fixes are done); then 5.1d to 5.2d, each when the one before is merged. Carried, pipeline: the list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
-  - **Before 5.1c is built: the sheet on a short window.** A phone held sideways is 888 × 378 px and gets the phone layout. By 5.1c's numbers the bands there leave the map about 46 px at the peek (96 at the top, 236 at the foot) and 33 px at half. 5.1c needs a ruling for it and is not Opus-ready until it has one.
+  - **Ruled 2026-12-02: the sheet on a short window.** A phone held sideways is 888 × 378 px and gets the phone layout, where a sheet would leave the map about 46 px. 5.1c's ruling 13 gives a sideways window the panel at the right; Renzo may overrule it at the phone check.
   - Fable's checks of 5.1c onward.
   - After a fast finger drag on the map, Chromium's emulation loses the next tap on a button (Fable's check above): real phones, then a fix if it is real.
   - **From 5.1a, latent:** `roundHalfUp` (4.2a) rounds a negative half towards zero, and `whole`/`one`/`two` write a negative with a hyphen, not U+2212. No row with those formats shows a negative today.
@@ -141,7 +142,7 @@ None was touched (hashes re-read this session).
 
 ## Next session
 
-**5.1b's pull request when Renzo says; Fable's ruling on the sheet on a short window**; then **5.1c, Opus, effort medium**, from `main` once 5.1b is merged. Kickoff: "Read HANDOFF.md, then session 5.1c in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
+**5.1c, Opus, effort medium**, on `p5/5.1c-sheet`. Kickoff: "Read HANDOFF.md, then session 5.1c in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
 
 ## Gotchas found this session
 
