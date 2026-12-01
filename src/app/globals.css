@@ -75,6 +75,24 @@
   --color-field: var(--field);
 }
 
+/* DESIGN.md §2.7's `rise`: the panel's sections each time it shows a region (5.1b, ruling 9). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.rise {
+  animation: rise var(--rise) var(--ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}
+
 html,
 body {
   height: 100%;

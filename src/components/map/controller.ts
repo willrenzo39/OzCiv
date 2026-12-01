@@ -4,6 +4,7 @@
 // It works on the DOM directly, outside React, so a gesture frame costs no render; it tells React
 // when the layer changes and when the base is redrawn (for the legend and its on-map note).
 import { KIND_INSET, KIND_LAND, type SiteData } from "../../lib/data";
+import { hexCentre } from "../../lib/hex";
 import { layerForKey, type LayerChoice } from "../../lib/layers";
 import { MOTION } from "../../lib/tokens";
 import {
@@ -20,11 +21,14 @@ import {
 import {
   clampView,
   initialView,
+  mapToScreen,
   nationalView,
   regionView,
   screenToMap,
   territoryBox,
+  viewWithAreaMiddleAt,
   zoomTier,
+  type Bands,
   type View,
   type Viewport,
 } from "../../lib/view";
@@ -48,12 +52,17 @@ import { bandsFor, zoomButtonPoint } from "./layout";
 import { NamesLayer } from "./names";
 import { buildScene, type Scene } from "./scene";
 
-type BaseReason = "first" | "settle" | "resize" | "forced" | "layer";
+type BaseReason = "first" | "settle" | "resize" | "forced" | "layer" | "bands";
 
 /** What the controller tells React: the layer shown, and the view each time the base is redrawn. */
 export type MapListener = {
   choice(choice: LayerChoice): void;
   view(view: View, viewport: Viewport): void;
+  /**
+   * The selected region's index and its anchor hex (5.1b, ruling 1; §7, shared ruling 4), each
+   * time the selection changes, and once as the map starts; −1 and −1 when none is selected.
+   */
+  select(regionIndex: number, anchorHex: number): void;
   /**
    * Asked first on every tap or click on the map (4.2f, ruling 1): true when the page used it (the
    * pill's open legend card closed), and then the map does nothing else with it.
@@ -87,6 +96,8 @@ type Animation = {
   px: number;
   py: number;
   factor: number;
+  /** Set for a pan at the same s that keeps the selection in view: the view it ends at. */
+  to?: View;
   start: number | null;
   duration: number;
 };
@@ -121,6 +132,10 @@ export class MapController {
   private drawn: View | null = null;
 
   private selected = -1;
+  /** The selection's anchor hex (§7, shared ruling 4), or −1. */
+  private anchor = -1;
+  /** A check of shared ruling 4 that waits for the gesture under way to end. */
+  private keepPending = false;
   private hover = -1;
   private mouse: { x: number; y: number } | null = null;
 
@@ -174,6 +189,8 @@ export class MapController {
     if (this.perf)
       (window as unknown as { __ozcivPerf: PerfLog }).__ozcivPerf = this.perf;
     this.selected = this.url.r ? regionIndexOf(this.topo, this.url.r) : -1;
+    // A selection from the address is anchored at the region's seat hex.
+    this.anchor = this.selected >= 0 ? regions[this.selected].seatHex : -1;
 
     const baseCtx = base.getContext("2d", { alpha: false });
     const overlayCtx = overlay.getContext("2d");
@@ -188,13 +205,17 @@ export class MapController {
     } else this.names = new NamesLayer(namesCtx, data, choice);
 
     this.measure();
+    // A cold open is not shared ruling 4: its view is `v`, else the region view, for the map area
+    // the open panel leaves.
     this.view = initialView(
       this.viewport(),
       this.url.v,
       this.selected >= 0 ? this.regionBox(this.selected) : null,
     );
+    this.root.dataset.bands = bandsText(this.viewport().bands);
     this.root.dataset.layer = choice.layer;
     this.listener.choice(choice);
+    this.listener.select(this.selected, this.anchor);
     this.pendingBase = "first";
     this.viewDirty = true;
     this.overlayDirty = true;
@@ -247,11 +268,22 @@ export class MapController {
     this.listener.choice(next);
   }
 
-  /** A zoom button (4.2e, ruling 3): s times `factor` about the middle of the map area. */
+  /** A zoom button (4.2e, ruling 3), and the `+` and `−` keys: s times `factor` about the middle of the map area. */
   zoomButton(factor: number) {
     const vp = this.viewport();
     const p = zoomButtonPoint(vp.width, vp.height, vp.bands);
     this.zoomStep(p.x, p.y, factor);
+  }
+
+  /**
+   * Selects a region, or none with −1 (5.1b, ruling 1): the panel's Close button, and from 5.1d
+   * search and the arrow keys. A selection made so is anchored at the region's seat hex.
+   */
+  selectRegion(index: number) {
+    const regions = this.data.regions.regions;
+    if (index >= regions.length) return;
+    if (index < 0) this.select(-1, -1);
+    else this.select(index, regions[index].seatHex);
   }
 
   /** One scene per layer, Hazards choice (on Hazards) and badge (on Badges), built when first shown. */
@@ -317,8 +349,9 @@ export class MapController {
     return {
       width: this.size.width,
       height: this.size.height,
-      // 4.2e, ruling 4: the bands of the layout the window's width chooses.
-      bands: bandsFor(window.innerWidth),
+      // §7, shared ruling 3: the bands are the controller's own, from the window's width and
+      // whether a region is selected.
+      bands: bandsFor(window.innerWidth, this.selected >= 0),
       windowWidth: window.innerWidth,
     };
   }
@@ -349,15 +382,19 @@ export class MapController {
       );
   }
 
-  /** The region of the land or inset hex under a point of the map element, or −1. */
-  private regionAt(px: number, py: number): number {
+  /** The land or inset hex under a point of the map element, or −1. */
+  private regionHexAt(px: number, py: number): number {
     const m = screenToMap(this.view, this.size, px, py);
     const id = hexAtPoint(this.topo, m.x, m.y);
     if (id < 0) return -1;
     const kind = this.data.hexes.kind[id];
-    return kind === KIND_LAND || kind === KIND_INSET
-      ? this.data.hexes.region[id]
-      : -1;
+    return kind === KIND_LAND || kind === KIND_INSET ? id : -1;
+  }
+
+  /** The region of the land or inset hex under a point of the map element, or −1. */
+  private regionAt(px: number, py: number): number {
+    const id = this.regionHexAt(px, py);
+    return id < 0 ? -1 : this.data.hexes.region[id];
   }
 
   private local(e: PointerEvent | WheelEvent) {
@@ -394,20 +431,118 @@ export class MapController {
       return;
     }
     this.inGesture = false;
+    if (this.keepPending) this.keepInView();
+    if (this.animation) return;
     if (!this.drawn || !sameExact(this.drawn, this.view))
       this.pendingBase = "settle";
     this.requestFrame();
     this.writeUrl();
   }
 
-  private select(index: number) {
-    if (index === this.selected) return;
+  /** Selects a region, or none with −1, anchored at `anchor` (§7, shared ruling 4). */
+  private select(index: number, anchor: number) {
+    if (index === this.selected) {
+      // Another hex of the same region: the selection has not changed, so nothing moves.
+      if (index >= 0) this.anchor = anchor;
+      return;
+    }
+    // A pan for the last selection stops where it is: its target was worked out for that one.
+    this.stopPan();
     this.selected = index;
+    this.anchor = index >= 0 ? anchor : -1;
     this.root.dataset.selected =
       index >= 0 ? this.data.regions.regions[index].code : "";
+    this.listener.select(this.selected, this.anchor);
+    this.applyBands();
+    this.keepInView();
     this.overlayDirty = true;
     this.requestFrame();
     this.writeUrl();
+  }
+
+  /**
+   * Writes `data-bands` and, when the bands have changed, brings the view inside the limits of the
+   * new map area; nothing else moves (§7, shared ruling 3). True when they changed.
+   */
+  private applyBands(): boolean {
+    const vp = this.viewport();
+    const text = bandsText(vp.bands);
+    if (this.root.dataset.bands === text) return false;
+    this.root.dataset.bands = text;
+    // A running pan's target was worked out for the old map area.
+    this.stopPan();
+    const held = clampView(this.view, vp);
+    if (!sameExact(held, this.view)) {
+      this.view = held;
+      this.viewDirty = true;
+      if (this.drawn && !this.pendingBase) this.pendingBase = "bands";
+      this.requestFrame();
+    }
+    return true;
+  }
+
+  /** Stops the pan of shared ruling 4 where it is, if one is running. */
+  private stopPan() {
+    if (this.animation?.to) this.animation = null;
+  }
+
+  /** The visitor has taken the map (a drag, a pinch, the wheel): no pan, and no check waiting. */
+  private visitorTookMap() {
+    this.stopPan();
+    this.keepPending = false;
+  }
+
+  /**
+   * §7, shared ruling 4: once no gesture is under way, if the anchor hex's centre is outside the map
+   * area drawn in by s px on each side (by half its width or height where that is smaller), the map
+   * pans at the same s to put that centre at the middle of the map area, over `sheet`.
+   */
+  private keepInView() {
+    if (this.selected < 0 || this.anchor < 0) {
+      this.keepPending = false;
+      return;
+    }
+    if (this.inGesture || this.animation || this.pointers.size > 0) {
+      this.keepPending = true;
+      return;
+    }
+    this.keepPending = false;
+    const vp = this.viewport();
+    const { top, right, bottom } = vp.bands;
+    const area = {
+      left: 0,
+      top,
+      right: vp.width - right,
+      bottom: vp.height - bottom,
+    };
+    const inX = Math.min(this.view.s, (area.right - area.left) / 2);
+    const inY = Math.min(this.view.s, (area.bottom - area.top) / 2);
+    const hexes = this.data.hexes;
+    const c = hexCentre(hexes.q[this.anchor], hexes.r[this.anchor]);
+    const p = mapToScreen(this.view, vp, c.x, c.y);
+    if (
+      p.x >= area.left + inX &&
+      p.x <= area.right - inX &&
+      p.y >= area.top + inY &&
+      p.y <= area.bottom - inY
+    )
+      return;
+    const to = clampView(viewWithAreaMiddleAt(vp, c, this.view.s), vp);
+    if (reducedMotion()) {
+      this.setView(to);
+      return;
+    }
+    this.animation = {
+      from: this.view,
+      px: 0,
+      py: 0,
+      factor: 1,
+      to,
+      start: null,
+      duration: MOTION.sheet,
+    };
+    this.gestureMoved();
+    this.requestFrame();
   }
 
   private setHover(index: number) {
@@ -420,6 +555,8 @@ export class MapController {
   /** Zooms by `factor` about a point over `zoom-step` (0 under reduced motion). */
   private zoomStep(px: number, py: number, factor: number) {
     const reduced = reducedMotion();
+    // A step that cuts short the pan of shared ruling 4 checks the selection again once it settles.
+    if (this.animation?.to) this.keepPending = true;
     // A step taken while one is running starts from where the map is, towards the running
     // step's target times this factor, so two quick presses zoom by 1.5².
     const from = this.view;
@@ -455,6 +592,14 @@ export class MapController {
     const a = this.animation!;
     if (a.start === null) a.start = now;
     const t = Math.min(1, (now - a.start) / a.duration);
+    if (a.to) {
+      const k = easeOut(t);
+      return {
+        cx: a.from.cx + (a.to.cx - a.from.cx) * k,
+        cy: a.from.cy + (a.to.cy - a.from.cy) * k,
+        s: a.from.s,
+      };
+    }
     return zoomAbout(
       this.viewport(),
       a.from,
@@ -621,6 +766,7 @@ export class MapController {
       this.multiTouch = true;
       this.dragging = true;
       this.pinchPrev = this.pinchState();
+      this.visitorTookMap();
     }
   }
 
@@ -665,6 +811,7 @@ export class MapController {
         return;
       this.dragging = true;
       this.panAnchor = { x: pointer.startX, y: pointer.startY };
+      this.visitorTookMap();
     }
     const anchor = this.panAnchor ?? p;
     this.panAnchor = p;
@@ -719,18 +866,25 @@ export class MapController {
       this.lastTap = null;
       return;
     }
-    this.select(this.regionAt(x, y));
     const tap = { t, x, y };
     if (isDoubleClick(this.lastTap, tap)) {
+      // The second click of a double click only zooms: the first selected, and a pan it started
+      // may have moved another region under this point.
       this.lastTap = null;
       this.zoomStep(x, y, ZOOM_STEP_FACTOR);
-    } else this.lastTap = tap;
+      return;
+    }
+    this.lastTap = tap;
+    // The hex clicked is the selection's anchor (§7, shared ruling 4).
+    const hex = this.regionHexAt(x, y);
+    this.select(hex < 0 ? -1 : this.data.hexes.region[hex], hex);
   }
 
   private onWheel(e: WheelEvent) {
     e.preventDefault();
     const p = this.local(e);
     this.animation = null;
+    this.keepPending = false;
     this.setView(
       zoomAbout(
         this.viewport(),
@@ -751,12 +905,10 @@ export class MapController {
         /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
     )
       return;
-    const { width, height } = this.size;
-    if (e.key === "+" || e.key === "=")
-      this.zoomStep(width / 2, height / 2, ZOOM_STEP_FACTOR);
-    else if (e.key === "-")
-      this.zoomStep(width / 2, height / 2, 1 / ZOOM_STEP_FACTOR);
-    else if (e.key === "Escape") this.select(-1);
+    // 5.1b, ruling 6: + and − zoom about the middle of the map area, as the zoom buttons do.
+    if (e.key === "+" || e.key === "=") this.zoomButton(ZOOM_STEP_FACTOR);
+    else if (e.key === "-") this.zoomButton(1 / ZOOM_STEP_FACTOR);
+    else if (e.key === "Escape") this.select(-1, -1);
     else {
       // Ruling 2: the keys 1 to 9 choose the nine layers.
       const layer = layerForKey(e.key);
@@ -780,8 +932,15 @@ export class MapController {
     this.viewDirty = true;
     this.overlayDirty = true;
     this.pendingBase = this.drawn ? "resize" : "first";
+    // A window that crosses 900 or 1,280 px changes the bands: shared ruling 4 then applies.
+    if (this.applyBands()) this.keepInView();
     this.requestFrame();
   }
+}
+
+/** `data-bands`: the bands as `top,right,bottom` in whole px (§7, shared ruling 3). */
+function bandsText(b: Bands): string {
+  return `${Math.round(b.top)},${Math.round(b.right)},${Math.round(b.bottom)}`;
 }
 
 /** Sets a canvas's CSS size and backing store; leaves it alone (and so not cleared) when unchanged. */

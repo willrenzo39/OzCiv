@@ -2,12 +2,12 @@
 // data attributes (shared ruling 6) and the functions of src/lib/, never from the page's internals.
 import type { CDPSession, Locator, Page, TestInfo } from "@playwright/test";
 import { expect } from "@playwright/test";
-import { bandsFor } from "../src/components/map/layout";
 import { hexCentre } from "../src/lib/hex";
 import { buildTopology, hexAtPoint } from "../src/lib/topology";
 import {
   mapToScreen,
   screenToMap,
+  type Bands,
   type View,
   type Viewport,
 } from "../src/lib/view";
@@ -69,10 +69,20 @@ export async function viewport(
     y: box.y,
     width: box.width,
     height: box.height,
-    // From 4.2e the layout the window's width chooses reserves bands from the map area.
-    bands: bandsFor(windowWidth),
+    // From 5.1b the controller works the bands out and writes them to `data-bands` (§7, shared
+    // ruling 3): the layout's, and on the right the panel's while it shows.
+    bands: await bandsOf(page),
     windowWidth,
   };
+}
+
+/** The bands the map's root carries in `data-bands`, written `top,right,bottom`. */
+export async function bandsOf(page: Page): Promise<Bands> {
+  const text = await mapRoot(page).getAttribute("data-bands");
+  const [top, right, bottom] = (text ?? "").split(",").map(Number);
+  if (![top, right, bottom].every(Number.isFinite))
+    throw new Error(`the map's data-bands is "${text}"`);
+  return { top, right, bottom };
 }
 
 /** Where a hex's centre is on the page, in CSS pixels. */

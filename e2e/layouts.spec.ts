@@ -20,9 +20,9 @@ const two = (n: number) => n.toFixed(2);
 
 /** Ruling 4's bands, written out here rather than read from the code under test. */
 const BANDS: Record<"desktop" | "compact" | "phone", Bands> = {
-  desktop: { top: 0, bottom: 0 },
-  compact: { top: 48, bottom: 52 },
-  phone: { top: 96, bottom: 52 },
+  desktop: { top: 0, right: 0, bottom: 0 },
+  compact: { top: 48, right: 0, bottom: 52 },
+  phone: { top: 96, right: 0, bottom: 52 },
 };
 
 const rail = (page: Page) => page.getByRole("navigation", { name: "Layers" });

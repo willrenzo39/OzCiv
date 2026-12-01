@@ -310,6 +310,8 @@ export const INSET_RING = {
 /** DESIGN.md §2.7, motion in milliseconds. Every duration is 0 under prefers-reduced-motion. */
 export const MOTION = {
   ease: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+  /** Also the pan that keeps a selection in view (5.1b; §7, shared ruling 4). */
+  sheet: 240,
   layer: 180,
   zoomStep: 200,
   fly: 600,

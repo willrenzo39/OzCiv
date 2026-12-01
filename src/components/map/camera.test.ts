@@ -21,7 +21,7 @@ import {
 const vp: Viewport = {
   width: 1000,
   height: 800,
-  bands: { top: 0, bottom: 0 },
+  bands: { top: 0, right: 0, bottom: 0 },
   windowWidth: 1000,
 };
 

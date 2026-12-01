@@ -20,7 +20,7 @@ const measure: Measure = (text) => text.length * 6;
 const size = { width: 1440, height: 900 };
 const national = nationalView({
   ...size,
-  bands: { top: 0, bottom: 0 },
+  bands: { top: 0, right: 0, bottom: 0 },
   windowWidth: 1440,
 });
 const regionName = (i: number) => data.regions.regions[i].name;

@@ -1,0 +1,80 @@
+// The six yields in one strip (5.1b, ruling 4; DESIGN.md §5.2): each cell has its icon, name, the
+// number from 1 to 10, ten pips, and the real figure with its caption underneath. A cell is a button
+// that shows its quantity's source note under the strip, one at a time; pressing the same cell
+// again closes it.
+import { useId, useState } from "react";
+import type { PanelModel } from "../../lib/panel";
+import { Icon } from "../map/Icon";
+import { SourceNote } from "./SourceNote";
+
+const DISPLAY = "font-[family-name:var(--font-display)]";
+
+export function Yields({ yields }: { yields: PanelModel["yields"] }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const noteId = useId();
+  const shown = yields.strip.find((y) => y.id === open) ?? null;
+  return (
+    <>
+      <div className="mx-5 mt-3.5 grid grid-cols-6 rounded-[3px] border-2 border-ink">
+        {yields.strip.map((y, i) => {
+          const n = Number(y.number);
+          const none = !Number.isFinite(n);
+          return (
+            <button
+              key={y.id}
+              type="button"
+              aria-expanded={open === y.id}
+              aria-controls={open === y.id ? noteId : undefined}
+              onClick={() => setOpen((o) => (o === y.id ? null : y.id))}
+              className={`min-w-0 cursor-pointer py-[7px] text-center ${i > 0 ? "border-l border-rule" : ""} ${open === y.id ? "bg-track" : ""}`}
+            >
+              <Icon name={y.icon} className="mx-auto mb-px block size-[15px]" />
+              <span
+                className={`${DISPLAY} block text-[10px] tracking-[0.02em] text-muted uppercase [font-stretch:82%]`}
+              >
+                {y.name}
+              </span>
+              <span
+                className={`${DISPLAY} mt-0.5 mb-[3px] block text-[27px] leading-none [font-stretch:84%] ${none ? "font-normal text-muted" : "font-bold"}`}
+              >
+                {y.number}
+              </span>
+              <span
+                aria-hidden="true"
+                className="mb-1 flex justify-center gap-px"
+              >
+                {Array.from({ length: 10 }, (_, k) => (
+                  <i
+                    key={k}
+                    className={`block h-[7px] w-[3px] ${!none && k < n ? "bg-pip" : "bg-rule"}`}
+                  />
+                ))}
+              </span>
+              {/* The figure on one line; the caption wraps rather than run into the next cell. */}
+              <span
+                className={`block px-0.5 text-[10.5px] leading-[1.15] ${none ? "text-muted" : ""}`}
+              >
+                <span className="block whitespace-nowrap">{y.value}</span>
+                <span className="block">{y.caption}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {shown && (
+        <SourceNote
+          id={noteId}
+          testId="yield-note"
+          note={shown.source}
+          className="mx-5 mt-1.5"
+        />
+      )}
+      <p
+        data-testid="yields-line"
+        className="mx-5 mt-[5px] text-[11px] leading-[1.35] text-muted"
+      >
+        {yields.note}
+      </p>
+    </>
+  );
+}

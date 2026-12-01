@@ -18,7 +18,7 @@ export type BaseTransform = { tx: number; ty: number; k: number };
 /** A press that moves less than this many CSS px before release is a click (ruling 5). */
 export const CLICK_SLOP = 6;
 /** Two clicks this close in time (ms) and space (px) are a double click. */
-const DOUBLE_CLICK_MS = 300;
+export const DOUBLE_CLICK_MS = 300;
 const DOUBLE_CLICK_PX = 20;
 /** The zoom of a double click and of the `+` and `-` keys (ruling 4). */
 export const ZOOM_STEP_FACTOR = 1.5;

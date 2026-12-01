@@ -4,6 +4,7 @@ import {
   CELL_BOX,
   nationalView,
   regionView,
+  screenToMap,
   territoryBox,
 } from "../src/lib/view";
 import { regionIndexOf } from "../src/lib/topology";
@@ -85,10 +86,26 @@ test("acceptance row 3: panning and its limit", async ({ page }, info) => {
       5,
     );
   await settle(page);
-  const far = await mapState(page);
-  expect(two(far.cx)).toBe(two(CELL_BOX.maxX));
-  expect(two(far.cy)).toBe(two(CELL_BOX.maxY));
+  // 5.1b (§7, shared ruling 3): it is the map point at the middle of the map area that the limit
+  // holds; with no bands that is the middle of the map element.
+  // Worked out from the two-decimal attributes, so within 0.01 of the edge.
+  const far = await areaMiddlePoint(page);
+  expect(Math.abs(far.x - CELL_BOX.maxX)).toBeLessThanOrEqual(0.011);
+  expect(Math.abs(far.y - CELL_BOX.maxY)).toBeLessThanOrEqual(0.011);
 });
+
+/** The map point at the middle of the map area (5.1b: the map element less `data-bands`). */
+async function areaMiddlePoint(page: import("@playwright/test").Page) {
+  const vp = await viewport(page);
+  const st = await mapState(page);
+  const { top, right, bottom } = vp.bands;
+  return screenToMap(
+    st,
+    vp,
+    (vp.width - right) / 2,
+    top + (vp.height - top - bottom) / 2,
+  );
+}
 
 test.describe("acceptance row 4: zooming and its limits", () => {
   test("a wheel turn over a hex leaves that hex under the pointer", async ({
@@ -169,11 +186,13 @@ test("acceptance row 5: selecting", async ({ page }, info) => {
   expect(await page.evaluate(() => history.length)).toBe(historyLength);
 
   // A click on open sea clears it: find a point of the map element with no land or inset hex.
+  // 5.1b: inside the map area, as the panel now covers the right 404 px on the desktop.
   const vp = await viewport(page);
+  const areaWidth = vp.width - vp.bands.right;
   let sea: { x: number; y: number } | null = null;
   for (let fy = 0.1; fy < 0.95 && !sea; fy += 0.05) {
     for (let fx = 0.05; fx < 0.95 && !sea; fx += 0.05) {
-      const p = { x: vp.x + vp.width * fx, y: vp.y + vp.height * fy };
+      const p = { x: vp.x + areaWidth * fx, y: vp.y + vp.height * fy };
       const id = await hexUnder(page, p.x, p.y);
       if (id < 0 || data.hexes.region[id] < 0) sea = p;
     }
@@ -274,12 +293,16 @@ test("ruling 4: a double click zooms in by 1.5 about its point; + and - zoom abo
   expect((await viewText(page))[0]).toBe("30.00");
   expect(await hexUnder(page, at.x, at.y)).toBe(hex);
 
-  const middle = await mapState(page);
+  // 5.1b (§7, shared ruling 3): + and − zoom about the middle of the map area, which the double
+  // click's selection and the phone's bands move off the middle of the map element.
+  const middle = await areaMiddlePoint(page);
   await page.keyboard.press("+");
   await settle(page);
   let st = await mapState(page);
   expect(two(st.s)).toBe("45.00");
-  expect([two(st.cx), two(st.cy)]).toEqual([two(middle.cx), two(middle.cy)]);
+  const after = await areaMiddlePoint(page);
+  expect(Math.abs(after.x - middle.x)).toBeLessThan(0.02);
+  expect(Math.abs(after.y - middle.y)).toBeLessThan(0.02);
   await page.keyboard.press("-");
   await page.keyboard.press("-");
   await settle(page);
