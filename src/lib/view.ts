@@ -11,8 +11,11 @@ export type View = { cx: number; cy: number; s: number };
 /** A box in map units. */
 export type MapBox = { minX: number; maxX: number; minY: number; maxY: number };
 
-/** The bands a layout reserves at the top and foot of the map element, in CSS pixels. */
-export type Bands = { top: number; bottom: number };
+/**
+ * The bands reserved from the map element, in CSS pixels: at the top and foot by the layout, and at
+ * the right by the panel while it shows (5.1b; §7, shared ruling 3).
+ */
+export type Bands = { top: number; right: number; bottom: number };
 
 export type Viewport = {
   /** The map element's size in CSS pixels. */
@@ -70,24 +73,38 @@ export function territoryBox(
   return boxOf(data.hexes, topo.regionHexes[regionIndex]);
 }
 
-/** The map area: its width and height, and how far its middle is below the map element's middle. */
+/**
+ * The map area: its width and height, and how far its middle is right of and below the map
+ * element's middle, in CSS pixels.
+ */
 function mapArea(vp: Viewport) {
-  const height = vp.height - vp.bands.top - vp.bands.bottom;
   return {
-    width: vp.width,
-    height,
+    width: vp.width - vp.bands.right,
+    height: vp.height - vp.bands.top - vp.bands.bottom,
+    shiftX: -vp.bands.right / 2,
     shiftY: (vp.bands.top - vp.bands.bottom) / 2,
   };
 }
 
+/** A view that puts the map point `p` at the middle of the map area, at hex width `s`. */
+export function viewWithAreaMiddleAt(vp: Viewport, p: Point, s: number): View {
+  const { shiftX, shiftY } = mapArea(vp);
+  return { cx: p.x - shiftX / s, cy: p.y - shiftY / s, s };
+}
+
+/** The map point at the middle of the map area. */
+export function areaMiddle(vp: Viewport, view: View): Point {
+  const { shiftX, shiftY } = mapArea(vp);
+  return { x: view.cx + shiftX / view.s, y: view.cy + shiftY / view.s };
+}
+
 /** A view that puts the middle of `box` at the middle of the map area, at hex width `s`. */
 function centredOn(vp: Viewport, box: MapBox, s: number): View {
-  const { shiftY } = mapArea(vp);
-  return {
-    cx: (box.minX + box.maxX) / 2,
-    cy: (box.minY + box.maxY) / 2 - shiftY / s,
+  return viewWithAreaMiddleAt(
+    vp,
+    { x: (box.minX + box.maxX) / 2, y: (box.minY + box.maxY) / 2 },
     s,
-  };
+  );
 }
 
 /** The largest s at which `box`, grown by one map unit on each side, fits a space of w × h px. */
@@ -129,8 +146,8 @@ export function regionView(
 }
 
 /**
- * The limits: s from the national view's to 90, and the map point at the middle of the map element
- * inside the cell box.
+ * The limits: s from the national view's to 90, and the map point at the middle of the map area
+ * inside the cell box (§7, shared ruling 3; with no bands that is the map element's middle).
  */
 export function clampView(
   view: View,
@@ -139,10 +156,16 @@ export function clampView(
 ): View {
   const clamp = (v: number, lo: number, hi: number) =>
     Math.min(hi, Math.max(lo, v));
+  const s = clamp(view.s, nationalView(vp, box).s, ZOOM.maxS);
+  const mid = areaMiddle(vp, { ...view, s });
+  const x = clamp(mid.x, box.minX, box.maxX);
+  const y = clamp(mid.y, box.minY, box.maxY);
+  const held = viewWithAreaMiddleAt(vp, { x, y }, s);
+  // An axis that was not held keeps its exact number.
   return {
-    cx: clamp(view.cx, box.minX, box.maxX),
-    cy: clamp(view.cy, box.minY, box.maxY),
-    s: clamp(view.s, nationalView(vp, box).s, ZOOM.maxS),
+    cx: x === mid.x ? view.cx : held.cx,
+    cy: y === mid.y ? view.cy : held.cy,
+    s,
   };
 }
 

@@ -1,6 +1,6 @@
 // Session 4.2c's acceptance row 8, on the built site, on the desktop and phone projects.
 import { expect, test, type Page } from "@playwright/test";
-import { mapRoot, openMap, viewport } from "./map-helpers";
+import { bandsOf, mapRoot, openMap, viewport } from "./map-helpers";
 
 const AT = "?v=63.00,136.83,62.0";
 
@@ -73,10 +73,15 @@ test.describe("acceptance row 8: on the page", () => {
   }) => {
     await openMap(page, `${AT}&names=0`);
     await page.keyboard.press("+");
-    // The step to 93 is held at 90; once it settles the URL is rewritten.
+    // The step to 93 is held at 90; once it settles the URL is rewritten. 5.1b (§7, shared ruling
+    // 3): + zooms about the middle of the map area, which the phone's bands put 22 px below the
+    // middle of the map element, so there cy moves by 22 ÷ 62 − 22 ÷ 90.
+    const { top, bottom } = await bandsOf(page);
+    const shift = (top - bottom) / 2;
+    const cy = (136.83 + shift / 62 - shift / 90).toFixed(2);
     await expect
       .poll(() => page.evaluate(() => location.search))
-      .toContain("v=63.00,136.83,90.00");
+      .toContain(`v=63.00,${cy},90.00`);
     expect(await page.evaluate(() => location.search)).not.toContain("names");
   });
 });

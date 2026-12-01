@@ -436,11 +436,13 @@ In this order:
 | `aggregated_from_sa2` | The value, then an outlined chip "summed from smaller areas" |
 | `not_applicable` | "not applicable", and why: for the renewable share of a region with no power station, "no power station here" |
 
+"no data" and "not applicable" are both in `muted`, whatever the flag (ruled 2026-12-02).
+
 A yield with no value shows an en dash for the number, ten empty pips and "no data".
 
 ### 5.5 Desktop and compact
 
-The panel is a column 404 px wide at the right, full height, `panel` ground with a 2 px `ink` edge. It is there only while a region is selected; `Esc`, a click on the sea or its Close button closes it and the map takes the width. Its body scrolls; the footer with Compare and Copy link does not. At 1,440 × 900 everything in §5.2 is visible without scrolling.
+The panel is a column 404 px wide at the right, full height, `panel` ground with a 2 px `ink` edge. It is there only while a region is selected; `Esc`, a click on the sea or its Close button closes it and the map takes the width. Its body scrolls; its head (the where-line, the name, the places inside it and the Close button) and the footer with Compare and Copy link do not (the head: ruled 2026-12-02, so the Close button is always in reach). At 1,440 × 900 everything in §5.2 is visible without scrolling.
 
 The panel lies over the map; the map does not change size (amended 2026-12-01; PHASES §7, shared rulings 3 and 4). The tile the visitor clicked stays where it is unless the panel would cover it; then the map pans, at the same zoom, to bring it to the middle of the map that is left. The zoom buttons, and in the compact layout the pill and the chips, keep clear of the panel.
 

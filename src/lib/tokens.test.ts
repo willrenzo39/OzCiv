@@ -38,6 +38,7 @@ describe("the CSS variables of globals.css", () => {
     expect(vars.get("font-text")).toBe(norm(FONTS.text));
     expect(vars.get("ease")).toBe(norm(MOTION.ease));
     expect(vars.get("zoom-step")).toBe(`${MOTION.zoomStep}ms`);
+    expect(vars.get("sheet")).toBe(`${MOTION.sheet}ms`);
   });
 
   it("has one look: no dark-scheme block, and the placeholder palette is gone", () => {

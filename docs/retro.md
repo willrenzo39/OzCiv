@@ -312,3 +312,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** row 15's literal check ("no string contains null") failed on real names (Cronulla, Nullarbor), and ruling 11's "round to one decimal; from 10.0 a whole number" reads two ways, which differ on three regions no row covers.
 - **Worked:** every acceptance value was right the first time the code ran; a parallel spec read caught the factor ambiguity and a missing field that the tests alone did not.
 - **Rule change to propose:** a ticket's rounding rule gives one worked example on each side of every threshold it names, taken from the committed data where one exists.
+
+## 2026-12-02 — session 5.1b (Opus) — status: proposed
+- **Went wrong:** the first build passed all fourteen rows, yet the code review found four real faults no row reached: a keep-in-view pan kept running after Esc or a new selection, a double click could select a second region mid-pan, a waiting re-check survived the visitor's own drag, and the panel's breakpoint was read two ways. My first fix for the double click then swallowed a quick first click on a cold-opened panel.
+- **Worked:** writing all fourteen rows red before any code (13 went green on the first build), and running the full e2e suite early, which listed exactly the earlier tests ruling 10 had predicted.
+- **Rule change to propose:** a ticket that adds an animation the map runs by itself names what stops it (a new selection, a band change, the visitor's gesture) and has a row for each.

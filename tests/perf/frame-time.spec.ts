@@ -11,11 +11,15 @@ import { marginFor, WHEEL_ZOOM_PER_PX } from "../../src/components/map/camera";
 import type { PerfFrame } from "../../src/components/map/controller";
 
 const START = "v=4.00,106.09,14.00&perf=1";
+// Session 5.1b, ruling 11: a ninth run, desktop only, with Outback – North and East selected (the
+// region with the most boundary edges, 328), so the panel is open and the largest outline is
+// redrawn in every frame.
 const RUNS = [
   { name: "terrain", query: `?${START}` },
   { name: "gold", query: `?layer=gold&${START}` },
   { name: "population", query: `?layer=population&${START}` },
   { name: "badges", query: `?layer=badges&${START}` },
+  { name: "terrain, r=40602", query: `?r=40602&${START}`, desktopOnly: true },
 ] as const;
 const SETTLE_MS = 600;
 const STEP_MS = 16;
@@ -116,10 +120,13 @@ class Phone {
 for (const layer of RUNS)
   test(`frame time, ${layer.name}`, async ({ page }, info) => {
     const phone = info.project.name === "phone";
+    test.skip(phone && "desktopOnly" in layer, "a 1,440 × 900 run");
     const cdp = await page.context().newCDPSession(page);
     await page.goto(`/${layer.query}`);
     const map = page.getByTestId("map");
     await expect(map).toHaveAttribute("data-ready", "true");
+    if ("desktopOnly" in layer)
+      await expect(page.getByTestId("panel")).toBeVisible();
     await page.waitForTimeout(500);
     const box = (await map.boundingBox())!;
     const mid = { x: box.x + box.width / 2, y: box.y + box.height / 2 };

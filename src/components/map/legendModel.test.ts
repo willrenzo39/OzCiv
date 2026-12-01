@@ -23,7 +23,7 @@ const choice = (c: Partial<LayerChoice>): LayerChoice => ({
 const vp = {
   width: 1108,
   height: 720,
-  bands: { top: 0, bottom: 0 },
+  bands: { top: 0, right: 0, bottom: 0 },
   windowWidth: 1280,
 };
 

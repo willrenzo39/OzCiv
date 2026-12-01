@@ -240,9 +240,11 @@ export function noteCity(
   vp: Pick<Viewport, "width" | "height" | "bands">,
 ): NoteCity | null {
   if (zoomTier(view.s) === "national") return null;
+  // The map area (5.1b: less the panel's band at the right, §7 shared ruling 3).
   const top = vp.bands.top;
   const bottom = vp.height - vp.bands.bottom;
-  const mx = vp.width / 2;
+  const right = vp.width - vp.bands.right;
+  const mx = right / 2;
   const my = (top + bottom) / 2;
   let best: NoteCity | null = null;
   let bestD = Infinity;
@@ -251,7 +253,7 @@ export function noteCity(
     let nearest = Infinity;
     for (const p of c.centres) {
       const at = mapToScreen(view, vp, p.x, p.y);
-      if (at.x < 0 || at.x > vp.width || at.y < top || at.y > bottom) continue;
+      if (at.x < 0 || at.x > right || at.y < top || at.y > bottom) continue;
       inside = true;
       nearest = Math.min(nearest, Math.hypot(at.x - mx, at.y - my));
     }

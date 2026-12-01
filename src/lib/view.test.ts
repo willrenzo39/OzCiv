@@ -21,7 +21,7 @@ const topo = buildTopology(data);
 const vp: Viewport = {
   width: 1000,
   height: 800,
-  bands: { top: 0, bottom: 0 },
+  bands: { top: 0, right: 0, bottom: 0 },
   windowWidth: 1000,
 };
 const two = (n: number) => n.toFixed(2);
@@ -91,7 +91,7 @@ describe("acceptance row 15: the views", () => {
     const phone: Viewport = {
       width: 390,
       height: 844,
-      bands: { top: 0, bottom: 0 },
+      bands: { top: 0, right: 0, bottom: 0 },
       windowWidth: 390,
     };
     expect(nationalView(phone).s).toBeCloseTo((390 - 16) / 146, 12);
@@ -112,7 +112,7 @@ describe("acceptance row 15: the views", () => {
     const banded: Viewport = {
       width: 1000,
       height: 800,
-      bands: { top: 96, bottom: 52 },
+      bands: { top: 96, right: 0, bottom: 52 },
       windowWidth: 800,
     };
     const v = nationalView(banded);
@@ -124,6 +124,75 @@ describe("acceptance row 15: the views", () => {
     const mid = mapToScreen(v, banded, 4, (CELL_BOX.minY + CELL_BOX.maxY) / 2);
     expect(mid.x).toBeCloseTo(500, 9);
     expect(mid.y).toBeCloseTo(96 + (800 - 96 - 52) / 2, 9);
+  });
+});
+
+describe("5.1b: the right band (§7, shared ruling 3)", () => {
+  // The desktop project at 1,440 × 900: the map element is 1,268 × 848; the panel takes 404.
+  const panelled: Viewport = {
+    width: 1268,
+    height: 848,
+    bands: { top: 0, right: 404, bottom: 0 },
+    windowWidth: 1440,
+  };
+
+  it("centres the region view of 11703 in the map area the panel leaves", () => {
+    const v = regionView(panelled, sydneyInner());
+    expect([two(v.s), two(v.cx), two(v.cy)]).toEqual([
+      "62.00",
+      "66.26",
+      "136.83",
+    ]);
+  });
+
+  it("does the same in the compact layout at 1,024 × 768", () => {
+    const compact: Viewport = {
+      width: 1024,
+      height: 716,
+      bands: { top: 48, right: 404, bottom: 52 },
+      windowWidth: 1024,
+    };
+    const v = regionView(compact, sydneyInner());
+    expect([two(v.s), two(v.cx), two(v.cy)]).toEqual([
+      "62.00",
+      "66.26",
+      "136.86",
+    ]);
+  });
+
+  it("fits the national view to the map area's width and centres it there", () => {
+    const narrow: Viewport = {
+      width: 1000,
+      height: 2000,
+      bands: { top: 0, right: 404, bottom: 0 },
+      windowWidth: 1440,
+    };
+    const v = nationalView(narrow);
+    expect(v.s).toBeCloseTo((596 - 40) / 146, 12);
+    const mid = mapToScreen(v, narrow, 4, 106);
+    expect(mid.x).toBeCloseTo(298, 9);
+  });
+
+  it("holds the map point at the middle of the map area inside the box, not the element's", () => {
+    const v = clampView({ cx: 500, cy: 500, s: 30 }, panelled);
+    expect(v.s).toBe(30);
+    const areaMid = screenToMap(v, panelled, (1268 - 404) / 2, 424);
+    expect(areaMid.x).toBeCloseTo(CELL_BOX.maxX, 9);
+    expect(areaMid.y).toBeCloseTo(CELL_BOX.maxY, 9);
+    expect(v.cx).toBeCloseTo(CELL_BOX.maxX + 202 / 30, 9);
+  });
+
+  it("holds the middle of a banded phone's map area too", () => {
+    const phone: Viewport = {
+      width: 390,
+      height: 844,
+      bands: { top: 96, right: 0, bottom: 52 },
+      windowWidth: 390,
+    };
+    const v = clampView({ cx: -500, cy: -500, s: 20 }, phone);
+    const areaMid = screenToMap(v, phone, 195, 96 + (844 - 148) / 2);
+    expect(areaMid.x).toBeCloseTo(CELL_BOX.minX, 9);
+    expect(areaMid.y).toBeCloseTo(CELL_BOX.minY, 9);
   });
 });
 

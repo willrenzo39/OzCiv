@@ -8,20 +8,40 @@
 // top, so the selection outline sits under the names) and carries the data attributes of shared
 // ruling 6. It fetches the nine site files when it mounts (shared ruling 2); if they fail, its place
 // shows one plain sentence.
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { loadSiteData, type SiteData } from "../../lib/data";
 import type { LayerChoice, LayerId } from "../../lib/layers";
+import { panelModel } from "../../lib/panel";
 import type { View, Viewport } from "../../lib/view";
+import { Panel } from "../panel/Panel";
 import { MapController } from "./controller";
 import { LayerChips } from "./LayerChips";
 import { LayerRail } from "./LayerRail";
-import { DESKTOP_FROM } from "./layout";
+import { COMPACT_FROM, DESKTOP_FROM } from "./layout";
 import { Legend } from "./Legend";
 import { Pill } from "./Pill";
 import { TopBar } from "./TopBar";
 import { ZoomButtons } from "./ZoomButtons";
 
 const LEGEND_ID = "legend";
+
+/**
+ * Whether the window is the desktop or compact layout's, where the panel shows (5.1b): read from
+ * `window.innerWidth`, as the controller reads it for the bands, so the two never disagree.
+ */
+function subscribeWide(onChange: () => void) {
+  window.addEventListener("resize", onChange);
+  return () => window.removeEventListener("resize", onChange);
+}
+const wideNow = () => window.innerWidth >= COMPACT_FROM;
+const wideOnServer = () => false;
 
 /** Whether the focus is inside the legend card. */
 function focusInLegend(): boolean {
@@ -49,6 +69,12 @@ export default function HexMap() {
   const stripRef = useRef<HTMLButtonElement>(null);
   /** Whether the focus was inside the card when the last pointer went down. */
   const focusInLegendAtPress = useRef(false);
+  /** The selected region's index, or −1 (5.1b, ruling 1: the controller tells the page). */
+  const [selected, setSelected] = useState(-1);
+  const panelRef = useRef<HTMLElement>(null);
+  /** When the last press on the map went down, for the panel's double-click rule (5.1b, ruling 1). */
+  const mapPressedAt = useRef(-Infinity);
+  const wide = useSyncExternalStore(subscribeWide, wideNow, wideOnServer);
 
   useEffect(() => {
     legendOpenRef.current = legendOpen;
@@ -75,6 +101,16 @@ export default function HexMap() {
           {
             choice: setChoice,
             view: (view, viewport) => setSeen({ view, viewport }),
+            // 5.1b, ruling 1: closing with the focus inside the panel (its Close button, or Esc)
+            // hands the focus to the map element. Asked while the panel is still in the page.
+            select: (index) => {
+              if (
+                index < 0 &&
+                panelRef.current?.contains(document.activeElement)
+              )
+                rootRef.current?.focus();
+              setSelected(index);
+            },
             // A tap on the map while the pill's card is open closes the card and does nothing else.
             tap: () => {
               if (!legendOpenRef.current) return false;
@@ -148,7 +184,19 @@ export default function HexMap() {
     setLegendOpen(false);
     stripRef.current?.focus();
   }, []);
+  // 5.1b, ruling 1: after the Close button the focus is on the map element, in every browser (Safari
+  // does not focus a button it clicks, so the focus is not left to the listener's check).
+  const closePanel = useCallback(() => {
+    controllerRef.current?.selectRegion(-1);
+    rootRef.current?.focus();
+  }, []);
   const layer = choice?.layer ?? null;
+  // §7, shared ruling 2: the browser works the model out from the site files it already has.
+  const model = useMemo(
+    () => (data && selected >= 0 ? panelModel(data, selected) : null),
+    [data, selected],
+  );
+  const panelShown = wide && model !== null;
 
   return (
     <div className="grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] min-[900px]:grid-rows-[52px_minmax(0,1fr)] min-[1280px]:grid-cols-[172px_minmax(0,1fr)]">
@@ -159,10 +207,17 @@ export default function HexMap() {
         className="hidden min-[1280px]:col-start-1 min-[1280px]:row-start-2 min-[1280px]:flex"
       />
       <main className="relative col-start-1 row-start-1 overflow-hidden min-[900px]:row-start-2 min-[1280px]:col-start-2">
+        {/* 5.1b, ruling 7: the map element can take the focus; 5.1d gives it the arrow keys. */}
         <div
           ref={rootRef}
           data-testid="map"
-          className="absolute inset-0 touch-none overflow-hidden bg-sea select-none"
+          role="region"
+          aria-label="Map"
+          tabIndex={0}
+          onPointerDown={(e) => {
+            mapPressedAt.current = e.timeStamp;
+          }}
+          className="peer absolute inset-0 touch-none overflow-hidden bg-sea outline-none select-none"
         >
           {failed ? (
             <p className="absolute inset-0 flex items-center justify-center p-8 text-center text-panel">
@@ -190,10 +245,20 @@ export default function HexMap() {
             </>
           )}
         </div>
+        {/* 5.1b, ruling 7 as amended: the map's focus ring, a 2 px `accent` ring inside its edge on
+            :focus-visible, drawn above the canvases (an outline on the map element is painted
+            under them) and never taking the pointer. */}
+        <div
+          aria-hidden="true"
+          data-testid="map-focus-ring"
+          className="pointer-events-none absolute inset-0 hidden border-2 border-accent peer-focus-visible:block"
+        />
+        {/* 5.1b, ruling 2: what is placed from the map's right edge is placed from the panel's
+            left edge while it shows. */}
         <LayerChips
           layer={layer}
           onChoose={chooseLayer}
-          className="top-[56px] min-[900px]:top-[10px] min-[1280px]:hidden"
+          className={`top-[56px] min-[900px]:top-[10px] min-[1280px]:hidden ${panelShown ? "min-[900px]:right-[404px]" : ""}`}
         />
         {data && choice && (
           <>
@@ -214,11 +279,27 @@ export default function HexMap() {
               legendId={LEGEND_ID}
               stripRef={stripRef}
               onToggle={() => setLegendOpen((o) => !o)}
-              className="right-[10px] bottom-[8px] left-[10px] min-[900px]:right-[62px] min-[900px]:bottom-[14px] min-[900px]:left-[14px] min-[1280px]:hidden"
+              className={`right-[10px] bottom-[8px] left-[10px] min-[900px]:bottom-[14px] min-[900px]:left-[14px] min-[1280px]:hidden ${panelShown ? "min-[900px]:right-[466px]" : "min-[900px]:right-[62px]"}`}
             />
           </>
         )}
-        <ZoomButtons onZoom={zoom} className="hidden min-[900px]:flex" />
+        <ZoomButtons
+          onZoom={zoom}
+          className={`hidden min-[900px]:flex ${panelShown ? "min-[900px]:right-[418px]" : ""}`}
+        />
+        {panelShown && (
+          <Panel
+            key={model.code}
+            model={model}
+            onClose={closePanel}
+            panelRef={panelRef}
+            mapPressedAt={mapPressedAt}
+          />
+        )}
+        {/* 5.1b, ruling 8: a polite live region says the name and the badge when the selection changes. */}
+        <p aria-live="polite" className="sr-only">
+          {panelShown ? `${model.head.name}. ${model.badge.name}.` : ""}
+        </p>
       </main>
     </div>
   );
