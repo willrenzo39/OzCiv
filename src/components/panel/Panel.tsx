@@ -66,45 +66,47 @@ export function Panel({
       data-sheet=""
       className="absolute inset-y-0 right-0 z-30 flex w-[404px] flex-col border-l-2 border-ink bg-panel text-ink"
     >
+      {/* Ruling 3 as amended: the head (where-line, name, places, Close) does not scroll; the body
+          under it does. 5.1c's sheet keeps the same two siblings. */}
+      <div
+        className={`relative flex-none px-5 pt-4 pb-3.5 ${r0.className}`}
+        style={r0.style}
+      >
+        <p className={`${CAPS} pr-10 text-[10.5px] text-muted`}>
+          {model.head.where}
+        </p>
+        <h2
+          className={`${DISPLAY} mt-[3px] mb-0.5 pr-10 text-[30px] leading-[1.08] font-bold tracking-[0.02em] uppercase [font-stretch:80%]`}
+        >
+          {model.head.name}
+        </h2>
+        {model.head.aka && (
+          <p className="text-[13px] text-muted">{model.head.aka}</p>
+        )}
+        <button
+          type="button"
+          aria-label="Close panel"
+          onClick={onClose}
+          className="absolute top-2.5 right-3 flex size-9 cursor-pointer items-center justify-center text-ink"
+        >
+          <svg
+            viewBox="0 0 12 12"
+            aria-hidden="true"
+            className="size-[12px]"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <path d="M1 1l10 10M11 1L1 11" />
+          </svg>
+        </button>
+      </div>
+
       <div
         data-testid="panel-body"
         className="pointer-events-auto min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain pb-5"
       >
-        <div
-          className={`relative px-5 pt-4 pb-3.5 ${r0.className}`}
-          style={r0.style}
-        >
-          <p className={`${CAPS} pr-10 text-[10.5px] text-muted`}>
-            {model.head.where}
-          </p>
-          <h2
-            className={`${DISPLAY} mt-[3px] mb-0.5 pr-10 text-[30px] leading-[1.08] font-bold tracking-[0.02em] uppercase [font-stretch:80%]`}
-          >
-            {model.head.name}
-          </h2>
-          {model.head.aka && (
-            <p className="text-[13px] text-muted">{model.head.aka}</p>
-          )}
-          <button
-            type="button"
-            aria-label="Close panel"
-            onClick={onClose}
-            className="absolute top-2.5 right-3 flex size-9 cursor-pointer items-center justify-center text-ink"
-          >
-            <svg
-              viewBox="0 0 12 12"
-              aria-hidden="true"
-              className="size-[12px]"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <path d="M1 1l10 10M11 1L1 11" />
-            </svg>
-          </button>
-        </div>
-
         <div
           className={`mx-5 grid grid-cols-[52px_1fr] items-center gap-3 border-t-2 border-b border-t-ink border-b-rule py-3 ${r40.className}`}
           style={r40.style}

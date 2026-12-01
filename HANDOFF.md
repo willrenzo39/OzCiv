@@ -3,7 +3,7 @@
 ## State now
 
 - `main` is at `05e5fd6`: Phases 1 to 4, the Phase 5 readiness pass (PR #36) and session 5.1a (PR #37, checked by Fable) are merged.
-- Session 5.1b is built on branch `p5/5.1b-panel` (`f888fcb`) and checked by Fable (below). **Not pushed**, no pull request. **It is back with the builder for two fixes**; Renzo's phone check comes after them.
+- Session 5.1b is built on branch `p5/5.1b-panel` (`f888fcb`), checked by Fable (below), and **the two fixes Fable sent back are in** (the commit after `acbe301`): the head no longer scrolls, and the map's focus ring is painted. **Not pushed**, no pull request. Next: Fable's look at the fixes, then Renzo's phone check.
 - What it wrote: the panel, `src/components/panel/` (`Panel.tsx`, `MetricRow.tsx`, `Yields.tsx`, `SourceNote.tsx`), drawn from 5.1a's `panelModel` and nothing else; `Bands` gains `right` (`src/lib/view.ts`: the map area, its middle, the limits on that middle); `bandsFor(width, selected)` and `panelShows` (`layout.ts`); in `controller.ts` the listener's `select`, `selectRegion`, `data-bands`, the anchor hex, the keep-in-view pan, `+`/`−` about the map area's middle; the on-map note's city uses the map area (`legendModel.ts`); `rise` in `globals.css`; `MOTION.sheet` (240) in `tokens.ts`. 5.1a's model and words, 4.2a's rules, the site files and `data/frozen/` are untouched (hashes below).
 - The hand-off before this one is `docs/handoff-archive/2026-12-02-after-5.1a.md`.
 
@@ -14,7 +14,7 @@ All in `e2e/panel.spec.ts`, each a test named `acceptance row N: …`, desktop p
 | # | Check | Result |
 | --- | --- | --- |
 | 1 | A click opens the panel on that region | Pass |
-| 2 | It closes three ways (also: focus on the map after Esc from inside the panel) | Pass |
+| 2 | It closes three ways (also: focus on the map after Esc from inside the panel; at 1,024 × 768 with the body scrolled to its foot the Close button has not moved and still closes it). Its focus-ring clause is the test `acceptance row 2: the map's focus ring is painted` (`accent` 1 px inside the corner after `Tab`; not after a mouse click) | Pass |
 | 3 | The bands (`0,404,0` / `0,0,0`; `48,404,52` / `48,0,52`; button and `+` about the map area's middle; the limit) | Pass |
 | 4 | The tile stays in view | Pass |
 | 5 | A cold open: 62.00, 66.26, 136.83; at 1,024 × 768 62.00, 66.26, 136.86 | Pass |
@@ -30,7 +30,7 @@ All in `e2e/panel.spec.ts`, each a test named `acceptance row N: …`, desktop p
 
 Also in the file: `ruling 1: a double click whose second click lands on the panel it opened is one click`. All fourteen rows were run red on `main`'s build before any code (14 failed).
 
-**Finish line** on the final code, in order (`npm ci`, `format:check`, `lint`, `typecheck`, `test`, `build`, `test:e2e`, `size`, `perf`, `shots`): every step exit 0. 281 unit tests (273 before); e2e 99 passed, 61 skipped (skips are rows meant for the other project).
+**Finish line** on the final code, in order (`npm ci`, `format:check`, `lint`, `typecheck`, `test`, `build`, `test:e2e`, `size`, `perf`, `shots`): every step exit 0, last run after Fable's two fixes. 281 unit tests (273 before); e2e 100 passed, 62 skipped (skips are rows meant for the other project). Both new row-2 checks were run red before the fixes.
 
 **First load** (shared ruling 7): before this ticket **158.5 KB**, **198.1 KB** with the `nomodule` polyfills; after it **166.9 KB** and **206.4 KB**. The gate is 200 KB on the first figure. The panel's modules are in the first load; no `import()` was needed.
 
@@ -38,19 +38,19 @@ Also in the file: `ruling 1: a double click whose second click lands on the pane
 
 | Run | Gesture frames | p95 | Longest | Forced redraws (longest) | Longest settle redraw | Gap p95 (not gated) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Desktop, terrain | 268 | 0.2 ms | 5.5 ms | 3 (5.5) | 6.4 ms | 50.0 ms |
-| Desktop, gold | 267 | 0.2 ms | 3.7 ms | 3 (3.7) | 6.4 ms | 50.0 ms |
-| Desktop, population | 267 | 0.2 ms | 3.5 ms | 3 (3.5) | 7.7 ms | 50.0 ms |
-| Desktop, badges | 272 | 0.2 ms | 3.9 ms | 2 (3.9) | 6.7 ms | 50.0 ms |
-| **Desktop, terrain, `r=40602` (panel open)** | 266 | 0.2 ms | 6.0 ms | 3 (6.0) | 6.2 ms | 50.0 ms |
-| Phone ÷4, terrain | 245 | 0.5 ms | 20.3 ms | 5 (20.3) | 15.4 ms | 50.0 ms |
-| Phone ÷4, gold | 251 | 0.4 ms | 21.5 ms | 5 (21.5) | 16.8 ms | 50.0 ms |
-| Phone ÷4, population | 258 | 0.4 ms | 18.9 ms | 4 (18.9) | 17.4 ms | 50.0 ms |
-| Phone ÷4, badges | 256 | 0.3 ms | 23.1 ms | 3 (23.1) | 18.2 ms | 50.0 ms |
+| Desktop, terrain | 265 | 0.2 ms | 5.0 ms | 3 (5.0) | 8.4 ms | 50.0 ms |
+| Desktop, gold | 274 | 0.2 ms | 3.8 ms | 3 (3.8) | 5.8 ms | 50.0 ms |
+| Desktop, population | 266 | 0.2 ms | 3.6 ms | 3 (3.6) | 6.6 ms | 50.0 ms |
+| Desktop, badges | 270 | 0.2 ms | 3.8 ms | 3 (3.8) | 7.1 ms | 50.0 ms |
+| **Desktop, terrain, `r=40602` (panel open)** | 267 | 0.2 ms | 5.5 ms | 3 (5.5) | 6.2 ms | 50.0 ms |
+| Phone ÷4, terrain | 253 | 0.3 ms | 18.9 ms | 3 (18.9) | 17.1 ms | 50.0 ms |
+| Phone ÷4, gold | 248 | 0.3 ms | 19.4 ms | 5 (19.4) | 18.0 ms | 50.0 ms |
+| Phone ÷4, population | 261 | 0.3 ms | 22.2 ms | 5 (22.2) | 18.0 ms | 50.0 ms |
+| Phone ÷4, badges | 255 | 0.3 ms | 22.1 ms | 3 (22.1) | 16.6 ms | 50.0 ms |
 
 4.2b's targets hold on all nine (desktop p95 ≤ 16.7 ms; phone p95 ≤ 22 ms, longest ≤ 50 ms).
 
-**Pictures:** five in `reports/panel/` (`1440x900-sydney`, `1440x900-sydney-money`, `1024x768-sydney`, `1024x768-sydney-money`, `1440x900-christmas-housing`); `reports/renderer/1440x900-sydney.png` and `1024x768-sydney.png` re-taken (they now show the panel). `npm run shots` left the other fourteen renderer pictures byte-identical.
+**Pictures:** five in `reports/panel/` (`1440x900-sydney`, `1440x900-sydney-money`, `1024x768-sydney`, `1024x768-sydney-money`, `1440x900-christmas-housing`); `reports/renderer/1440x900-sydney.png` and `1024x768-sydney.png` re-taken (they now show the panel). `npm run shots` left the other fourteen renderer pictures byte-identical. After the fixes it changed exactly the three scrolled panel pictures (`-money` at both sizes and `christmas-housing`), as Fable expected.
 
 ## Earlier tests changed (shared ruling 12)
 
@@ -64,7 +64,7 @@ Within ruling 10: `e2e/map-helpers.ts` reads `data-bands` (new `bandsOf`); `map.
 3. **The second click of a double click only zooms**; it no longer selects the region under it (a pan the first click started can move a different region there). Before 5.1b both clicks selected the same region, so nothing visible changes in the usual case.
 4. **A click on the panel within 300 ms of the map press that opened it does nothing** (ruling 1's double click: otherwise the second click could press a row, a yield or Close).
 5. **The panel shows from `window.innerWidth` ≥ 900**, read the same way as the controller's bands, not from a media query.
-6. **The panel's head scrolls with its body**, as in the mock; the Close button scrolls away with it (Esc and the sea still close it).
+6. ~~The panel's head scrolls with its body~~ — **ruled otherwise** by Fable (ruling 3 as amended): the head (where-line, name, places, Close) is now a sibling above the scrolling `panel-body`, and stays put. The map's focus ring is a separate element above the canvases (`data-testid="map-focus-ring"`, `pointer-events: none`, shown by `peer-focus-visible`); while the panel is open its right edge lies under the panel.
 7. **Yield captions wrap** ("price to income", "declared disasters" ran into the next cell at `nowrap`); the figure itself stays on one line. The mock had shorter captions.
 8. **"not applicable" is `muted`** like "no data"; DESIGN.md §5.4 names `muted` only for `not_published`.
 9. **The map element has `role="region"`** so its name "Map" is announced; a tick or cross in "Why this badge" is the symbol only (no hidden words: none were given).
@@ -104,9 +104,9 @@ On the PC: `npm run build`, then `node e2e/serve-out.mjs 4173` (it listens on ev
 
 ## Tier-tagged open items
 
-- **Opus-ready:** **5.1b's two fixes** (Fable's check above; ticket rulings 3 and 7, row 2): the head out of the scrolling body, the focus ring above the canvases, their tests, the three scrolled pictures re-taken, the finish line again. Then 5.1c once 5.1b is merged; then 5.1d to 5.2d, each when the one before is merged. Carried, pipeline: the list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
+- **Opus-ready:** 5.1c once 5.1b is merged (5.1b's two fixes are done); then 5.1d to 5.2d, each when the one before is merged. Carried, pipeline: the list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
-  - Fable's look at 5.1b's two fixes when they come back, then the checks of 5.1c onward.
+  - Fable's look at 5.1b's two fixes (they are in), then the checks of 5.1c onward.
   - After a fast finger drag on the map, Chromium's emulation loses the next tap on a button (Fable's check above): real phones, then a fix if it is real.
   - **From 5.1a, latent:** `roundHalfUp` (4.2a) rounds a negative half towards zero, and `whole`/`one`/`two` write a negative with a hyphen, not U+2212. No row with those formats shows a negative today.
   - The gap between frames is still recorded and not gated (50.0 ms p95 on every run).
@@ -116,7 +116,7 @@ On the PC: `npm run build`, then `node e2e/serve-out.mjs 4173` (it listens on ev
   - Retro entries in the ship-loop template for 3.1f, 3.3e and 4.2a to 4.2e. Whether `fetch` retries a read timeout. The empty Grid table in `DATA_AUDIT.md`.
   - The flaky test environment: headless Chromium sometimes holds a page's first frame about 4.9 s; `openMap` waits 15 s.
 - **Renzo-only:**
-  1. Once the two fixes are in: the phone check above, then say when to push `p5/5.1b-panel` and open its pull request. Then review and merge it. Fable's rulings above (the head that does not scroll; which click of a double click selects) are yours to overrule.
+  1. The two fixes are in: after Fable's look, the phone check above, then say when to push `p5/5.1b-panel` and open its pull request. Then review and merge it. Fable's rulings above (the head that does not scroll; which click of a double click selects) are yours to overrule.
   - **A frozen sentence that overstates** (found by 5.1a): Tumut – Tumbarumba's badge sentence reads "100% of it from wind, solar and hydro" (its share is 99.5%; it is visible in the panel now). Changing it means a new sentence format in `data/frozen/badges.config.json`, which is yours to allow; Fable's advice is to allow it before the 6.2 audit.
   2. Before 5.2c: download Roboto Condensed (`RobotoCondensed-Regular.ttf` and `RobotoCondensed-Bold.ttf`) into `src/assets/fonts/`, with its licence text as `LICENSE.txt`.
   3. Before 5.2b's pull request: yes to the Acknowledgement of Country in `docs/copy/about.md`, or your own words.
@@ -137,7 +137,7 @@ None was touched (hashes re-read this session).
 
 ## Next session
 
-**5.1b's two fixes (Opus), then Renzo's phone check**; then **5.1c, Opus, effort medium**, from `main` once 5.1b is merged. Kickoff: "Read HANDOFF.md, then session 5.1c in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
+**Fable's look at 5.1b's two fixes, then Renzo's phone check**; then **5.1c, Opus, effort medium**, from `main` once 5.1b is merged. Kickoff: "Read HANDOFF.md, then session 5.1c in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
 
 ## Gotchas found this session
 

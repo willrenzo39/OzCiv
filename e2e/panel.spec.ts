@@ -9,12 +9,14 @@ import { CELL_BOX, mapToScreen, screenToMap } from "../src/lib/view";
 import {
   bandsOf,
   data,
+  expectColour,
   hexOnPage,
   hexUnder,
   isPhone,
   mapRoot,
   mapState,
   openMap,
+  pixelAt,
   Pointer,
   settle,
   viewport,
@@ -213,6 +215,53 @@ test.describe("desktop and compact", () => {
     await page.keyboard.press("Escape");
     await expect(panel(page)).toBeHidden();
     await expect(map).toBeFocused();
+
+    // Ruling 3 as amended: the head does not scroll. At 1,024 × 768 with the body scrolled to its
+    // foot, the Close button's box is where it was, and it still closes the panel.
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await openMap(page, "?r=11703");
+    await page.waitForTimeout(500); // past `rise`
+    const before = (await closeButton(page).boundingBox())!;
+    const body = panelBody(page);
+    await body.evaluate((el) => {
+      el.scrollTop = el.scrollHeight;
+    });
+    await expect
+      .poll(() =>
+        body.evaluate(
+          (el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 1,
+        ),
+      )
+      .toBe(true);
+    expect(await body.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    const after = (await closeButton(page).boundingBox())!;
+    expect(after).toEqual(before);
+    await closeButton(page).click();
+    await expect(panel(page)).toBeHidden();
+    await expect(map).toHaveAttribute("data-selected", "");
+  });
+
+  test("acceptance row 2: the map's focus ring is painted", async ({
+    page,
+  }) => {
+    const map = await openMap(page, "?v=4.00,106.09,14.00&names=0");
+    // Ruling 7: with the map focused by Tab, a pixel 1 px inside its top left corner is `accent`.
+    for (let i = 0; i < 12; i++) {
+      if (await map.evaluate((el) => el === document.activeElement)) break;
+      await page.keyboard.press("Tab");
+    }
+    await expect(map).toBeFocused();
+    const box = (await map.boundingBox())!;
+    expectColour(await pixelAt(page, box.x + 1, box.y + 1), [226, 171, 69]);
+
+    // Not after a mouse click on the map.
+    await openMap(page, "?v=4.00,106.09,14.00&names=0");
+    const sea = await seaInArea(page);
+    await page.mouse.click(sea.x, sea.y);
+    await expect(map).toBeFocused();
+    const px = await pixelAt(page, box.x + 1, box.y + 1);
+    const distance = Math.hypot(px[0] - 226, px[1] - 171, px[2] - 69);
+    expect(distance, `rgb(${px.slice(0, 3).join(", ")})`).toBeGreaterThan(30);
   });
 
   test("ruling 1: a double click whose second click lands on the panel it opened is one click", async ({

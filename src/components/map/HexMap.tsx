@@ -217,7 +217,7 @@ export default function HexMap() {
           onPointerDown={(e) => {
             mapPressedAt.current = e.timeStamp;
           }}
-          className="absolute inset-0 touch-none overflow-hidden bg-sea outline-none select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+          className="peer absolute inset-0 touch-none overflow-hidden bg-sea outline-none select-none"
         >
           {failed ? (
             <p className="absolute inset-0 flex items-center justify-center p-8 text-center text-panel">
@@ -245,6 +245,14 @@ export default function HexMap() {
             </>
           )}
         </div>
+        {/* 5.1b, ruling 7 as amended: the map's focus ring, a 2 px `accent` ring inside its edge on
+            :focus-visible, drawn above the canvases (an outline on the map element is painted
+            under them) and never taking the pointer. */}
+        <div
+          aria-hidden="true"
+          data-testid="map-focus-ring"
+          className="pointer-events-none absolute inset-0 hidden border-2 border-accent peer-focus-visible:block"
+        />
         {/* 5.1b, ruling 2: what is placed from the map's right edge is placed from the panel's
             left edge while it shows. */}
         <LayerChips
