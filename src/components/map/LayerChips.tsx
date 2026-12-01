@@ -1,7 +1,8 @@
 // The layer chips (session 4.2e, ruling 2; DESIGN.md §3.6 and §8): the nine layers as a radio group
 // in a row that scrolls sideways, the active chip `ink`. Compact and phone layouts only. The row
-// spans the map's width; the chips and the gaps between them take the pointer (4.2f, ruling 9), the
-// space beside the first and last chip and under the row stays the map's.
+// spans the map's width. While it can scroll, the whole row takes the pointer (4.2g, rulings 1 and
+// 3: an iPhone will not finger-scroll a container with `pointer-events: none`); when all nine chips
+// fit, only the chips and the gaps between them do (4.2f, ruling 9), and beside them is the map's.
 // 4.2f, rulings 7 and 8: while chips lie beyond an edge they fade out there (a mask on the row) and
 // an arrow button beside the fade scrolls the row; the active chip is kept whole and in view.
 import {
@@ -198,7 +199,11 @@ export function LayerChips({
           maskImage: maskFor(edges.left, edges.right, edges.pad),
           WebkitMaskImage: maskFor(edges.left, edges.right, edges.pad),
         }}
-        className="pointer-events-none relative flex touch-pan-x overflow-x-auto px-[10px] pb-1 [scrollbar-width:none] min-[900px]:px-[14px]"
+        className={`${
+          edges.left || edges.right
+            ? "pointer-events-auto"
+            : "pointer-events-none"
+        } relative flex touch-pan-x overflow-x-auto px-[10px] pb-1 [scrollbar-width:none] min-[900px]:px-[14px]`}
       >
         <div className="pointer-events-auto flex flex-none touch-pan-x gap-1.5">
           {LAYERS.map((l, i) => {

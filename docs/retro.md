@@ -293,3 +293,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Status:** proposed
 - **Evidence:** the four-version table in 4.2g's ticket (`docs/PHASES.md`); `e2e/chips.spec.ts`.
 - **Post seed:** Tried a chip row that lets the map show through by ignoring touches. Broke on an iPhone only: it will not scroll a container that ignores touches. Fixed by letting the row take touches while it scrolls. Would do differently: test the guess on the real device before fixing; mine was wrong.
+
+## 2026-12-01 — session 4.2g (Opus) — status: proposed
+- **Went wrong:** acceptance row 3 named a test point (2 px below the row) inside Chromium's touch-adjustment reach, so it failed on the code before the change and after it, and time went on a red that was not the fault's.
+- **Worked:** logging `pointerdown`/`pointercancel` targets at a few offsets on both builds, which showed the browser moving the touch, not the code.
+- **Rule change to propose:** a touch test that starts next to a control starts at least 12 px from it, or the ticket says why it must be closer.
