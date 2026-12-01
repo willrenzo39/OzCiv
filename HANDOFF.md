@@ -65,6 +65,15 @@ Also tested: the strip is 6 colours on Terrain and 19 on Badges; the zoom button
 
 Seven script files in `out/index.html`, gzip level 9: **196.7 KB**, limit 200 KB. That counts the `nomodule` polyfills (39.5 KB), which a modern browser does not load; without them 157.2 KB. Inline scripts (1.8 KB) are shown, not counted.
 
+## Fable's check (2026-12-01), on the built site, separate from the build session
+
+- **Finish line** re-run on `3256815`: all eleven commands exit 0 (221 unit tests; 65 browser tests passed, 27 skipped; 602 pipeline tests; 8 perf runs; 196.7 KB; 16 pictures). Re-running `npm run shots` reproduced the committed pictures byte for byte.
+- **Layouts**, at ten window sizes: rail and legend from 1,280 px; chips, pill and zoom buttons from 900 to 1,279; chips and pill below 900. Every one opens with the map point (4.00, 106.09) at the middle of its map area. The page never scrolls.
+- **Colours:** at 1,440 × 900 (all thirteen pictures), 1,024 × 768 and 390 × 844 (five each), the centre pixel of about 12,000 hexes not under a control matches Fable's own colours, worst difference 0.5 of a channel; the same when the layer is chosen in the rail or the chips.
+- **Controls:** zoom buttons 34 × 34 px, `s` × 1.5, the map point at the map area's middle held; the pill's strip has 10, 6 or 19 colours and opens the card above it, Esc closes it; on a touch phone a tap selects a region and a chip changes layer and keeps the selection.
+- **Gaps between animation frames** (input faster than frames): on the full-width slowed phone without a graphics card, 83 to 167 ms at a base redraw, as in 4.2c; with the desktop's graphics card none over 17 ms on any of the four layers. The redraw callbacks are at most 21 ms. Renzo's own phone is still the check.
+- **Seen:** at 360 × 640 the pill is 60 px tall and the open card's foot is 10 px under the pill's top (the build's third still-needs-Fable item). Not seen: the 4.9 s first-frame hold.
+
 ## Judgment calls Renzo may want to overrule
 
 1. **The phone pill** sits 8 px from the foot, 10 px from each side; its open card 58 px from the foot, 10 px from each side (the mock's offsets with no sheet). Compact: card 62 px from the foot, 14 px from the left, 318 px wide, as in the mock.
@@ -94,8 +103,8 @@ Seven script files in `out/index.html`, gzip level 9: **196.7 KB**, limit 200 KB
 
 - **Opus-ready:** none from 4.2e. Carried, pipeline: the Opus-ready list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
-  - **New:** does the 200 KB first-load gate count the `nomodule` polyfills? With them 196.7 KB, without 157.2 KB: this decides Phase 5's room.
-  - **New:** the `+` and `−` keys (4.2b) zoom about the map element's middle, the buttons (ruling 3) about the map area's; on a phone they differ by 22 px. Should the keys follow the buttons?
+  - **Ruled by Fable, 2026-12-01 (Renzo may overrule):** the 200 KB first-load gate (PLAN §13.4, "JavaScript for first load") counts what a current browser downloads, so not the `nomodule` polyfills: 157.2 KB today, 196.7 KB with them. `tests/size.mjs` still gates the larger figure; 5.1's readiness pass changes it to gate the smaller and print both.
+  - **Ruled by Fable, 2026-12-01:** the `+` and `−` keys follow the buttons and zoom about the middle of the map area. Goes into 5.1's ticket, which adds the other keys.
   - **New:** on a narrow phone the pill's note can wrap to three lines and grow past the 52 px band, and the open card (58 px from the foot) would then overlap it. At 390 and 412 px it is two lines. The strip's tap target is the pill's height (about 40 px) by 60 px.
   - **New, flaky test environment:** with eight Playwright workers, headless Chromium sometimes holds a page's first animation frame for about 4.9 s, on a bare page too (`setContent("<p>")`). It failed `data-ready`'s 5 s wait about once in four full runs; `openMap` now waits 15 s.
   - **For the fidelity pass** (carried): Black Summer's, Cyclones' and Declared disasters' headings repeat their period; the "none" swatch is the desert colour; a number key pressed in the rail leaves focus on a row that is no longer checked; Newcastle, Wollongong and Sunshine Coast dropped at the national view; Norfolk Island's label runs into Lord Howe's ring; a name in a hex with a terrain glyph is hard to read; in the compact Gold picture the inset hexes have no names.
