@@ -2,11 +2,15 @@
 
 ## State now
 
-- **Phase 4's renderer tickets 4.2a to 4.2e are merged** (`main` at `eea2234`; 4.2e is PR #33). **4.2f is built** on branch `p4/4.2f-legend-close`, from `main` at `eea2234`: Fable's ticket commit `ecb179c`, then one build commit. **Not pushed**, no pull request.
+- **Phase 4's renderer tickets 4.2a to 4.2e are merged** (`main` at `eea2234`; 4.2e is PR #33). **4.2f is built** on branch `p4/4.2f-legend-close`, from `main` at `eea2234`: Fable's ticket `ecb179c`, the first build `5740e9f`, Fable's amendment after checking it `4be3ee3`, then the second build commit. **Not pushed**, no pull request.
 - **The Phase 4 → 5 gate** (PHASES §6): 4.2f merged, and Renzo's two checks below. Frame times, first-load size and the sixteen pictures are recorded here.
-- What 4.2f changed, in `src/components/map/`: `controller.ts` (`MapListener.tap(): boolean`, asked first in `onClick`; on `true` it clears `lastTap` and returns), `HexMap.tsx` (answers `tap` from a ref of the card's state, closes the card; `closeLegend` closes it and focuses the strip), `Legend.tsx` (`onClose`; the 36 × 36 px "Close legend" button with an inline 12 px cross, hidden from 1,280 px; the first row kept clear of it), `Pill.tsx` (`stripRef`). New: `e2e/legend-close.spec.ts`.
+- What 4.2f changed, in `src/components/map/`: `controller.ts` (`MapListener.tap(): boolean`, asked first in `onClick`; on `true` it clears `lastTap` and returns), `HexMap.tsx` (answers `tap` from a ref of the card's state and closes the card; every close with the focus inside the card hands it to the strip, ruling 5; the open card is a flex column below 1,280 px), `Legend.tsx` (`onClose`; the 36 × 36 px "Close legend" button with an inline 12 px cross, hidden from 1,280 px; below 1,280 px the heading comes first on every layer, 24 px short of the button, with an 11 px bottom margin so the rest starts below it), `Pill.tsx` (`stripRef`). New: `e2e/legend-close.spec.ts`.
 - **No new dependency.** `docs/DESIGN.md`, `src/lib/`, `draw.ts`, `public/data/`, `scripts/`, `data/frozen/` and every earlier test are untouched.
 - The previous handoff (4.2e's gate rows, its eleven judgment calls, its earlier-test changes) is `docs/handoff-archive/2026-12-01-after-4.2e.md`.
+
+## Fable's check of `5740e9f` (2026-12-01)
+
+The finish line re-ran green and the closing behaviour passed 62 checks on a touch phone at 440 × 763, the compact layout and the desktop. One fault, from the ticket's own ruling: with `min-w-0` the Hazards buttons became equal thirds and "Declared disasters" ran out of its button and under the cross (84 px against 105 at 1,024). The ticket was amended (rulings 2, 5, 6; rows 5 and 7) and rebuilt.
 
 ## Renzo's phone check of 2026-12-01 (Chrome on an iPhone, 440 px wide), so far
 
@@ -34,13 +38,13 @@ None was touched (hashes re-read this session).
 | `npm run typecheck` | exit 0 |
 | `npm test` | exit 0: 18 files, 221 tests |
 | `npm run build` | exit 0 |
-| `npm run test:e2e` | exit 0: 76 passed, 38 skipped (4.2f adds 11; each runs on one project only) |
+| `npm run test:e2e` | exit 0: 77 passed, 39 skipped (4.2f adds 12; each runs on one project only) |
 | `uv run --project scripts pytest scripts/tests` | exit 0: 602 passed |
 | `npm run perf` | exit 0: 8 passed |
 | `npm run size` | exit 0: 197.0 KB (limit 200 KB; 196.7 KB before 4.2f) |
 | `npm run shots` | exit 0: 16 pictures; `git status` shows no change under `reports/renderer/` |
 
-## 4.2f's six acceptance rows (`e2e/legend-close.spec.ts`)
+## 4.2f's seven acceptance rows (`e2e/legend-close.spec.ts`)
 
 | # | Row | Result | Test |
 | --- | --- | --- | --- |
@@ -48,23 +52,24 @@ None was touched (hashes re-read this session).
 | 2 | A touch tap does the same | Pass | "acceptance row 2: a touch tap on the map closes the card and selects nothing" (phone) |
 | 3 | Moving the map leaves the card open | Pass | "acceptance row 3: a drag and the wheel leave the card open" (desktop); "… a one-finger drag and a pinch leave the card open" (phone) |
 | 4 | The close button | Pass | "acceptance row 4: the close button at 1024 × 768" and "at 390 × 844"; "acceptance row 4: no close button on the desktop" |
-| 5 | Nothing sits under the close button | Pass | "acceptance row 5: nothing sits under the close button at" 1024 × 768, 390 × 844, 360 × 740: twelve cases each (nine layers, the three Hazards choices, Badges with a badge chosen) |
+| 5 | Nothing sits under the close button (amended) | Pass | "acceptance row 5: nothing sits under the close button at" 1024 × 768, 390 × 844, 360 × 740: twelve cases each (nine layers, the three Hazards choices, Badges with a badge chosen). No other button and no line of any text node meets the button; every child of the card but the heading starts at or below its foot; the Hazards row is the content box's width, and at 1,024 each Hazards button is within 1 px of the 1,280 × 768 one. Soft assertions, so every case reports |
 | 6 | Nothing else changes | Pass | Every earlier test unedited and passing; `reports/renderer/` unchanged after `npm run shots` |
+| 7 | The focus goes to the strip (new) | Pass | "acceptance row 7: the focus goes to the strip when the card closes with the focus inside it" (desktop, 1,024 × 768): `Esc` and a map click from a Hazards button; `Esc` from a chip leaves the chip focused |
 
-Run red before the code: rows 1, 2, 4 and 5 failed for the expected reason (row 1: the closing click selected 70201). Row 3 passed red: the code before 4.2f already left the card open on drag and pinch, so it guards against the new tap path. The extra ruling-1 test was added after review; with `this.lastTap = null` removed it fails (`s` 4.23 → 6.34).
+Run red before the code: rows 1, 2, 4 and 5 failed for the expected reason (row 1: the closing click selected 70201). Row 3 passed red: the code before 4.2f already left the card open on drag and pinch, so it guards against the new tap path. The extra ruling-1 test was added after review; with `this.lastTap = null` removed it fails (`s` 4.23 → 6.34). After the amendment, row 5 failed red on the first build for the stated reasons (on Hazards "Declared disasters" under the cross, the row 8 px narrower per button than the desktop's; on Terrain and Badges the second row starting above the button's foot), and row 7 left the focus on the hidden Hazards button. Rows 4, 5 and 7 compare boxes with boxes in the same browser (ruling 6); none asserts a label's width in pixels.
 
 ## Frame time (`npm run perf`, headless Chromium on Renzo's desktop, no graphics card, names on)
 
 | Run | Gesture frames | p95 | Longest | Forced mid-gesture redraws | Redraw after settling | Frame gap p95 (not gated) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1,440 × 900, mouse and wheel, terrain | 272 | 0.2 ms | 5.3 ms | 3 (longest 5.3 ms) | 6.1, 4.3, 4.5 ms | 50.0 ms |
-| 1,440 × 900, `layer=gold` | 268 | 0.2 ms | 3.7 ms | 3 (longest 3.7 ms) | 6.2, 4.0, 2.6 ms | 50.0 ms |
-| 1,440 × 900, `layer=population` | 273 | 0.2 ms | 3.9 ms | 3 (longest 3.9 ms) | 6.7, 2.9, 2.6 ms | 50.0 ms |
-| 1,440 × 900, `layer=badges` | 265 | 0.2 ms | 3.7 ms | 3 (longest 3.7 ms) | 7.2, 3.1, 3.7 ms | 50.0 ms |
-| Pixel 7, processor ÷ 4, touch, terrain | 257 | 0.3 ms | 19.2 ms | 5 (longest 19.2 ms) | 17.5, 7.2, 6.7 ms | 50.0 ms |
-| Pixel 7, ÷ 4, `layer=gold` | 263 | 0.3 ms | 19.3 ms | 3 (longest 19.3 ms) | 16.8, 9.0, 7.9, 8.3 ms | 50.0 ms |
-| Pixel 7, ÷ 4, `layer=population` | 258 | 0.3 ms | 21.4 ms | 3 (longest 21.4 ms) | 17.2, 5.6, 5.4, 6.1 ms | 50.0 ms |
-| Pixel 7, ÷ 4, `layer=badges` | 257 | 0.3 ms | 20.7 ms | 4 (longest 20.7 ms) | 18.4, 6.4, 6.9, 6.5 ms | 50.0 ms |
+| 1,440 × 900, mouse and wheel, terrain | 274 | 0.2 ms | 5.9 ms | 3 (longest 5.9 ms) | 6.1, 4.5, 4.3 ms | 50.0 ms |
+| 1,440 × 900, `layer=gold` | 272 | 0.2 ms | 3.6 ms | 1 (longest 3.6 ms) | 5.6, 3.1, 2.8, 3.2 ms | 50.0 ms |
+| 1,440 × 900, `layer=population` | 274 | 0.2 ms | 3.8 ms | 3 (longest 3.8 ms) | 7.1, 2.9, 3.3 ms | 50.0 ms |
+| 1,440 × 900, `layer=badges` | 275 | 0.2 ms | 3.5 ms | 3 (longest 3.5 ms) | 7.4, 3.7, 3.4 ms | 50.0 ms |
+| Pixel 7, processor ÷ 4, touch, terrain | 257 | 0.3 ms | 18.7 ms | 3 (longest 18.7 ms) | 16.9, 7.2, 6.3, 6.6 ms | 50.0 ms |
+| Pixel 7, ÷ 4, `layer=gold` | 256 | 0.3 ms | 19.6 ms | 5 (longest 19.6 ms) | 15.5, 7.8, 7.9 ms | 50.0 ms |
+| Pixel 7, ÷ 4, `layer=population` | 255 | 0.3 ms | 19.9 ms | 3 (longest 19.9 ms) | 18.3, 6.1, 6.9, 6.5 ms | 50.0 ms |
+| Pixel 7, ÷ 4, `layer=badges` | 257 | 0.4 ms | 19.5 ms | 3 (longest 19.5 ms) | 17.6, 5.6, 5.8, 6.8 ms | 50.0 ms |
 
 4.2b's targets hold on all eight (desktop p95 ≤ 16.7 ms; slowed phone p95 ≤ 22 ms, no frame over 50 ms); within about 2 ms of 4.2e's runs and of this session's first run.
 
@@ -74,9 +79,9 @@ Seven script files, gzip level 9: **197.0 KB**, limit 200 KB (+0.3 KB for 4.2f).
 
 ## Judgment calls Renzo may want to overrule (4.2f)
 
-1. **The card's first row** stops 24 px short (`pr-6` on a heading that follows the button, `mr-6` on the Hazards row): the button's left edge exactly. Compact and phone only; the desktop is as before.
-2. **Hazards buttons may shrink** (`min-w-0`): at 1,024 px the three labels need 267 px and the narrowed row has 266, so the last 1 px comes out of their 4 px side padding. No label is cut.
-3. **The badge list moves down 4 px** (`pt-1`) in compact and phone: under the short "Badges" heading the first badge row reached 3.2 px under the button's foot, which row 5 forbids. The ruling named only the heading; this is the smallest change that passes.
+1. **The open card is a flex column below 1,280 px**, and the heading takes `order-first`, so the Hazards buttons follow it without being rendered twice; the DOM and keyboard order are as before (close button, Hazards buttons, badge rows). The desktop card stays a block, so the 1,280 px pictures are unchanged.
+2. **The heading stops 24 px short** (`pr-6`), the button's left edge exactly, on every layer in those layouts.
+3. **The focus on a map tap** is judged by where it was when the pointer went down: pressing the map moves the focus to the page before the tap is known.
 4. **The close button is first in the card's tab order**, before the Hazards or badge buttons.
 5. **A tap on the map only closes the card on the compact and phone layouts** because the card can only be open there (crossing to the desktop closes it); `tap` does not check the width again.
 
@@ -88,11 +93,10 @@ Seven script files, gzip level 9: **197.0 KB**, limit 200 KB (+0.3 KB for 4.2f).
 
 - **Opus-ready:** none from 4.2f. Carried, pipeline: the Opus-ready list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
-  - **New, from 4.2f's review:** when `Esc` or a tap on the map closes the card while the focus is inside it (on a Hazards or badge button), the focus falls to the page; only the close button returns it to the strip. Ruling 3 keeps `Esc` as 4.2e built it, so left alone. Does 5.1's keyboard work move the focus to the strip on every close?
   - **Ruled by Fable, 2026-12-01 (Renzo may overrule):** the 200 KB first-load gate (PLAN §13.4, "JavaScript for first load") counts what a current browser downloads, so not the `nomodule` polyfills: 157.5 KB today, 197.0 KB with them. `tests/size.mjs` still gates the larger figure; 5.1's readiness pass changes it to gate the smaller and print both.
   - **Ruled by Fable, 2026-12-01:** the `+` and `−` keys follow the buttons and zoom about the middle of the map area. Goes into 5.1's ticket, which adds the other keys.
   - On a narrow phone the pill's note can wrap to three lines and grow past the 52 px band, and the open card (58 px from the foot) would then overlap it. At 390 and 412 px it is two lines. The strip's tap target is the pill's height (about 40 px) by 60 px. At 360 × 640 the open card's foot is 10 px under the pill's top.
-  - **Flaky test environment:** with eight Playwright workers, headless Chromium sometimes holds a page's first animation frame for about 4.9 s, on a bare page too. `openMap` waits 15 s; 4.2f's row 5 tests (twelve page loads each) allow 240 s.
+  - **Flaky test environment:** with eight Playwright workers, headless Chromium sometimes holds a page's first animation frame for about 4.9 s, on a bare page too. `openMap` waits 15 s; 4.2f's row 5 tests (twelve to fifteen page loads each) allow 300 s.
   - **For the fidelity pass** (carried): Black Summer's, Cyclones' and Declared disasters' headings repeat their period; the "none" swatch is the desert colour; a number key pressed in the rail leaves focus on a row that is no longer checked; Newcastle, Wollongong and Sunshine Coast dropped at the national view; Norfolk Island's label runs into Lord Howe's ring; a name in a hex with a terrain glyph is hard to read; in the compact Gold picture the inset hexes have no names.
   - **For Fable's check** (carried from 4.2d): the gaps between frames are still not gated (50 ms p95 here as before).
   - 6.1's readiness pass (carried): memory of two 2W × 2H canvases at double density, other browsers, a real touch screen and trackpad.
@@ -107,12 +111,12 @@ Seven script files, gzip level 9: **197.0 KB**, limit 200 KB (+0.3 KB for 4.2f).
 
 ## Review before hand-off (task 2)
 
-`review` ran as three sub-agents (quality, security, spec) on the diff. Security: no findings (no dependency, no `innerHTML`, no new URL parameter, no network call). Fixed from the review: row 1 did not guard `lastTap = null` (the closing click was the first after load), so a test with a click before the card opened was added and checked by mutation; row 5's twelve page loads per test got a 240 s timeout; a redundant project check in row 2 removed. Left: the focus on `Esc` or a map tap (above). Judged not to need a change: row 5 reads the card's only `h3` (each layer has one); on Hazards the first row is the buttons, which the button check covers.
+`review` ran as three sub-agents (quality, security, spec) on the diff. Security: no findings (no dependency, no `innerHTML`, no new URL parameter, no network call). Fixed from the review: row 1 did not guard `lastTap = null` (the closing click was the first after load), so a test with a click before the card opened was added and checked by mutation; row 5's page loads per test got a long timeout; a redundant project check in row 2 removed. Left then, ruled since by Fable (ruling 5) and built: the focus on `Esc` or a map tap. Judged not to need a change: row 5 reads the card's only `h3` (each layer has one); on Hazards the first row is the buttons, which the button check covers.
 
 ## Not checked
 
 - Renzo's real phone (Renzo-only 1 and 2). Touch is Chromium's emulated touch in the Pixel 7 project.
-- Looked at by eye: no picture of the open card with its button; its geometry is checked by rows 4 and 5 only.
+- Looked at by eye: the open card at 1,024 × 768 on Hazards (Declared disasters) and Badges, and at 360 × 740 on Hazards (one-off screenshots, not committed). The rest by rows 4, 5 and 7.
 - Screen readers: role and name through Playwright's queries only.
 - Next.js read from `node_modules/next/dist/docs/` (Server and Client Components); the change stays inside the existing client component tree.
 

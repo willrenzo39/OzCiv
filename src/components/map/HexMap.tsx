@@ -22,6 +22,11 @@ import { TopBar } from "./TopBar";
 import { ZoomButtons } from "./ZoomButtons";
 
 const LEGEND_ID = "legend";
+
+/** Whether the focus is inside the legend card. */
+function focusInLegend(): boolean {
+  return !!document.getElementById(LEGEND_ID)?.contains(document.activeElement);
+}
 const CANVAS_NAME =
   "Map of Australia in hexes. Use search or the table of all regions to read it without the map.";
 
@@ -42,6 +47,8 @@ export default function HexMap() {
   /** The same, for the controller's listener, which is made once (4.2f, ruling 1). */
   const legendOpenRef = useRef(false);
   const stripRef = useRef<HTMLButtonElement>(null);
+  /** Whether the focus was inside the card when the last pointer went down. */
+  const focusInLegendAtPress = useRef(false);
 
   useEffect(() => {
     legendOpenRef.current = legendOpen;
@@ -72,6 +79,7 @@ export default function HexMap() {
             tap: () => {
               if (!legendOpenRef.current) return false;
               legendOpenRef.current = false;
+              if (focusInLegendAtPress.current) stripRef.current?.focus();
               setLegendOpen(false);
               return true;
             },
@@ -92,16 +100,26 @@ export default function HexMap() {
 
   // Esc closes the pill's legend card (ruling 2), and only that: caught before the map's own Esc,
   // which clears the selection. On the desktop the card is not the pill's, so Esc is left alone.
+  // 4.2f, ruling 5: a close with the focus inside the card hands the focus to the strip. A press on
+  // the map moves the focus before the tap is known, so where it was is noted at the press.
   useEffect(() => {
     if (!legendOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || window.innerWidth >= DESKTOP_FROM) return;
       e.stopPropagation();
       e.preventDefault();
+      if (focusInLegend()) stripRef.current?.focus();
       setLegendOpen(false);
     };
+    const onPointerDown = () => {
+      focusInLegendAtPress.current = focusInLegend();
+    };
     window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
+    window.addEventListener("pointerdown", onPointerDown, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("pointerdown", onPointerDown, true);
+    };
   }, [legendOpen]);
 
   // The pill's card is the compact and phone layouts' own: crossing into the desktop layout closes it,
@@ -187,7 +205,7 @@ export default function HexMap() {
               seen={seen}
               onChange={change}
               onClose={closeLegend}
-              className={`${legendOpen ? "block" : "hidden"} right-[10px] bottom-[58px] left-[10px] z-20 min-[900px]:right-auto min-[900px]:bottom-[62px] min-[900px]:left-[14px] min-[900px]:w-[318px] min-[1280px]:bottom-[14px] min-[1280px]:block`}
+              className={`${legendOpen ? "flex" : "hidden"} flex-col right-[10px] bottom-[58px] left-[10px] z-20 min-[900px]:right-auto min-[900px]:bottom-[62px] min-[900px]:left-[14px] min-[900px]:w-[318px] min-[1280px]:bottom-[14px] min-[1280px]:block`}
             />
             <Pill
               data={data}

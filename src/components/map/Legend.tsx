@@ -2,7 +2,9 @@
 // from the map's left and foot. The Hazards choice sits at its top, and the on-map note closes it.
 // One component: in the compact and phone layouts (4.2e) the same card opens above the pill.
 // Its words come from legendModel.ts. In those two layouts it has a close button at its top right
-// (4.2f, ruling 2), and its first row stops short of it; the desktop hides the button.
+// (4.2f, ruling 2): the heading comes first on every layer (HexMap makes the card a flex column
+// there), stops short of the button, and whatever follows starts below it. The desktop hides the
+// button and keeps the Hazards buttons first.
 import { Fragment, useMemo } from "react";
 import { parseHex, textColourOn } from "../../lib/colour";
 import type { SiteData } from "../../lib/data";
@@ -22,7 +24,7 @@ import {
 } from "./legendModel";
 
 const DISPLAY = "font-[family-name:var(--font-display)]";
-const HEADING = `${DISPLAY} mb-[7px] text-[10.5px] font-normal tracking-[0.09em] text-muted uppercase`;
+const HEADING = `${DISPLAY} order-first mb-[11px] pr-6 min-[1280px]:mb-[7px] min-[1280px]:pr-0 text-[10.5px] font-normal tracking-[0.09em] text-muted uppercase`;
 const FINE = "text-[11px] leading-[1.35] text-muted";
 
 /** A small pointy-top hexagon swatch with a 1 px edge in the text colour. */
@@ -180,7 +182,7 @@ function Badges({
       </h3>
       <ul
         aria-label="Badges"
-        className="grid grid-flow-col grid-rows-10 gap-x-2.5 pt-1 min-[1280px]:pt-0"
+        className="grid grid-flow-col grid-rows-10 gap-x-2.5"
       >
         {model.rows.map((r) => {
           const on = r.id === chosen;
@@ -213,7 +215,7 @@ function HazardButtons({
   onChoose: (hz: HazardChoice) => void;
 }) {
   return (
-    <div className="mr-6 mb-2.5 flex gap-1 min-[1280px]:mr-0">
+    <div className="mb-2.5 flex gap-1">
       {HAZARDS.map((h) => {
         const on = h.id === hz;
         return (
@@ -222,7 +224,7 @@ function HazardButtons({
             type="button"
             aria-pressed={on}
             onClick={() => onChoose(h.id)}
-            className={`h-7 min-w-0 flex-1 rounded-[3px] border-[1.5px] border-ink px-1 text-[12px] whitespace-nowrap ${
+            className={`h-7 flex-1 rounded-[3px] border-[1.5px] border-ink px-1 text-[12px] whitespace-nowrap ${
               on ? "bg-ink font-bold text-panel" : "bg-panel text-ink"
             }`}
           >
@@ -271,7 +273,7 @@ export function Legend({
     <section
       id={id}
       aria-label="Legend"
-      className={`absolute rounded-[3px] border-2 border-ink bg-panel px-3 pt-2.5 pb-[9px] text-[12px] text-ink shadow-[var(--shadow-card)] [&>button:first-child+h3]:pr-6 min-[1280px]:[&>button:first-child+h3]:pr-0 ${className}`}
+      className={`absolute rounded-[3px] border-2 border-ink bg-panel px-3 pt-2.5 pb-[9px] text-[12px] text-ink shadow-[var(--shadow-card)] ${className}`}
     >
       {onClose && (
         <button

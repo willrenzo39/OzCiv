@@ -1,4 +1,4 @@
-// Session 4.2f's acceptance rows 1 to 5, on the built site: the pill's legend card closes on a tap
+// Session 4.2f's acceptance rows 1 to 5 and 7, on the built site: the pill's legend card closes on a tap
 // or a click on the map (ruling 1) and on its own close button (ruling 2). Rows that set the
 // window's size run on the desktop project only; touch rows on the phone project only. Row 6 is the
 // earlier tests passing unedited and `npm run shots` leaving `reports/renderer/` unchanged.
@@ -254,6 +254,17 @@ test.describe("desktop project: sets the window's size", () => {
     "?layer=badges&badge=mining_hub",
   ];
 
+  /** The Hazards buttons' widths, in the card's order, on the page as it is now. */
+  /** The Hazards buttons' widths, in the card's order, on the page as it is now. */
+  const hazardWidths = (page: Page) =>
+    legend(page)
+      .locator("button[aria-pressed]")
+      .evaluateAll((els) =>
+        els
+          .filter((e) => e.closest("ul") === null)
+          .map((e) => e.getBoundingClientRect().width),
+      );
+
   for (const [width, height] of [
     [1024, 768],
     [390, 844],
@@ -262,8 +273,19 @@ test.describe("desktop project: sets the window's size", () => {
     test(`acceptance row 5: nothing sits under the close button at ${width} × ${height}`, async ({
       page,
     }) => {
-      // Twelve page loads, each allowed 15 s for its first frame (map-helpers.ts).
-      test.setTimeout(240_000);
+      // Twelve page loads (fifteen at 1,024), each allowed 15 s for its first frame (map-helpers.ts).
+      test.setTimeout(300_000);
+
+      // The desktop card is as wide as the compact one: its Hazards buttons are the measure.
+      const desktopWidths = new Map<string, number[]>();
+      if (width === 1024) {
+        await page.setViewportSize({ width: 1280, height: 768 });
+        for (const query of CASES.filter((q) => q.includes("hazards"))) {
+          await openMap(page, query);
+          desktopWidths.set(query, await hazardWidths(page));
+        }
+      }
+
       await page.setViewportSize({ width, height });
       for (const query of CASES) {
         await openMap(page, query);
@@ -288,28 +310,105 @@ test.describe("desktop project: sets the window's size", () => {
             .filter((b) => b !== close)
             .filter((b) => meets(b.getBoundingClientRect()))
             .map((b) => b.textContent ?? "");
+          // Every line of text in the card, from a Range over each text node.
+          const texts: string[] = [];
+          const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            if (!n.textContent?.trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            if ([...range.getClientRects()].some(meets))
+              texts.push(n.textContent.trim());
+          }
+          // Everything but the heading starts at or below the button's bottom edge.
           const h3 = card.querySelector("h3")!;
-          const range = document.createRange();
-          range.selectNodeContents(h3);
-          const lines = [...range.getClientRects()].filter(meets).length;
+          const above = [...card.children]
+            .filter((e) => e !== close && e !== h3)
+            .filter((e) => e.getBoundingClientRect().top < c.bottom - 0.01)
+            .map((e) => e.tagName + ": " + (e.textContent ?? "").slice(0, 30));
+          // On Hazards, the buttons' row is as wide as the card's content box.
+          const hz = [...card.querySelectorAll("button[aria-pressed]")].filter(
+            (b) => b.closest("ul") === null,
+          );
+          let rowFits = true;
+          if (hz.length) {
+            const st = getComputedStyle(card);
+            const content =
+              card.clientWidth -
+              parseFloat(st.paddingLeft) -
+              parseFloat(st.paddingRight);
+            const row = hz[0].parentElement!.getBoundingClientRect();
+            rowFits = Math.abs(row.width - content) <= 0.5;
+          }
           const hit = document.elementFromPoint(
             c.left + c.width / 2,
             c.top + c.height / 2,
           );
           return {
             buttons,
-            lines,
+            texts,
+            above,
+            rowFits,
             middleIsButton: !!hit && hit.closest("button") === close,
           };
         });
-        expect(result, query).toEqual({
+        expect.soft(result, query).toEqual({
           buttons: [],
-          lines: 0,
+          texts: [],
+          above: [],
+          rowFits: true,
           middleIsButton: true,
         });
+        const desktop = desktopWidths.get(query);
+        if (desktop) {
+          const here = await hazardWidths(page);
+          expect.soft(here.length, query).toBe(3);
+          here.forEach((w, i) =>
+            expect
+              .soft(Math.abs(w - desktop[i]), `${query} button ${i}`)
+              .toBeLessThanOrEqual(1),
+          );
+        }
       }
     });
   }
+
+  test("acceptance row 7: the focus goes to the strip when the card closes with the focus inside it", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    const map = await openMap(page, "?layer=hazards");
+    const cyclones = legend(page).getByRole("button", {
+      name: "Cyclones",
+      exact: true,
+    });
+
+    // Esc with the focus on a Hazards button.
+    await openCard(page);
+    await cyclones.focus();
+    await page.keyboard.press("Escape");
+    await expectClosed(page);
+    await expect(pillStrip(page)).toBeFocused();
+
+    // A click on the map with the focus on a Hazards button.
+    await openCard(page);
+    await cyclones.focus();
+    const { at } = await clearLand(page);
+    await page.mouse.click(at.x, at.y);
+    await expectClosed(page);
+    await expect(pillStrip(page)).toBeFocused();
+    await expect(map).toHaveAttribute("data-selected", "");
+
+    // Esc with the focus on a chip, outside the card: the chip keeps it.
+    await openCard(page);
+    const chip = page
+      .getByTestId("chips")
+      .getByRole("radio", { name: "Hazards", exact: true });
+    await chip.focus();
+    await page.keyboard.press("Escape");
+    await expectClosed(page);
+    await expect(chip).toBeFocused();
+  });
 });
 
 test.describe("phone project: touch", () => {
