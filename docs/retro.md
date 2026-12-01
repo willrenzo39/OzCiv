@@ -268,3 +268,10 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the e2e spec for rows 1 to 3 was written before the components but not run red first, so its first run was already against the build; and a `<header>` inside `<main>` is not a banner landmark, which only the home test caught.
 - **Worked:** putting the bands in one pure module (`layout.ts`) that the controller, the e2e helper and the CSS widths all follow, so every older view test followed the new layouts by changing one helper line.
 - **Rule change to propose:** a size gate should say whether `nomodule` scripts count; here they are 39.5 KB of the 196.7 KB, and the answer decides whether Phase 5 has 3 KB or 43 KB of room.
+
+## 2026-12-01 — Renzo's phone check of 4.2e, and ticket 4.2f (Fable) — status: proposed
+- **Went wrong:** on Renzo's iPhone the pill's legend card could be closed only by its 60 px strip. Fable's ruling gave two ways out, the strip and `Esc`, and a phone has no `Esc`; Fable's check tapped the strip by its coordinates, so it could not miss the way a thumb does.
+- **Worked:** a copy of the built page that posted what each tap landed on back to the PC. One try from the phone showed the strip toggling every time and three map taps leaving the card open, and ruled out three guessed causes (double tap, page zoom, overlap).
+- **Rule change to propose:** a ruling that opens anything over the map says how it closes by touch alone, with a target of at least 36 px or a tap outside, and has an acceptance row for it.
+- **Evidence:** the tap log of 2026-12-01 (in `HANDOFF.md`'s account of the phone check); `e2e/legend-close.spec.ts`.
+- **Post seed:** Tried a legend card that opens from a small colour strip. Broke on a real phone: no Esc key, so the strip was the only way out. Fixed with tap-outside and a close button. Would do differently: write the way out into the ruling before the way in.
