@@ -263,3 +263,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the ticket's frame-time run (Fable's ruling) covered Terrain and Gold only, and its gestures never redraw the whole country. Population took 195 ms a redraw and Badges 80 ms, and the build passed: 4.2b fills each colour as one path, and the layers with the fewest colours have the largest paths.
 - **Worked:** timing a change of layer for every layer, then a stand-alone benchmark that showed the cause and the fix (paths of 128 hexes: 203 ms to 18 ms) and counted seam pixels before the fix was ruled.
 - **Rule change to propose:** a performance ruling names the worst case it must hold on (here: every layer, at the national view), not a representative one.
+
+## 2026-12-01 — session 4.2e, the three layouts (Opus) — status: proposed
+- **Went wrong:** the e2e spec for rows 1 to 3 was written before the components but not run red first, so its first run was already against the build; and a `<header>` inside `<main>` is not a banner landmark, which only the home test caught.
+- **Worked:** putting the bands in one pure module (`layout.ts`) that the controller, the e2e helper and the CSS widths all follow, so every older view test followed the new layouts by changing one helper line.
+- **Rule change to propose:** a size gate should say whether `nomodule` scripts count; here they are 39.5 KB of the 196.7 KB, and the answer decides whether Phase 5 has 3 KB or 43 KB of room.

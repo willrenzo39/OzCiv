@@ -1,26 +1,25 @@
-# HANDOFF — 2026-12-01 — after session 4.2d (Opus) — layers and the legend
+# HANDOFF — 2026-12-01 — after session 4.2e (Opus) — the end of Phase 4's build
 
 ## State now
 
-- **Session 4.2d is built** on branch `p4/4.2d-layers-legend`, from `origin/main` at `c5bd68e` (4.2c merged, PR #31), in three commits, **not pushed**, no pull request: the build (`79e2098`), Fable's amendment of the ticket after checking it (`2f0ffa7`, docs only), and the follow-up for the amended ticket (rulings 5 and 7, rows 6 to 8).
-- New in `src/components/map/`: `LayerRail.tsx` (the rail, a radio group), `Legend.tsx` (the legend card, the Hazards buttons, the on-map note), `legendModel.ts` (its words, pure, with `legendModel.test.ts`), `Icon.tsx` (an icon of `ICONS` as inline SVG). New `e2e/layers.spec.ts` (acceptance rows 1 to 5, 7 and 8).
-- Changed: `controller.ts` (`setChoice`, scenes cached per layer, the 180 ms cross-fade, keys 1 to 9, a listener that tells React the layer and each base redraw's view), `names.ts` (badge icons on seat hexes on the Badges layer; `setChoice`), `HexMap.tsx` (rail at the left, map, legend over it), `tests/perf/frame-time.spec.ts` (four runs: terrain, `layer=gold`, `layer=population`, `layer=badges`), `draw.ts` (ruling 7: `fillHexes` fills in paths of at most `FILL_PATH_HEXES` = 128 hexagons; corners, `SEAM_PX` and order unchanged). **No new dependency.** `src/lib/`, `public/data/`, `scripts/` and `data/frozen/` are untouched.
-- Two older tests changed because the map element is no longer the whole window (the ticket's desktop layout at every width): `e2e/home.spec.ts` (map is right of a 172 px rail; rail and legend visible) and 4.2b's zoom-limit test in `e2e/map.spec.ts` (20 wheel turns, not 12: on the phone the map is 240 px wide and its national `s` about 1.5).
-- The previous handoff is `docs/handoff-archive/2026-12-01-after-4.2c.md`.
+- **Phase 4's five renderer tickets are built.** 4.2a to 4.2d are merged (`main` at `a88d50e`). **4.2e is built** on branch `p4/4.2e-layouts`, from `origin/main` at `a88d50e`, one commit, **not pushed**, no pull request.
+- **The Phase 4 → 5 gate** (PHASES §6): 4.2e merged, and Renzo's two checks below. Frame times, first-load size and the sixteen pictures are recorded here.
+- What 4.2e added, in `src/components/map/`: `layout.ts` (the three layouts by window width, 900 and 1,280 px, and the bands each reserves: desktop 0/0, compact 48/52, phone 96/52), `TopBar.tsx` (wordmark only), `LayerChips.tsx`, `Pill.tsx`, `ZoomButtons.tsx`. Changed: `HexMap.tsx` (a CSS grid that switches at `min-[900px]` and `min-[1280px]`; the map's column is now `<main>`), `controller.ts` (the viewport's bands come from `bandsFor(window.innerWidth)`; `zoomButton(factor)`), `LayerRail.tsx` (its radio keys moved into `useLayerRadio`, shared with the chips; a `className` prop), `Legend.tsx` (`id` and `className` props only; it says the same), `legendModel.ts` (`pillStrip`), `src/app/page.tsx` (`<main>` became a `<div>`).
+- New scripts: `npm run size` (`tests/size.mjs`) and `npm run shots` (`tests/shots/`). New tests: `e2e/layouts.spec.ts`, `src/components/map/layout.test.ts`, `pillStrip` cases in `legendModel.test.ts`.
+- **No new dependency.** `src/lib/`, `draw.ts`, `public/data/`, `scripts/` and `data/frozen/` are untouched.
+- `docs/PHASES.md`: 4.2e's ruling 8 and acceptance row 4 amended (Fable, 2026-12-01: all four perf runs, eight in all); 4.2e's readiness row. The previous handoff is `docs/handoff-archive/2026-12-01-after-4.2d.md`.
 
 ## Frozen artifacts
 
-| File                             | Hash (sha256)                                                      |
-| -------------------------------- | ------------------------------------------------------------------ |
-| `data/frozen/grid.v1.json`       | `b90e3f54a1ff5cda50a8516a0976d55deb3cdb3b6d9113812be2edea3ef670a3` |
+| File | Hash (sha256) |
+| --- | --- |
+| `data/frozen/grid.v1.json` | `b90e3f54a1ff5cda50a8516a0976d55deb3cdb3b6d9113812be2edea3ef670a3` |
 | `data/frozen/badges.config.json` | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` |
 | `data/frozen/yields.config.json` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` |
 
 None was touched (hashes re-read this session).
 
-## Finish line (last run, this commit's code)
-
-After the follow-up for the amended ticket. All exit 0, in order:
+## Finish line (last run, on this commit's code, in order)
 
 | Command | Result |
 | --- | --- |
@@ -28,101 +27,101 @@ After the follow-up for the amended ticket. All exit 0, in order:
 | `npm run format:check` | exit 0 |
 | `npm run lint` | exit 0 |
 | `npm run typecheck` | exit 0 |
-| `npm test` | exit 0: 17 files, 206 tests |
+| `npm test` | exit 0: 18 files, 221 tests |
 | `npm run build` | exit 0 |
-| `npm run test:e2e` | exit 0: 49 passed, 15 skipped (the 14 tests of `layers.spec.ts` on the phone project, desktop only by the ticket; the phone-only pinch test on desktop) |
+| `npm run test:e2e` | exit 0: 65 passed, 27 skipped (4.2d's 14 rail tests on the phone; tests that set the window's size, desktop only; touch-only tests on the desktop) |
 | `uv run --project scripts pytest scripts/tests` | exit 0: 602 passed |
-| `npm run perf` | exit 0: 8 passed (terrain, Gold, Population, Badges; desktop and phone) |
+| `npm run perf` | exit 0: 8 passed |
+| `npm run size` | exit 0: 196.7 KB (limit 200 KB) |
+| `npm run shots` | exit 0: 16 pictures in `reports/renderer/` |
 
-## Gate status — the eight acceptance rows
+## Gate status — the four acceptance rows
 
-| #   | Row             | Result | Evidence |
-| --- | --------------- | ------ | -------- |
-| 1   | Every layer     | Pass   | `layers.spec.ts`: each of the nine layers chosen in the rail sets `data-layer`, `aria-checked` and the URL (`layer` left out for terrain); the middle pixel at `v=16.00,76.21,30.00&names=0` is `hexFill` of hex 2469 for that layer, within 3; Gold is rgb(216, 183, 148); the three Hazards choices in the legend set `hz` (left out for cyclones), `aria-pressed` and the fill |
-| 2   | The keys        | Pass   | `2` … `9`, then `1`, give the nine layers in 4.2a's order; `0` changes nothing |
-| 3   | The legend      | Pass   | Gold: "Gold", "Median weekly household income", "August 2021", `$900`, `$1,682` at the tick, `$3,272`, "Australian Bureau of Statistics", "Colour fades …"; Housing `2.9×` / `12.2×` / `52.9×`; Black Summer the 20°S sentence, "up to 10%" / "over 90%", no tick, "none"; Population "0 to 9" / "100,000 or more" |
-| 4   | The on-map note | Pass   | National view: the general line; `/?r=11703`: "×2.6" and "Sydney is drawn 2.6 times its true area"; eleven `note-city` spans equal to `map.v1.json`'s enlarged cities; "Darwin is drawn at about true size"; no "Darwin ×" |
-| 5   | Badges          | Pass   | 20 list items, badges then fallbacks, Renewable Powerhouse under Powerhouse; "Mining Hub" sets `badge=mining_hub` and `aria-pressed`, middle pixel rgb(217, 207, 182) within 3; a second press clears `badge` |
-| 6   | Frame time      | Pass   | Table below: the four runs, names on |
-| 7   | No seams        | Pass   | At `v=-28.00,79.67,30.00&layer=population&names=0`, every pixel of the 120 × 120 px square at the middle of the map element is within 6 of rgb(239, 232, 213) in each channel, with paths of 128 |
-| 8   | The note from Gosford | Pass | `/?r=10201`: "×2.6" and "Sydney is drawn 2.6 times its true area" (failed before the fix: it named Newcastle) |
+| # | Row | Result | Evidence |
+| --- | --- | --- | --- |
+| 1 | The smoke test | Pass | `layouts.spec.ts`, desktop and phone: national view of the layout's map area on load; an 80 px drag moves `cx` by 80 ÷ `s`; wheel (desktop) or pinch (phone) more than doubles `s`; the land hex at the map area's middle is under the map element (`elementFromPoint`) and a click selects its region; Gold chosen in the rail (desktop) or chips (phone) sets `data-layer`, the selection kept |
+| 2 | The layouts | Pass | At 1,280 × 800 and × 500: rail, legend, zoom, no chips or pill; at 1,279 and 900 (× 800 and × 1,400): chips, pill, zoom, no rail or legend; at 899 (× 800, × 1,400): chips and pill, no zoom; map element at y 52 (0 on a phone), x 172 on the desktop; `data-s/cx/cy` equal `nationalView` with ruling 4's bands written out in the test |
+| 3 | The pill and the chips | Pass | 1,024 × 768: the Gold chip sets `data-layer` and `aria-checked`; the strip has 10 steps; tapping it opens the legend with "$1,682", its foot above the pill's top; `Esc` closes it and leaves a selection alone (the next `Esc` clears it); a second tap closes it |
+| 4 | Numbers | Pass | The eight perf runs and the size below; the sixteen pictures committed |
+
+Also tested: the strip is 6 colours on Terrain and 19 on Badges; the zoom buttons change `s` by 1.5 keeping the hex at the map area's middle; the canvas is one `img` with ruling 5's name; on a phone the chips scroll sideways under a finger and the row's gaps are the map's; the card closes when the window crosses into the desktop layout.
 
 ## Frame time (`npm run perf`, headless Chromium on Renzo's desktop, no graphics card, names on)
 
-| Run | Gesture frames | p95 | Longest | Forced mid-gesture redraws | Redraw after settling | Frame gap p95 (not gated) | Margin (each side) |
+| Run | Gesture frames | p95 | Longest | Forced mid-gesture redraws | Redraw after settling | Frame gap p95 (not gated) | Margin |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1,440 × 900, mouse and wheel, terrain | 272 | 0.2 ms | 6.8 ms | 3 (longest 6.8 ms) | 5.9, 4.4, 4.4 ms | 50.0 ms | 634 × 450 px |
-| 1,440 × 900, mouse and wheel, `layer=gold` | 268 | 0.2 ms | 3.8 ms | 3 (longest 3.8 ms) | 5.8, 3.0, 2.7 ms | 50.0 ms | 634 × 450 px |
-| 1,440 × 900, mouse and wheel, `layer=population` | 271 | 0.2 ms | 4.2 ms | 3 (longest 4.2 ms) | 6.8, 3.1, 3.0 ms | 50.0 ms | 634 × 450 px |
-| 1,440 × 900, mouse and wheel, `layer=badges` | 271 | 0.2 ms | 5.1 ms | 3 (longest 5.1 ms) | 7.8, 3.2, 3.1 ms | 50.0 ms | 634 × 450 px |
-| Pixel 7, processor ÷ 4, CDP touch, terrain | 281 | 0.3 ms | 16.1 ms | 5 (longest 16.1 ms) | 9.9, 4.5, 5.3, 4.5 ms | 50.0 ms | 120 × 420 px |
-| Pixel 7, processor ÷ 4, CDP touch, `layer=gold` | 283 | 0.3 ms | 17.8 ms | 5 (longest 17.8 ms) | 13.3, 6.3, 6.7, 5.5 ms | 50.0 ms | 120 × 420 px |
-| Pixel 7, processor ÷ 4, CDP touch, `layer=population` | 289 | 0.4 ms | 16.0 ms | 5 (longest 16.0 ms) | 14.5, 4.4, 4.4, 5.5 ms | 50.0 ms | 120 × 420 px |
-| Pixel 7, processor ÷ 4, CDP touch, `layer=badges` | 285 | 0.3 ms | 19.2 ms | 5 (longest 19.2 ms) | 12.1, 5.0, 4.7, 5.1 ms | 50.0 ms | 120 × 420 px |
+| 1,440 × 900, mouse and wheel, terrain | 277 | 0.2 ms | 5.3 ms | 3 (longest 5.3 ms) | 6.4, 4.1, 4.1 ms | 50.0 ms | 634 × 424 px |
+| 1,440 × 900, mouse and wheel, `layer=gold` | 270 | 0.2 ms | 3.8 ms | 3 (longest 3.8 ms) | 6.0, 2.9, 2.6 ms | 50.0 ms | 634 × 424 px |
+| 1,440 × 900, mouse and wheel, `layer=population` | 275 | 0.2 ms | 3.7 ms | 3 (longest 3.7 ms) | 6.7, 2.9, 2.7 ms | 50.0 ms | 634 × 424 px |
+| 1,440 × 900, mouse and wheel, `layer=badges` | 273 | 0.2 ms | 4.3 ms | 3 (longest 4.3 ms) | 7.1, 3.6, 3.2 ms | 50.0 ms | 634 × 424 px |
+| Pixel 7, processor ÷ 4, touch, terrain | 256 | 0.3 ms | 20.3 ms | 4 (longest 20.3 ms) | 16.6, 8.1, 6.7, 7.3 ms | 50.0 ms | 206 × 420 px |
+| Pixel 7, processor ÷ 4, touch, `layer=gold` | 253 | 0.3 ms | 19.4 ms | 3 (longest 19.4 ms) | 17.7, 9.1, 8.9, 7.7 ms | 50.0 ms | 206 × 420 px |
+| Pixel 7, processor ÷ 4, touch, `layer=population` | 256 | 0.3 ms | 21.8 ms | 5 (longest 21.8 ms) | 16.9, 5.9, 6.7 ms | 50.0 ms | 206 × 420 px |
+| Pixel 7, processor ÷ 4, touch, `layer=badges` | 257 | 0.3 ms | 21.3 ms | 4 (longest 21.3 ms) | 16.4, 6.6, 6.6, 6.5 ms | 50.0 ms | 206 × 420 px |
 
-Targets hold on all four layers: desktop p95 ≤ 16.7 ms; slowed phone p95 ≤ 22 ms and no frame over 50 ms. The redraw after settling stays under 50 ms, so nothing goes to 6.1 from this ticket. The phone forces more redraws mid-gesture (5 to 7, was 3 before the rail), because its narrower map gets a 120 px margin.
+4.2b's targets hold on all eight: desktop p95 ≤ 16.7 ms; slowed phone p95 ≤ 22 ms and no frame over 50 ms. These are the first phone runs on the full-width map (412 × 839; 4.2d's was 240 wide): the longest frame rose from 16 to 19 ms to 19 to 22 ms, still under 50. Three runs of the whole perf suite this session agree within about 2 ms.
 
-**A whole-country redraw** (not part of the perf run, whose gestures start at `s` = 14): at the national view, 1,440 × 900, `names=0`, three resizes each, the base redraw's callback took Gold 8.0 to 8.5 ms, Population 8.7 to 8.9 ms and Badges 8.7 to 9.4 ms with paths of 128 (Fable measured about 10, 195 and 80 ms before ruling 7).
+## First load (`npm run size`)
 
-Beside 4.2c's (archived): desktop p95 0.2 / longest 8.7 ms; slowed phone p95 0.3 / longest 25.6 ms. Under 4.2d's rail the map element is 1,268 × 900 on the desktop run (was 1,440 × 900) and 240 × 839 on the phone (was 412 × 839), so less is drawn than in 4.2b's and 4.2c's runs. The phone's 300 px drag now starts 8 px inside the map's right edge and ends over the rail (the map holds the pointer); the desktop's is centred as before.
-
-### Fable's check (2026-12-01), on the built site, separate from the build session
-
-- **Finish line** re-run on `d5ccbb4`: every command exits 0 (206 unit tests; 49 browser tests passed, 15 skipped; 602 pipeline tests; 8 perf runs).
-- **Colours:** on the nine layers, the three Hazards choices and two chosen badges, the centre pixel of about 12,000 hexes at nine views (`names=0`) matches Fable's own colours, worst difference 0.5 of a channel; the same when the layer is chosen in the page by key or button.
-- **A whole-country redraw's callback**, 1,440 × 900, by changing layer at `s` = 14: Population 195 ms before ruling 7 and 7 ms after; Badges 80 and 6; Cyclones 30 and 6; Gold 10 and 6. A graphics card did not help before: it is processor time. On the slowed phone, Population's redraws mid-gesture went from 110 ms to 17 ms.
-- **Seams:** deep inside one colour, paths of 128 move no pixel by more than 4 of 255 in a channel (stand-alone benchmark at `s` = 6.31, 14, 30 and 62); none seen in the Population picture.
-- **The note:** each enlarged city's own view names it; Gosford (`r=10201`) names Sydney; under the amended rule no region of an enlarged city names another city (206 regions, worked out from the site files).
-- **Gaps between animation frames** (input faster than frames, as for 4.2b and 4.2c): without a graphics card the pattern is unchanged, one skipped frame at a base redraw on the desktop, 50 to 83 ms on the slowed phone and at double density; with the desktop's graphics card, no gap over 17 ms on Terrain or Gold. Renzo's own phone is still the check.
+Seven script files in `out/index.html`, gzip level 9: **196.7 KB**, limit 200 KB. That counts the `nomodule` polyfills (39.5 KB), which a modern browser does not load; without them 157.2 KB. Inline scripts (1.8 KB) are shown, not counted.
 
 ## Judgment calls Renzo may want to overrule
 
-1. **The on-map note** (ruling 5 as amended) names, of the enlarged cities with a hex centre inside the map area, the one with a hex centre nearest the middle of the map area; a tie keeps the earlier in `map.v1.json`. It is worked out each time the base is redrawn (first draw, settle, resize, layer change, a redraw forced mid-gesture), not on every gesture frame.
-2. **The cross-fade** is of the base canvas only: a copy of the last base drawing, laid under the overlay, fades out over 180 ms with `ease`. Names, markers and badge icons switch at once. No fade mid-gesture (the copy would not line up) or under reduced motion.
-3. **Terrain legend**: heading "Terrain" alone (the mock's "· climate, relief and forest" left out, the ruling lists no subtitle); the ruling's words "Hills and mountains" with the `terrain` icon; the Forest swatch is the temperate forest fill, as in the mock.
-4. **Ramp captions**: only the values under the ramp (no "yield 1", "national median", "yield 10" as in the mock); small print is "{publishers}. Colour fades where few people live." The heading reads "{name} · {label} · {period}" in capitals, as the mock's.
-5. **Per-hex ramps** are headed by the layer's name: "Population", "Hazards".
-6. **Badges legend**: two columns of ten in column order (Renewable Powerhouse sits under Powerhouse). Each row's icon is drawn inside its colour hexagon in 4.2a's text colour on that colour, as seat hexes show it; a single column did not fit the 318 px card's height comfortably and icon-beside-swatch did not fit its width. When a badge is chosen the other rows drop to 45% opacity. Rows and the Hazards buttons are buttons with `aria-pressed`.
-7. **Rail keyboard**: arrow keys, Home and End move the choice (the radio-group pattern) with a roving `tabindex`; the number key is hidden from the accessible name and given as `aria-keyshortcuts`.
-8. **The note's general line** carries an outlined "×" box (as the mock); "Eleven" and "All 11" come from the count of enlarged cities; the true-size sentence names `map.v1.json`'s cities that are not enlarged (Darwin). The link words ("All 11 enlarged cities", "Where the map bends") are plain, not underlined, until 5.2.
-9. **Switching layers keeps** the last Hazards choice and chosen badge; the URL writes `hz` and `badge` only on their own layer.
-10. **On the Badges layer at the city tier no name is drawn inside any hex**, because every region has a badge and so every seat hex carries an icon. Markers in hexes that are not seat hexes are still drawn.
-11. The rail is rendered before the data arrives (no row checked), so the map element has its final width when the controller first measures it.
+1. **The phone pill** sits 8 px from the foot, 10 px from each side; its open card 58 px from the foot, 10 px from each side (the mock's offsets with no sheet). Compact: card 62 px from the foot, 14 px from the left, 318 px wide, as in the mock.
+2. **The strip** is 60 px wide whatever the count (10, 6 or 19 equal columns), so the note keeps its room. The strip is the button ("Legend", `aria-expanded`); the note's line is plain text.
+3. **Esc** with the card open closes only the card (caught before the map's own Esc, which clears the selection). On the desktop Esc is left to the map.
+4. **The wordmark** is the hexagon and "OzCiv" (shown in capitals), as an `h1`; the mock's tagline is left out ("the wordmark alone"). On a phone the word is kept for screen readers only.
+5. **Landmarks**: the top bar is the banner, the rail a navigation, the map's column `<main>` (`page.tsx`'s `<main>` became a `<div>` so the banner is top-level).
+6. **The chips** take the rail's radio keys (arrows, Home, End, roving `tabindex`) and `aria-keyshortcuts`; this is the radio-group pattern, not the map's arrow keys (5.1). The chip row ignores the pointer and only the chips take it, so its gaps are the map's.
+7. **Only the base canvas** has `role="img"` and the name; the overlay and names canvases are `aria-hidden`.
+8. **The size gate counts the `nomodule` script** (every `<script>` tag, as ruling 8 reads), and gates at 200,000 bytes.
+9. **Pictures** are at one device pixel per CSS pixel, desktop Chromium, after `data-ready` and 500 ms.
+10. **Rows 2 and 3 run on the desktop project only**: they set the window's size, and the phone project would add only touch.
+11. **The card closes** when the window crosses into the desktop layout, so it does not reopen by itself on the way back.
+
+## Earlier tests changed for the layouts
+
+- `e2e/home.spec.ts`: rewritten for both projects (desktop: map at x 172, y 52 under a 52 px bar; phone: map fills the screen under a 48 px bar, chips and pill shown); its `data-ready` wait is 15 s.
+- `e2e/map-helpers.ts`: `viewport()` fills `bands` from `bandsFor(window width)`; `openMap` waits 15 s for `data-ready` (below).
+- `e2e/map.spec.ts` and `tests/perf/frame-time.spec.ts`: comments only (the 240 px phone map is gone; the perf drag is now centred on the phone too, with no change to its code).
+- `e2e/layers.spec.ts` unchanged: its phone skip still holds, since the rail is desktop only.
 
 ## Next session
 
-- **4.2e** (Opus, effort medium, branch `p4/4.2e-…` from `main`) once this branch is merged. Its ticket is in `docs/PHASES.md` §6. `Legend` is one component, ready for the pill's card; the rail and legend are laid out in `HexMap.tsx`.
+- Renzo's two checks, then merge. Then Phase 5's readiness pass (Fable): 5.1 and 5.2 have not been checked yet, and the size has about 3 KB of room if the `nomodule` script counts.
 
 ## Tier-tagged open items
 
-- **Opus-ready:** 4.2e once this is merged. Carried, pipeline: the Opus-ready list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
+- **Opus-ready:** none from 4.2e. Carried, pipeline: the Opus-ready list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
-  - **New, for the fidelity pass:** Black Summer's heading repeats its period, because the metric's label already ends "July 2019 to June 2020, south of 20°S"; Cyclones ("since 1980") and Declared disasters ("2017 to 2026") do the same. The "none" swatch is the faded desert colour and does not match faded green country in the south-east. A number key pressed while focus is in the rail leaves focus on a row that is no longer the checked one. Until 4.2e the legend card (318 px) is wider than the phone's 240 px map and covers its foot.
-  - **New, for 4.2e's check:** this ticket's phone perf runs draw a 240 px wide map; 4.2e's are the first on the full-width phone map with all layers built. Fable runs Population and Badges there too.
-  - Carried from 4.2b's check: if Renzo's phone stutters at a base redraw, a ticket to cut that cost and a ruling 8 that gates the gap between frames. The names canvas adds paint cost there.
-  - Carried for the fidelity pass after 4.2e: Newcastle, Wollongong and Sunshine Coast dropped at the national view (Newcastle also at `s` = 30); Norfolk Island's inset label runs into Lord Howe Island's ring; a name in a hex with a terrain glyph is hard to read (Uriarra - Namadgi at `s` = 62).
-  - 6.1's readiness pass: the memory of two 2W × 2H canvases on a double-density screen, other browsers, a real touch screen and trackpad.
-  - Carried: retro entries for 3.1f, 3.3e, 4.2a, 4.2b, 4.2c and now 4.2d; whether `fetch` retries a read timeout; the empty Grid table in `DATA_AUDIT.md`; readiness of 5.1 and 5.2; phases 5 and 6; DESIGN.md compare mode and search results; DESIGN.md §2.2's "0.35 at 50 people"; DESIGN.md §3.5's en dash against 4.2c's ruling 4.
+  - **New:** does the 200 KB first-load gate count the `nomodule` polyfills? With them 196.7 KB, without 157.2 KB: this decides Phase 5's room.
+  - **New:** the `+` and `−` keys (4.2b) zoom about the map element's middle, the buttons (ruling 3) about the map area's; on a phone they differ by 22 px. Should the keys follow the buttons?
+  - **New:** on a narrow phone the pill's note can wrap to three lines and grow past the 52 px band, and the open card (58 px from the foot) would then overlap it. At 390 and 412 px it is two lines. The strip's tap target is the pill's height (about 40 px) by 60 px.
+  - **New, flaky test environment:** with eight Playwright workers, headless Chromium sometimes holds a page's first animation frame for about 4.9 s, on a bare page too (`setContent("<p>")`). It failed `data-ready`'s 5 s wait about once in four full runs; `openMap` now waits 15 s.
+  - **For the fidelity pass** (carried): Black Summer's, Cyclones' and Declared disasters' headings repeat their period; the "none" swatch is the desert colour; a number key pressed in the rail leaves focus on a row that is no longer checked; Newcastle, Wollongong and Sunshine Coast dropped at the national view; Norfolk Island's label runs into Lord Howe's ring; a name in a hex with a terrain glyph is hard to read; in the compact Gold picture the inset hexes have no names.
+  - **For Fable's check** (carried from 4.2d): these are the first phone perf runs on the full-width map; the gaps between frames are still not gated (50 ms p95 here as before).
+  - 6.1's readiness pass (carried): memory of two 2W × 2H canvases at double density, other browsers, a real touch screen and trackpad.
+  - Carried: retro entries for 3.1f, 3.3e, 4.2a to 4.2e; whether `fetch` retries a read timeout; the empty Grid table in `DATA_AUDIT.md`; readiness of 5.1 and 5.2; phases 5 and 6; DESIGN.md compare mode and search results; DESIGN.md §2.2's "0.35 at 50 people"; DESIGN.md §3.5's en dash against 4.2c's ruling 4. PHASES' readiness rows for 4.2b to 4.2d still say "not pushed" though they are merged.
 - **Renzo-only:**
-  1. Review and merge `p4/4.2d-layers-legend`.
-  2. **Still open from 4.2b:** open the built site on your own phone and drag and pinch it. Does it catch when the map redraws?
-  3. The judgment calls above, and 4.2a's to 4.2c's (archived handoffs).
-  4. Carried: reading EarthCiv; Fable's calls in the 4.2 tickets (including the legend's words, 4.2d ruling 4); `DATA_AUDIT.md` for the first build-in-public post; after 4.2e the sixteen screenshots and a minute on your phone; 3.1f and 3.3e judgment calls; `legend-mapping.csv`; salt lakes; ADR-0011; retro fixes; `ruff`.
+  1. **Lay the sixteen pictures in `reports/renderer/` beside `design/mock.html`** at `#view=national`, `#view=sydney` and `#view=insets`. If the map reads wrong, book a short Fable fidelity session before Phase 5.
+  2. **Pan and pinch the branch build on your own phone for a minute** (PLAN §13.4; open since 4.2b). Does it catch when the map redraws?
+  3. Review and merge `p4/4.2e-layouts` (push and PR when you say).
+  4. The judgment calls above, and 4.2a's to 4.2d's (archived handoffs).
+  5. Carried: reading EarthCiv; Fable's calls in the 4.2 tickets; `DATA_AUDIT.md` for the first build-in-public post; 3.1f and 3.3e judgment calls; `legend-mapping.csv`; salt lakes; ADR-0011; retro fixes; `ruff`.
+
+## Review before hand-off (task 3)
+
+`review` ran as three sub-agents (quality, security, spec) on the diff, plus my own read against each ruling. Security: no findings (no new dependency, no `innerHTML`, no new URL parameter, `size.mjs` refuses paths outside `out/` and other hosts). Fixed from the review: Esc's "only the card" is now tested; the card closes on crossing to the desktop; the `elementFromPoint` checks could pass vacuously; `size.mjs`'s `src=` could match `data-src=`; the banner sat inside `<main>`. Left, as listed above: the pill's height on narrow phones and its tap target; the keys' zoom point. The spec auditor noted the HANDOFF was not yet written at review time (it is now).
 
 ## Not checked
 
-- Looked at by eye at 1,440 × 900 only: terrain, Gold, Black Summer, Badges at `s` = 30 and at `s` = 62 with Suburbia chosen, Sydney's region view. Not against `design/mock.html` side by side, and not at the phone width.
-- The cross-fade by eye (the tests only wait for it to end); reduced motion not exercised.
-- Screen readers: the roles and names are checked through Playwright's accessibility queries only.
-- The `review` and `renzo-security` sub-agents were not run; the review was my own read of the diff (no `innerHTML`; legend text comes from the site files and React escapes it; no new URL parameter; `layer`, `hz` and `badge` still pass through 4.2a's `parseUrlState`; no dependency; no secrets).
-- Next.js was read from `node_modules/next/dist/docs/` (Server and Client Components); the change stays inside the existing client component.
-
-## Closed this session
-
-- The colour of the "none" swatch: ruled by Fable on 2026-12-01 (ruling 4) as built, the desert class fill mixed 80% towards `neutral`, rgb(218, 194, 156) (`NONE_SWATCH` in `legendModel.ts`).
+- Looked at by eye: four of the sixteen pictures (1,440 national, 1,024 Gold, 390 national and Sydney); not side by side with the mock.
+- The 4.2e e2e spec was written before the components but its first run was after them (the unit test for `layout.ts` did run red first).
+- Screen readers: roles and names through Playwright's accessibility queries only. Reduced motion for the zoom buttons not exercised.
+- Next.js read from `node_modules/next/dist/docs/` (Server and Client Components); the change stays in the existing client component.
 
 ## Gotchas found this session
 
-- `legend.ts` beside `Legend.tsx` breaks the build on Windows (TypeScript refuses two files differing only in case): the pure module is `legendModel.ts`.
-- One path of thousands of hexagons is slow to fill (195 ms for Population's 8,043 hexes of one colour); the ticket's first perf run missed it because its gestures never redraw the whole country.
-- Making the map element narrower changes every test that assumed a number of gestures reaches a limit: the national `s` scales with the map's width.
+- A `<header>` inside `<main>` is not a banner landmark, and an explicit `role="banner"` there is still nested; move the header out of `<main>`.
+- `getByRole` skips `display: none` elements, so a hidden radio group and a shown one with the same name do not clash; tests use test ids where both exist.
+- Playwright TypeScript specs here are loaded as CommonJS: `import.meta.url` fails; use `__dirname`.

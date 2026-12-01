@@ -11,7 +11,9 @@
     "test:e2e": "playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "perf": "playwright test -c tests/perf/playwright.config.ts"
+    "perf": "playwright test -c tests/perf/playwright.config.ts",
+    "size": "node tests/size.mjs",
+    "shots": "playwright test -c tests/shots/playwright.config.ts"
   },
   "dependencies": {
     "next": "16.4.6",

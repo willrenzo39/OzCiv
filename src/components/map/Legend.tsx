@@ -1,6 +1,7 @@
 // The legend card (session 4.2d, rulings 2 to 5; DESIGN.md §3.6 and §6 item 2): 318 px wide, 14 px
 // from the map's left and foot. The Hazards choice sits at its top, and the on-map note closes it.
-// One component, which 4.2e also puts in the card the pill opens. Its words come from legendModel.ts.
+// One component: in the compact and phone layouts (4.2e) the same card opens above the pill.
+// Its words come from legendModel.ts.
 import { Fragment, useMemo } from "react";
 import { parseHex, textColourOn } from "../../lib/colour";
 import type { SiteData } from "../../lib/data";
@@ -237,12 +238,17 @@ export function Legend({
   choice,
   seen,
   onChange,
+  id,
+  className = "bottom-[14px] left-[14px] w-[318px]",
 }: {
   data: SiteData;
   choice: LayerChoice;
   /** The view the base was last drawn at, for the note's first line. */
   seen: { view: View; viewport: Viewport } | null;
   onChange: (next: LayerChoice) => void;
+  id?: string;
+  /** Where the layout puts the card, and whether it shows (4.2e). */
+  className?: string;
 }) {
   const model = useMemo(() => legendFor(data, choice), [data, choice]);
   const cities = useMemo(() => buildNoteCities(data), [data]);
@@ -259,8 +265,9 @@ export function Legend({
 
   return (
     <section
+      id={id}
       aria-label="Legend"
-      className="absolute bottom-[14px] left-[14px] w-[318px] rounded-[3px] border-2 border-ink bg-panel px-3 pt-2.5 pb-[9px] text-[12px] text-ink shadow-[var(--shadow-card)]"
+      className={`absolute rounded-[3px] border-2 border-ink bg-panel px-3 pt-2.5 pb-[9px] text-[12px] text-ink shadow-[var(--shadow-card)] ${className}`}
     >
       {choice.layer === "hazards" && (
         <HazardButtons

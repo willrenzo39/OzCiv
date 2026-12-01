@@ -295,3 +295,16 @@ export function noteLine(
     text: `${WORDS[count] ?? count} cities are drawn larger than life, so every region gets a tile. Where the map bends`,
   };
 }
+
+/**
+ * The colours of the pill's strip (4.2e, ruling 2): the layer's ten ramp steps; on Terrain the six
+ * class fills; on Badges the 19 badge colours in the legend's order (a variant shares its badge's).
+ */
+export function pillStrip(data: SiteData, choice: LayerChoice): string[] {
+  if (choice.layer === "terrain") return TERRAIN_CLASSES.map((c) => c.fill);
+  if (choice.layer === "badges")
+    return [...data.badges.badges, ...data.badges.fallbacks].map(
+      (b) => b.colour,
+    );
+  return [...rampFor(choice.layer, choice.hz)!];
+}

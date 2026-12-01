@@ -1,17 +1,29 @@
 "use client";
 
-// The map (sessions 4.2b to 4.2d): the layer rail at the left, and beside it the map element with
-// its three canvases (base, overlay, then names on top, so the selection outline sits under the
-// names) and, over it, the legend card. The map element carries the data attributes of shared
-// ruling 6. It fetches the nine site files when it mounts (shared ruling 2); if they fail, its
-// place shows one plain sentence. Until 4.2e this desktop layout is shown at every width.
+// The map (sessions 4.2b to 4.2e) in the three layouts of DESIGN.md §8, chosen by the window's
+// width alone (4.2e, ruling 1; the widths are layout.ts's): the top bar; on the desktop the layer
+// rail at the left and the legend card over the map; in the compact and phone layouts the chips and
+// the pill over the map instead, the pill's strip opening the same legend card above it; the zoom
+// buttons except on a phone. The map element holds three canvases (base, overlay, then names on
+// top, so the selection outline sits under the names) and carries the data attributes of shared
+// ruling 6. It fetches the nine site files when it mounts (shared ruling 2); if they fail, its place
+// shows one plain sentence.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { loadSiteData, type SiteData } from "../../lib/data";
 import type { LayerChoice, LayerId } from "../../lib/layers";
 import type { View, Viewport } from "../../lib/view";
 import { MapController } from "./controller";
+import { LayerChips } from "./LayerChips";
 import { LayerRail } from "./LayerRail";
+import { DESKTOP_FROM } from "./layout";
 import { Legend } from "./Legend";
+import { Pill } from "./Pill";
+import { TopBar } from "./TopBar";
+import { ZoomButtons } from "./ZoomButtons";
+
+const LEGEND_ID = "legend";
+const CANVAS_NAME =
+  "Map of Australia in hexes. Use search or the table of all regions to read it without the map.";
 
 export default function HexMap() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -25,6 +37,8 @@ export default function HexMap() {
   const [seen, setSeen] = useState<{ view: View; viewport: Viewport } | null>(
     null,
   );
+  /** Whether the pill's legend card is open (compact and phone layouts). */
+  const [legendOpen, setLegendOpen] = useState(false);
 
   useEffect(() => {
     let disposed = false;
@@ -62,6 +76,31 @@ export default function HexMap() {
     };
   }, []);
 
+  // Esc closes the pill's legend card (ruling 2), and only that: caught before the map's own Esc,
+  // which clears the selection. On the desktop the card is not the pill's, so Esc is left alone.
+  useEffect(() => {
+    if (!legendOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || window.innerWidth >= DESKTOP_FROM) return;
+      e.stopPropagation();
+      e.preventDefault();
+      setLegendOpen(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [legendOpen]);
+
+  // The pill's card is the compact and phone layouts' own: crossing into the desktop layout closes it,
+  // so it does not open by itself on the way back.
+  useEffect(() => {
+    const desktop = window.matchMedia(`(min-width: ${DESKTOP_FROM}px)`);
+    const onChange = () => {
+      if (desktop.matches) setLegendOpen(false);
+    };
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, []);
+
   const change = useCallback(
     (next: LayerChoice) => controllerRef.current?.setChoice(next),
     [],
@@ -70,11 +109,21 @@ export default function HexMap() {
     const c = controllerRef.current;
     if (c) c.setChoice({ ...c.choice, layer });
   }, []);
+  const zoom = useCallback(
+    (factor: number) => controllerRef.current?.zoomButton(factor),
+    [],
+  );
+  const layer = choice?.layer ?? null;
 
   return (
-    <div className="grid h-full w-full grid-cols-[172px_minmax(0,1fr)]">
-      <LayerRail layer={choice?.layer ?? null} onChoose={chooseLayer} />
-      <div className="relative overflow-hidden">
+    <div className="grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] min-[900px]:grid-rows-[52px_minmax(0,1fr)] min-[1280px]:grid-cols-[172px_minmax(0,1fr)]">
+      <TopBar className="col-start-1 row-start-1 self-start min-[900px]:col-span-full min-[900px]:self-stretch" />
+      <LayerRail
+        layer={layer}
+        onChoose={chooseLayer}
+        className="hidden min-[1280px]:col-start-1 min-[1280px]:row-start-2 min-[1280px]:flex"
+      />
+      <main className="relative col-start-1 row-start-1 overflow-hidden min-[900px]:row-start-2 min-[1280px]:col-start-2">
         <div
           ref={rootRef}
           data-testid="map"
@@ -88,21 +137,52 @@ export default function HexMap() {
             <>
               <canvas
                 ref={baseRef}
+                role="img"
+                aria-label={CANVAS_NAME}
                 className="absolute top-0 left-0 origin-top-left will-change-transform"
               />
-              <canvas ref={overlayRef} className="absolute top-0 left-0" />
+              <canvas
+                ref={overlayRef}
+                aria-hidden="true"
+                className="absolute top-0 left-0"
+              />
               <canvas
                 ref={namesRef}
+                aria-hidden="true"
                 data-testid="names"
                 className="absolute top-0 left-0 origin-top-left will-change-transform"
               />
             </>
           )}
         </div>
+        <LayerChips
+          layer={layer}
+          onChoose={chooseLayer}
+          className="top-[56px] px-[10px] min-[900px]:top-[10px] min-[900px]:px-[14px] min-[1280px]:hidden"
+        />
         {data && choice && (
-          <Legend data={data} choice={choice} seen={seen} onChange={change} />
+          <>
+            <Legend
+              id={LEGEND_ID}
+              data={data}
+              choice={choice}
+              seen={seen}
+              onChange={change}
+              className={`${legendOpen ? "block" : "hidden"} right-[10px] bottom-[58px] left-[10px] z-20 min-[900px]:right-auto min-[900px]:bottom-[62px] min-[900px]:left-[14px] min-[900px]:w-[318px] min-[1280px]:bottom-[14px] min-[1280px]:block`}
+            />
+            <Pill
+              data={data}
+              choice={choice}
+              seen={seen}
+              open={legendOpen}
+              legendId={LEGEND_ID}
+              onToggle={() => setLegendOpen((o) => !o)}
+              className="right-[10px] bottom-[8px] left-[10px] min-[900px]:right-[62px] min-[900px]:bottom-[14px] min-[900px]:left-[14px] min-[1280px]:hidden"
+            />
+          </>
         )}
-      </div>
+        <ZoomButtons onZoom={zoom} className="hidden min-[900px]:flex" />
+      </main>
     </div>
   );
 }
