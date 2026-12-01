@@ -123,12 +123,11 @@ export default function HexMap() {
   }, [legendOpen]);
 
   // The pill's card is the compact and phone layouts' own: crossing into the desktop layout closes it,
-  // so it does not open by itself on the way back.
+  // so it does not open by itself on the way back. Any crossing closes it: a quick crossing there and
+  // back can deliver both change events after the second, when `matches` already reads false.
   useEffect(() => {
     const desktop = window.matchMedia(`(min-width: ${DESKTOP_FROM}px)`);
-    const onChange = () => {
-      if (desktop.matches) setLegendOpen(false);
-    };
+    const onChange = () => setLegendOpen(false);
     desktop.addEventListener("change", onChange);
     return () => desktop.removeEventListener("change", onChange);
   }, []);
@@ -194,7 +193,7 @@ export default function HexMap() {
         <LayerChips
           layer={layer}
           onChoose={chooseLayer}
-          className="top-[56px] px-[10px] min-[900px]:top-[10px] min-[900px]:px-[14px] min-[1280px]:hidden"
+          className="top-[56px] min-[900px]:top-[10px] min-[1280px]:hidden"
         />
         {data && choice && (
           <>
