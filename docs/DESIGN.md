@@ -100,7 +100,7 @@ A data layer colours each region by its **yield**: step `n` of the ramp is yield
 **How a hex gets its colour on a region layer** (Gold, Food, Production, Science, Housing, declared disasters):
 
 1. `muted` = the hex's terrain fill mixed 80% towards `neutral`.
-2. `strength` = `0.14 + 0.86 × min(1, log10(people in the hex + 1) ÷ 4.3)^1.5`. A hex of 50 people gets 0.35; 2,000 people, 0.72; 20,000 or more, 1.
+2. `strength` = `0.14 + 0.86 × min(1, log10(people in the hex + 1) ÷ 4.3)^1.5`. A hex of 50 people gets 0.36; 2,000 people, 0.72; 20,000 or more, 1.
 3. colour = `muted` mixed towards the ramp step by `strength`. A region with no value is `nodata`, with no fade.
 
 This is the "fading by population" of PLAN §8.3. The value is never varied inside a region; only the strength of the ink changes.
@@ -216,7 +216,7 @@ Our own drawings, in `design/icons.svg`. A 24 px grid, 1.8 px stroke, round caps
 | `rise` | 280 ms, 8 px upward, opacity 0 to 1 | The panel's sections when a region opens: head at 0, badge at 40 ms, the next two at 80 ms, the rest at 120 ms |
 | `layer` | 180 ms cross-fade | Changing layer |
 | `zoom-step` | 200 ms | The + and − buttons, and double-tap |
-| `fly` | 600 ms | Search result or a region link: the map travels, then the region is selected |
+| `fly` | 600 ms | A search result: the region is selected and the map travels to it (§5.8). A region's address opened cold is a cut |
 | `settle` | 120 ms after a gesture ends | The base canvas redraws sharp (PLAN §11.2) |
 
 The selection outline and the hover outline appear at once. Numbers never count up. Nothing loops or pulses. Under `prefers-reduced-motion: reduce` every duration is 0 and `fly` is a cut.
@@ -262,7 +262,7 @@ Hover draws the territory's outer edge once in `select` at half the selection wi
 
 - **Banner.** The region's name in capitals on a `panel` plate with a 1.5 px `ink` edge, 6 px of padding each side, height = text size + 8 px. A name's **box**, for placing, is its plate plus 3 px on every side, and its pointer. A pointer 10 px wide and 6 px tall joins it to the seat hex. The plate's foot is 0.62 × `s` + 3 px above the seat hex's centre; at city zoom, 0.3 × `s`.
 - **City label.** The same plate reversed (`ink` ground, `panel` text), carrying the city's short name: Sydney, Melbourne, Brisbane, Perth, Adelaide, Canberra, Hobart, Darwin, Gold Coast, Sunshine Coast, Newcastle, Wollongong. It is centred on the city's hexes, with its foot 0.7 × `s` + 4 px above the centre of their top row. An enlarged city's label ends with the **enlargement chip** (§6): 5 px after the name, 2 px inside the plate's top and bottom and 3 px inside its right edge, its text 3.5 px in from each side of the chip.
-- **Name inside the hex.** At city zoom a region of one or two hexes has no plate: its name is written inside its seat hex, centred, broken at spaces and after an en dash, in at most three lines no wider than 0.84 × `s`. It moves up by 0.11 × `s` when the hex has markers. Its colour follows §2.2. Most such regions are districts.
+- **Name inside the hex.** At city zoom a region of one or two hexes has no plate: its name is written inside its seat hex, centred, broken at spaces only (PHASES 4.2c, ruling 4), in at most three lines no wider than 0.84 × `s`. It moves up by 0.11 × `s` when the hex has markers. Its colour follows §2.2. Most such regions are districts.
 - **Island name.** Oblique, `seaInkSoft`, centred under the landmass, its top 0.75 × `s` below the centre of the landmass's lowest row. The names are the fifteen landmass names in `grid.v1`, less the mainland and Tasmania.
 - **Placing.** City labels first, the most populous city first, then banners by population, largest first. A city label is dropped only when its box overlaps a box already placed; if it would come within 6 px of the map's edge it is moved inside and loses its pointer. A banner is dropped when its box comes within 16 px of a box already placed at national zoom, or 4 px at state zoom, and when its box would come within 4 px of the map's edge.
 
@@ -406,13 +406,14 @@ In this order:
 ### 5.3 Second: by scrolling
 
 7. **Metrics**, in seven groups in this order: People, Money, Housing, Work, Knowledge, Resources, Hazards. PLAN §8.2 lists what is in each. People comes first to orient; Money and Housing next because they are what visitors came to compare.
-   - A row is: name and period; the value; a **percentile track**; then "higher than N% of 340 regions" on the left and "national median X" on the right. At 99.5% and above the sentence is "the highest of N regions", and under 0.5% "the lowest of N regions". N is the number of regions that have a value.
-   - The track is 5 px high, `track` ground, filled in `pip` to the region's percentile, with a 2 px `ink` tick fixed at the middle: the national median. The tick does not move, so left of the tick always means below the median.
-   - Tapping a row opens its **source note** under it: dataset, table, where the count is taken (where people live, or where the jobs are), licence, and a link into Receipts.
+   - A row is: name and period; the value; a **percentile track**; then the region's **standing** on the left, "higher than N% of 340 regions", and "national median X" on the right. The standing counts the regions with a lower value among the regions that have one. It reads "the highest of 340 regions" only when no region is higher, and "the lowest" only when none is lower; where others share the value it reads "equal highest with 2 other regions" or "equal lowest with 274 other regions". (Amended 2026-12-01: this section first gave "the highest" from 99.5% and "the lowest" under 0.5%, which on 340 regions calls the second lowest "the lowest". The rule is PHASES 5.1a, ruling 2.)
+   - The track is 5 px high, `track` ground, filled in `pip` to the region's standing, with a 2 px `ink` tick fixed at the middle: the national median. A value equal to the median is filled exactly to the tick, so left of the tick always means below the median, also where half the regions share one value.
+   - Tapping a row opens its **source note** under it: publisher and dataset, table, where the count is taken (where people live, or where the jobs are), licence, and a link into Receipts.
    - Top industries is one row of text: three industries, each with its share of local jobs and its location quotient written as "2.9× national".
+   - Which 28 metrics the groups hold, and each one's number format, are PHASES 5.1a, rulings 3 and 4.
 8. **On this map**: the region's own distortion (§6).
-9. **Nearest wonders**, three, with distances.
-10. **Compare** and **Share**: two icon buttons beside the name on every screen. Desktop also has a fixed footer with Compare and Copy link as full buttons.
+9. **Nearest wonders**, three, with distances, and "in this region" where the wonder is inside it.
+10. **Close**, **Compare** and **Share**: three icon buttons of 36 × 36 px beside the name on every screen. Close is there because a tablet and a phone have no `Esc`. The desktop and compact layouts also have a fixed footer with Compare and Copy link as full buttons.
 
 ### 5.4 Never
 
@@ -433,16 +434,19 @@ In this order:
 | `low_count` | "no data", and "too few people here for a rate" |
 | `estimate` | The value, then an outlined chip "estimate" |
 | `aggregated_from_sa2` | The value, then an outlined chip "summed from smaller areas" |
+| `not_applicable` | "not applicable", and why: for the renewable share of a region with no power station, "no power station here" |
 
 A yield with no value shows an en dash for the number, ten empty pips and "no data".
 
 ### 5.5 Desktop and compact
 
-The panel is a column 404 px wide at the right, full height, `panel` ground with a 2 px `ink` edge. It is there only while a region is selected; `Esc`, or a click on the sea, closes it and the map takes the width. Its body scrolls; the footer with Compare and Copy link does not. At 1,440 × 900 everything in §5.2 is visible without scrolling.
+The panel is a column 404 px wide at the right, full height, `panel` ground with a 2 px `ink` edge. It is there only while a region is selected; `Esc`, a click on the sea or its Close button closes it and the map takes the width. Its body scrolls; the footer with Compare and Copy link does not. At 1,440 × 900 everything in §5.2 is visible without scrolling.
+
+The panel lies over the map; the map does not change size (amended 2026-12-01; PHASES §7, shared rulings 3 and 4). The tile the visitor clicked stays where it is unless the panel would cover it; then the map pans, at the same zoom, to bring it to the middle of the map that is left. The zoom buttons, and in the compact layout the pill and the chips, keep clear of the panel.
 
 ### 5.6 Phone
 
-The panel is a bottom sheet with three heights. Dragging the grabber, or tapping it, moves between them; the map stays live above it.
+The panel is a bottom sheet with three heights. Dragging the grabber, or tapping it, moves between them; the map stays live above it. The sheet's body scrolls at half and at full. The Close button is in its head at every height.
 
 | Height | Size | Shows |
 |---|---|---|
@@ -450,11 +454,31 @@ The panel is a bottom sheet with three heights. Dragging the grabber, or tapping
 | Half | 52% of the screen | All of §5.2, with "Why this badge" closed |
 | Full | 92% of the screen | Everything, scrolling |
 
-Tapping a tile opens the sheet at half. The peek has no yields: a yield must have its real figure beside it, and six of those do not fit in a peek. (PLAN §11.1 had asked for four yields there.) When the sheet changes height, the selected tile is re-centred in the map that is left.
+Tapping a tile opens the sheet at half. The peek has no yields: a yield must have its real figure beside it, and six of those do not fit in a peek. (PLAN §11.1 had asked for four yields there.) When the sheet settles at a height, the tile the visitor tapped is brought to the middle of the map that is left, if the sheet would cover it. (Amended 2026-12-01: this section first re-centred the tile on every change of height.)
+
+The pill sits above the sheet at the peek and at half. One thing is open over a phone's map at a time: opening the pill's legend card puts the sheet at the peek, and raising the sheet closes the card.
 
 ### 5.7 Compare
 
 As PLAN §11.1: each metric becomes one percentile track with three marks. The national median is the fixed 2 px tick; tile A is an `ink` diamond and tile B a `pip` diamond, each 9 px across and centred on the track. Raw values are printed at the right, A over B. The two names head the panel in the same two colours.
+
+Written out on 2026-12-01 (PHASES 5.1e):
+
+- **Picking.** Compare (the `c` key, the head's button, the footer's button) asks for a second tile. The panel shows "Pick a second tile on the map, or search for one." and a Cancel button; on a phone the sheet drops to the peek so the map is free. The next tile clicked, tapped or found by search is B.
+- **The compare view** takes the panel's place. Its head names A and B, each with its letter, its diamond, its where-line and its badge's name: the letters and the order carry the meaning, so it never rests on colour. Both names are `ink`; only the diamonds take the two colours. Then the six yields as a small table, a column for each region. Then the seven groups: each row is the metric's name and period, the track with its tick and two diamonds, "national median X", and the two values at the right, A's over B's. No standing sentences. A region with no value has no diamond and reads "no data".
+- **Left out of it:** the Indigenous population share, which is never compared (§5.4); "On this map"; nearest wonders.
+- **On the map** B's territory has the selection outline in `pip` over the same `selectCase`.
+- **It closes** by its own Close compare button, by `c`, by `Esc` or by a click on the sea, back to A's panel. Clicking another tile makes it the new B.
+- The address carries B as `vs`.
+
+### 5.8 Search
+
+Written on 2026-12-01 (PHASES 5.1d). The field is in the top bar on every layout: "Search a place: try Byron".
+
+- **It finds** a region by its name, by one of the places inside it, or by a wonder in it. A match starts at the beginning of a word. A region's own name comes before a place inside it, and that before a wonder; within each, the more populous region is first. The list shows eight.
+- **The list** is a `panel` card under the field with a 2 px `ink` edge and the cards' shadow. A result is at least 44 px high: the region's name, then its where-line, with the place that matched before it ("Byron Bay · New South Wales"). With nothing found it says so, and says what search knows: 340 regions, the places listed inside them, and the wonders.
+- **Choosing** a result selects the region, opens the panel and flies the map to it.
+- **On a phone** the field's text is 16 px, so an iPhone does not zoom the page when it takes the focus. A tap on the map puts the list away; so does a Clear button in the field.
 
 ## 6. Where the map admits its distortion
 
@@ -462,8 +486,8 @@ The map draws eleven cities larger than life, and it says so in four places. All
 
 1. **On the city itself: the enlargement chip.** At national and state zoom every enlarged city's label ends in a chip, `accent` ground and `ink` text: "×2.6". Darwin's label has no chip. The distortion is disclosed exactly where it is. In running text (the on-map note, the share card) the same mark is an outlined box in the text's own colour, with a 1.5 px edge (2 px on the share card), so it never competes with the map.
 2. **In the legend: the on-map note.** It closes the legend, always visible on desktop. Its first line changes with the view. When an enlarged city is in view past national zoom, it names the one nearest the middle of the map: "×2.6 Sydney is drawn 2.6 times its true area, so each district gets a tile. All 11 enlarged cities". Otherwise: "Eleven cities are drawn larger than life, so every region gets a tile. Where the map bends". Either link opens the next item. Under that line the note lists all eleven with their factors and says Darwin is drawn at about true size, as ADR-0012 requires. On a phone and in the compact layout the pill carries the first line, and the full list is in the legend card that the pill opens.
-3. **In Receipts: "Where the map bends the truth"**, the second tab of the Data & Sources drawer. It has one paragraph, then a table of the eleven cities with regions, factor, and a pair of bars: true area in hexes (solid) over hexes drawn (outlined), on one scale. Then the other distortions, one sentence each: Darwin at about true size (0.9×); a district can land on the wrong side of a harbour (Bondi, St Kilda); regions beside an enlarged city are drawn smaller than life (Ipswich Hinterland: nine hexes of land, one hex drawn); a hex is the smallest thing the map can draw (Jervis Bay at ten times its area); nine islands of 200 km² or more are not drawn; the four inset hexes are not in their true positions. It ends with the caveats that are not about the grid (the 2021 lockdowns, and the quirks in `DATA_AUDIT.md`). The mock shows the tab as a card over the map.
-4. **In the panel: "On this map"**, a block with a dashed `ink` edge, for every region. "Drawn as 1 hex of 679 km². Its true area is 25 km², so this tile is drawn 27 times its true size. It is one of 47 districts of Greater Sydney, which is drawn at 2.6× so each one gets a tile. This tile sits inside its true boundary." The region's own factor is hex count × 679 ÷ true area. When the factor is between 0.8 and 1.25 the block says "drawn at about its true size". When any hex of the territory is displaced it says "This tile sits outside its true boundary" in place of the last sentence. It ends with the link to item 3.
+3. **In Receipts: "Where the map bends the truth"**, the second tab of the Data & Sources drawer. It has one paragraph, then a table of the eleven cities with regions, factor, and a pair of bars: true area in hexes (solid) over hexes drawn (outlined), on one scale. Then the other distortions, one sentence each: Darwin at about true size (0.9×); a tile can sit outside its true boundary (187 of the 340 regions do); regions beside an enlarged city are drawn smaller than life (Ipswich Hinterland: nine hexes of land, one hex drawn); a hex is the smallest thing the map can draw (Jervis Bay at ten times its area); nine islands of 200 km² or more are not drawn; the four inset hexes are not in their true positions. It ends with the caveats that are not about the grid: the 2021 lockdowns, a pointer to each source's own notes on the first tab, and a link to `DATA_AUDIT.md`. The mock shows the tab as a card over the map. (Amended 2026-12-01: the mock named Bondi and St Kilda as districts on the wrong side of a harbour. On the frozen grid Bondi's tile is level with North Sydney's, so the examples went, and the sentence gives the count the data shows. The sentences are PHASES 5.2a, ruling 4.)
+4. **In the panel: "On this map"**, a block with a dashed `ink` edge, for every region. "Drawn as 1 hex of 679 km². Its true area is 25 km², so this tile is drawn 27 times its true size. It is one of 47 regions of Greater Sydney, which is drawn at 2.6× so each one gets a tile. This tile sits inside its true boundary." The region's own factor is hex count × 679 ÷ true area. When the factor is between 0.8 and 1.25 the block says "drawn at about its true size"; under 0.8, "drawn at 11% of its true size". (The sentences are PHASES 5.1a, ruling 11. "Regions", not "districts": a district is a region of one hex, and a city's regions are not all districts.) When any hex of the territory is displaced it says "This tile sits outside its true boundary" in place of the last sentence. It ends with the link to item 3.
 
 ### 6.1 Inset hexes
 
@@ -478,7 +502,7 @@ The four inset hexes stay on the lattice cells that `scripts/ozciv/grid/insets.j
 
 ### 6.2 Place names
 
-**Gazetted names only** (Renzo, 2026-11-28; [ADR-0013](decisions/0013-visual-direction-and-place-names.md)). The map and the panel show a traditional name where it has official standing: it is the gazetted name, or one of the two names in a gazetted dual name. K'gari, truwana / Cape Barren Island, Uluru, Kati Thanda–Lake Eyre and Purnululu all qualify. Landmass names are written as gazetted, dual names in full. The wonders keep the names PLAN §10 gives them; session 3.1b checks each against the gazetteer when it builds the list. Where a wonder's gazetted name is a dual name, the map uses the PLAN §10 form and the panel gives the gazetted name in full. Traditional names that are not gazetted, such as Zenadth Kes for the Torres Strait, are not shown in version 1. None of the four inset islands has a gazetted traditional name, so their labels are the ABS names.
+**Gazetted names only** (Renzo, 2026-11-28; [ADR-0013](decisions/0013-visual-direction-and-place-names.md)). The map and the panel show a traditional name where it has official standing: it is the gazetted name, or one of the two names in a gazetted dual name. K'gari, truwana / Cape Barren Island, Uluru, Kati Thanda–Lake Eyre and Purnululu all qualify. Landmass names are written as gazetted, dual names in full. The wonders keep the names PLAN §10 gives them; session 3.1b checks each against the gazetteer when it builds the list. Where a wonder's gazetted name is a dual name, the map uses the PLAN §10 form and the panel gives the gazetted name in full. (Not built: the site files hold one name for a wonder, so the panel shows that one. Carried to the fidelity pass, PHASES 5.3.) Traditional names that are not gazetted, such as Zenadth Kes for the Torres Strait, are not shown in version 1. None of the four inset islands has a gazetted traditional name, so their labels are the ABS names.
 
 ## 7. The share card
 
@@ -489,6 +513,14 @@ The four inset hexes stay on the lattice cells that `scripts/ozciv/grid/insets.j
 - **Locator**: a `panel` card at the top right, 196 × 176 px with a 3 px `ink` edge, holding the whole country in flat `ink`. The region is marked in `pip` by a ring 17 px across with a 2.5 px line and a 5 px dot at its centre.
 - **Foot of the map**: a `sea` strip with a 3 px `ink` rule above it. Left: the enlargement mark in its outlined form and "Sydney is drawn at 2.6 times its true size", only for a region in an enlarged city. Right: "Every number sourced" and the datasets behind the figures shown.
 - The card states nothing the region page does not.
+
+Added on 2026-12-01 ([ADR-0015](decisions/0015-region-addresses-and-share-images.md); PHASES 5.2c):
+
+- **How it is made.** The site's build makes the picture, one for each region page. Its type is Roboto Condensed, bold for `font-display` text and regular for `font-text` text, from two font files kept in the repository for this alone: the generator cannot see system fonts.
+- **The name's size** follows its length: 78 px up to 22 characters, 64 px up to 30, 52 px beyond.
+- **The map** is centred on the middle of the box round the territory's hex centres (for a district, its seat hex), and a large territory is zoomed out until that box fits 55% of the map's width as well as of its height. An inset hex keeps its dashed ring.
+- **The foot strip's right side** reads "Every number sourced" over "Sources on the region's page": the publishers' names do not fit. Each yield's figure has a short caption under it ("a week", "of jobs", "of 100", "to income", "disasters").
+- **The home page's picture** has the same two halves. Left: the wordmark, "AUSTRALIA IN 11,329 HEXES" at 78 px and "340 regions. Every number sourced." Right: the whole map on the terrain view with state borders and coastline, and no locator. Foot strip: "Eleven cities are drawn larger than life." and "Every number sourced" over "Sources on every region's page". It was designed in words only; the fidelity pass looks at it.
 
 ## 8. Layout
 
@@ -503,6 +535,12 @@ There are three layouts, chosen by the window's width alone.
 Compact exists because neither of the other two works between those widths. At 1,024 px the desktop layout leaves the map 448 px, and the legend card then covers Victoria and Tasmania; the phone's sheet at half height leaves a landscape window a map about 200 px tall. The mock was checked at 390, 809, 900, 1,024, 1,279, 1,280 and 1,440 px wide.
 
 Keys are as PLAN §11.1. Every control is a real button with a text name; the layer rail and the chips are radio groups.
+
+Ruled on 2026-12-01 (PHASES §7): `+` and `−` zoom about the middle of the map area, as the zoom buttons do. The arrow keys move to the nearest region to the east, west, north or south, while the focus is on the map; inside a control they are the control's own. `/` goes to search. `c` starts and ends a comparison. `Esc` closes one thing at a time: the pill's legend card, the search list, the menu, the Receipts drawer, picking, the compare view, then the selection.
+
+Anything that opens over the map can be closed by touch alone, through a target of at least 36 × 36 px or a tap outside it: the legend card, the panel and the sheet, the search list, the menu, the compare view and the Receipts drawer.
+
+The compact and phone layouts' menu holds About, All regions, Data & Sources and Share this map. `/about` and `/regions` are pages of their own, with the wordmark as the way back to the map.
 
 ## 9. What the design needs from the pipeline
 
@@ -542,6 +580,17 @@ For the readiness passes of sessions 3.1b to 3.1f, 3.2 and 3.3:
 - The settlement core, so cities show on the terrain view.
 - An inset hex is framed by a dashed ring and a label, with no box.
 - Three layouts by width (§8). The compact one was added on the session's pull request, after the mock was opened at 800 and 1,024 px and neither the desktop nor the phone layout held.
+
+**Made in the Phase 5 readiness pass (Fable, 2026-12-01)**, each open to Renzo's overruling; the rulings are in PHASES §7:
+
+- A region's standing is worded so that it is true to the letter, and a value equal to the median sits at the tick (§5.3).
+- The panel lies over the map, and the map moves only when the selection would be hidden (§5.5, §5.6).
+- A Close button on the panel and the sheet (§5.3).
+- The compare view (§5.7) and search (§5.8), which this file had left as a sketch and as nothing.
+- The second tab of Receipts says only what the data shows (§6).
+- The home page's share image (§7).
+
+**Renzo, 2026-12-01:** a region's address is its page, and the build makes the share image in Roboto Condensed ([ADR-0015](decisions/0015-region-addresses-and-share-images.md)).
 
 **Not verified in session 4.1:**
 

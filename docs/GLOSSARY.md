@@ -292,8 +292,32 @@ _Avoid_: sidebar, drawer (the drawer is Receipts)
 **Compact layout**:
 The layout for windows from 900 to 1,279 px wide: the desktop's side panel, with the phone's layer chips and legend pill over the map. Desktop starts at 1,280 px; phone ends at 899 px.
 
+**Sheet**:
+The panel on a phone: it rises from the foot of the screen and has three heights, the peek, half and full.
+_Avoid_: drawer (the drawer is Receipts), bottom bar
+
+**Peek**:
+The sheet's lowest height, 184 px: where, name, places inside and the badge.
+
+**Standing**:
+Where a region's value sits among the regions that have a value for a metric: how many are lower and how many the same. The panel's sentence ("higher than 85% of 340 regions") and the fill of the percentile track both come from it.
+_Avoid_: rank, ranking (the panel never ranks regions), percentile rank (that is the Science yield's own term)
+
+**Anchor hex**:
+The hex that the map keeps in view for a selection: the hex the visitor clicked or tapped, or the region's seat hex when the selection came from search, an arrow key or the address.
+
 **Compare**:
 The mode that puts a second region beside the first.
+
+**Picking**:
+The state between asking to compare and choosing the second region.
+
+**Compare view**:
+The panel showing two regions, A and B, on one percentile track for each metric.
+
+**Region page**:
+The static page of one region, at `/r/<slug>`. It is the map opened on that region, with the region's figures in its HTML and its own share image.
+_Avoid_: region link (say "the region page's address"), detail page
 
 **Share image**:
 The picture generated for one region page and shown in link previews. Its design is the **share card** from session 4.1.
@@ -315,7 +339,7 @@ The round icon that shows a facility or a wonder on a hex.
 _Avoid_: pin, token
 
 **Percentile track**:
-The bar under a metric that is filled to the region's percentile, with a fixed tick at the national median.
+The bar under a metric that is filled to the region's standing, with a fixed tick at the national median.
 
 **Source note**:
 The line that opens under a metric when it is tapped: dataset, table, licence and a link into Receipts.
