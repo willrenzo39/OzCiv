@@ -2056,13 +2056,13 @@ npm run shots
 
 - **Renzo-only checks:** (a) lay the sixteen pictures beside `design/mock.html`. If the map reads wrong, book a short Fable fidelity session before Phase 5 rather than building the panel on a base that will change. (b) Pan and pinch the branch build on your own phone for a minute (PLAN §13.4).
 
-### Session 4.2f — Closing the legend card by touch · Opus · effort medium · short
+### Session 4.2f — Closing the legend card by touch, and the chip row · Opus · effort medium · short
 
 Added by Fable on 2026-12-01, after Renzo's phone check of the merged 4.2e build (Chrome on an iPhone, 440 px wide). The strip opened and closed the card every time it was tapped, but nothing else closed it: three taps on the map left it open, and the strip is 60 px wide. 4.2e's ruling 2 gave two ways out, the strip and `Esc`, and a phone has no `Esc`. This ticket adds two more. `docs/DESIGN.md` §3.6 and §8 are already amended on this branch; the builder does not edit DESIGN.md.
 
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|
-| 1 | A tap on the map closes the open card; the card's close button | Opus | A small change against rulings | `renzo-code-quality`, `renzo-testing` | `src/components/map/*`, `e2e/legend-close.spec.ts` |
+| 1 | A tap on the map closes the open card; the card's close button; the chip row's fades and arrows | Opus | A small change against rulings | `renzo-code-quality`, `renzo-testing` | `src/components/map/*`, `e2e/legend-close.spec.ts`, `e2e/chips.spec.ts` |
 | 2 | Review before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed |
 
 - **Type:** AFK
@@ -2074,6 +2074,7 @@ Added by Fable on 2026-12-01, after Renzo's phone check of the merged 4.2e build
 
 - As a visitor on a phone or a tablet, I can put the legend card away by tapping the map or the card's close button, without having to find the strip again.
 - As a visitor reading the legend, I can still drag and pinch the map with the card open.
+- As a visitor on a phone, I can see that there are more layers than fit across the screen, and reach them with a swipe or a tap (added 2026-12-01).
 
 **Out of scope**
 
@@ -2100,11 +2101,22 @@ Added by Fable on 2026-12-01, after Renzo's phone check of the merged 4.2e build
 5. **The focus never falls off the page** (added 2026-12-01; the build session's review raised it). Whenever the card closes while the focus is inside it, by `Esc`, by a tap on the map or by the close button, the focus moves to the pill's strip. When the focus is elsewhere, it is left where it is. Known gap (Fable's check of the build): this holds for a keyboard and a mouse; after a touch tap on the map the browser's own `mousedown` moves the focus to the page. It is listed for the fidelity pass.
 6. **The geometry checks do not depend on the font.** CI runs the e2e tests on Linux, where the site's fonts are not installed, and a phone has its own. Rows 4, 5 and 7 compare boxes with boxes in the same browser; none asserts that a label fits a width in pixels.
 
+**The chip row** (rulings 7 to 9, added 2026-12-01 after Renzo's second look on the phone). At 440 px wide the fifth chip, Science, shows 83 of its 86 px and ends at the screen's edge, so the row reads as five chips and nothing says there are four more. Renzo approved fixing it on this branch.
+
+7. **The row shows when chips lie beyond an edge.** While the row can scroll further towards an edge (more than 1 px), at that edge:
+   - the chips fade out: a CSS mask on the row (with the `-webkit-` form as well), from full to nothing over 24 px. It is the chips that fade; no colour is laid over the map;
+   - an arrow button sits beyond the fade: a 30 px disc, `panel` ground, 1 px `ink` edge, the cards' shadow, holding a chevron of two 2 px `ink` strokes with round ends, 8 px high, pointing off that edge. The disc sits the row's own side padding from the map's edge (10 px on a phone), level with the chips; the fade is complete 4 px before the disc; the button's box is 36 × 36 px centred on the disc;
+   - pressing the arrow scrolls the row that way by 80% of its visible width, smoothly unless the visitor prefers reduced motion.
+
+   With nothing beyond an edge there is no fade and no arrow there: at first only the right one shows, at the end only the left, and when all nine chips fit (the compact layout from 900 px) neither. The arrows are for a pointer: `aria-hidden`, out of the tab order, and outside the radio group, which still holds exactly nine radios. They are siblings of the scrolling row, which keeps `data-testid="chips"`.
+8. **The active chip is always in view.** On load and whenever the layer changes, by a chip, a number key or the address, the row scrolls so that the active chip is whole and clear of both fades and arrows. A chip that takes the keyboard focus is brought into view the same way.
+9. **A gap between two chips belongs to the row.** A press that starts between two chips scrolls with the row and does not reach the map. The space beside the first and the last chip, and under the row, stays the map's, as 4.2e's test of it requires.
+
 **Finish line**
 
 As 4.2e's.
 
-**Acceptance.** All seven rows run in Playwright on the built site, in `e2e/legend-close.spec.ts`. Rows that set the window's size run on the desktop project only; touch rows on the phone project only. Each row is written and run red before the code.
+**Acceptance.** All ten rows run in Playwright on the built site: rows 1 to 7 in `e2e/legend-close.spec.ts`, rows 8 to 10 in `e2e/chips.spec.ts`. Rows that set the window's size run on the desktop project only; touch rows on the phone project only. Each row is written and run red before the code.
 
 | # | Check | Expected | Fails when |
 |---|---|---|---|
@@ -2115,8 +2127,11 @@ As 4.2e's.
 | 5 | Nothing sits under the close button (amended 2026-12-01) | At 1,024 × 768, 390 × 844 and 360 × 740, on each of the nine layers, on each of the three Hazards choices and on Badges with a badge chosen: the close button's box meets no other button's box in the card and no line of any text in the card (the rectangles of a `Range` over each text node), and the element at the button's middle is the button. Everything in the card but the heading starts at or below the button's bottom edge. On Hazards the three buttons' row is as wide as the card's content box, and at 1,024 × 768 each button is as wide, within 1 px, as the same button at 1,280 × 768 | A label runs out of its button and under the cross; the Hazards buttons are squeezed to equal thirds |
 | 6 | Nothing else changes | Every earlier unit and e2e test passes unedited; after `npm run shots`, `git status` shows no change under `reports/renderer/` | An older test had to be changed to pass |
 | 7 | The focus goes to the strip (added 2026-12-01) | At 1,024 × 768 on `/?layer=hazards`, with the card open and the focus on a Hazards button: `Esc` hides the card and the strip has the focus; opened again with the focus on a Hazards button, a click on the map hides the card and the strip has the focus. With the card open and the focus on a chip, `Esc` hides the card and the chip still has the focus | The focus is left on a hidden button; the focus is taken from a control outside the card |
+| 8 | The fades and the arrows (added 2026-12-01) | On the phone project on `/`: the right arrow is shown and the left is not; the row's computed mask is not `none`; the element at the right arrow's middle is the arrow, and in a screenshot the pixel 2 px left of the disc, level with the chips' middle, is the map's `sea` and not a chip (within 6 on each channel; at the national view the sea lies under the row's right end). A tap on the right arrow raises the row's `scrollLeft` by at least half its visible width, and the left arrow is then shown. With the row scrolled to its end the right arrow is not shown and the left is. The radio group holds nine radios and no other button; neither arrow can take the keyboard focus. At 1,024 × 768 neither arrow is shown and the row has no mask | The arrow covers a chip; an arrow shows where nothing lies beyond |
+| 9 | The active chip is in view (added 2026-12-01) | On the phone project: `/?layer=badges` opens with the Badges chip's box inside the row, between the arrows that are shown. On `/`, the key `9` sets `data-layer` to `badges` and brings that chip into view the same way; then the key `1` brings Terrain back. A tap on the chip that the right fade cuts chooses it and brings it whole into view | The page opens on a layer whose chip is off the screen |
+| 10 | A swipe from a gap scrolls the row (added 2026-12-01) | On the phone project on `/`: a one-finger drag to the left that starts between the second and third chips raises the row's `scrollLeft` and leaves `data-cx` unchanged; a tap in that gap leaves `data-selected` empty. 4.2e's test "on a phone the chips scroll sideways under a finger, and the gaps are the map's" passes unedited | The drag pans the map |
 
-- **Renzo-only check:** on your own phone, open the card and close it three ways: a tap on the map, the close button, the strip. Then drag and pinch with the card open.
+- **Renzo-only check:** on your own phone, open the card and close it three ways: a tap on the map, the close button, the strip. Then drag and pinch with the card open. Then the chips: you can see there are more than five, the arrow and a swipe both reach Badges, and the chosen chip stays in view.
 
 **Notes for the builder**
 
