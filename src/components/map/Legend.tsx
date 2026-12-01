@@ -1,0 +1,306 @@
+// The legend card (session 4.2d, rulings 2 to 5; DESIGN.md §3.6 and §6 item 2): 318 px wide, 14 px
+// from the map's left and foot. The Hazards choice sits at its top, and the on-map note closes it.
+// One component, which 4.2e also puts in the card the pill opens. Its words come from legendModel.ts.
+import { Fragment, useMemo } from "react";
+import { parseHex, textColourOn } from "../../lib/colour";
+import type { SiteData } from "../../lib/data";
+import { ICON_STROKE, ICONS, SOLID_ICONS } from "../../lib/icons";
+import { HAZARDS, type HazardChoice, type LayerChoice } from "../../lib/layers";
+import type { View, Viewport } from "../../lib/view";
+import { Icon } from "./Icon";
+import {
+  buildNoteCities,
+  legendFor,
+  noteCity,
+  noteLine,
+  type BadgeRow,
+  type BadgesLegend,
+  type RampLegend,
+  type TerrainLegend,
+} from "./legendModel";
+
+const DISPLAY = "font-[family-name:var(--font-display)]";
+const HEADING = `${DISPLAY} mb-[7px] text-[10.5px] font-normal tracking-[0.09em] text-muted uppercase`;
+const FINE = "text-[11px] leading-[1.35] text-muted";
+
+/** A small pointy-top hexagon swatch with a 1 px edge in the text colour. */
+function Swatch({ fill }: { fill: string }) {
+  return (
+    <svg
+      viewBox="0 0 14 16"
+      aria-hidden="true"
+      className="size-[15px] flex-none"
+    >
+      <path
+        d="M7 1l6 3.5v7L7 15l-6-3.5v-7z"
+        fill={fill}
+        stroke="currentColor"
+        strokeWidth="1"
+      />
+    </svg>
+  );
+}
+
+/**
+ * A badge's colour as a hexagon with its icon inside, in 4.2a's text colour on that colour: how its
+ * seat hexes show it on the map.
+ */
+function BadgeSwatch({ row }: { row: BadgeRow }) {
+  const solid = SOLID_ICONS.has(row.icon);
+  const ink = textColourOn(parseHex(row.colour));
+  return (
+    <svg
+      viewBox="0 0 20 22"
+      aria-hidden="true"
+      className="h-[19px] w-[17px] flex-none"
+    >
+      <path
+        d="M10 1l8.5 5v10L10 21l-8.5-5V6z"
+        fill={row.colour}
+        stroke="currentColor"
+        strokeWidth="1"
+      />
+      <svg x="4" y="5" width="12" height="12" viewBox="0 0 24 24">
+        <path
+          d={ICONS[row.icon]}
+          fill={solid ? ink : "none"}
+          stroke={solid ? "none" : ink}
+          strokeWidth={solid ? undefined : ICON_STROKE}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </svg>
+  );
+}
+
+function Terrain({ model }: { model: TerrainLegend }) {
+  return (
+    <>
+      <h3 className={HEADING}>
+        <b className="font-bold text-ink">Terrain</b>
+      </h3>
+      <div className="grid grid-cols-3 gap-x-2.5 gap-y-[5px]">
+        {model.classes.map((c) => (
+          <span
+            key={c.name}
+            className="flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Swatch fill={c.fill} />
+            {c.name}
+          </span>
+        ))}
+      </div>
+      <div className="mt-[7px] grid grid-cols-2 gap-x-2.5 gap-y-1 border-t border-rule pt-[7px] text-muted">
+        {model.features.map((f) => (
+          <span
+            key={f.name}
+            className="flex items-center gap-1.5 whitespace-nowrap"
+          >
+            {f.fill ? (
+              <Swatch fill={f.fill} />
+            ) : (
+              <Icon name="terrain" className="size-[15px] flex-none text-ink" />
+            )}
+            {f.name}
+          </span>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function Ramp({ model }: { model: RampLegend }) {
+  return (
+    <>
+      <h3 className={HEADING}>
+        <b className="font-bold text-ink">{model.title}</b> · {model.label} ·{" "}
+        {model.period}
+      </h3>
+      <div className="flex gap-2">
+        {model.none && (
+          <div className="flex flex-none flex-col items-center">
+            <i
+              className="block h-[14px] w-[14px] rounded-[2px]"
+              style={{ background: model.none }}
+            />
+            <span className="mt-[3px] text-[11px] text-muted">none</span>
+          </div>
+        )}
+        <div className="min-w-0 flex-1">
+          <div className="grid h-[14px] grid-cols-10 overflow-hidden rounded-[2px]">
+            {model.steps.map((c) => (
+              <i key={c} className="block" style={{ background: c }} />
+            ))}
+          </div>
+          <div className="relative h-[20px] text-[11px] text-muted">
+            <span
+              data-testid="legend-min"
+              className="absolute top-[3px] left-0"
+            >
+              {model.low}
+            </span>
+            {model.median !== null && (
+              <span
+                data-testid="legend-median"
+                className="absolute top-[3px] left-1/2 -translate-x-1/2 text-ink before:absolute before:-top-[20px] before:left-1/2 before:h-[19px] before:-translate-x-1/2 before:border-l-2 before:border-ink before:content-['']"
+              >
+                {model.median}
+              </span>
+            )}
+            <span
+              data-testid="legend-max"
+              className="absolute top-[3px] right-0 text-right"
+            >
+              {model.high}
+            </span>
+          </div>
+        </div>
+      </div>
+      <p className={FINE}>{model.fine}</p>
+    </>
+  );
+}
+
+function Badges({
+  model,
+  chosen,
+  onChoose,
+}: {
+  model: BadgesLegend;
+  chosen: string | null;
+  onChoose: (badge: string | null) => void;
+}) {
+  return (
+    <>
+      <h3 className={HEADING}>
+        <b className="font-bold text-ink">Badges</b>
+      </h3>
+      <ul
+        aria-label="Badges"
+        className="grid grid-flow-col grid-rows-10 gap-x-2.5"
+      >
+        {model.rows.map((r) => {
+          const on = r.id === chosen;
+          return (
+            <li key={r.id}>
+              <button
+                type="button"
+                aria-pressed={on}
+                onClick={() => onChoose(on ? null : r.id)}
+                className={`flex h-[21px] w-full items-center gap-1.5 text-left whitespace-nowrap ${
+                  chosen !== null && !on ? "opacity-45" : ""
+                } ${on ? "font-bold" : ""}`}
+              >
+                <BadgeSwatch row={r} />
+                {r.name}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+function HazardButtons({
+  hz,
+  onChoose,
+}: {
+  hz: HazardChoice;
+  onChoose: (hz: HazardChoice) => void;
+}) {
+  return (
+    <div className="mb-2.5 flex gap-1">
+      {HAZARDS.map((h) => {
+        const on = h.id === hz;
+        return (
+          <button
+            key={h.id}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onChoose(h.id)}
+            className={`h-7 flex-1 rounded-[3px] border-[1.5px] border-ink px-1 text-[12px] whitespace-nowrap ${
+              on ? "bg-ink font-bold text-panel" : "bg-panel text-ink"
+            }`}
+          >
+            {h.name}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Legend({
+  data,
+  choice,
+  seen,
+  onChange,
+}: {
+  data: SiteData;
+  choice: LayerChoice;
+  /** The view the base was last drawn at, for the note's first line. */
+  seen: { view: View; viewport: Viewport } | null;
+  onChange: (next: LayerChoice) => void;
+}) {
+  const model = useMemo(() => legendFor(data, choice), [data, choice]);
+  const cities = useMemo(() => buildNoteCities(data), [data]);
+  const trueSize = useMemo(
+    () =>
+      data.map.cities
+        .filter((c) => !c.enlarged)
+        .map((c) => c.shortName)
+        .join(" and "),
+    [data],
+  );
+  const city = seen ? noteCity(cities, seen.view, seen.viewport) : null;
+  const line = noteLine(city, cities.length);
+
+  return (
+    <section
+      aria-label="Legend"
+      className="absolute bottom-[14px] left-[14px] w-[318px] rounded-[3px] border-2 border-ink bg-panel px-3 pt-2.5 pb-[9px] text-[12px] text-ink shadow-[var(--shadow-card)]"
+    >
+      {choice.layer === "hazards" && (
+        <HazardButtons
+          hz={choice.hz}
+          onChoose={(hz) => onChange({ ...choice, hz })}
+        />
+      )}
+      {model.kind === "terrain" && <Terrain model={model} />}
+      {model.kind === "ramp" && <Ramp model={model} />}
+      {model.kind === "badges" && (
+        <Badges
+          model={model}
+          chosen={choice.badge}
+          onChoose={(badge) => onChange({ ...choice, badge })}
+        />
+      )}
+      <div className="mt-2 border-t border-rule pt-2">
+        <p
+          data-testid="note-line"
+          className="flex items-baseline gap-2 leading-[1.35]"
+        >
+          <span
+            className={`${DISPLAY} flex-none rounded-[2px] border-[1.5px] border-current px-1 text-[11px] font-bold`}
+          >
+            {line.chip}
+          </span>
+          <span>{line.text}</span>
+        </p>
+        <p data-testid="note-list" className={`${FINE} mt-[5px]`}>
+          {cities.map((c, i) => (
+            <Fragment key={c.shortName}>
+              {i > 0 && " · "}
+              <span data-testid="note-city">
+                {c.shortName} {c.chip}
+              </span>
+            </Fragment>
+          ))}
+          . {trueSize} is drawn at about true size.
+        </p>
+      </div>
+    </section>
+  );
+}

@@ -253,3 +253,13 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the first perf run with names on put the slowed phone's longest frame at 40 to 51 ms (limit 50): the first time a string is drawn it costs about 10 ms more than later, and the inset labels first appeared inside a forced redraw mid-gesture.
 - **Worked:** timing each part of the names redraw inside the perf run found the cause in one pass; measuring every fixed-size string once at load brought the longest frame back to 23 to 25 ms, against 20 to 23 ms with `names=0`.
 - **Rule change to propose:** a perf ruling should say whether the run starts warm or cold; first-use costs (fonts, shaped text) land in whichever redraw happens to come first, so a cold start can fail or pass by luck.
+
+## 2026-12-01 — session 4.2d, layers and the legend (Opus) — status: proposed
+- **Went wrong:** putting the rail beside the map narrowed the map element, which broke two older tests that had assumed it filled the window (the home page's box, and twelve wheel turns reaching `s` = 90 on the phone); and script edits on Windows wrote CRLF, failing `format:check` on the first finish-line run.
+- **Worked:** writing rows 1 to 5 against `hexFill` and the site files, so every expected pixel and legend number came from 4.2a's code, not from copying; all five passed on the first build.
+- **Rule change to propose:** a ticket that changes the map element's size should list the earlier tests that depend on it, as it lists the files it touches.
+
+## 2026-12-01 — Fable's check of session 4.2d — status: proposed
+- **Went wrong:** the ticket's frame-time run (Fable's ruling) covered Terrain and Gold only, and its gestures never redraw the whole country. Population took 195 ms a redraw and Badges 80 ms, and the build passed: 4.2b fills each colour as one path, and the layers with the fewest colours have the largest paths.
+- **Worked:** timing a change of layer for every layer, then a stand-alone benchmark that showed the cause and the fix (paths of 128 hexes: 203 ms to 18 ms) and counted seam pixels before the fix was ruled.
+- **Rule change to propose:** a performance ruling names the worst case it must hold on (here: every layer, at the national view), not a representative one.

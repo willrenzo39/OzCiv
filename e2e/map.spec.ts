@@ -131,10 +131,12 @@ test.describe("acceptance row 4: zooming and its limits", () => {
     const vp = await viewport(page);
     const national = nationalView(vp);
     await page.mouse.move(vp.x + vp.width / 2, vp.y + vp.height / 2);
-    for (let i = 0; i < 12; i++) await page.mouse.wheel(0, -400);
+    // Enough turns to pass both limits from any window: under 4.2d's rail the phone's map is
+    // 240 px wide, and its national s about 1.5.
+    for (let i = 0; i < 20; i++) await page.mouse.wheel(0, -400);
     await settle(page);
     expect((await viewText(page))[0]).toBe("90.00");
-    for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 400);
+    for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 400);
     await settle(page);
     expect((await viewText(page))[0]).toBe(two(national.s));
   });

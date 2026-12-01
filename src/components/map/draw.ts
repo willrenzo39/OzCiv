@@ -25,6 +25,11 @@ import { KIND_INSET } from "../../lib/data";
  */
 export const SEAM_PX = 0.5;
 const SEA_DOT_PX = 1.1;
+/**
+ * A fill path holds at most this many hexagons (4.2d, ruling 7): one path of thousands is slow to
+ * fill (Population's first step is 8,043 hexes of one colour).
+ */
+export const FILL_PATH_HEXES = 128;
 const TAU = Math.PI * 2;
 
 /** The map-unit box a canvas covers, grown by `pad` map units. */
@@ -52,6 +57,32 @@ function hexPath(
   for (let c = 1; c < 6; c++)
     ctx.lineTo(x + HEX_CORNERS[c].x * f, y + HEX_CORNERS[c].y * f);
   ctx.closePath();
+}
+
+/**
+ * Fills hexagons of the current fill style at the given centres, in order, in paths of at most
+ * FILL_PATH_HEXES hexagons each.
+ */
+function fillHexes(
+  ctx: CanvasRenderingContext2D,
+  scene: Scene,
+  ids: readonly number[],
+  inView: (id: number) => boolean,
+  k: number,
+  extra: number,
+) {
+  let n = 0;
+  ctx.beginPath();
+  for (const id of ids) {
+    if (!inView(id)) continue;
+    hexPath(ctx, scene.x[id], scene.y[id], k, extra);
+    if (++n === FILL_PATH_HEXES) {
+      ctx.fill();
+      ctx.beginPath();
+      n = 0;
+    }
+  }
+  if (n > 0) ctx.fill();
 }
 
 function sidePath(
@@ -257,40 +288,21 @@ export function drawBase(
   }
 
   // Coast-ring and sea-wonder cells.
-  ctx.beginPath();
-  for (const id of scene.shallow.ids)
-    if (inView(id)) hexPath(ctx, scene.x[id], scene.y[id], 1, seam);
   ctx.fillStyle = scene.shallow.style || MAP.shallow;
-  ctx.fill();
+  fillHexes(ctx, scene, scene.shallow.ids, inView, 1, seam);
 
-  // Land fills, one call per colour.
+  // Land fills, colour by colour.
   for (const group of scene.landFills) {
-    ctx.beginPath();
-    let any = false;
-    for (const id of group.ids) {
-      if (!inView(id)) continue;
-      hexPath(ctx, scene.x[id], scene.y[id], 1, seam);
-      any = true;
-    }
-    if (!any) continue;
     ctx.fillStyle = group.style;
-    ctx.fill();
+    fillHexes(ctx, scene, group.ids, inView, 1, seam);
   }
 
   // Settlement cores (terrain view only: the scene has none otherwise).
   const coreK = zoomTier(s) === "national" ? CORE.widthNational : CORE.width;
   ctx.fillStyle = MAP.lights;
   for (const group of scene.cores) {
-    ctx.beginPath();
-    let any = false;
-    for (const id of group.ids) {
-      if (!inView(id)) continue;
-      hexPath(ctx, scene.x[id], scene.y[id], coreK, 0);
-      any = true;
-    }
-    if (!any) continue;
     ctx.globalAlpha = group.alpha;
-    ctx.fill();
+    fillHexes(ctx, scene, group.ids, inView, coreK, 0);
   }
   ctx.globalAlpha = 1;
 

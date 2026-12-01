@@ -3,11 +3,19 @@
 // back to 30 in 2 s each way. Desktop: 1,440 × 900 with the mouse and the wheel. Phone: a Pixel 7
 // with the processor slowed four times, one finger and a two-finger pinch through Chromium's own
 // touch input. The map records each frame it draws in window.__ozcivPerf (only with perf=1).
+// Session 4.2d runs it four times, with names on: on the terrain view and with layer=gold,
+// layer=population and layer=badges (the two layers with the fewest colours).
 import { expect, test, type CDPSession, type Page } from "@playwright/test";
 import { marginFor, WHEEL_ZOOM_PER_PX } from "../../src/components/map/camera";
 import type { PerfFrame } from "../../src/components/map/controller";
 
-const START = "?v=4.00,106.09,14.00&perf=1";
+const START = "v=4.00,106.09,14.00&perf=1";
+const RUNS = [
+  { name: "terrain", query: `?${START}` },
+  { name: "gold", query: `?layer=gold&${START}` },
+  { name: "population", query: `?layer=population&${START}` },
+  { name: "badges", query: `?layer=badges&${START}` },
+] as const;
 const SETTLE_MS = 600;
 const STEP_MS = 16;
 
@@ -104,110 +112,116 @@ class Phone {
   }
 }
 
-test("frame time", async ({ page }, info) => {
-  const phone = info.project.name === "phone";
-  const cdp = await page.context().newCDPSession(page);
-  await page.goto(`/${START}`);
-  const map = page.getByTestId("map");
-  await expect(map).toHaveAttribute("data-ready", "true");
-  await page.waitForTimeout(500);
-  const box = (await map.boundingBox())!;
-  const mid = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-  const left = { x: mid.x - 150, y: mid.y };
-  const right = { x: mid.x + 150, y: mid.y };
+for (const layer of RUNS)
+  test(`frame time, ${layer.name}`, async ({ page }, info) => {
+    const phone = info.project.name === "phone";
+    const cdp = await page.context().newCDPSession(page);
+    await page.goto(`/${layer.query}`);
+    const map = page.getByTestId("map");
+    await expect(map).toHaveAttribute("data-ready", "true");
+    await page.waitForTimeout(500);
+    const box = (await map.boundingBox())!;
+    const mid = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    // 300 px across, starting inside the map element: under 4.2d's rail the phone's map is only
+    // 240 px wide, so there the drag starts near its right edge and ends over the rail (the map
+    // holds the pointer). On the desktop it is centred, as before.
+    const startX = Math.min(mid.x + 150, box.x + box.width - 8);
+    const right = { x: startX, y: mid.y };
+    const left = { x: startX - 300, y: mid.y };
 
-  if (phone) await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-  await page.evaluate(() => {
-    (
-      window as unknown as { __ozcivPerf: { frames: unknown[] } }
-    ).__ozcivPerf.frames.length = 0;
-  });
+    if (phone) await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await page.evaluate(() => {
+      (
+        window as unknown as { __ozcivPerf: { frames: unknown[] } }
+      ).__ozcivPerf.frames.length = 0;
+    });
 
-  const settle = () => page.waitForTimeout(SETTLE_MS);
-  if (phone) {
-    const p = new Phone(cdp);
-    await p.drag(right, left, 2000);
-    await settle();
-    await p.pinch(mid, [100, (100 * 30) / 14], 1000);
-    await settle();
-    await p.drag(right, left, 2000);
-    await settle();
-    await p.pinch(mid, [100, 200, 100], 2000);
-    await settle();
-  } else {
-    const d = new Desktop(page);
-    await d.drag(right, left, 2000);
-    await settle();
-    await d.zoom(mid, 14, [30], 1000);
-    await settle();
-    await d.drag(right, left, 2000);
-    await settle();
-    await d.zoom(mid, 30, [60, 30], 2000);
-    await settle();
-  }
-  if (phone) await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    const settle = () => page.waitForTimeout(SETTLE_MS);
+    if (phone) {
+      const p = new Phone(cdp);
+      await p.drag(right, left, 2000);
+      await settle();
+      await p.pinch(mid, [100, (100 * 30) / 14], 1000);
+      await settle();
+      await p.drag(right, left, 2000);
+      await settle();
+      await p.pinch(mid, [100, 200, 100], 2000);
+      await settle();
+    } else {
+      const d = new Desktop(page);
+      await d.drag(right, left, 2000);
+      await settle();
+      await d.zoom(mid, 14, [30], 1000);
+      await settle();
+      await d.drag(right, left, 2000);
+      await settle();
+      await d.zoom(mid, 30, [60, 30], 2000);
+      await settle();
+    }
+    if (phone) await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
 
-  const frames: PerfFrame[] = await page.evaluate(
-    () =>
-      (window as unknown as { __ozcivPerf: { frames: PerfFrame[] } })
-        .__ozcivPerf.frames,
-  );
-  const finalS = await readS(page);
-  const gesture = frames.filter((f) => f.gesture);
-  const durs = gesture.map((f) => f.dur);
-  const forced = gesture.filter((f) => f.base === "forced").map((f) => f.dur);
-  const settles = frames.filter((f) => f.base === "settle").map((f) => f.dur);
-  const gaps = gesture
-    .slice(1)
-    .map((f, i) => f.t - gesture[i].t)
-    .filter((g) => g < 100);
-  const margin = marginFor({ width: box.width, height: box.height });
-  const result = {
-    run: phone ? "Pixel 7, CPU ÷4, touch" : "1,440 × 900, mouse and wheel",
-    gestureFrames: gesture.length,
-    p95: percentile(durs, 0.95),
-    longest: Math.max(...durs),
-    forcedRedraws: forced.length,
-    longestForced: forced.length ? Math.max(...forced) : NaN,
-    settleRedraws: settles.map((v) => Number(v.toFixed(1))),
-    longestSettle: settles.length ? Math.max(...settles) : NaN,
-    gapP95: percentile(gaps, 0.95),
-    margin: `${margin.x} × ${margin.y} px`,
-    finalS,
-    /** Every base redraw in order, with its s, so forced and settle redraws can be told apart. */
-    baseRedraws: frames
-      .filter((f) => f.base)
-      .map(
-        (f) => `${f.base}${f.gesture ? "" : " (idle)"} ${f.dur.toFixed(1)} ms`,
-      ),
-  };
-  console.log(
-    `PERF ${info.project.name}: ${result.run}; ${result.gestureFrames} gesture frames; ` +
-      `p95 ${ms(result.p95)} ms; longest ${ms(result.longest)} ms; ` +
-      `${result.forcedRedraws} forced redraws (longest ${ms(result.longestForced)} ms); ` +
-      `redraw after settling ${result.settleRedraws.join(", ")} ms (longest ${ms(result.longestSettle)}); ` +
-      `frame gap p95 ${ms(result.gapP95)} ms (not gated); margin ${result.margin}; final s ${finalS}
+    const frames: PerfFrame[] = await page.evaluate(
+      () =>
+        (window as unknown as { __ozcivPerf: { frames: PerfFrame[] } })
+          .__ozcivPerf.frames,
+    );
+    const finalS = await readS(page);
+    const gesture = frames.filter((f) => f.gesture);
+    const durs = gesture.map((f) => f.dur);
+    const forced = gesture.filter((f) => f.base === "forced").map((f) => f.dur);
+    const settles = frames.filter((f) => f.base === "settle").map((f) => f.dur);
+    const gaps = gesture
+      .slice(1)
+      .map((f, i) => f.t - gesture[i].t)
+      .filter((g) => g < 100);
+    const margin = marginFor({ width: box.width, height: box.height });
+    const result = {
+      run: `${phone ? "Pixel 7, CPU ÷4, touch" : "1,440 × 900, mouse and wheel"}, ${layer.name}`,
+      gestureFrames: gesture.length,
+      p95: percentile(durs, 0.95),
+      longest: Math.max(...durs),
+      forcedRedraws: forced.length,
+      longestForced: forced.length ? Math.max(...forced) : NaN,
+      settleRedraws: settles.map((v) => Number(v.toFixed(1))),
+      longestSettle: settles.length ? Math.max(...settles) : NaN,
+      gapP95: percentile(gaps, 0.95),
+      margin: `${margin.x} × ${margin.y} px`,
+      finalS,
+      /** Every base redraw in order, with its s, so forced and settle redraws can be told apart. */
+      baseRedraws: frames
+        .filter((f) => f.base)
+        .map(
+          (f) =>
+            `${f.base}${f.gesture ? "" : " (idle)"} ${f.dur.toFixed(1)} ms`,
+        ),
+    };
+    console.log(
+      `PERF ${info.project.name}: ${result.run}; ${result.gestureFrames} gesture frames; ` +
+        `p95 ${ms(result.p95)} ms; longest ${ms(result.longest)} ms; ` +
+        `${result.forcedRedraws} forced redraws (longest ${ms(result.longestForced)} ms); ` +
+        `redraw after settling ${result.settleRedraws.join(", ")} ms (longest ${ms(result.longestSettle)}); ` +
+        `frame gap p95 ${ms(result.gapP95)} ms (not gated); margin ${result.margin}; final s ${finalS}
   base redraws in order: ${result.baseRedraws.join("; ")}`,
-  );
-  await info.attach("perf.json", {
-    body: JSON.stringify(result, null, 2),
-    contentType: "application/json",
-  });
+    );
+    await info.attach("perf.json", {
+      body: JSON.stringify(result, null, 2),
+      contentType: "application/json",
+    });
 
-  // The run measured gestures, not an idle map, and ended where the script meant it to.
-  expect(result.gestureFrames).toBeGreaterThan(100);
-  expect(finalS).toBeGreaterThan(29.5);
-  expect(finalS).toBeLessThan(30.5);
-  if (phone) {
-    expect
-      .soft(result.p95, "95th percentile, slowed phone")
-      .toBeLessThanOrEqual(22);
-    expect
-      .soft(result.longest, "longest frame, slowed phone")
-      .toBeLessThanOrEqual(50);
-  } else {
-    expect
-      .soft(result.p95, "95th percentile, desktop")
-      .toBeLessThanOrEqual(16.7);
-  }
-});
+    // The run measured gestures, not an idle map, and ended where the script meant it to.
+    expect(result.gestureFrames).toBeGreaterThan(100);
+    expect(finalS).toBeGreaterThan(29.5);
+    expect(finalS).toBeLessThan(30.5);
+    if (phone) {
+      expect
+        .soft(result.p95, "95th percentile, slowed phone")
+        .toBeLessThanOrEqual(22);
+      expect
+        .soft(result.longest, "longest frame, slowed phone")
+        .toBeLessThanOrEqual(50);
+    } else {
+      expect
+        .soft(result.p95, "95th percentile, desktop")
+        .toBeLessThanOrEqual(16.7);
+    }
+  });
