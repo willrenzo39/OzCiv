@@ -1,9 +1,9 @@
-# HANDOFF — 2026-12-02 — after session 5.1c (Opus), built; waiting for Fable's check
+# HANDOFF — 2026-12-02 — after session 5.1c (Opus), built and checked by Fable; waiting for Renzo's phone check
 
 ## State now
 
-- `main` is at `01e67b4` (Phases 1 to 4, the Phase 5 readiness pass, 5.1a and 5.1b merged). **Session 5.1c is built** on branch `p5/5.1c-sheet`: Fable's ticket amendments `0bae7ec`, then this session's one commit. Not pushed; no pull request. **Ruling 13 (the sideways window) is built too**: nothing of the ticket is left.
-- Next: **Fable checks the build**, then **Renzo's phone check** (below), then Renzo says when to push and open the pull request.
+- `main` is at `01e67b4` (Phases 1 to 4, the Phase 5 readiness pass, 5.1a and 5.1b merged). **Session 5.1c is built** on branch `p5/5.1c-sheet`: Fable's ticket amendments `0bae7ec`, the build `23cc44a`, then Fable's check. Not pushed; no pull request. **Ruling 13 (the sideways window) is built too**: nothing of the ticket is left.
+- **Fable's check passed** (its section below). Next: **Renzo's phone check** (below), then Renzo says when to push and open the pull request.
 - What it wrote: the sheet in `src/components/panel/Panel.tsx` (the `Grabber`, the panel keyed by its arrangement with its content keyed by region, `--pad` for 20/16 px padding) and `src/app/globals.css` (the sheet's media query, the three heights as `--sheet-h` on the map's `<main>`, the sheet's frame and phone sizes, unlayered so they win over the utilities); `SHEET_QUERY`, the heights, `nearestSheet` and the phone's bands in `layout.ts`; `setSheet` and the arrangement in `controller.ts`; the sheet's height, ruling 8 and the controls' positions in `HexMap.tsx`; `data-testid="app"` in `page.tsx`. Tests: `e2e/sheet.spec.ts` (new), the tenth perf run, four pictures.
 - The hand-off before this one is `docs/handoff-archive/2026-12-02-after-5.1b.md`.
 
@@ -74,6 +74,24 @@ Within ruling 9: 5.1b's row 13 removed from `e2e/panel.spec.ts` (and its now-unu
 - Left as they are: the grabber says nothing of the current height to a screen reader (no sentence was given: shared ruling 9); `.follows-sheet`'s transition applies at every width; the controller learns a change of arrangement only on a resize of the map (an aspect flip always is one).
 - A reviewer worried that releasing a drag could flash the old height for a frame: the inline height is removed and React commits the new `data-sheet` inside the same pointer event, before any paint. Not seen in tests; Renzo's phone check covers it.
 
+## Fable's check of 5.1c, `23cc44a` (2026-12-02)
+
+**The build passes and is ready for Renzo's phone.** Nothing was sent back.
+
+- **The finish line re-run**, ten commands in order, each exit 0: 290 unit tests; e2e 112 passed, 74 skipped; first load 168.2 KB (207.7 KB); frame time within the targets on ten runs (desktop p95 0.2 ms, longest 5.1 ms; phone p95 0.3 to 0.5 ms, longest 21.4 ms; the new run p95 0.5 ms, longest 19.9 ms); the pictures re-taken byte-identical.
+- **Rows 1 to 9 and 11 on a browser script of my own** (not in the repository; Pixel 7 emulation with the browser's own touch input), 22 checks, all pass. Among them:
+  - The heights are 436.3, 771.9 and 184 px of an 839 px app box. During a drag the sheet's top stays within 3 px of the finger, the bands and `data-cx` do not change and the pill stays 8 px over the sheet; a drag past either end stops there.
+  - The region view on a cold open matches my own working for ten regions on the phone and at twelve window sizes. In all 340 regions the sheet is the model word for word, with "Why this badge" closed.
+  - Ruling 13's edges: 899 × 378 and 640 × 378 give the panel at the right, 900 × 378 the compact panel, 639 × 378 and 700 × 700 the sheet, 700 × 699 the panel at the right. Turning upright and back, by mouse and by touch, gives the sheet at half and then the panel again.
+- **What a finger meets** (computed styles on the built page): the body is its own scroller with `pointer-events: auto`, `touch-action: pan-y` and `overscroll-behavior: contain`; no ancestor of it has `pointer-events: none` or a `touch-action` but `auto`; the grabber and the sheet's head have `touch-action: none`; `html` and `body` do not scroll. Judgment call 5's 500 ms rule does not eat a real tap: a tap 60 to 700 ms after a slow drag always counted, since the next press clears the mark.
+- **The cascade in the built CSS** (judgment call 3): Tailwind's utilities are inside `@layer utilities` and the sheet's rules are outside any layer, so they win in any order; the computed sizes agree.
+- **Judgment calls 1 to 8 and both test changes outside ruling 9 are accepted.** Calls 1 and 5 and the `map.spec.ts` change are written into the ticket (rulings 6, 4 and 9).
+- **Found, none blocking; on 5.3's list in the ticket:**
+  - In a sideways window the Badges legend card is taller than the window: at 888 × 378 with the panel open its top 39 px and its Close button are cut off. It still closes by the pill, a tap on the map or `Esc`. Without the panel it was 9 px over before 5.1c.
+  - At the national view, opening the sheet moves the map (36 px on a Pixel 7) though the tapped tile was in view: the shorter map area puts the view outside the pan limit (shared ruling 3). The tile stays in the map area. Now a note in ruling 6 and row 7.
+  - At full a sliver of the chip row shows above the sheet; at 600 × 378 the sheet leaves the map 33 px (ruling 13 keeps the sheet there).
+- **What I could not check, and Renzo's phone can:** every touch above ran in Chromium's emulation. There, after a fast flick the next tap gets no click at all, on Close and on the grabber alike; a real phone may not do this. The sideways panel's head keeps 5.1b's `touch-action: auto`.
+
 ## Not checked
 
 - **Any real touch device or other browser**: everything ran in Chromium. Renzo's check is below.
@@ -82,7 +100,7 @@ Within ruling 9: 5.1b's row 13 removed from `e2e/panel.spec.ts` (and its now-unu
 
 ## Renzo-only check before the pull request (shared ruling 6)
 
-**How to open this build on your phone.** On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173` (it listens on every interface; Windows may ask to allow Node through the firewall). On the phone, on the same home network, open the PC's address with `:4173` (for example `http://192.168.1.20:4173`; `ipconfig` shows the PC's IPv4 address). Stop the server with Ctrl+C when done.
+**How to open this build on your phone.** On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173` (it listens on every interface; Windows may ask to allow Node through the firewall). On the phone, on the same home network, open the PC's address with `:4173` (it was `http://192.168.0.56:4173` on 2026-12-02; `ipconfig` shows the PC's IPv4 address). Stop the server with Ctrl+C when done. Fable starts and stops the server for this check once Renzo says his phone is on the network.
 
 Then: tap a tile; scroll the sheet's body with a finger at half and at full; drag the grabber up and down and tap it through its three heights; drag a finger across the sheet's head (nothing should move, the page least of all); drag and pinch the map above the sheet; close the sheet with its button and again by tapping the sea; open the legend from the pill with the sheet up. Turn the phone sideways with a region selected: the panel should move to the right, the map beside it. Sideways, scroll the panel; close it with its button while scrolled; drag the map beside it; flick the map fast, then tap Close once. Turn it upright: the sheet should be back at half. Say whether the heights look right with the phone's own bars on screen.
 
@@ -90,8 +108,7 @@ Then: tap a tile; scroll the sheet's body with a finger at half and at full; dra
 
 - **Opus-ready:** 5.1d once 5.1c is merged; then 5.1e to 5.2d in turn. Carried, pipeline: the list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
-  - Fable's check of 5.1c (judgment calls 1 to 8 and the two test changes outside ruling 9).
-  - For 5.3: the half sheet clips the yields' line at 390 × 844 (above); the grabber has no spoken height.
+  - For 5.3 (in its ticket's list): the half sheet clips the yields' line at 390 × 844; the grabber has no spoken height; the Badges legend card in a sideways window; the chip row's sliver at full.
   - After a fast finger drag on the map, Chromium's emulation loses the next tap on a button: real phones, then a fix if it is real.
   - **From 5.1a, latent:** `roundHalfUp` rounds a negative half towards zero, and `whole`/`one`/`two` write a negative with a hyphen, not U+2212. No row with those formats shows a negative today.
   - The gap between frames is still recorded and not gated (50.0 ms p95 on every run).
@@ -122,7 +139,7 @@ None was touched (hashes re-read this session).
 
 ## Next session
 
-**Fable's check of 5.1c**, then Renzo's phone check. After the merge: **5.1d, Opus, effort medium**, on a branch from `main`. Kickoff: "Read HANDOFF.md, then session 5.1d in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
+**Renzo's phone check of 5.1c**, then the pull request on his word. After the merge: **5.1d, Opus, effort medium**, on a branch from `main`. Kickoff: "Read HANDOFF.md, then session 5.1d in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
 
 ## Gotchas found this session
 
