@@ -268,3 +268,20 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the e2e spec for rows 1 to 3 was written before the components but not run red first, so its first run was already against the build; and a `<header>` inside `<main>` is not a banner landmark, which only the home test caught.
 - **Worked:** putting the bands in one pure module (`layout.ts`) that the controller, the e2e helper and the CSS widths all follow, so every older view test followed the new layouts by changing one helper line.
 - **Rule change to propose:** a size gate should say whether `nomodule` scripts count; here they are 39.5 KB of the 196.7 KB, and the answer decides whether Phase 5 has 3 KB or 43 KB of room.
+
+## 2026-12-01 — Renzo's phone check of 4.2e, and ticket 4.2f (Fable) — status: proposed
+- **Went wrong:** on Renzo's iPhone the pill's legend card could be closed only by its 60 px strip. Fable's ruling gave two ways out, the strip and `Esc`, and a phone has no `Esc`; Fable's check tapped the strip by its coordinates, so it could not miss the way a thumb does. Then 4.2f's own ruling squeezed the Hazards buttons beside the new close button, and "Declared disasters" ran out of its box; the build's test compared boxes, not text, and passed.
+- **Worked:** a copy of the built page that posted what each tap landed on back to the PC. One try from the phone showed the strip toggling every time and three map taps leaving the card open, and ruled out three guessed causes (double tap, page zoom, overlap). Fable's check measured every line of text in the card, in three fonts, and found the overflow.
+- **Rule change to propose:** a ruling that opens anything over the map says how it closes by touch alone, with a target of at least 36 px or a tap outside, and has an acceptance row for it.
+- **Evidence:** the tap log of 2026-12-01 (in `HANDOFF.md`'s account of the phone check); `e2e/legend-close.spec.ts`.
+- **Post seed:** Tried a legend card that opens from a small colour strip. Broke on a real phone: no Esc key, so the strip was the only way out. Fixed with tap-outside and a close button. Would do differently: write the way out into the ruling before the way in.
+
+## 2026-12-01 — session 4.2f, closing the legend card by touch (Opus) — status: proposed
+- **Went wrong:** the ticket said the card's first row must clear the close button, but on Badges the second row reached 3.2 px under it and on Hazards at 1,024 px the narrowed row was 1 px short; and acceptance row 1 as written could not catch a missing `lastTap = null`, because its closing click was the first click after load. My fix for Hazards (`min-w-0`) passed row 5, which compared boxes only, while the label ran out of its button under the cross; Fable's check caught it.
+- **Worked:** row 5's geometric check (box overlap, `Range` rects, `elementFromPoint`) over twelve cases at three sizes found both layout misses on the first green run; a mutation run proved the added ruling-1 test catches the double click.
+- **Rule change to propose:** a ruling that adds a guard line (`lastTap = null`) names the input sequence that needs it; and an overlap check covers the text inside boxes (a `Range` per text node), not only the boxes.
+
+## 2026-12-01 — session 4.2f, the chip row (Opus) — status: proposed
+- **Went wrong:** the chip row's rulings met two older promises head on: the right arrow's box covers the point where 4.2e's chip-scroll test starts its drag, and the phone pictures show the row, so "pictures unchanged" could not hold; and a 4.2e test had been flaky (2 in 12) all along.
+- **Worked:** repeating the suspect test on the previous build before blaming the new code, which showed the flake was older and pointed at the `matchMedia` race.
+- **Rule change to propose:** a ticket that adds anything to a control the pictures show says whether the pictures are re-taken, and lists the earlier tests whose pointer paths cross the new element.

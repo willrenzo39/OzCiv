@@ -64,7 +64,7 @@ PLAN.md and the frozen artifacts are the spec. If the spec is wrong or silent, s
 | 1 | Ratify decisions, scaffold, prove every data source downloads | 1.0, 1.1, 1.2 | — |
 | 2 | The hex grid: Australia that looks like Australia, every region seated | 2.1, 2.2 | **2.2** grid sign-off |
 | 3 | Metrics, yields and badges from real data | 3.1a to 3.1f, 3.2, 3.3a to 3.3e | **3.2** scoring calibration |
-| 4 | Visual direction and the map renderer | 4.1, 4.2a to 4.2e | **4.1** visual direction |
+| 4 | Visual direction and the map renderer | 4.1, 4.2a to 4.2f | **4.1** visual direction |
 | 5 | Inspect, compare, receipts, share pages | 5.1, 5.2 | — |
 | 6 | Audit, performance, deploy, launch kit | 6.1, 6.2, 6.3, 6.4 | **6.2** end-to-end audit |
 
@@ -94,10 +94,11 @@ Order is strict, with two exceptions:
 | 3.3d Receipts | AFK, Opus | 3.3c merged | **Done** 2026-11-29, merged (PR #23): `sources.v1.json` and `data/curated/receipts.csv`; all nine acceptance rows pass |
 | 3.3e The terrain file | AFK, Opus | 3.1f merged. 3.3d is merged, and Renzo's reading of the Bureau's terms is done: the field note of 2026-11-30 in `DATA_AUDIT.md` | **Done** 2026-11-30, merged (PR #27): all five acceptance rows pass; `terrain.v1.json` gzip -9 2,617 bytes, land hexes hash to 3.1f's `3f35a647…6745` |
 | 4.2a Data and the pure modules | AFK, Opus | Nothing | **Done** 2026-12-01, merged (PR #29): all fifteen acceptance rows pass as named Vitest tests (141 tests); finish line exits 0 |
-| 4.2b The map canvas | AFK, Opus | 4.2a merged | **Built** 2026-12-01 on `p4/4.2b-map-canvas`, not pushed: all seven acceptance rows pass (rows 1 to 6 as named Playwright tests on both projects); `npm run perf` desktop p95 0.2 ms, slowed phone p95 0.3 ms and longest 23.6 ms; finish line exits 0 |
-| 4.2c Names and markers | AFK, Opus | 4.2b merged | **Built** 2026-12-01 on `p4/4.2c-names-markers`, not pushed: all eight acceptance rows pass (rows 1 to 7 as named Vitest tests, row 8 in Playwright on both projects); `npm run perf` with names on: desktop p95 0.2 ms, slowed phone p95 0.3 ms and longest 25.6 ms (40 to 51 ms before load-time measuring of fixed strings); finish line exits 0 |
-| 4.2d Layers and the legend | AFK, Opus | 4.2c merged | **Built** 2026-12-01 on `p4/4.2d-layers-legend`, not pushed, ticket amended after Fable's check: all eight acceptance rows pass (rows 1 to 5, 7 and 8 as named Playwright tests on the desktop project, row 6 the perf run on terrain, Gold, Population and Badges, names on); fill paths of at most 128 hexes (ruling 7); finish line exits 0 |
-| 4.2e The three layouts, the smoke test and the screenshots | AFK, Opus | 4.2d merged | **Built** 2026-12-01 on `p4/4.2e-layouts`, not pushed, ticket amended (ruling 8, row 4: all four perf runs): all four acceptance rows pass (rows 1 to 3 as named Playwright tests, row 1 on both projects); `npm run perf` eight runs, desktop p95 0.2 ms, slowed phone p95 0.3 ms and longest 21.8 ms; first load 196.7 KB gzipped (157.2 KB without the `nomodule` polyfills); sixteen pictures in `reports/renderer/`; finish line exits 0 |
+| 4.2b The map canvas | AFK, Opus | 4.2a merged | **Done** 2026-12-01, merged (PR #30): all seven acceptance rows pass (rows 1 to 6 as named Playwright tests on both projects); `npm run perf` desktop p95 0.2 ms, slowed phone p95 0.3 ms and longest 23.6 ms; finish line exits 0 |
+| 4.2c Names and markers | AFK, Opus | 4.2b merged | **Done** 2026-12-01, merged (PR #31): all eight acceptance rows pass (rows 1 to 7 as named Vitest tests, row 8 in Playwright on both projects); `npm run perf` with names on: desktop p95 0.2 ms, slowed phone p95 0.3 ms and longest 25.6 ms (40 to 51 ms before load-time measuring of fixed strings); finish line exits 0 |
+| 4.2d Layers and the legend | AFK, Opus | 4.2c merged | **Done** 2026-12-01, merged (PR #32), ticket amended after Fable's check: all eight acceptance rows pass (rows 1 to 5, 7 and 8 as named Playwright tests on the desktop project, row 6 the perf run on terrain, Gold, Population and Badges, names on); fill paths of at most 128 hexes (ruling 7); finish line exits 0 |
+| 4.2e The three layouts, the smoke test and the screenshots | AFK, Opus | 4.2d merged | **Done** 2026-12-01, merged (PR #33), ticket amended (ruling 8, row 4: all four perf runs): all four acceptance rows pass (rows 1 to 3 as named Playwright tests, row 1 on both projects); `npm run perf` eight runs, desktop p95 0.2 ms, slowed phone p95 0.3 ms and longest 21.8 ms; first load 196.7 KB gzipped (157.2 KB without the `nomodule` polyfills); sixteen pictures in `reports/renderer/`; finish line exits 0 |
+| 4.2f Closing the legend card by touch | AFK, Opus | Nothing | **Built** 2026-12-01 on `p4/4.2f-legend-close`, not pushed, ticket amended twice (after Fable's check: rulings 2, 5, 6, rows 5 and 7; after Renzo's second look: the chip row, rulings 7 to 9, rows 8 to 10): all ten acceptance rows pass as named Playwright tests; first load 198.0 KB; finish line exits 0 |
 | Phases 5 and 6 | | | Not checked yet. Each gets its readiness pass before it starts |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
@@ -2021,7 +2022,7 @@ As 4.2a's, then `npm run perf`, run on the terrain view and again with `layer=go
    - **Desktop:** the top bar, 52 px, with the wordmark; 4.2d's rail and legend card; the zoom buttons at the bottom right.
    - **Compact:** the top bar with the wordmark; no rail and no legend card; the layer chips 10 px under the top bar; the pill 14 px from the map's foot, ending 62 px short of its right edge; the zoom buttons.
    - **Phone:** the map fills the screen; a 48 px bar over its top holds the wordmark's hexagon; the chips sit under the bar; the pill sits at the foot. No zoom buttons.
-2. **The chips** are a radio group of the nine layers, scrolling sideways, the active one `ink` (DESIGN.md §3.6). **The pill** holds a strip of the layer's colours and the first line of the on-map note. The strip is the layer's ten ramp steps; on Terrain the six class fills; on Badges the 19 badge colours in the legend's order. Tapping the strip opens 4.2d's legend as a card above the pill; tapping it again, or `Esc`, closes it. The note's line is plain text until 5.2.
+2. **The chips** are a radio group of the nine layers, scrolling sideways, the active one `ink` (DESIGN.md §3.6). **The pill** holds a strip of the layer's colours and the first line of the on-map note. The strip is the layer's ten ramp steps; on Terrain the six class fills; on Badges the 19 badge colours in the legend's order. Tapping the strip opens 4.2d's legend as a card above the pill; tapping it again, or `Esc`, closes it (4.2f adds a tap on the map and a close button). The note's line is plain text until 5.2.
 3. **The zoom buttons** are 34 px square; each press changes `s` by 1.5 about the middle of the map area over `zoom-step`, within the limits.
 4. **The bands a layout reserves** from the map area, for the shared ruling 4: none on the desktop; in the compact layout 48 px at the top and 52 px at the foot (DESIGN.md §8); on a phone 96 px at the top, for the bar and the chips, and 52 px at the foot.
 5. **The canvas** has `role="img"` and the text name "Map of Australia in hexes. Use search or the table of all regions to read it without the map." It is not the accessible path (PLAN §11.1). Every control is a real button with a text name.
@@ -2055,7 +2056,89 @@ npm run shots
 
 - **Renzo-only checks:** (a) lay the sixteen pictures beside `design/mock.html`. If the map reads wrong, book a short Fable fidelity session before Phase 5 rather than building the panel on a base that will change. (b) Pan and pinch the branch build on your own phone for a minute (PLAN §13.4).
 
-**HANDOFF gate, Phase 4 → 5:** 4.2a to 4.2e merged, frame times and first-load size recorded, the sixteen pictures committed, Renzo's two checks done.
+### Session 4.2f — Closing the legend card by touch, and the chip row · Opus · effort medium · short
+
+Added by Fable on 2026-12-01, after Renzo's phone check of the merged 4.2e build (Chrome on an iPhone, 440 px wide). The strip opened and closed the card every time it was tapped, but nothing else closed it: three taps on the map left it open, and the strip is 60 px wide. 4.2e's ruling 2 gave two ways out, the strip and `Esc`, and a phone has no `Esc`. This ticket adds two more. `docs/DESIGN.md` §3.6 and §8 are already amended on this branch; the builder does not edit DESIGN.md.
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | A tap on the map closes the open card; the card's close button; the chip row's fades and arrows | Opus | A small change against rulings | `renzo-code-quality`, `renzo-testing` | `src/components/map/*`, `e2e/legend-close.spec.ts`, `e2e/chips.spec.ts` |
+| 2 | Review before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed |
+
+- **Type:** AFK
+- **Blocked by:** Nothing. 4.2e is merged (PR #33).
+- **Branch:** `p4/4.2f-legend-close`, from `main` at `eea2234`. It exists, with this ticket on it.
+- **Readiness:** Opus-ready. Checked against the ship-loop checklist on 2026-12-01.
+
+**User stories**
+
+- As a visitor on a phone or a tablet, I can put the legend card away by tapping the map or the card's close button, without having to find the strip again.
+- As a visitor reading the legend, I can still drag and pinch the map with the card open.
+- As a visitor on a phone, I can see that there are more layers than fit across the screen, and reach them with a swipe or a tap (added 2026-12-01).
+
+**Out of scope**
+
+- The desktop layout: its card is always shown and has no close button.
+- Any change to what the legend or the pill says, to the strip, to `Esc`, or to a rule of 4.2a. The pill's note line stays plain text until 5.2.
+- A closing tap that also selects the region under it. It closes the card and nothing else (ruling 1); Phase 5 may revisit this when the sheet exists.
+- The other items in `HANDOFF.md`: the fidelity-pass list, the two rulings for 5.1 (the size gate and the `+` and `−` keys).
+
+**Rulings**
+
+1. **A tap on the map closes the open card and does nothing else.** In the compact and phone layouts, while the pill's legend card is open, a tap or a click on the map closes the card. It selects no region, clears no selection, and does not count as the first of a double click. "A tap or a click" is what the controller already takes as one: `onClick`, one pointer released within `CLICK_SLOP` of where it went down. A drag, a pinch and the wheel leave the card open and move the map as before.
+   - How: `MapListener` gains `tap(): boolean`. The controller calls it first in `onClick`; on `true` it clears `lastTap` and returns. `HexMap` answers `true`, and closes the card, when the card is open; otherwise `false`. The listener object is made once, so it reads the card's state through a ref.
+2. **The card has a close button** in the compact and phone layouts, and none on the desktop (hidden from 1,280 px, as the pill is).
+   - A real button named "Close legend", 36 × 36 px, with its top right corner on the card's inner top right corner (inside the 2 px edge).
+   - It shows a cross of two 2 px `ink` strokes with round ends, 12 px across, in the middle of the button: an inline SVG in `Legend.tsx`. `src/lib/icons.ts` is not changed.
+   - Only the heading sits beside it, and nothing sits under it (amended 2026-12-01 after Fable's check: as first written, the Hazards buttons were squeezed beside the button, and the label "Declared disasters" ran out of its box and under the cross). In those two layouts:
+     - the heading comes first on every layer. On Hazards the three buttons follow it, as wide as the card's content, each as wide as on the desktop's card of the same width; on the desktop they stay first. The keyboard order is unchanged: the close button, the Hazards buttons, the badge rows;
+     - the heading's lines end at or before the button's left edge. A heading wraps, so this holds in any font;
+     - whatever follows the heading starts at or below the button's bottom edge: the heading's bottom margin is 11 px there (7 px on the desktop). No layer has a spacing rule of its own for this; the build's 4 px over the badge list goes.
+   - Pressing it closes the card and moves the focus to the pill's strip.
+   - `Legend` takes an optional `onClose`; the desktop hides the button with the same `min-[1280px]:hidden` the pill uses.
+3. **Everything else is as 4.2e built it.** The strip opens and closes the card; `Esc` closes it and only it; choosing a chip, a zoom button, a Hazards button or a badge row leaves it open; crossing into the desktop layout closes it.
+4. **Numbers.** `npm run size` still passes as built (every script tag, at most 200 KB; 196.7 KB before this ticket). `npm run perf` holds on all eight runs. `npm run shots` leaves the sixteen pictures in `reports/renderer/` unchanged: none shows an open card. Amended 2026-12-01: the four 390 × 844 pictures are re-taken, because ruling 7 changes the chip row's right end in them; the other twelve are unchanged.
+5. **The focus never falls off the page** (added 2026-12-01; the build session's review raised it). Whenever the card closes while the focus is inside it, by `Esc`, by a tap on the map or by the close button, the focus moves to the pill's strip. When the focus is elsewhere, it is left where it is. Known gap (Fable's check of the build): this holds for a keyboard and a mouse; after a touch tap on the map the browser's own `mousedown` moves the focus to the page. It is listed for the fidelity pass.
+6. **The geometry checks do not depend on the font.** CI runs the e2e tests on Linux, where the site's fonts are not installed, and a phone has its own. Rows 4, 5 and 7 compare boxes with boxes in the same browser; none asserts that a label fits a width in pixels.
+
+**The chip row** (rulings 7 to 9, added 2026-12-01 after Renzo's second look on the phone). At 440 px wide the fifth chip, Science, shows 83 of its 86 px and ends at the screen's edge, so the row reads as five chips and nothing says there are four more. Renzo approved fixing it on this branch.
+
+7. **The row shows when chips lie beyond an edge.** While the row can scroll further towards an edge (more than 1 px), at that edge:
+   - the chips fade out: a CSS mask on the row (with the `-webkit-` form as well), from full to nothing over 24 px. It is the chips that fade; no colour is laid over the map;
+   - an arrow button sits beyond the fade: a 30 px disc, `panel` ground, 1 px `ink` edge, the cards' shadow, holding a chevron of two 2 px `ink` strokes with round ends, 8 px high, pointing off that edge. The disc sits the row's own side padding from the map's edge (10 px on a phone), level with the chips; the fade is complete 4 px before the disc; the button's box is 36 × 36 px centred on the disc;
+   - pressing the arrow scrolls the row that way by 80% of its visible width, smoothly unless the visitor prefers reduced motion.
+
+   With nothing beyond an edge there is no fade and no arrow there: at first only the right one shows, at the end only the left, and when all nine chips fit (the compact layout from 900 px) neither. The arrows are for a pointer: `aria-hidden`, out of the tab order, and outside the radio group, which still holds exactly nine radios. They are siblings of the scrolling row, which keeps `data-testid="chips"`.
+8. **The active chip is always in view.** On load and whenever the layer changes, by a chip, a number key or the address, the row scrolls so that the active chip is whole and clear of both fades and arrows. A chip that takes the keyboard focus is brought into view the same way.
+9. **A gap between two chips belongs to the row.** A press that starts between two chips scrolls with the row and does not reach the map. The space beside the first and the last chip, and under the row, stays the map's, as 4.2e's test of it requires.
+
+**Finish line**
+
+As 4.2e's.
+
+**Acceptance.** All ten rows run in Playwright on the built site: rows 1 to 7 in `e2e/legend-close.spec.ts`, rows 8 to 10 in `e2e/chips.spec.ts`. Rows that set the window's size run on the desktop project only; touch rows on the phone project only. Each row is written and run red before the code.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | A click on the map closes the card and nothing else | At 1,024 × 768 on `/?layer=gold`, with the card open, a click on a land hex clear of every control hides the card, sets the strip's `aria-expanded` to `false` and leaves `data-selected` empty. A second click on the same point straight after selects that hex's region, and `data-s` is unchanged once the map settles. On `/?layer=gold&r=11703`, with the card open, a click on a sea hex hides the card and `data-selected` is still `11703` | The closing click also selects, or clears the selection, or counts towards a double click |
+| 2 | A touch tap does the same | On the phone project, the card opened by a tap on the strip closes on a tap on the map, and `data-selected` is unchanged | Only mouse clicks close it |
+| 3 | Moving the map leaves the card open | At 1,024 × 768, a drag of 80 px moves `data-cx` by 80 ÷ `s` and a wheel turn changes `data-s`; the card is still shown after each. On the phone project, the same after a one-finger drag and after a pinch | A drag closes the card |
+| 4 | The close button | At 1,024 × 768 and at 390 × 844, with the card open, there is one visible button named "Close legend", 36 × 36 px, its top right corner within 1 px of the card's box moved in by 2 px. Pressing it hides the card, sets `aria-expanded` to `false` and leaves the focus on the strip. At 1,280 × 800 no button of that name is visible | The button shows on the desktop; the focus is left on a hidden button |
+| 5 | Nothing sits under the close button (amended 2026-12-01) | At 1,024 × 768, 390 × 844 and 360 × 740, on each of the nine layers, on each of the three Hazards choices and on Badges with a badge chosen: the close button's box meets no other button's box in the card and no line of any text in the card (the rectangles of a `Range` over each text node), and the element at the button's middle is the button. Everything in the card but the heading starts at or below the button's bottom edge. On Hazards the three buttons' row is as wide as the card's content box, and at 1,024 × 768 each button is as wide, within 1 px, as the same button at 1,280 × 768 | A label runs out of its button and under the cross; the Hazards buttons are squeezed to equal thirds |
+| 6 | Nothing else changes | Every earlier unit and e2e test passes unedited; after `npm run shots`, `git status` shows no change under `reports/renderer/` (amended 2026-12-01: once the four 390 × 844 pictures are re-taken for ruling 7 and committed) | An older test had to be changed to pass |
+| 7 | The focus goes to the strip (added 2026-12-01) | At 1,024 × 768 on `/?layer=hazards`, with the card open and the focus on a Hazards button: `Esc` hides the card and the strip has the focus; opened again with the focus on a Hazards button, a click on the map hides the card and the strip has the focus. With the card open and the focus on a chip, `Esc` hides the card and the chip still has the focus | The focus is left on a hidden button; the focus is taken from a control outside the card |
+| 8 | The fades and the arrows (added 2026-12-01) | On the phone project on `/`: the right arrow is shown and the left is not; the row's computed mask is not `none`; the element at the right arrow's middle is the arrow, and in a screenshot the pixel 2 px left of the disc, level with the chips' middle, is the map's `sea` and not a chip (within 6 on each channel; at the national view the sea lies under the row's right end). A tap on the right arrow raises the row's `scrollLeft` by at least half its visible width, and the left arrow is then shown. With the row scrolled to its end the right arrow is not shown and the left is. The radio group holds nine radios and no other button; neither arrow can take the keyboard focus. At 1,024 × 768 neither arrow is shown and the row has no mask | The arrow covers a chip; an arrow shows where nothing lies beyond |
+| 9 | The active chip is in view (added 2026-12-01) | On the phone project: `/?layer=badges` opens with the Badges chip's box inside the row, between the arrows that are shown. On `/`, the key `9` sets `data-layer` to `badges` and brings that chip into view the same way; then the key `1` brings Terrain back. A tap on the chip that the right fade cuts chooses it and brings it whole into view | The page opens on a layer whose chip is off the screen |
+| 10 | A swipe from a gap scrolls the row (added 2026-12-01) | On the phone project on `/`: a one-finger drag to the left that starts between the second and third chips raises the row's `scrollLeft` and leaves `data-cx` unchanged; a tap in that gap leaves `data-selected` empty. 4.2e's test "on a phone the chips scroll sideways under a finger, and the gaps are the map's" passes unedited | The drag pans the map |
+
+- **Renzo-only check:** on your own phone, open the card and close it three ways: a tap on the map, the close button, the strip. Then drag and pinch with the card open. Then the chips: you can see there are more than five, the arrow and a swipe both reach Badges, and the chosen chip stays in view.
+
+**Notes for the builder**
+
+- `HANDOFF.md`: bring the state up to date, do not start again. 4.2e is merged (PR #33, `main` at `eea2234`); the file still says "not pushed". Keep every open item, the two rulings for 5.1 and the Renzo-only list. Record Renzo's phone check of 2026-12-01 so far: in Chrome on an iPhone the page loads, the chips change layer, drag and pinch work, and the card could not be closed except by the strip (this ticket). He has not yet said whether the map catches while moving; that part of the check is still open.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+**HANDOFF gate, Phase 4 → 5:** 4.2a to 4.2f merged, frame times and first-load size recorded, the sixteen pictures committed, Renzo's two checks done.
 
 ---
 

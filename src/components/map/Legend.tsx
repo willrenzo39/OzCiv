@@ -1,7 +1,10 @@
 // The legend card (session 4.2d, rulings 2 to 5; DESIGN.md §3.6 and §6 item 2): 318 px wide, 14 px
 // from the map's left and foot. The Hazards choice sits at its top, and the on-map note closes it.
 // One component: in the compact and phone layouts (4.2e) the same card opens above the pill.
-// Its words come from legendModel.ts.
+// Its words come from legendModel.ts. In those two layouts it has a close button at its top right
+// (4.2f, ruling 2): the heading comes first on every layer (HexMap makes the card a flex column
+// there), stops short of the button, and whatever follows starts below it. The desktop hides the
+// button and keeps the Hazards buttons first.
 import { Fragment, useMemo } from "react";
 import { parseHex, textColourOn } from "../../lib/colour";
 import type { SiteData } from "../../lib/data";
@@ -21,7 +24,7 @@ import {
 } from "./legendModel";
 
 const DISPLAY = "font-[family-name:var(--font-display)]";
-const HEADING = `${DISPLAY} mb-[7px] text-[10.5px] font-normal tracking-[0.09em] text-muted uppercase`;
+const HEADING = `${DISPLAY} order-first mb-[11px] pr-6 min-[1280px]:mb-[7px] min-[1280px]:pr-0 text-[10.5px] font-normal tracking-[0.09em] text-muted uppercase`;
 const FINE = "text-[11px] leading-[1.35] text-muted";
 
 /** A small pointy-top hexagon swatch with a 1 px edge in the text colour. */
@@ -238,6 +241,7 @@ export function Legend({
   choice,
   seen,
   onChange,
+  onClose,
   id,
   className = "bottom-[14px] left-[14px] w-[318px]",
 }: {
@@ -246,6 +250,8 @@ export function Legend({
   /** The view the base was last drawn at, for the note's first line. */
   seen: { view: View; viewport: Viewport } | null;
   onChange: (next: LayerChoice) => void;
+  /** Closes the pill's card: the close button, shown in the compact and phone layouts (4.2f). */
+  onClose?: () => void;
   id?: string;
   /** Where the layout puts the card, and whether it shows (4.2e). */
   className?: string;
@@ -269,6 +275,26 @@ export function Legend({
       aria-label="Legend"
       className={`absolute rounded-[3px] border-2 border-ink bg-panel px-3 pt-2.5 pb-[9px] text-[12px] text-ink shadow-[var(--shadow-card)] ${className}`}
     >
+      {onClose && (
+        <button
+          type="button"
+          aria-label="Close legend"
+          onClick={onClose}
+          className="absolute top-0 right-0 flex size-9 items-center justify-center text-ink min-[1280px]:hidden"
+        >
+          <svg
+            viewBox="0 0 12 12"
+            aria-hidden="true"
+            className="size-[12px]"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+          >
+            <path d="M1 1l10 10M11 1L1 11" />
+          </svg>
+        </button>
+      )}
       {choice.layer === "hazards" && (
         <HazardButtons
           hz={choice.hz}
