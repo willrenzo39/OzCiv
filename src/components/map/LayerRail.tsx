@@ -6,14 +6,14 @@ import type { IconName } from "../../lib/icons";
 import { LAYERS, type LayerId } from "../../lib/layers";
 import { Icon } from "./Icon";
 
-export function LayerRail({
-  layer,
-  onChoose,
-}: {
-  /** Null until the map's data is in. */
-  layer: LayerId | null;
-  onChoose: (layer: LayerId) => void;
-}) {
+/**
+ * The radio group's keys, for the rail and the chips (4.2e): arrow keys, Home and End move the
+ * choice and the focus.
+ */
+export function useLayerRadio(
+  layer: LayerId | null,
+  onChoose: (layer: LayerId) => void,
+) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const active = Math.max(
     0,
@@ -37,11 +37,26 @@ export function LayerRail({
     onChoose(LAYERS[next].id);
     buttons.current[next]?.focus();
   };
+  return { buttons, active, onKeyDown };
+}
+
+export function LayerRail({
+  layer,
+  onChoose,
+  className = "",
+}: {
+  /** Null until the map's data is in. */
+  layer: LayerId | null;
+  onChoose: (layer: LayerId) => void;
+  /** Where the layout puts it (4.2e). */
+  className?: string;
+}) {
+  const { buttons, active, onKeyDown } = useLayerRadio(layer, onChoose);
 
   return (
     <nav
       aria-label="Layers"
-      className="z-10 flex flex-col border-r-2 border-chrome-rule bg-chrome pt-[14px] text-chrome-ink"
+      className={`z-10 flex-col border-r-2 border-chrome-rule bg-chrome pt-[14px] text-chrome-ink ${className}`}
     >
       <h2
         id="layers-heading"

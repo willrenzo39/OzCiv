@@ -44,6 +44,7 @@ import {
   type Tap,
 } from "./camera";
 import { drawBase, drawOverlay } from "./draw";
+import { bandsFor, zoomButtonPoint } from "./layout";
 import { NamesLayer } from "./names";
 import { buildScene, type Scene } from "./scene";
 
@@ -241,6 +242,13 @@ export class MapController {
     this.listener.choice(next);
   }
 
+  /** A zoom button (4.2e, ruling 3): s times `factor` about the middle of the map area. */
+  zoomButton(factor: number) {
+    const vp = this.viewport();
+    const p = zoomButtonPoint(vp.width, vp.height, vp.bands);
+    this.zoomStep(p.x, p.y, factor);
+  }
+
   /** One scene per layer, Hazards choice (on Hazards) and badge (on Badges), built when first shown. */
   private sceneFor(choice: LayerChoice): Scene {
     const key = [
@@ -304,7 +312,8 @@ export class MapController {
     return {
       width: this.size.width,
       height: this.size.height,
-      bands: { top: 0, bottom: 0 },
+      // 4.2e, ruling 4: the bands of the layout the window's width chooses.
+      bands: bandsFor(window.innerWidth),
       windowWidth: window.innerWidth,
     };
   }

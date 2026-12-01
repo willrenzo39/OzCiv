@@ -2,6 +2,7 @@
 // data attributes (shared ruling 6) and the functions of src/lib/, never from the page's internals.
 import type { CDPSession, Locator, Page, TestInfo } from "@playwright/test";
 import { expect } from "@playwright/test";
+import { bandsFor } from "../src/components/map/layout";
 import { hexCentre } from "../src/lib/hex";
 import { buildTopology, hexAtPoint } from "../src/lib/topology";
 import {
@@ -29,7 +30,9 @@ export function mapRoot(page: Page): Locator {
 export async function openMap(page: Page, query = ""): Promise<Locator> {
   await page.goto(`/${query}`);
   const map = mapRoot(page);
-  await expect(map).toHaveAttribute("data-ready", "true");
+  // 15 s, not the default 5: with eight workers headless Chromium sometimes holds a page's first
+  // animation frame for about 4.9 s, on a bare page too (measured in session 4.2e).
+  await expect(map).toHaveAttribute("data-ready", "true", { timeout: 15_000 });
   return map;
 }
 
@@ -66,7 +69,8 @@ export async function viewport(
     y: box.y,
     width: box.width,
     height: box.height,
-    bands: { top: 0, bottom: 0 },
+    // From 4.2e the layout the window's width chooses reserves bands from the map area.
+    bands: bandsFor(windowWidth),
     windowWidth,
   };
 }

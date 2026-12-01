@@ -3,7 +3,14 @@ import { siteData } from "../../test/site-files";
 import { regionView, territoryBox, nationalView } from "../../lib/view";
 import { buildTopology, regionIndexOf } from "../../lib/topology";
 import type { LayerChoice } from "../../lib/layers";
-import { badgeRows, buildNoteCities, legendFor, noteCity } from "./legendModel";
+import {
+  badgeRows,
+  buildNoteCities,
+  legendFor,
+  noteCity,
+  pillStrip,
+} from "./legendModel";
+import { RAMPS, TERRAIN_CLASSES } from "../../lib/tokens";
 
 const data = siteData();
 const topo = buildTopology(data);
@@ -104,5 +111,27 @@ describe("noteCity", () => {
   it("is null at the state tier when no enlarged city's hex is in the map area", () => {
     // Over the middle of the desert.
     expect(noteCity(cities, { cx: 16, cy: 76.21, s: 30 }, vp)).toBeNull();
+  });
+});
+
+describe("pillStrip (4.2e, ruling 2)", () => {
+  it("on Terrain: the six class fills", () => {
+    expect(pillStrip(data, choice({}))).toEqual(
+      TERRAIN_CLASSES.map((c) => c.fill),
+    );
+  });
+  it("on a data layer: its ten ramp steps", () => {
+    expect(pillStrip(data, choice({ layer: "gold" }))).toEqual([...RAMPS.gold]);
+    const fire = pillStrip(data, choice({ layer: "hazards", hz: "fire" }));
+    expect(fire).toHaveLength(10);
+    const l = legendFor(data, choice({ layer: "hazards", hz: "fire" }));
+    expect(l.kind === "ramp" && fire).toEqual(l.kind === "ramp" && l.steps);
+  });
+  it("on Badges: the 19 badge colours in the legend's order", () => {
+    const strip = pillStrip(data, choice({ layer: "badges" }));
+    expect(strip).toHaveLength(19);
+    expect(strip).toEqual([
+      ...new Map(badgeRows(data).map((r) => [r.colour, r.colour])).keys(),
+    ]);
   });
 });

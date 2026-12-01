@@ -4,7 +4,8 @@
 // with the processor slowed four times, one finger and a two-finger pinch through Chromium's own
 // touch input. The map records each frame it draws in window.__ozcivPerf (only with perf=1).
 // Session 4.2d runs it four times, with names on: on the terrain view and with layer=gold,
-// layer=population and layer=badges (the two layers with the fewest colours).
+// layer=population and layer=badges (the two layers with the fewest colours). Session 4.2e keeps
+// all four (ruling 8, amended 2026-12-01), on the full-width phone map.
 import { expect, test, type CDPSession, type Page } from "@playwright/test";
 import { marginFor, WHEEL_ZOOM_PER_PX } from "../../src/components/map/camera";
 import type { PerfFrame } from "../../src/components/map/controller";
@@ -122,9 +123,8 @@ for (const layer of RUNS)
     await page.waitForTimeout(500);
     const box = (await map.boundingBox())!;
     const mid = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-    // 300 px across, starting inside the map element: under 4.2d's rail the phone's map is only
-    // 240 px wide, so there the drag starts near its right edge and ends over the rail (the map
-    // holds the pointer). On the desktop it is centred, as before.
+    // 300 px across, centred, inside the map element. (Under 4.2d's rail the phone's map was 240 px
+    // wide and the drag started near its right edge; from 4.2e the phone's map fills the screen.)
     const startX = Math.min(mid.x + 150, box.x + box.width - 8);
     const right = { x: startX, y: mid.y };
     const left = { x: startX - 300, y: mid.y };
