@@ -3,7 +3,7 @@
 ## State now
 
 - `main` is at `bb3430b`: Phases 1 to 4 and the Phase 5 readiness pass (PR #36) are merged.
-- Session 5.1a is built on branch `p5/5.1a-panel-model`, one commit. **Not pushed**, no pull request: Renzo decides after Fable has checked the build.
+- Session 5.1a is built and checked on `p5/5.1a-panel-model`: PR #37 is open with both the build (`2699013`) and Fable's check (`6809aa9`). Site check in progress; mergeable.
 - What it wrote: `tests/size-lib.mjs` (+ `.d.mts`) and a reworked `tests/size.mjs`; `src/lib/standing.ts`, `src/lib/sentence.ts`, `src/lib/panel.ts`; ten formats added to `src/lib/format.ts` as `formatAs` (the five of 4.2a are unchanged); `sentence`, the variant's `sentence` and `traits` typed in `src/lib/data.ts`. Tests: `size.test.ts`, `standing.test.ts`, `panel-formats.test.ts`, `panel.test.ts`. No component, page, site file, schema or frozen artifact changed.
 - The hand-off before this one, with the readiness pass's rulings and the builder reads, is `docs/handoff-archive/2026-12-02-after-5.0-readiness.md`.
 
@@ -65,7 +65,7 @@ Each row is a `describe("acceptance row N")` holding several `it` cases. Every e
   - Retro entries in the ship-loop template for 3.1f, 3.3e and 4.2a to 4.2e. Whether `fetch` retries a read timeout. The empty Grid table in `DATA_AUDIT.md`.
   - The flaky test environment: headless Chromium sometimes holds a page's first frame about 4.9 s; `openMap` waits 15 s.
 - **Renzo-only:**
-  1. Say when to push `p5/5.1a-panel-model` and open its pull request: Fable's check is done (above). Then review and merge it.
+  1. PR #37 is open and Site check is in progress; merge it once Site is green.
   - **A frozen sentence that overstates** (found by the 5.1a build): Tumut – Tumbarumba's badge sentence reads "100% of it from wind, solar and hydro", because the frozen format writes a share as a whole percentage and its share is 99.5%; "Why this badge" under it says 99.5%, and its parts list 20 MW of biomass. Changing it means a new sentence format in `data/frozen/badges.config.json`, which is yours to allow. Fable's advice: allow it before the 6.2 audit, which may leave nothing misleading open; three regions are Renewable Powerhouses.
   2. Before 5.2c: download Roboto Condensed (the static `RobotoCondensed-Regular.ttf` and `RobotoCondensed-Bold.ttf`) into `src/assets/fonts/`, with its licence text as `LICENSE.txt`.
   3. Before 5.2b's pull request: yes to the Acknowledgement of Country in `docs/copy/about.md`, or your own words.
