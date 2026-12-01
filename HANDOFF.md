@@ -3,7 +3,7 @@
 ## State now
 
 - `main` is at `05e5fd6`: Phases 1 to 4, the Phase 5 readiness pass (PR #36) and session 5.1a (PR #37, checked by Fable) are merged.
-- Session 5.1b is built on branch `p5/5.1b-panel` (`f888fcb`), checked by Fable (below), and **the two fixes Fable sent back are in** (the commit after `acbe301`): the head no longer scrolls, and the map's focus ring is painted. **Not pushed**, no pull request. Next: Fable's look at the fixes, then Renzo's phone check.
+- Session 5.1b is built on branch `p5/5.1b-panel`: the build `f888fcb`, Fable's check `acbe301`, the two fixes Fable sent back `9046c69`, and Fable's look at those fixes (below). **Not pushed**, no pull request. **It is ready for Renzo's phone check.**
 - What it wrote: the panel, `src/components/panel/` (`Panel.tsx`, `MetricRow.tsx`, `Yields.tsx`, `SourceNote.tsx`), drawn from 5.1a's `panelModel` and nothing else; `Bands` gains `right` (`src/lib/view.ts`: the map area, its middle, the limits on that middle); `bandsFor(width, selected)` and `panelShows` (`layout.ts`); in `controller.ts` the listener's `select`, `selectRegion`, `data-bands`, the anchor hex, the keep-in-view pan, `+`/`−` about the map area's middle; the on-map note's city uses the map area (`legendModel.ts`); `rise` in `globals.css`; `MOTION.sheet` (240) in `tokens.ts`. 5.1a's model and words, 4.2a's rules, the site files and `data/frozen/` are untouched (hashes below).
 - The hand-off before this one is `docs/handoff-archive/2026-12-02-after-5.1a.md`.
 
@@ -82,14 +82,15 @@ Within ruling 10: `e2e/map-helpers.ts` reads `data-bands` (new `bandsOf`); `map.
 - **Rows 1 to 13 hold on Fable's own measurements**: a separate Playwright script (not in the repository) against `out/`, with its expectations worked out from the ticket, the site files and 5.1a's model. Among them: twelve region views at two window sizes match Fable's own working of the region view; the zoom button and `+` give `45.00,60.76,136.83`; at the pan limit the map area's middle is at x 76.00 and the element's at 79.26; a hex clicked 179 px under the panel ends 0.03 px from the map area's middle.
 - **The page's panel is the model, word for word, in all 340 regions**, and nothing else is on it but the three fixed headings and the ticks; every track's fill is its position within 1 px. 175 presses in five regions: every row's and yield's note is the model's. The yields' line is above the fold at 1,440 × 900 in all 340.
 - **By touch, in Chromium at 1,024 × 768:** a finger scrolls the panel and leaves the map; a finger beside the panel pans the map and leaves the panel; a tap on a tile the panel then covers leaves the panel open and presses nothing on it. Also read: `Esc` closes the legend card before the selection; the pan is a cut under reduced motion; a window crossing 900 px drops and restores the panel and the bands; no console error on any page.
-- **Two faults, back with the builder** (the ticket is amended: rulings 3 and 7, row 2):
+- **Two faults went back to the builder and are fixed in `9046c69`** (the ticket was amended: rulings 3 and 7, row 2):
   1. **The Close button scrolls away** with the head (judgment call 6). Ruled: the head does not scroll. With the body scrolled 600 px the button was 590 px above the panel.
   2. **The map's focus ring is never painted.** `outline-none` sets Tailwind's outline style to `none`, which `focus-visible:outline-2` then reads (computed `outline-style: none` with the map focused by `Tab`); and with the style forced to `solid` the canvases still paint over it.
 - **Ruled, as the build has them** (the ticket says so now): judgment calls 1 to 5 and 7 to 10; "not applicable" in `muted` (DESIGN.md §5.4); the extra assertion in `tokens.test.ts`; the changes to earlier tests, all within ruling 10. A double click selects with its first click and zooms with its second: two quick clicks 12 px apart on two regions now select the first, where 4.2 selected the second.
 - **Commit `02dfa46`** under the build changes two lines of `HANDOFF.md` that the build's own hand-off then replaced. It stays: removing it would rewrite the branch, and a squash merge leaves nothing of it.
 - **Out of scope, confirmed:** no site file, package file, pipeline file or frozen artifact changed (hashes re-read).
 - **Not 5.1b's, and not known on a real phone:** in Chromium's touch emulation, after a fast finger drag on the map the next tap on any button (Close, a chip, a zoom button) makes no click; a second tap does, and a slow drag does not cause it. 4.2's controls do the same, so it is older than this ticket. Renzo's phone check now asks for it.
-- **For the fidelity pass:** at 932 × 430 (a large phone held sideways) the panel is 404 × 378 px, its head 103 px, and the map area beside it 528 × 278 px. First load has 33.1 KB left for 5.1c to 5.2c.
+- **Fable's look at the fixes, `9046c69`:** the finish line re-ran green on it (281 unit tests; e2e 100 passed, 62 skipped; first load 166.9 KB; `perf` holds on nine runs; `shots` byte-identical). Fable's script again: rows 1 to 13 hold; all 340 regions still match the model word for word. With the body at its foot the Close button's box has not moved and it closes the panel, by mouse and by a finger's tap. With the map focused by `Tab` the ring is `accent` at 0 and 1 px inside the left, top and foot edges and gone at 2 px, at 1,440 × 900 and at 1,024 × 768 with the panel open; it is not painted after a mouse click, and it takes no pointer. A finger's drag on the head moves nothing.
+- **For the fidelity pass:** at 932 × 430 (a large phone held sideways) the panel is 404 × 378 px, its head 103 px, and the map area beside it 528 × 278 px. Nothing marks where the head ends once the body is scrolled under it. First load has 33.1 KB left for 5.1c to 5.2c.
 
 ## Not checked
 
@@ -106,7 +107,7 @@ On the PC: `npm run build`, then `node e2e/serve-out.mjs 4173` (it listens on ev
 
 - **Opus-ready:** 5.1c once 5.1b is merged (5.1b's two fixes are done); then 5.1d to 5.2d, each when the one before is merged. Carried, pipeline: the list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
-  - Fable's look at 5.1b's two fixes (they are in), then the checks of 5.1c onward.
+  - Fable's checks of 5.1c onward.
   - After a fast finger drag on the map, Chromium's emulation loses the next tap on a button (Fable's check above): real phones, then a fix if it is real.
   - **From 5.1a, latent:** `roundHalfUp` (4.2a) rounds a negative half towards zero, and `whole`/`one`/`two` write a negative with a hyphen, not U+2212. No row with those formats shows a negative today.
   - The gap between frames is still recorded and not gated (50.0 ms p95 on every run).
@@ -116,7 +117,7 @@ On the PC: `npm run build`, then `node e2e/serve-out.mjs 4173` (it listens on ev
   - Retro entries in the ship-loop template for 3.1f, 3.3e and 4.2a to 4.2e. Whether `fetch` retries a read timeout. The empty Grid table in `DATA_AUDIT.md`.
   - The flaky test environment: headless Chromium sometimes holds a page's first frame about 4.9 s; `openMap` waits 15 s.
 - **Renzo-only:**
-  1. The two fixes are in: after Fable's look, the phone check above, then say when to push `p5/5.1b-panel` and open its pull request. Then review and merge it. Fable's rulings above (the head that does not scroll; which click of a double click selects) are yours to overrule.
+  1. The phone check above, then say when to push `p5/5.1b-panel` and open its pull request. Then review and merge it. Fable's rulings above (the head that does not scroll; which click of a double click selects) are yours to overrule.
   - **A frozen sentence that overstates** (found by 5.1a): Tumut – Tumbarumba's badge sentence reads "100% of it from wind, solar and hydro" (its share is 99.5%; it is visible in the panel now). Changing it means a new sentence format in `data/frozen/badges.config.json`, which is yours to allow; Fable's advice is to allow it before the 6.2 audit.
   2. Before 5.2c: download Roboto Condensed (`RobotoCondensed-Regular.ttf` and `RobotoCondensed-Bold.ttf`) into `src/assets/fonts/`, with its licence text as `LICENSE.txt`.
   3. Before 5.2b's pull request: yes to the Acknowledgement of Country in `docs/copy/about.md`, or your own words.
@@ -137,7 +138,7 @@ None was touched (hashes re-read this session).
 
 ## Next session
 
-**Fable's look at 5.1b's two fixes, then Renzo's phone check**; then **5.1c, Opus, effort medium**, from `main` once 5.1b is merged. Kickoff: "Read HANDOFF.md, then session 5.1c in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
+**Renzo's phone check of 5.1b, then its pull request when he says**; then **5.1c, Opus, effort medium**, from `main` once 5.1b is merged. Kickoff: "Read HANDOFF.md, then session 5.1c in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
 
 ## Gotchas found this session
 
