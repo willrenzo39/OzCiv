@@ -307,3 +307,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Evidence:** PHASES 5.1a ruling 2 and 5.2a ruling 4; the amendments in DESIGN.md §5.3 and §6; `docs/copy/about.md`; the five builder-read reports summarised in `HANDOFF.md`.
 - **Post seed:** Tried handing a build agent a design rule: the top 0.5% is "the highest". Broke on 340 regions: the second lowest would read "the lowest". Fixed by wording a region's standing from counts, not cut-offs. Would do differently: run every example in the design against real data the day the data freezes.
 - **Worked:** five Opus reads as the builder, each made to work the expected values out again from the site files: about 230 values matched and about eighty questions came back before any code was written; a throwaway build outside the repository settled how a static export makes a share image before the question went to Renzo.
+
+## 2026-12-02 — session 5.1a (Opus) — status: proposed
+- **Went wrong:** row 15's literal check ("no string contains null") failed on real names (Cronulla, Nullarbor), and ruling 11's "round to one decimal; from 10.0 a whole number" reads two ways, which differ on three regions no row covers.
+- **Worked:** every acceptance value was right the first time the code ran; a parallel spec read caught the factor ambiguity and a missing field that the tests alone did not.
+- **Rule change to propose:** a ticket's rounding rule gives one worked example on each side of every threshold it names, taken from the committed data where one exists.

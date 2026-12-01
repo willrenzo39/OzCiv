@@ -100,7 +100,7 @@ Order is strict, with two exceptions:
 | 4.2e The three layouts, the smoke test and the screenshots | AFK, Opus | 4.2d merged | **Done** 2026-12-01, merged (PR #33), ticket amended (ruling 8, row 4: all four perf runs): all four acceptance rows pass (rows 1 to 3 as named Playwright tests, row 1 on both projects); `npm run perf` eight runs, desktop p95 0.2 ms, slowed phone p95 0.3 ms and longest 21.8 ms; first load 196.7 KB gzipped (157.2 KB without the `nomodule` polyfills); sixteen pictures in `reports/renderer/`; finish line exits 0 |
 | 4.2f Closing the legend card by touch | AFK, Opus | Nothing | **Done** 2026-12-01, merged (PR #34), ticket amended twice (after Fable's check: rulings 2, 5, 6, rows 5 and 7; after Renzo's second look: the chip row, rulings 7 to 9, rows 8 to 10): all ten acceptance rows pass as named Playwright tests; first load 198.0 KB; finish line exits 0 |
 | 4.2g The chip row scrolls under a finger on an iPhone | AFK, Opus | Nothing | **Done** 2026-12-01, merged (PR #35): all four acceptance rows pass as named Playwright tests; Renzo's finger swiped the chips on his iPhone before the pull request; first load 198.1 KB, 158.5 KB without the `nomodule` polyfills; finish line exits 0 |
-| 5.1a The panel's figures and words | AFK, Opus | Nothing | **Opus-ready** 2026-12-01 |
+| 5.1a The panel's figures and words | AFK, Opus | Nothing | **Built** 2026-12-02 on `p5/5.1a-panel-model` (`2699013`), not yet merged: all fifteen acceptance rows pass as named Vitest tests (273 tests); Fable's check compared 186,923 values of the model over all 340 regions with its own figures; first load 158.5 KB; finish line exits 0 |
 | 5.1b The panel in the desktop and compact layouts | AFK, Opus, then Renzo's phone | 5.1a merged | **Opus-ready** when 5.1a is merged. Renzo-only check on his phone, held sideways, before the pull request |
 | 5.1c The sheet: the panel on a phone | AFK, Opus, then Renzo's phone | 5.1b merged | **Opus-ready** when 5.1b is merged. Renzo-only check on his phone before the pull request |
 | 5.1d Search, the arrow keys and `/` | AFK, Opus, then Renzo's phone | 5.1c merged | **Opus-ready** when 5.1c is merged. Renzo-only check on his phone before the pull request |
@@ -2319,7 +2319,7 @@ Checked by Fable on 2026-12-01, after 4.2g was merged (PR #35, `main` at `ed88fd
    | `dollars` | "$" then `whole` | "$2,100,000" |
    | `money` | From 1 billion "$2.8 billion"; from 1 million "$60.3 million"; else `dollars` | "$76,896" |
    | `megawatts` | `whole` then " MW" | "4,058 MW" |
-   | `density` | From 100, `whole`; from 1, one decimal; under 1, two significant figures | "9,917", "0.073", "0.0028" |
+   | `density` | From 100, `whole`; from 1, one decimal; under 1, two significant figures, a closing zero kept ("0.10"; ruled after the build, 2026-12-02) | "9,917", "0.073", "0.0028" |
 
    `times` is 4.2a's ("30.4×").
 4. **The seven groups**, in DESIGN.md §5.3's order, with 28 of the 97 metric ids. A row's name and period are the metric's `label` and `period` in `national.v1.json`, word for word.
@@ -2352,7 +2352,7 @@ Checked by Fable on 2026-12-01, after 4.2g was merged (PR #35, `main` at `ed88fd
 10. **The six yields**, in `yields.v1.json`'s order, each with: its icon (4.2a, ruling 8; `housing` and `hazard` for the last two); a short name, Gold, Food, Production, Science, Housing or Hazard; the number, or an en dash where there is none; the quantity's value in the yield's format, or "no data"; a caption; and its quantity's source note. The captions: "a week", "of local jobs", "of local jobs", "out of 100", "price to income", "declared disasters". Under the strip: "Each yield runs from 1 to 10: which tenth of regions this one falls in, on the figure underneath. For Housing and Hazard, 10 means the most pressure."
 11. **"On this map"** (DESIGN.md §6, item 4) is built from these sentences. `n` is `hexCount`, `a` is `map.v1.json`'s `hexAreaKm2` (written "679"), and the factor is `n × a ÷ areaKm2`. The true area is a whole number of km², with one decimal under 10.
     - "Drawn as 1 hex of 679 km²." or "Drawn as 576 hexes of 679 km² each, 391,081 km² in all."
-    - Factor 1.25 or more: "Its true area is 25 km², so this tile is drawn 27 times its true size." Round the factor to one decimal; from 10.0 it is written as a whole number, and under that with its one decimal (9.957 is "10").
+    - Factor 1.25 or more: "Its true area is 25 km², so this tile is drawn 27 times its true size." Round the factor to one decimal; where that is 10.0 or more, write the factor itself rounded once to a whole number, and under that its one decimal (9.957 is "10"; 20.467 is "20", not "21"; ruled after the build, 2026-12-02).
     - Factor from 0.8 to under 1.25: "Its true area is 6,511 km², so it is drawn at about its true size."
     - Factor under 0.8: "Its true area is 6,136 km², so it is drawn at 11% of its true size." A whole percentage, never under 1.
     - Where one of `map.v1.json`'s enlarged cities lists the region: "It is one of 47 regions of Greater Sydney, which is drawn at 2.6× so each one gets a tile." The name is the city's `name`, with "the" before Australian Capital Territory, Gold Coast, Sunshine Coast and Illawarra; the number of regions is the length of the city's `regions`; the factor always has one decimal ("4.0×").

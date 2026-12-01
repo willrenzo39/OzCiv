@@ -38,3 +38,77 @@ export function formatValue(value: number, format: YieldFormat): string {
       return grouped(roundHalfUp(value, 0));
   }
 }
+
+/** The panel's number formats (PHASES 5.1a, ruling 3); `times` is 4.2a's. */
+export type PanelFormat =
+  | "whole"
+  | "one"
+  | "two"
+  | "pct1"
+  | "signed_pct1"
+  | "dollars"
+  | "money"
+  | "megawatts"
+  | "density"
+  | "times";
+
+/** `value` rounded half up to `decimals` places, with thousands separators on the whole part. */
+function fixed(value: number, decimals: number): string {
+  const [whole, frac] = roundHalfUp(value, decimals)
+    .toFixed(decimals)
+    .split(".");
+  const sign = whole.startsWith("-") ? "-" : "";
+  const digits = whole.replace("-", "");
+  return `${sign}${grouped(Number(digits))}${frac ? `.${frac}` : ""}`;
+}
+
+/** A share × 100 to one decimal, then "%": 0.526 is "52.6%". */
+function pct1(value: number): string {
+  return `${(roundHalfUp(value, 3) * 100).toFixed(1)}%`;
+}
+
+/** Under 1: two significant figures, 0.0727032 is "0.073". */
+function twoSignificant(value: number): string {
+  if (value === 0) return "0";
+  let decimals = 1 - Math.floor(Math.log10(value));
+  // 0.0995 rounds to 0.10: written "0.10", not "0.100".
+  if (roundHalfUp(value, decimals) >= 10 ** (2 - decimals)) decimals -= 1;
+  return roundHalfUp(value, decimals).toFixed(decimals);
+}
+
+/** Writes `value` in one of the panel's formats, rounding half up. */
+export function formatAs(value: number, format: PanelFormat): string {
+  switch (format) {
+    case "whole":
+      return fixed(value, 0);
+    case "one":
+      return fixed(value, 1);
+    case "two":
+      return fixed(value, 2);
+    case "pct1":
+      return pct1(value);
+    case "signed_pct1": {
+      const text = pct1(Math.abs(value));
+      if (text === "0.0%") return text;
+      return `${value > 0 ? "+" : "−"}${text}`;
+    }
+    case "dollars":
+      return `$${fixed(value, 0)}`;
+    case "money":
+      // By the rounded figure, so 999,960,000 is "$1.0 billion", not "$1,000.0 million".
+      if (roundHalfUp(value / 1e6, 1) >= 1000)
+        return `$${fixed(value / 1e9, 1)} billion`;
+      if (roundHalfUp(value, 0) >= 1e6)
+        return `$${fixed(value / 1e6, 1)} million`;
+      return `$${fixed(value, 0)}`;
+    case "megawatts":
+      return `${fixed(value, 0)} MW`;
+    case "density":
+      // By the rounded figure, so 99.96 is "100", not "100.0".
+      if (roundHalfUp(value, 1) >= 100) return fixed(value, 0);
+      if (roundHalfUp(value, 2) >= 1) return fixed(value, 1);
+      return twoSignificant(value);
+    case "times":
+      return formatValue(value, "times");
+  }
+}
