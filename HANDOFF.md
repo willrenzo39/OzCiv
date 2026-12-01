@@ -18,8 +18,16 @@ The finish line re-ran green and the closing behaviour passed 62 checks on a tou
 - Fable's own script, 93 checks, 92 pass: the closing behaviour on a touch phone at 440 × 763 in two fonts, the compact layout and the desktop (62); the focus rule and the Hazards order (12 of 13); nothing under the close button at six sizes from 320 to 1,024 px, in three fonts, on thirteen legend states (18). Looked at the open card on Hazards at 1,024 px and on Terrain at 390 px.
 - **The one that fails, ruled as a known gap:** on a touch screen, a tap on the map with the focus inside the card closes the card and selects nothing, but the focus ends on the page, not the strip. The browser's own `mousedown` follows the tap and moves it. Ruling 5 holds for a keyboard and a mouse (row 7). Nothing shows to a touch user; it goes to the fidelity pass.
 
+## Fable's check of `c6141dc`, the chip row (2026-12-01)
+
+- The finish line re-ran green: 221 unit tests, 81 e2e passed and 43 skipped, 602 pytest, 8 perf runs (desktop p95 0.2 ms, longest 5.2 ms; slowed phone p95 0.3 to 0.4 ms, longest 21.6 ms), 198.0 KB, and `npm run shots` reproduced the committed pictures.
+- Fable's own script on the chip row, at 440, 412, 390, 360 and 320 px wide in two fonts: the arrows' size and place, no chip painting from 4 px before a disc to the edge (two screenshots compared), a tap on each arrow, every layer opened by address and by number key with its chip whole and in view, a drag from a gap, a drag from an arrow. All hold; one chip sits 0.3 px into the fade at 320 px in the wide font. The legend-card checks were re-run on this build: 92 of 93, as before.
+- **Ruled:** the four re-taken 390 × 844 pictures stand (ruling 4 and row 6 amended); a drag that starts on an arrow scrolls the row; the card closes on any crossing of 1,280 px; a tap in a 6 px gap may be handed to the nearer chip by the browser, and that is fine.
+- **Not checked:** Safari. The mask (`-webkit-mask-image`) and the gap taps wait for Renzo's phone.
+
 ## Renzo's phone check of 2026-12-01 (Chrome on an iPhone, 440 px wide), so far
 
+- At 440 px the fifth chip ended at the screen's edge, so the row read as five chips: rulings 7 to 9 of 4.2f.
 - The page loads, the chips change layer, drag and pinch work.
 - The pill's legend card could be closed only by tapping its 60 px strip again. A copy of the built page that posted each tap's target back to the PC showed the strip toggling the card every time and three taps on the map leaving it open: a gap in 4.2e's ruling 2 (strip and `Esc` only), not a code fault. 4.2f fixes it.
 - **Still open:** whether the map catches while moving (PLAN §13.4; open since 4.2b).
