@@ -21,6 +21,13 @@
 - `6e33934`: 92 of 93 checks. Known gap, ruled for the fidelity pass: after a touch tap on the map closes the card with the focus inside it, the focus ends on the page, not the strip.
 - The chip row (`c6141dc`): the finish line and Fable's own row checks at five widths held. Ruled: the four re-taken 390 × 844 pictures stand; a drag from an arrow scrolls the row; the card closes on any crossing of 1,280 px; a tap in a 6 px gap may go to the nearer chip. Safari waited for Renzo's phone, which found the swipe fault.
 
+## Fable's check of 4.2g, `8a9b6ba` (2026-12-01)
+
+- The finish line re-ran green: 221 unit tests, 84 e2e passed and 46 skipped, 602 pytest, 8 perf runs (desktop p95 0.2 ms, longest 5.8 ms; slowed phone p95 0.3 ms, longest 21.7 ms), 198.1 KB, sixteen pictures unchanged.
+- Fable's own script, 46 of 51: at five phone widths the row scrolls and takes the pointer, and a drag from a chip, a gap or the row's foot scrolls it and not the map; at 1,024, 900 and 870 px the row fits, does not take the pointer, and a drag beside the last chip pans the map; the setting follows the window. The chip-row checks of 4.2f re-ran with the same result.
+- **The five that fail are one thing, not from 4.2g:** a drag that starts 1 to 4 px under the row does nothing. Chromium hands a touch that close to the row; from 6 px the map pans. The build session found the same before and after its change, so its row 3 starts 12 px under the row, and that stands. Not known on an iPhone; for the fidelity pass.
+- **Not checked by any script:** the fault itself. Chromium scrolls the row either way. Renzo's finger on his phone is the check, before the pull request.
+
 ## Frozen artifacts
 
 | File | Hash (sha256) |
