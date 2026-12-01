@@ -43,21 +43,30 @@ Each row is a `describe("acceptance row N")` holding several `it` cases. Every e
 6. **Loud failures:** an unknown badge, variant, trait, metric, source, division, wonder or inset, a missing value with no flag, or a failing check on a non-fallback badge throws, with the region's code. A check with no value would read "no data" (none does).
 7. `PanelWonder` carries the point's `group` as well as its icon.
 
+## Fable's check of 5.1a, `2699013` (2026-12-02)
+
+- **The finish line re-ran green**, in the ticket's order, on the commit: `npm ci`, `format:check`, `lint`, `typecheck`, `test` (22 files, 273 tests), `build`, `test:e2e` (84 passed, 46 skipped), `size` (158.5 KB; 198.1 KB with the `nomodule` polyfills). Every step exit 0.
+- **The model against Fable's own figures.** A separate script worked out, from the site files and the ticket's rulings, everything `panelModel` returns, for all 340 regions, and compared: **186,923 values, of which four differ**, and those four are the build's reading of a rule the ticket left open (next item). Head, badge, "Why this badge", traits, yields, all 29 rows with their standing, median, position, parts and source notes, "On this map" and the wonders all match. It was not the build's tests; it ran from a temporary file that is not in the repository.
+- **Ruled, both as the build has them** (the ticket is amended):
+  - A density under 1 keeps both of its two significant figures: "0.10", "0.020" (four regions).
+  - A drawn-size factor is rounded once: to one decimal, and where that is 10.0 or more, the factor itself to a whole number (20.467 is "20").
+- **Out of scope, confirmed:** nothing under `src/app/`, `src/components/`, `public/`, `data/`, `scripts/`, `e2e/` or the package files changed; the three frozen artifacts hash as before.
+- **Not checked:** nothing in this ticket is painted, so there was nothing to look at; the size gate's failing case was read in `tests/size-lib.mjs` and its unit test, not forced on a real build.
+
 ## Tier-tagged open items
 
 - **Opus-ready:** 5.1b once 5.1a is merged; then 5.1c to 5.2d, each when the one before is merged. Carried, pipeline: the list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
-  - **New, 5.1a: how a drawn-size factor from 10 is rounded.** Ruling 11: "Round the factor to one decimal; from 10.0 it is written as a whole number". The code rounds the factor itself to a whole number (20.467 is "20"); read as rounding the one-decimal figure again, 20.467 → 20.5 → "21". Three regions differ: 12101 (20.467: "20" or "21"), 20804 (49.480: "49" or "50"), 40203 (19.488: "19" or "20"). No acceptance row covers them. The code keeps the single rounding until Fable rules.
-  - **New, 5.1a, a note:** Tumut – Tumbarumba's badge sentence says "100% of it from wind, solar and hydro" (row 10, by `sentence_formats.pct`), while its "Why this badge" says 99.5% and its parts list 20 MW of biomass. Built as the ticket says; Fable may want the sentence's share to one decimal.
-  - **New, 5.1a, latent:** `roundHalfUp` (4.2a) rounds a negative half towards zero, and `whole`/`one`/`two` write a negative with a hyphen, not U+2212. No row with those formats shows a negative today.
-  - Fable's independent check of each Phase 5 build, 5.1a first. The gap between frames is still recorded and not gated.
+  - **From 5.1a, latent:** `roundHalfUp` (4.2a) rounds a negative half towards zero, and `whole`/`one`/`two` write a negative with a hyphen, not U+2212. No row with those formats shows a negative today; fix it when one can.
+  - Fable's independent check of each Phase 5 build, 5.1b next. The gap between frames is still recorded and not gated.
   - The fidelity pass, 5.3, with its carried list in the ticket.
   - Phase 6's readiness pass: `OZCIV_SITE_URL`, a sitemap, the share previews on X and LinkedIn; memory of the canvases at double density; other browsers; a real trackpad.
   - Not built, by ruling: search knows only region names, the 921 places listed inside them and the 40 wonders (a fuller list is a pipeline change); the panel shows a wonder's one name, not its fuller gazetted name (DESIGN.md §6.2; not in the data).
   - Retro entries in the ship-loop template for 3.1f, 3.3e and 4.2a to 4.2e. Whether `fetch` retries a read timeout. The empty Grid table in `DATA_AUDIT.md`.
   - The flaky test environment: headless Chromium sometimes holds a page's first frame about 4.9 s; `openMap` waits 15 s.
 - **Renzo-only:**
-  1. Say when to push `p5/5.1a-panel-model` and open its pull request, after Fable's check; then review and merge it.
+  1. Say when to push `p5/5.1a-panel-model` and open its pull request: Fable's check is done (above). Then review and merge it.
+  - **A frozen sentence that overstates** (found by the 5.1a build): Tumut – Tumbarumba's badge sentence reads "100% of it from wind, solar and hydro", because the frozen format writes a share as a whole percentage and its share is 99.5%; "Why this badge" under it says 99.5%, and its parts list 20 MW of biomass. Changing it means a new sentence format in `data/frozen/badges.config.json`, which is yours to allow. Fable's advice: allow it before the 6.2 audit, which may leave nothing misleading open; three regions are Renewable Powerhouses.
   2. Before 5.2c: download Roboto Condensed (the static `RobotoCondensed-Regular.ttf` and `RobotoCondensed-Bold.ttf`) into `src/assets/fonts/`, with its licence text as `LICENSE.txt`.
   3. Before 5.2b's pull request: yes to the Acknowledgement of Country in `docs/copy/about.md`, or your own words.
   4. The phone checks for 5.1b to 5.2b, each before its pull request (5.1a has none: no touch, no page).
