@@ -13,6 +13,7 @@
 - **First check (merged 4.2e):** the page loads, chips change layer, drag and pinch work; the row read as five chips, and the legend card closed only from its strip. 4.2f fixed both.
 - **Second check (merged 4.2f):** the legend card closes all three ways (a tap on the map, the close button, the strip). The arrows scroll the chips; **a finger does not**. A copy of the page with four versions of the row showed why: only the version where the scrolling row itself takes the pointer scrolled (table in 4.2g's ticket, `docs/PHASES.md`). An iPhone will not finger-scroll a container with `pointer-events: none`; Chromium will. 4.2g fixes it.
 - He reported that the map works when dragged and pinched on Terrain, Population and Badges, with no catching reported (PLAN §13.4, open since 4.2b).
+- **Third check (the 4.2g build, before its pull request):** the chips swipe under a finger.
 - **Not decided:** whether the pictures are laid beside the mock before Phase 5 or at the fidelity pass after it. Fable recommended after; Renzo has not said.
 
 ## Fable's checks of 4.2f, in short (detail in the archive)
