@@ -285,3 +285,16 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the chip row's rulings met two older promises head on: the right arrow's box covers the point where 4.2e's chip-scroll test starts its drag, and the phone pictures show the row, so "pictures unchanged" could not hold; and a 4.2e test had been flaky (2 in 12) all along.
 - **Worked:** repeating the suspect test on the previous build before blaming the new code, which showed the flake was older and pointed at the `matchMedia` race.
 - **Rule change to propose:** a ticket that adds anything to a control the pictures show says whether the pictures are re-taken, and lists the earlier tests whose pointer paths cross the new element.
+
+## 2026-12-01 — Renzo's check of the merged 4.2f, and ticket 4.2g (Fable) — status: proposed
+- **What went wrong:** a finger could not scroll the layer chips on Renzo's iPhone, in 4.2e and in 4.2f. The row had `pointer-events: none` so the map showed through round the chips (Fable's ruling), and an iPhone will not scroll such a container. Every test ran in Chromium, which does. Fable's first guess at the cause, the new fade, was wrong.
+- **Root cause in the setup:** all automated checks use one desktop engine; nothing in a ticket said which behaviours that engine cannot vouch for, and the real-phone check came after the merge, not before it.
+- **The fix:** a ticket that changes how touch scrolls, pans or taps names a real-phone check as a gate before its pull request is opened, not after the merge.
+- **Status:** proposed
+- **Evidence:** the four-version table in 4.2g's ticket (`docs/PHASES.md`); `e2e/chips.spec.ts`.
+- **Post seed:** Tried a chip row that lets the map show through by ignoring touches. Broke on an iPhone only: it will not scroll a container that ignores touches. Fixed by letting the row take touches while it scrolls. Would do differently: test the guess on the real device before fixing; mine was wrong.
+
+## 2026-12-01 — session 4.2g (Opus) — status: proposed
+- **Went wrong:** acceptance row 3 named a test point (2 px below the row) inside Chromium's touch-adjustment reach, so it failed on the code before the change and after it, and time went on a red that was not the fault's.
+- **Worked:** logging `pointerdown`/`pointercancel` targets at a few offsets on both builds, which showed the browser moving the touch, not the code.
+- **Rule change to propose:** a touch test that starts next to a control starts at least 12 px from it, or the ticket says why it must be closer.

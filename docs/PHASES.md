@@ -64,7 +64,7 @@ PLAN.md and the frozen artifacts are the spec. If the spec is wrong or silent, s
 | 1 | Ratify decisions, scaffold, prove every data source downloads | 1.0, 1.1, 1.2 | — |
 | 2 | The hex grid: Australia that looks like Australia, every region seated | 2.1, 2.2 | **2.2** grid sign-off |
 | 3 | Metrics, yields and badges from real data | 3.1a to 3.1f, 3.2, 3.3a to 3.3e | **3.2** scoring calibration |
-| 4 | Visual direction and the map renderer | 4.1, 4.2a to 4.2f | **4.1** visual direction |
+| 4 | Visual direction and the map renderer | 4.1, 4.2a to 4.2g | **4.1** visual direction |
 | 5 | Inspect, compare, receipts, share pages | 5.1, 5.2 | — |
 | 6 | Audit, performance, deploy, launch kit | 6.1, 6.2, 6.3, 6.4 | **6.2** end-to-end audit |
 
@@ -98,7 +98,8 @@ Order is strict, with two exceptions:
 | 4.2c Names and markers | AFK, Opus | 4.2b merged | **Done** 2026-12-01, merged (PR #31): all eight acceptance rows pass (rows 1 to 7 as named Vitest tests, row 8 in Playwright on both projects); `npm run perf` with names on: desktop p95 0.2 ms, slowed phone p95 0.3 ms and longest 25.6 ms (40 to 51 ms before load-time measuring of fixed strings); finish line exits 0 |
 | 4.2d Layers and the legend | AFK, Opus | 4.2c merged | **Done** 2026-12-01, merged (PR #32), ticket amended after Fable's check: all eight acceptance rows pass (rows 1 to 5, 7 and 8 as named Playwright tests on the desktop project, row 6 the perf run on terrain, Gold, Population and Badges, names on); fill paths of at most 128 hexes (ruling 7); finish line exits 0 |
 | 4.2e The three layouts, the smoke test and the screenshots | AFK, Opus | 4.2d merged | **Done** 2026-12-01, merged (PR #33), ticket amended (ruling 8, row 4: all four perf runs): all four acceptance rows pass (rows 1 to 3 as named Playwright tests, row 1 on both projects); `npm run perf` eight runs, desktop p95 0.2 ms, slowed phone p95 0.3 ms and longest 21.8 ms; first load 196.7 KB gzipped (157.2 KB without the `nomodule` polyfills); sixteen pictures in `reports/renderer/`; finish line exits 0 |
-| 4.2f Closing the legend card by touch | AFK, Opus | Nothing | **Built** 2026-12-01 on `p4/4.2f-legend-close`, not pushed, ticket amended twice (after Fable's check: rulings 2, 5, 6, rows 5 and 7; after Renzo's second look: the chip row, rulings 7 to 9, rows 8 to 10): all ten acceptance rows pass as named Playwright tests; first load 198.0 KB; finish line exits 0 |
+| 4.2f Closing the legend card by touch | AFK, Opus | Nothing | **Done** 2026-12-01, merged (PR #34), ticket amended twice (after Fable's check: rulings 2, 5, 6, rows 5 and 7; after Renzo's second look: the chip row, rulings 7 to 9, rows 8 to 10): all ten acceptance rows pass as named Playwright tests; first load 198.0 KB; finish line exits 0 |
+| 4.2g The chip row scrolls under a finger on an iPhone | AFK, Opus | Nothing | **Opus-ready** 2026-12-01: added after Renzo's phone check of the merged 4.2f build |
 | Phases 5 and 6 | | | Not checked yet. Each gets its readiness pass before it starts |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
@@ -2138,7 +2139,68 @@ As 4.2e's.
 - `HANDOFF.md`: bring the state up to date, do not start again. 4.2e is merged (PR #33, `main` at `eea2234`); the file still says "not pushed". Keep every open item, the two rulings for 5.1 and the Renzo-only list. Record Renzo's phone check of 2026-12-01 so far: in Chrome on an iPhone the page loads, the chips change layer, drag and pinch work, and the card could not be closed except by the strip (this ticket). He has not yet said whether the map catches while moving; that part of the check is still open.
 - The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
 
-**HANDOFF gate, Phase 4 → 5:** 4.2a to 4.2f merged, frame times and first-load size recorded, the sixteen pictures committed, Renzo's two checks done.
+### Session 4.2g — The chip row scrolls under a finger on an iPhone · Opus · effort low · short
+
+Added by Fable on 2026-12-01, after Renzo's check of the merged 4.2f build on his phone (Chrome on an iPhone, which uses Safari's engine). The arrows scrolled the chip row; a finger did not. A copy of the page with four versions of the row, tried once on the phone, gave the cause:
+
+| Version | Change | A finger swipe |
+|---|---|---|
+| A | As merged | Did not scroll |
+| B | The fade removed | Did not scroll |
+| C | The fade moved to a box round the row | Did not scroll |
+| D | The scrolling row takes the pointer (`pointer-events: auto`) | Scrolled every time; the browser took each touch (`pointercancel`) |
+
+An iPhone does not scroll a container that has `pointer-events: none`, even when the child under the finger takes the pointer. Chromium does, so every test passed. The fault dates from 4.2e's ruling 2 ("only the chips take the pointer"); the fade and the arrows of 4.2f are not the cause.
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The scrolling row takes the pointer while it can scroll | Opus | A small change against rulings | `renzo-code-quality`, `renzo-testing` | `src/components/map/LayerChips.tsx`, `e2e/chips.spec.ts`, one assertion in `e2e/layouts.spec.ts` |
+| 2 | Review before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed |
+
+- **Type:** AFK
+- **Blocked by:** Nothing. 4.2f is merged (PR #34).
+- **Branch:** `p4/4.2g-chip-swipe`, from `main` at `5bee3e1`. It exists, with this ticket on it.
+- **Readiness:** Opus-ready. Checked against the ship-loop checklist on 2026-12-01.
+
+**User stories**
+
+- As a visitor on an iPhone, I can swipe the layer chips with a finger to reach all nine.
+
+**Out of scope**
+
+- The fade, the arrows, the active chip kept in view (4.2f's rulings 7 and 8): unchanged. The arrow's own drag handling stays.
+- The legend card, the pill, and everything listed for the fidelity pass in `HANDOFF.md`.
+- A WebKit project in Playwright: it is a new dependency download, and desktop WebKit is not an iPhone.
+
+**Rulings**
+
+1. **While the row can scroll, the scrolling row itself takes the pointer.** When its content is wider than its box, the element that scrolls (`data-testid="chips"`) has `pointer-events: auto`. The state already computed for the fades and arrows says when: more beyond either edge.
+2. **A row that fits does not take the pointer**, as now. In the compact layout all nine chips fit; only the chips and the gaps between them take the pointer, and the map beside the last chip still gets taps and drags. The setting follows the row's size when the window changes.
+3. **What the row takes while it scrolls is its whole box:** the side padding and the 4 px under the chips as well. This supersedes, for a row that scrolls, 4.2f's ruling 9 ("the space beside the first and the last chip, and under the row, stays the map's") and 4.2e's "the gaps are the map's". The map starts under the row's box.
+4. **One earlier test changes, in one place.** In `e2e/layouts.spec.ts`, the test "ruling 2: on a phone the chips scroll sideways under a finger, and the gaps are the map's" ends by asserting that the map is under the point 2 px in from the row's left edge and 1 px above its foot. That point is now the row's. Move it to 2 px below the row's box, and fix the comment above it. Its name and the rest of it stay.
+5. **What the tests can and cannot show.** Chromium scrolls the row either way, so no test here can fail for the fault itself. Row 1 checks the cause, the computed `pointer-events`; rows 2 and 3 check that nothing else moved. The real check is Renzo's phone.
+
+**Finish line**
+
+As 4.2e's.
+
+**Acceptance.** Rows 1 to 3 run in Playwright on the built site, in `e2e/chips.spec.ts`, written and run before the code.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The scrolling row takes the pointer | On the phone project on `/`: the row's `scrollWidth` is greater than its `clientWidth`, and its computed `pointer-events` is `auto` | The row is `none` and only its children take the pointer |
+| 2 | A row that fits does not | At 1,024 × 768: the row's computed `pointer-events` is `none`, and the element at the point 20 px right of the last chip's box, level with its middle, is inside the map element. With the window set to 700 × 700 the row's is `auto`; set back to 1,024 × 768 it is `none` again | The whole strip beside the chips stops reaching the map |
+| 3 | Swipes go where they should | On the phone project: a one-finger drag to the left that starts on a chip, and one that starts between two chips, each raise the row's `scrollLeft` and leave `data-cx` unchanged; a one-finger drag of 80 px that starts 2 px below the row's box moves `data-cx` by 80 ÷ `s` and leaves `scrollLeft` unchanged | The map under the row stops panning |
+| 4 | Nothing else changes | Every earlier unit and e2e test passes unedited, but for ruling 4's one assertion; after `npm run shots`, `git status` shows no change under `reports/renderer/` | An older test had to be changed beyond that |
+
+- **Renzo-only check:** on your own phone, swipe the chips with a finger in both directions, then drag the map just under the row.
+
+**Notes for the builder**
+
+- `HANDOFF.md`: bring the state up to date, do not start again. 4.2f is merged (PR #34, `main` at `5bee3e1`); the file still says "not pushed". Keep every open item, the two rulings for 5.1, Fable's check sections in short, and the Renzo-only list. Record Renzo's second phone check of 2026-12-01: the legend card closes all three ways; the arrows scroll the chips; a finger does not (this ticket, with the table above); and he reported that the map works when dragged and pinched on Terrain, Population and Badges, with no catching reported. Whether the pictures are laid beside the mock before Phase 5 or at the fidelity pass after it is not decided yet: Fable recommended after; Renzo has not said.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+**HANDOFF gate, Phase 4 → 5:** 4.2a to 4.2g merged, frame times and first-load size recorded, the sixteen pictures committed, Renzo's two checks done.
 
 ---
 

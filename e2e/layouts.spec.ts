@@ -288,10 +288,10 @@ test("ruling 2: on a phone the chips scroll sideways under a finger, and the gap
   await expect
     .poll(() => row.evaluate((el) => el.scrollLeft))
     .toBeGreaterThan(0);
-  // The row's own box takes no click: under it, between and beside the chips, is the map.
+  // While the row scrolls its whole box is the row's (4.2g, ruling 3); just below it is the map.
   const under = await page.evaluate(
     ([x, y]) => !!document.elementFromPoint(x, y)?.closest("[data-testid=map]"),
-    [box.x + 2, box.y + box.height - 1],
+    [box.x + 2, box.y + box.height + 2],
   );
   expect(under).toBe(true);
 });

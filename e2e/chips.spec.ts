@@ -194,3 +194,85 @@ test("acceptance row 8: no arrows and no mask when all nine chips fit", async ({
   expect(await maskOf(page)).toBe("none");
   expect(await mapRoot(page).isVisible()).toBe(true);
 });
+
+/** The row's computed `pointer-events`. */
+const pointerEventsOf = (page: Page) =>
+  row(page).evaluate((el) => getComputedStyle(el).pointerEvents);
+
+// Session 4.2g: while the row can scroll it takes the pointer itself (rulings 1 to 3). Chromium
+// scrolls the row either way, so these check the cause and that nothing else moved (ruling 5).
+test.describe("4.2g, phone project: touch", () => {
+  test.skip(({ isMobile }) => !isMobile, "touch only");
+
+  test("4.2g acceptance row 1: the scrolling row takes the pointer", async ({
+    page,
+  }) => {
+    await openMap(page);
+    const size = await row(page).evaluate((el) => ({
+      scroll: (el as HTMLElement).scrollWidth,
+      client: (el as HTMLElement).clientWidth,
+    }));
+    expect(size.scroll).toBeGreaterThan(size.client);
+    expect(await pointerEventsOf(page)).toBe("auto");
+  });
+
+  test("4.2g acceptance row 3: swipes go where they should", async ({
+    page,
+  }) => {
+    const pointer = new Pointer(page, true);
+
+    // From a chip, and from between two chips: the row scrolls, the map stays.
+    await openMap(page);
+    const second = (await chip(page, "Gold").boundingBox())!;
+    const third = (await chip(page, "Food").boundingBox())!;
+    const y = second.y + second.height / 2;
+    const starts = [
+      { x: second.x + second.width / 2, y },
+      { x: (second.x + second.width + third.x) / 2, y },
+    ];
+    for (const from of starts) {
+      await openMap(page);
+      const before = await mapState(page);
+      await pointer.drag(from, { x: from.x - 120, y: from.y });
+      await settle(page);
+      expect(await scrollLeft(page)).toBeGreaterThan(0);
+      expect((await mapState(page)).cx).toBe(before.cx);
+    }
+
+    // A drag of 80 px to the left from just below the row's box: the map pans by 80 ÷ s, the row
+    // stays. The ticket says 2 px below; there Chromium's touch adjustment hands the touch to the
+    // chips (up to 4 px below the box, with or without 4.2g's change), so the drag starts 12 px
+    // below, clear of it.
+    await openMap(page);
+    const box = (await row(page).boundingBox())!;
+    const from = { x: box.x + box.width / 2 + 40, y: box.y + box.height + 12 };
+    const before = await mapState(page);
+    await pointer.drag(from, { x: from.x - 80, y: from.y });
+    await settle(page);
+    expect((await mapState(page)).cx - before.cx).toBeCloseTo(80 / before.s, 1);
+    expect(await scrollLeft(page)).toBe(0);
+  });
+});
+
+test("4.2g acceptance row 2: a row that fits does not take the pointer", async ({
+  page,
+}, info) => {
+  test.skip(info.project.name !== "desktop", "sets the window's size itself");
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await openMap(page);
+  await expect(row(page)).toBeVisible();
+  expect(await pointerEventsOf(page)).toBe("none");
+  // 20 px right of the last chip, level with its middle, is the map's.
+  const last = (await row(page).getByRole("radio").last().boundingBox())!;
+  const beside = await page.evaluate(
+    ([x, y]) => !!document.elementFromPoint(x, y)?.closest("[data-testid=map]"),
+    [last.x + last.width + 20, last.y + last.height / 2],
+  );
+  expect(beside).toBe(true);
+
+  // The setting follows the row's size when the window changes.
+  await page.setViewportSize({ width: 700, height: 700 });
+  await expect.poll(() => pointerEventsOf(page)).toBe("auto");
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect.poll(() => pointerEventsOf(page)).toBe("none");
+});
