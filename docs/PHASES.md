@@ -2089,17 +2089,22 @@ Added by Fable on 2026-12-01, after Renzo's phone check of the merged 4.2e build
 2. **The card has a close button** in the compact and phone layouts, and none on the desktop (hidden from 1,280 px, as the pill is).
    - A real button named "Close legend", 36 × 36 px, with its top right corner on the card's inner top right corner (inside the 2 px edge).
    - It shows a cross of two 2 px `ink` strokes with round ends, 12 px across, in the middle of the button: an inline SVG in `Legend.tsx`. `src/lib/icons.ts` is not changed.
-   - Nothing of the card sits under it. In those two layouts the card's first row ends at or before the button's left edge: the Hazards buttons on Hazards, the heading on every other layer.
+   - Only the heading sits beside it, and nothing sits under it (amended 2026-12-01 after Fable's check: as first written, the Hazards buttons were squeezed beside the button, and the label "Declared disasters" ran out of its box and under the cross). In those two layouts:
+     - the heading comes first on every layer. On Hazards the three buttons follow it, as wide as the card's content, each as wide as on the desktop's card of the same width; on the desktop they stay first. The keyboard order is unchanged: the close button, the Hazards buttons, the badge rows;
+     - the heading's lines end at or before the button's left edge. A heading wraps, so this holds in any font;
+     - whatever follows the heading starts at or below the button's bottom edge: the heading's bottom margin is 11 px there (7 px on the desktop). No layer has a spacing rule of its own for this; the build's 4 px over the badge list goes.
    - Pressing it closes the card and moves the focus to the pill's strip.
    - `Legend` takes an optional `onClose`; the desktop hides the button with the same `min-[1280px]:hidden` the pill uses.
 3. **Everything else is as 4.2e built it.** The strip opens and closes the card; `Esc` closes it and only it; choosing a chip, a zoom button, a Hazards button or a badge row leaves it open; crossing into the desktop layout closes it.
 4. **Numbers.** `npm run size` still passes as built (every script tag, at most 200 KB; 196.7 KB before this ticket). `npm run perf` holds on all eight runs. `npm run shots` leaves the sixteen pictures in `reports/renderer/` unchanged: none shows an open card.
+5. **The focus never falls off the page** (added 2026-12-01; the build session's review raised it). Whenever the card closes while the focus is inside it, by `Esc`, by a tap on the map or by the close button, the focus moves to the pill's strip. When the focus is elsewhere, it is left where it is.
+6. **The geometry checks do not depend on the font.** CI runs the e2e tests on Linux, where the site's fonts are not installed, and a phone has its own. Rows 4, 5 and 7 compare boxes with boxes in the same browser; none asserts that a label fits a width in pixels.
 
 **Finish line**
 
 As 4.2e's.
 
-**Acceptance.** All six rows run in Playwright on the built site, in `e2e/legend-close.spec.ts`. Rows that set the window's size run on the desktop project only; touch rows on the phone project only. Each row is written and run red before the code.
+**Acceptance.** All seven rows run in Playwright on the built site, in `e2e/legend-close.spec.ts`. Rows that set the window's size run on the desktop project only; touch rows on the phone project only. Each row is written and run red before the code.
 
 | # | Check | Expected | Fails when |
 |---|---|---|---|
@@ -2107,8 +2112,9 @@ As 4.2e's.
 | 2 | A touch tap does the same | On the phone project, the card opened by a tap on the strip closes on a tap on the map, and `data-selected` is unchanged | Only mouse clicks close it |
 | 3 | Moving the map leaves the card open | At 1,024 × 768, a drag of 80 px moves `data-cx` by 80 ÷ `s` and a wheel turn changes `data-s`; the card is still shown after each. On the phone project, the same after a one-finger drag and after a pinch | A drag closes the card |
 | 4 | The close button | At 1,024 × 768 and at 390 × 844, with the card open, there is one visible button named "Close legend", 36 × 36 px, its top right corner within 1 px of the card's box moved in by 2 px. Pressing it hides the card, sets `aria-expanded` to `false` and leaves the focus on the strip. At 1,280 × 800 no button of that name is visible | The button shows on the desktop; the focus is left on a hidden button |
-| 5 | Nothing sits under the close button | At 1,024 × 768, 390 × 844 and 360 × 740, on each of the nine layers, on each of the three Hazards choices and on Badges with a badge chosen: the close button's box meets no other button's box in the card and no line of the heading's text (the rectangles of a `Range` over the `h3`), and the element at the button's middle is the button | The Hazards buttons run under the cross |
+| 5 | Nothing sits under the close button (amended 2026-12-01) | At 1,024 × 768, 390 × 844 and 360 × 740, on each of the nine layers, on each of the three Hazards choices and on Badges with a badge chosen: the close button's box meets no other button's box in the card and no line of any text in the card (the rectangles of a `Range` over each text node), and the element at the button's middle is the button. Everything in the card but the heading starts at or below the button's bottom edge. On Hazards the three buttons' row is as wide as the card's content box, and at 1,024 × 768 each button is as wide, within 1 px, as the same button at 1,280 × 768 | A label runs out of its button and under the cross; the Hazards buttons are squeezed to equal thirds |
 | 6 | Nothing else changes | Every earlier unit and e2e test passes unedited; after `npm run shots`, `git status` shows no change under `reports/renderer/` | An older test had to be changed to pass |
+| 7 | The focus goes to the strip (added 2026-12-01) | At 1,024 × 768 on `/?layer=hazards`, with the card open and the focus on a Hazards button: `Esc` hides the card and the strip has the focus; opened again with the focus on a Hazards button, a click on the map hides the card and the strip has the focus. With the card open and the focus on a chip, `Esc` hides the card and the chip still has the focus | The focus is left on a hidden button; the focus is taken from a control outside the card |
 
 - **Renzo-only check:** on your own phone, open the card and close it three ways: a tap on the map, the close button, the strip. Then drag and pinch with the card open.
 
