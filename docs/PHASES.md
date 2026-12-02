@@ -2678,7 +2678,7 @@ As 5.1b's.
 - **Type:** AFK, then a Renzo-only check on his phone before the pull request.
 - **Blocked by:** 5.1d merged.
 - **Branch:** `p5/5.1e-compare`, from `main`.
-- **Readiness:** Opus-ready when 5.1d is merged. Checked against the ship-loop checklist on 2026-12-01. DESIGN.md §5.7 was a sketch; it is written out in this pass, and this ticket follows it.
+- **Readiness:** Opus-ready when 5.1d is merged. Checked against the ship-loop checklist on 2026-12-01. DESIGN.md §5.7 was a sketch; it is written out in this pass, and this ticket follows it. Re-checked by Fable on 2026-12-02 against 5.1c and 5.1d as merged (PR #39, PR #40): ruling 9, row 11, a fifth picture, the additions to row 3 and the sideways steps of the phone check were added.
 
 **User stories**
 
@@ -2710,7 +2710,15 @@ As 5.1b's.
 5. **On the map** B's territory gets the selection outline of DESIGN.md §3.4 with `pip` in place of `select`, over the same `selectCase`. A keeps the cream outline. Choosing B moves the map only by shared ruling 4, with B's anchor hex.
 6. **The address.** B is `vs`, a region code, as 4.2's shared ruling 3 already parses: `?r=11703&vs=20604`. Opening that address cold shows the compare view. `vs` with no `r`, and `vs` equal to `r`, are dropped: by the controller when it reads the address, not in `urlstate.ts`, whose tests stand; and the address is written once when the map first loads, so the dropped `vs` leaves it. The map's root and the panel carry `data-compare`.
 7. **What Chromium cannot vouch for here**, and so what Renzo's phone checks: that the Compare, Cancel and Close compare buttons land under a thumb; that the sheet drops to the peek for picking and the map takes the next tap.
-8. **Pictures** in `reports/panel/`: `/?r=11703&vs=20604` at the three sizes, and at 1,440 × 900 the picking notice. Four pictures.
+8. **Pictures** in `reports/panel/`: `/?r=11703&vs=20604` at the three sizes, and at 1,440 × 900 the picking notice; and at 888 × 378, `/?r=11703&vs=20604`. Five pictures.
+9. **What 5.1c and 5.1d settled that holds here** (Fable's re-check of 2026-12-02; both were built after this ticket was written).
+   - **A sideways window** (5.1c, ruling 13) has the panel at the right and no footer: the footer is the desktop and compact layouts', from 900 px wide. The head's Compare button starts picking there. Where this ticket says that on a phone the sheet goes to the peek or to half, a sideways window has no sheet and nothing moves: the notice shows under the panel's head, and the compare view is in the panel at the right.
+   - **The head's buttons.** The Compare button sits to the left of the Close button, each 36 × 36 px, in every arrangement, the sheet's peek included; the where-line, the name and the places keep clear of both. In the compare view the same button is named "Close compare": it is the button ruling 3 names, not a third one.
+   - **A search result while picking or comparing** becomes B and does not fly: 5.1d's fly is for a selection, and ruling 5 moves the map only by shared ruling 4, with B's seat hex as the anchor. The field empties and the list closes as in 5.1d. The focus goes to B's name in the compare view's head: each entry's name there is an `h2` that can take the focus, as the panel's name does (5.1d, ruling 4). A result that is A empties the field, closes the list and does nothing else.
+   - **The sheet** (5.1c). Picking puts it at the peek (ruling 2); the legend card may be open with it there (5.1c, ruling 8). At the peek the compare view shows what fits of its head, as the panel does (5.1c, ruling 5). The sheet's head keeps `touch-action: none`, and the compare view's body scrolls as the panel's does.
+   - **The press that chose B.** A click on the panel within 300 ms of the press on the map that chose B does nothing, as for the press that opened the panel (5.1b, ruling 1; 5.1c, ruling 14).
+   - **The keys** (5.1d, ruling 6). `c` does nothing while the focus is in a text field, the search field included. The arrow keys do nothing while picking or comparing, wherever the focus is.
+   - **Frame time and first load.** No new run: `npm run perf` keeps its twelve, the two flies to 5.1d's ruling 9. The first load has 29.1 KB left under its limit (170.9 KB of 200 KB); shared ruling 7 says what to do if the compare view would pass it.
 
 **Finish line**
 
@@ -2722,20 +2730,23 @@ As 5.1b's.
 |---|---|---|---|
 | 1 | The model | For Sydney Inner City (A) and Melbourne City (20604, B): `median_household_income_weekly` has "$2,222" at position 84.71 and "$1,677" at 49.71, with "national median $1,682"; `mines` has both at position 50; `declared_disasters` has "0" at 0 and "1" at 12.94; `median_age` has "34" at 9.41 and "30" at 0.29. The yields are 9, 1, 1, 10, 10, 1 and 5, 1, 2, 10, 10, 2 | B's position is measured against A |
 | 2 | What is left out | No row for `indigenous_share`; 27 metric rows and top industries. For Sydney Inner City and Christmas Island, `price_to_income` has A at 93.64 and B with "no data" and no position | The Indigenous share is compared |
-| 3 | Journey 4 | On `/?r=11703`: start picking (the `c` key on the desktop project; the head's button on the phone project), and the notice shows with `data-picking` `true`. Search "melbourne city" and choose it. Then `data-compare` is 20604 and the address has `vs=20604`; the head names "Sydney Inner City" with "A" and "Melbourne City" with "B"; the household-income row shows "$2,222" over "$1,677", and its two diamonds' centres are at 84.7% and 49.7% of the track's width, within 1 px | The second tile replaces the first |
+| 3 | Journey 4 | On `/?r=11703`: start picking (the `c` key on the desktop project; the head's button on the phone project), and the notice shows with `data-picking` `true`. Search "melbourne city" and choose it. Then `data-compare` is 20604 and the address has `vs=20604`; `data-s` is what it was before the result was chosen (ruling 9: no fly) and the focus is on "Melbourne City" in the compare view's head; the head names "Sydney Inner City" with "A" and "Melbourne City" with "B"; the household-income row shows "$2,222" over "$1,677", and its two diamonds' centres are at 84.7% and 49.7% of the track's width, within 1 px | The second tile replaces the first |
 | 4 | Picking by a click | At 1,440 × 900 on `/?r=11703`, press `c` and click the hex of a neighbouring region (the helper finds one): `data-compare` is that region's code and `data-selected` is still 11703. A click on hex 11169 while picking changes nothing | A's own tile becomes B |
 | 5 | Ending picking | While picking, each of `Esc`, `c`, the Cancel button and a click on the sea ends it: the notice goes, `data-picking` is not `true`, and `data-selected` is still 11703 | Cancelling clears A |
 | 6 | Closing the compare view | On `/?r=11703&vs=20604`: the button named "Close compare" has a box of 36 × 36 px; pressing it shows A's panel again, with "Why this badge", and takes `vs` from the address. From the compare view, `Esc` does the same, and a second `Esc` clears the selection. From the compare view, the panel's Close button clears both | Closing compare closes the panel too |
 | 7 | A cold open | `/?r=11703&vs=20604` opens on the compare view. `/?vs=20604` opens with nothing selected and no `vs` in the address once the map settles; `/?r=11703&vs=11703` opens A's panel alone | `vs` alone selects a region |
 | 8 | The second outline | At 1,440 × 900, the overlay canvas on `/?r=11703&vs=20604&v=39.50,149.82,62.00` is not the same picture as on `/?r=11703&v=39.50,149.82,62.00` | B has no outline on the map |
 | 9 | On a phone | On the phone project: starting to pick puts the sheet at `peek` with the notice inside its box; a tap on a neighbouring tile sets `data-compare` and puts the sheet at `half`; the buttons named "Compare with another region", "Cancel" and "Close compare" each have a box of at least 36 × 36 px | The notice is cut off at the peek |
-| 10 | Numbers | Every earlier test passes unedited; `npm run perf` holds on its twelve runs; `npm run size` passes; the four pictures are in `reports/panel/` | The compare view pushes the first load past the limit and nothing is said |
+| 10 | Numbers | Every earlier test passes unedited; `npm run perf` holds on its twelve runs; `npm run size` passes; the five pictures are in `reports/panel/` | The compare view pushes the first load past the limit and nothing is said |
+| 11 | A sideways window | On the desktop project with the window at 888 × 378, on `/?r=11703`: the panel has no footer, and the one button in it whose name starts with "Compare" is the head's, "Compare with another region", with a box of 36 × 36 px that does not meet the Close button's. Pressing it shows the notice inside the panel's box; `data-picking` is `true` and `data-bands` is still `96,344,52`. Searching "melbourne city" and choosing it sets `data-compare` to 20604: the compare view is in the panel, 344 px wide, with `data-sheet` empty. `/?r=11703&vs=20604` at 888 × 378 opens on the compare view | A sideways window gets the footer, or a sheet |
 
-- **Renzo-only check, before the pull request is opened** (shared ruling 6): on your own phone, open a region, tap Compare, tap a second tile, scroll the comparison, close it; then start again and cancel.
+- **Renzo-only check, before the pull request is opened** (shared ruling 6): on your own phone, open a region, tap Compare, tap a second tile, scroll the comparison, close it; then start again and cancel. Then hold the phone sideways with a region selected: tap the Compare button beside the Close button, tap a second tile beside the panel, scroll the comparison, close it.
 
 **Notes for the builder**
 
 - `HANDOFF.md`: bring the state up to date, do not start again, and end it with how Renzo opens this build on his phone.
+- A search result arrives through the controller's `flyTo` and the page's `chooseResult` (5.1d): while picking or comparing it becomes B instead (ruling 9).
+- A touch test that drags the map and then taps a button drags slowly, 40 moves 30 ms apart: Chromium's emulation loses the tap after a fast drag (5.1c's notes).
 - The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
 
 ### Session 5.2a — Receipts: the Data & Sources drawer · Opus · effort medium

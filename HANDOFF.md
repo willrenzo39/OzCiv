@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-02 — after session 5.1d (Opus), built, checked by Fable and passed on Renzo's phone; waiting for his word to open the pull request
+# HANDOFF — 2026-12-02 — 5.1d merged; 5.1e's ticket re-checked by Fable and ready for its build
 
 ## State now
 
-- `main` is at `cd6b4e0` (Phases 1 to 4, the Phase 5 readiness pass, 5.1a, 5.1b and 5.1c merged). **Session 5.1d is built** on branch `p5/5.1d-search`, committed, not pushed; no pull request.
+- `main` is at `eb28e8c` (Phases 1 to 4, the Phase 5 readiness pass, and 5.1a to 5.1d merged; 5.1d is PR #40). **5.1e is next**, on branch `p5/5.1e-compare`, cut from `main`, with one commit on it: Fable's re-check of the ticket against 5.1c and 5.1d as merged (ruling 9, row 11, a fifth picture, the sideways steps of the phone check). Not pushed. The rest of this file is 5.1d's hand-off as it was merged; the 5.1e build brings it up to date.
 - **Built** (`ce3ac5e`), stopped on ruling 9 as the ticket said; **Fable checked it** and amended the ticket (`dc52438`: ruling 9's targets rewritten, notes in rulings 1 and 3 and row 5; judgment calls 1 to 7 accepted); **the follow-up applies that ruling** (`9e14e1b`); **Fable's final check passed** (its section below). The whole finish line now exits 0, `perf` included, and the phone fly's longest frame was 31.8 to 33.4 ms in six runs (Fable's stop line is 45). Next: Renzo's phone check, then the pull request.
 - I checked the ticket against 5.1c as merged before building (no conflict); Fable re-read it in its check.
 - What it wrote: `src/lib/search.ts` and `src/lib/arrows.ts` (pure, rulings 2 and 5); `src/components/map/Search.tsx` (the field, its list, Clear, the `/` hint); the fly, the arrow keys and `flyTo` in `controller.ts`; the wiring in `HexMap.tsx` (a result, the map's `tap()` for the list, the `/` key, the focus to the region's name); the field in `TopBar.tsx`, which is now `z-40` so the list lies over the panel; `NamesLayer.warm()` also shapes the names inside hexes (`hexNameLines` in `src/lib/names.ts`; `REGION_MAX_S` exported from `view.ts`); `whereLine` exported from `panel.ts` (the model is unchanged); `tabIndex={-1}` on the panel's `<h2>`. Tests: `src/lib/search.test.ts`, `src/lib/arrows.test.ts`, `e2e/search.spec.ts`, `tests/perf/fly.spec.ts`, three pictures.
@@ -106,9 +106,9 @@ On your phone: tap the search field: the page must not zoom. Type "byron" on the
   - For Phase 6's performance work: whether shaping the names at load should wait until after the first paint (ruling 9 has the measured cost). No more `s` are to be shaped: ruled.
   - Carried for 5.3: the half sheet clips the yields' line at 390 × 844; the grabber has no spoken height; the Badges legend card in a sideways window; the chip row's sliver at full.
   - Carried: Chromium's lost tap after a fast drag (Renzo's iPhone does not do it); `roundHalfUp` on a negative half and the hyphen for a negative (5.1a, latent); the frame gap still not gated; Phase 6's readiness pass (`OZCIV_SITE_URL`, a sitemap, share previews, canvas memory, other browsers, a trackpad); search knows only region names, the 921 places and the 40 wonders, by ruling; ship-loop retro entries for 3.1f, 3.3e and 4.2a to 4.2e; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the flaky first frame (`openMap` waits 15 s).
-- **Opus-ready:** 5.1e once 5.1d is merged; then 5.2a to 5.2d in turn.
+- **Opus-ready:** 5.1e now (5.1d is merged; the ticket is re-checked); then 5.2a to 5.2d in turn.
 - **Renzo-only:**
-  1. Say when to push `p5/5.1d-search` and open its pull request (the phone check passed). Ruling 9's rewritten targets are Fable's and yours to overrule.
+  1. 5.1d is merged (PR #40). Ruling 9's rewritten frame-time targets are Fable's and yours to overrule. For 5.1e: Fable's ruling 9 there (a sideways window has no footer; a search result while picking does not fly) is yours to overrule before the build.
   2. On the pull request, the sentences this ticket put on the page: "Search regions and places", "Search a place: try Byron", "Search results" (the listbox's name, Fable's in ruling 1), "Clear search", "No region or place matches.", "Search knows the 340 regions, the 921 places listed inside them and the 40 wonders.", "15 more. Keep typing." (the number is counted).
   3. Carried: the frozen sentence that overstates (Tumut – Tumbarumba's "100%", 99.5%); the Roboto Condensed files before 5.2c; the Acknowledgement of Country before 5.2b's pull request; the phone checks for 5.1e to 5.2b; the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
 
@@ -124,7 +124,7 @@ None was touched (hashes re-read this session).
 
 ## Next session
 
-**The pull request for 5.1d**, on Renzo's word (the phone check passed). After the merge: **5.1e, Opus, effort medium**, on a branch from `main`. Kickoff: "Read HANDOFF.md, then session 5.1e in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
+**5.1e, Opus, effort medium**, on `p5/5.1e-compare`. Kickoff: "Read HANDOFF.md, then session 5.1e in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
 
 ## Gotchas found this session
 
