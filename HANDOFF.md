@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-02 — 5.1e built and checked by Fable; waiting for Renzo's phone
+# HANDOFF — 2026-12-02 — 5.1e built, checked by Fable and on Renzo's phone; pull request open
 
 ## State now
 
-- `main` is at `eb28e8c` (5.1a to 5.1d merged). **5.1e is built and checked** on `p5/5.1e-compare`: Fable's ticket commit (`2bfe47d`), the build (`7384e51`) and Fable's check on top. Not pushed, no pull request. Next: **Renzo's phone check** (below), then the pull request on his word.
+- `main` is at `eb28e8c` (5.1a to 5.1d merged). **5.1e is built and checked** on `p5/5.1e-compare`: Fable's ticket commit (`2bfe47d`), the build (`7384e51`) and Fable's check on top. **Renzo's phone check is done** (below), and on his word the branch is pushed and its pull request opened. Next: Renzo reviews and merges it.
 - I did not re-check the ticket against 5.1c and 5.1d (Fable's ruling 9 and row 11 did that), and found no conflict with the merged code while building.
 - What it wrote:
   - `src/lib/compare.ts`: `compareModel(data, a, b)`, pure, from the two `panelModel`s (ruling 4).
@@ -95,12 +95,12 @@ Done in the planning session (the Phase 5 Fable session was at its hand-off line
 ## Not checked
 
 - **Any real touch device or other browser**: everything ran in Chromium. Ruling 7's checks are Renzo's (below).
-- Whether a tapped B stays clear of the half sheet on a real phone, and the sideways steps of the phone check.
+- On a real phone, only what Renzo's check covered, on one iPhone; an Android phone has not been tried.
 - The 300 ms rule for the press that chose B, and a held `c`, beyond the build's own tests. A screen reader, beyond names, roles and the live region's words.
 
 ## Renzo-only check before the pull request (shared ruling 6)
 
-After Fable's check. On your phone:
+**Done on 2026-12-02**, on the build served from this PC: Renzo was given these steps and reported "Works". He gave no detail beyond that, so nothing here says which step was tried how often. The steps:
 
 1. Open a region, tap Compare (beside Close), tap a second tile, scroll the comparison, close it.
 2. Start again and cancel.
@@ -116,7 +116,7 @@ Say whether each button lands under your thumb, and whether the sheet drops to t
   - Carried from 5.1d: whether the names shaped at load wait until after the first paint (Phase 6); for 5.3, the half sheet clipping the yields' line at 390 × 844, the grabber's spoken height, the Badges legend card in a sideways window, the chip row's sliver at full; Chromium's lost tap after a fast drag; `roundHalfUp` on a negative half; the frame gap not gated; Phase 6's readiness list; ship-loop retro entries for 3.1f, 3.3e and 4.2a to 4.2e; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the flaky first frame.
 - **Opus-ready:** after 5.1e is merged, 5.2a.
 - **Renzo-only:**
-  1. The phone check above, then the pull request. The sentences this ticket put on the page, for your review there: "Compare with another region", "Compare", "Close compare", "Pick a second tile on the map, or search for one.", "Cancel", "Comparing Sydney Inner City with Melbourne City." (the names are filled in).
+  1. Review and merge the pull request. The sentences this ticket put on the page, for your review there: "Compare with another region", "Compare", "Close compare", "Pick a second tile on the map, or search for one.", "Cancel", "Comparing Sydney Inner City with Melbourne City." (the names are filled in).
   2. Carried: the frozen sentence that overstates (Tumut – Tumbarumba's "100%"); the Roboto Condensed files before 5.2c; the Acknowledgement of Country before 5.2b's pull request; the phone checks for 5.2a and 5.2b; the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
 
 ## Frozen artifacts
@@ -131,7 +131,7 @@ None was touched (`git status` shows nothing under `data/`).
 
 ## Next session
 
-**Renzo's phone check of 5.1e** on `p5/5.1e-compare`, then the pull request on his word. After the merge: Fable re-checks ticket 5.2a against what is merged, then **5.2a, Opus, effort medium**. Kickoff: "Read HANDOFF.md, then session 5.2a in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
+**Renzo reviews and merges 5.1e's pull request.** After the merge: Fable re-checks ticket 5.2a against what is merged, then **5.2a, Opus, effort medium**. Kickoff: "Read HANDOFF.md, then session 5.2a in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
 
 ## Gotchas found this session
 
