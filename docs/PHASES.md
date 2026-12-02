@@ -2792,7 +2792,7 @@ As 5.1b's.
 3. **When it does not slide.**
    - Choosing another tile, an arrow key, picking or a new B while the panel is already open: the right band has not changed, so shared ruling 4 alone applies, as today.
    - A cold open, and a search result's fly (5.1d, ruling 4): their own view, as today.
-   - While a gesture is under way the slide waits, as shared ruling 4's pan does. If the visitor takes the map before it starts or while it runs (a drag, a pinch, the wheel), it stops where it is and is not taken up again; shared ruling 4 still checks the selection once the map settles.
+   - While a gesture is under way the slide waits, as shared ruling 4's pan does. If the visitor takes the map before it starts or while it runs (a drag, a pinch, the wheel), it stops where it is and is not taken up again, and no check of shared ruling 4 waits either, as since 5.1b: the visitor has the map (ruling 12).
 4. **A resize** (a window dragged, a phone turned). Today it keeps the map point at the middle of the map element and `s`. From this ticket:
    - **The place:** the map point at the middle of the map area before the resize is at the middle of the map area after it.
    - **The zoom:** if `s` was the national view's for the old map area (zoomed all the way out), it is the national view's for the new one. Else, if a region is selected and `s` was its region view's for the old map area, it is its region view's for the new one. Else `s` is unchanged. "Was" means equal as the address writes it, to two decimals.
@@ -2809,6 +2809,11 @@ As 5.1b's.
     - `e2e/panel.spec.ts`, "acceptance row 4: the tile stays in view": its tile is 150 px inside the panel's left edge, which the slide now brings into view without centring it. Either its tile moves to the rightmost 150 px of the map element, or its expectation becomes the slide's.
     - Any earlier test that reads the view, or where a tile is, after the panel opened or closed at the right by a click or a key, or after a resize: its expected numbers.
     - No change to a test of the sheet, of a cold open or of a search result's fly. If one of those fails, the code is wrong.
+12. **Settled in Fable's check of the build** (2026-12-03, commit `510cc67`). No change was asked of the build.
+    - **The build's question on ruling 3:** when the visitor takes the map during the slide (a drag, a pinch, the wheel), nothing waits: neither the rest of the slide nor a check of shared ruling 4. That is 5.1b's rule, and the ticket's "still checks" was Fable's loose wording, now corrected above. A tile left under the panel that way stays there until the visitor moves the map or chooses again.
+    - **As built, and it stays:** a slide stopped part-way by another move of the map's own (another tile chosen, picking, a zoom step, a resize, the panel closed) is carried on with that move, so closing the panel mid-slide ends where the map began, and choosing a second tile at once does not leave the map half slid. `+` and `−` during a slide zoom first, and the rest of the slide follows once the map settles. The limits of the new map area are applied when the slide is made, not before. `zoomBringing` lives in `camera.ts` beside `zoomAbout`.
+    - **Earlier tests changed, both allowed:** `e2e/panel.spec.ts` row 4 now expects the slide's 202 px (ruling 11). `e2e/legend-close.spec.ts`, "a click before the card opened does not pair with the click after it closes", lost one expectation, that its last click selects the first click's region: the map has slid under that point by then. Its purpose, that the clicks do not pair, is still asserted by `s`. Ruling 11 did not name it; it is the same cause.
+    - **Seen in the check, not this ticket's:** a double click on a tile that lies under where the panel opens zooms nothing, because the panel is already under the second click. So since 5.1b. Left for 5.3 with Renzo.
 
 **Finish line**
 

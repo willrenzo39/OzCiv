@@ -1,4 +1,4 @@
-# HANDOFF — 2026-12-03 — 5.1f built (the map makes room for the panel); waiting for Fable's check and Renzo's phone check
+# HANDOFF — 2026-12-03 — 5.1f built and checked by Fable; waiting for Renzo's phone check
 
 ## State now
 
@@ -76,6 +76,22 @@ I ran `review` as three parallel reads: quality, security (`renzo-security`, OWA
   - Rows 7 and 9 work out the half sheet's band from the sheet's tokens (`0.52 × h + 52`).
   - Row 6 reads "the point under the pointer when the wheel turned" two frames after the wheel. The wheel stops the slide in the same event, so nothing moves in between.
 
+## Fable's check of 5.1f, `510cc67` (2026-12-03)
+
+Done in the planning session, with its own script written from the ticket before the build handed off; not the build's tests.
+
+- **The finish line re-ran green** on the commit, in the ticket's order, every step exit 0: 344 unit tests; e2e 215 passed, 159 skipped; first load 174.6 KB (214.1 KB with the `nomodule` polyfills); twelve perf runs, the phone fly's longest frame 31.4 ms; `shots` left every picture byte-identical.
+- **The slide** at 1,440 × 900, 1,024 × 768 and 888 × 378: the tile ends 202, 202 and 172 px left, `s` unchanged, the place at the middle of the map area unchanged within 0.02; `cx` moves one way only, over 217 to 234 ms; Esc, the Close button and a click on open sea each slide back to the start; another tile with the panel open moves nothing.
+- **With shared ruling 4, against Fable's own working:** 31 tiles across the map's width and height at 1,440 × 900 and 888 × 378, each ending where the slide puts it (16) or centred because it would still be hidden (15), within 1 px, never going back on itself.
+- **A double click** at four gaps from 0 to 220 ms, at two places and two sizes, and a double tap by emulated touch: `s` × 1.5 with the tile double-clicked under the pointer. With the panel already open it zooms about the point, as before.
+- **The wheel or a drag during the slide** ends it; nothing more moves once the visitor lets go.
+- **Unchanged, as the ticket says:** the upright phone's sheet moves nothing; a cold open at four sizes and a search result leave no `v` in the address; an arrow key with the panel open moves nothing when the new region is in view.
+- **A resize:** 440 × 763 to 888 × 378 and back, twice: the national view stays the national view (its `s` by Fable's own working of the fit), a region's own view stays its view, zoomed all the way out with a tile selected stays all the way out, and anywhere else the place at the middle of the map area and `s` are kept. The same for a desktop window dragged across 1,280 and 900 px, with and without the panel. A window resized 80 ms into the slide ends with the place where it should be.
+- **Reduced motion:** the slide and the slide back are cuts.
+- **Out of scope, confirmed:** nothing under `data/`, `public/data/`, `scripts/`, `reports/` or the package files changed; the frozen hashes are as below.
+- **Ruled** (ticket ruling 12): the build's question on ruling 3 and its judgment calls 1 to 4, all as built; the two earlier tests it changed are allowed.
+- **Faults found:** none in the build. Four of Fable's own checks failed first and were Fable's (the national fit grows the box by a cell each side; a tile under where the panel opens, whose second click lands on the panel; a largest `s` of 90, not 96; a selected region far off screen, which shared ruling 4 rightly centred).
+
 ## Not checked
 
 - Any real touch device or other browser. Everything ran in Chromium. Ruling 10's two checks are Renzo's (below).
@@ -84,26 +100,13 @@ I ran `review` as three parallel reads: quality, security (`renzo-security`, OWA
 ## Tier-tagged open items
 
 - **Still-needs-Fable:**
-  - Fable's check of 5.1f's build.
-  - **A question on ruling 3:** "If the visitor takes the map … it stops where it is and is not taken up again; shared ruling 4 still checks the selection once the map settles." The build keeps 5.1b's behaviour: a drag, a pinch or the wheel cancels the waiting check, so a tile left under the panel by a wheel turned mid-slide stays there. I read "still" as "as it does today", but it can be read as "it checks even so". Both reviewers flagged it. If Fable means the latter, it is a one-line change in `visitorTookMap()` and `onWheel`, plus a row.
-  - Judgment calls 1 to 4 above.
+  - Nothing for 5.1f: Fable checked the build (above) and ruled its question and calls as built (ticket ruling 12). After the merge, a re-check of ticket 5.2b against 5.1f as merged.
   - Three things in the ticket that Renzo did not ask for and may overrule: the double click zooming about its first tile (ruling 5); the upright phone's sheet left as it is; and a turn keeping the zoom, except for the national view and a region's own view (ruling 4).
   - Carried from 5.2a: the drawer's type and spacing, and no focus ring on a focused entry, for 5.3; the drawer's code failing to load, for Phase 6. Carried from 5.1e and 5.1d: see the archived hand-off's list (calls for 5.3, Phase 6's readiness list, Chromium's lost tap, `roundHalfUp`, the frame gap not gated, the flaky first frame, ship-loop retro entries).
 - **Opus-ready:** 5.2b, after 5.1f is merged and Fable has re-checked ticket 5.2b against it.
 - **Renzo-only:**
   1. 5.1f's phone check before its pull request (below). This build adds no new sentences.
-  2. Carried:
-     - the frozen sentence that overstates (Tumut – Tumbarumba's "100%");
-     - the Roboto Condensed files, before 5.2c;
-     - the Acknowledgement of Country, before 5.2b's pull request;
-     - the retro entries marked `proposed`;
-     - the judgment calls of 4.2a to 4.2g;
-     - EarthCiv;
-     - `DATA_AUDIT.md` for the first post;
-     - `legend-mapping.csv`;
-     - salt lakes;
-     - ADR-0011;
-     - `ruff`.
+  2. Carried: the frozen sentence that overstates (Tumut – Tumbarumba's "100%"); the Roboto Condensed files, before 5.2c; the Acknowledgement of Country, before 5.2b's pull request; the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
 
 ## Renzo-only check before the pull request (5.1f)
 
@@ -125,7 +128,7 @@ None was touched. Nothing under `data/`, `public/data/`, `scripts/` or the packa
 
 ## Next session
 
-Fable's check of 5.1f, then Renzo's phone check, then the pull request on his word. After the merge, a re-check of ticket 5.2b, then **5.2b** (Opus).
+Renzo's phone check of 5.1f (Fable's check is done), then the pull request on his word. After the merge, a re-check of ticket 5.2b, then **5.2b** (Opus).
 
 ## Gotchas found this session
 
