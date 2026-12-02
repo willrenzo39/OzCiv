@@ -180,6 +180,30 @@ for (const [width, height] of SIZES) {
   });
 }
 
+// Session 5.2a, ruling 8: four more, each tab of the Receipts drawer at 1,440 × 900 and at 390 × 844,
+// opened from the address.
+for (const [width, height] of [SIZES[0], SIZES[2]]) {
+  for (const tab of ["sources", "bends"] as const) {
+    test(`panel ${width}x${height}-${tab}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.goto(`/?sources=${tab === "sources" ? "1" : "bends"}`);
+      await expect(page.getByTestId("map")).toHaveAttribute(
+        "data-ready",
+        "true",
+      );
+      await expect(page.getByTestId("receipts")).toHaveAttribute(
+        "data-tab",
+        tab,
+      );
+      // Past the first draw's names.
+      await page.waitForTimeout(500);
+      await page.screenshot({
+        path: join(PANEL_OUT, `${width}x${height}-${tab}.png`),
+      });
+    });
+  }
+}
+
 // Session 5.1e, ruling 8: five more, `/?r=11703&vs=20604` at the three sizes and at 888 × 378 (a
 // phone held sideways), and at 1,440 × 900 the picking notice on `/?r=11703`.
 const COMPARE_SHOTS = [
