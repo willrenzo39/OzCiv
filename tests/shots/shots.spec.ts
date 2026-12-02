@@ -162,3 +162,20 @@ for (const shot of SHOTS) {
     await page.screenshot({ path: join(OUT, `${name}.png`) });
   });
 }
+
+// Session 5.1d, ruling 11: three more, the search list open on "syd" at the three sizes, on `/`.
+for (const [width, height] of SIZES) {
+  test(`panel ${width}x${height}-search-syd`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(page.getByTestId("map")).toHaveAttribute("data-ready", "true");
+    await page
+      .getByRole("combobox", { name: "Search regions and places" })
+      .fill("syd");
+    await expect(page.getByRole("option")).toHaveCount(4);
+    await page.waitForTimeout(500);
+    await page.screenshot({
+      path: join(PANEL_OUT, `${width}x${height}-search-syd.png`),
+    });
+  });
+}

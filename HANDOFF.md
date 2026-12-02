@@ -1,133 +1,116 @@
-# HANDOFF — 2026-12-02 — after session 5.1c (Opus), built, checked by Fable and on Renzo's phone; waiting for the pull request
+# HANDOFF — 2026-12-02 — after session 5.1d (Opus), built, checked by Fable and passed on Renzo's phone; waiting for his word to open the pull request
 
 ## State now
 
-- `main` is at `01e67b4` (Phases 1 to 4, the Phase 5 readiness pass, 5.1a and 5.1b merged). **Session 5.1c is built** on branch `p5/5.1c-sheet`: Fable's ticket amendments `0bae7ec`, the build `23cc44a`, then Fable's check. Not pushed; no pull request. **Ruling 13 (the sideways window) is built too**: nothing of the ticket is left.
-- **Fable's check passed** (its section below), and **Renzo's phone check passed** on 2026-12-02 (below). Next: Renzo says when to push and open the pull request.
-- What it wrote: the sheet in `src/components/panel/Panel.tsx` (the `Grabber`, the panel keyed by its arrangement with its content keyed by region, `--pad` for 20/16 px padding) and `src/app/globals.css` (the sheet's media query, the three heights as `--sheet-h` on the map's `<main>`, the sheet's frame and phone sizes, unlayered so they win over the utilities); `SHEET_QUERY`, the heights, `nearestSheet` and the phone's bands in `layout.ts`; `setSheet` and the arrangement in `controller.ts`; the sheet's height, ruling 8 and the controls' positions in `HexMap.tsx`; `data-testid="app"` in `page.tsx`. Tests: `e2e/sheet.spec.ts` (new), the tenth perf run, four pictures.
-- The hand-off before this one is `docs/handoff-archive/2026-12-02-after-5.1b.md`.
+- `main` is at `cd6b4e0` (Phases 1 to 4, the Phase 5 readiness pass, 5.1a, 5.1b and 5.1c merged). **Session 5.1d is built** on branch `p5/5.1d-search`, committed, not pushed; no pull request.
+- **Built** (`ce3ac5e`), stopped on ruling 9 as the ticket said; **Fable checked it** and amended the ticket (`dc52438`: ruling 9's targets rewritten, notes in rulings 1 and 3 and row 5; judgment calls 1 to 7 accepted); **the follow-up applies that ruling** (`9e14e1b`); **Fable's final check passed** (its section below). The whole finish line now exits 0, `perf` included, and the phone fly's longest frame was 31.8 to 33.4 ms in six runs (Fable's stop line is 45). Next: Renzo's phone check, then the pull request.
+- I checked the ticket against 5.1c as merged before building (no conflict); Fable re-read it in its check.
+- What it wrote: `src/lib/search.ts` and `src/lib/arrows.ts` (pure, rulings 2 and 5); `src/components/map/Search.tsx` (the field, its list, Clear, the `/` hint); the fly, the arrow keys and `flyTo` in `controller.ts`; the wiring in `HexMap.tsx` (a result, the map's `tap()` for the list, the `/` key, the focus to the region's name); the field in `TopBar.tsx`, which is now `z-40` so the list lies over the panel; `NamesLayer.warm()` also shapes the names inside hexes (`hexNameLines` in `src/lib/names.ts`; `REGION_MAX_S` exported from `view.ts`); `whereLine` exported from `panel.ts` (the model is unchanged); `tabIndex={-1}` on the panel's `<h2>`. Tests: `src/lib/search.test.ts`, `src/lib/arrows.test.ts`, `e2e/search.spec.ts`, `tests/perf/fly.spec.ts`, three pictures.
+- The hand-off before this one is `docs/handoff-archive/2026-12-02-after-5.1c.md`.
 
-## Session 5.1c: the acceptance rows
+## Session 5.1d: the acceptance rows
 
-In `e2e/sheet.spec.ts`, each a test named `acceptance row N: …`; rows 1 to 10 on the phone project (Pixel 7, touch through CDP, slow drags), row 11 on the desktop project.
+Rows 1 to 3 in Vitest (`search.test.ts`, `arrows.test.ts`); rows 4 to 10 in `e2e/search.spec.ts`, each a test named `acceptance row N: …`, at the three sizes where the row asks (shared ruling 13). Rows 4 to 10 were run red on the unchanged build first (16 failed); rows 1 to 3 failed on the missing modules.
 
 | # | Check | Result |
 | --- | --- | --- |
-| 1 | A tap raises the sheet at half (52% of the app box within 1 px) | Pass |
-| 2 | Three heights by tapping the grabber; at full the grabber is on top of the chips; at the peek the name and badge name are inside | Pass |
-| 3 | The grabber drags (up 300 → full; down 60 → full; to 30 px above the peek → peek); `data-cx` and `scrollY` read after every move | Pass |
-| 4 | The body scrolls and takes the pointer at half and full; not at the peek | Pass |
-| 5 | Close is 36 × 36 inside the sheet and closes it, tapped at each of the three heights; a sea tap closes it | Pass |
-| 6 | The map pans, pinches and takes a tap above the sheet; the height stays half | Pass |
-| 7 | The bands (`96,0,52`; `96,0,236`; half's rounded box + 52 at half and full) and the tile in view | Pass |
-| 8 | The pill above the sheet, hidden at full; the legend card puts the sheet at the peek; raising the sheet closes the card | Pass |
-| 9 | A cold open: half, and the region view for the helper's bands | Pass |
-| 10 | Numbers: the four pictures (the test); the rest is the finish line below | Pass |
-| 11 | A sideways window: 888 × 378 panel 344 wide from 48 px to the foot, bands `96,344,52`, controls clear, Close fixed when scrolled; 412 × 915 sheet at half; back to 888 × 378 panel at the right (box re-read); Esc `96,0,52`; 600 × 378 sheet | Pass |
+| 1 | Normalising and matching (K'gari, kati thanda, opera; "ney" and "b" find nothing) | Pass |
+| 2 | Order (Byron; syd's four; st's 23 and first eight) | Pass |
+| 3 | Arrows from 11703 (10803, 11702, 12002, 11802); none north of 90101; all 340 reached | Pass |
+| 4 | Journey 1 at three sizes: one option with both lines; Enter selects 11201, panel (sheet at half), region view for the bands, field empty, focus on the name | Pass |
+| 5 | The keys in the list at three sizes; the listbox named "Search results"; `ArrowDown` opens the list closed by `Esc` with the first option active (the second made active before `Esc`); the Esc ladder; `/` from the map | Pass |
+| 6 | "zzz", "st" (eight and "15 more. Keep typing."), "b" at three sizes | Pass |
+| 7 | A tap (phone) or click (desktop, 1,440 × 900) on the map closes the list, takes the focus, keeps the selection and the view; Clear is at least 36 × 36 and empties the field | Pass |
+| 8 | The phone's field: 16 px; the list inside the window and under the bar; options at least 44 px and on top with the sheet at half | Pass |
+| 9 | Arrow keys at 1,440 × 900; the rail keeps its own; nothing selected picks the nearest seat hex to the map area's middle | Pass |
+| 10 | The fly: an `s` strictly between first and last; under reduced motion the first view after Enter is the last | Pass |
+| 11 | Numbers | Pass: every earlier test unedited; twelve perf runs to ruling 9's targets; `size`; the three pictures |
 
-Also: `ruling 4: the grabber's keys` (Arrow keys stop at the ends; Enter and Space; 36 px; `touch-action: none`) and `ruling 5: a drag on the sheet's head moves nothing`. All eleven rows were run red on the unchanged build first (11 failed).
+Also `ruling 6: the list takes the pointer and scrolls` (phone: `pointer-events` not `none`, `overflow-y: auto`, `touch-action: pan-y`).
 
-**Finish line** on the final code, in order (`npm ci`, `format:check`, `lint`, `typecheck`, `test`, `build`, `test:e2e`, `size`, `perf`, `shots`): every step exit 0. 290 unit tests (281 before); e2e 112 passed, 74 skipped (rows meant for the other project).
+**Finish line** on the final code, in order (`npm ci`, `format:check`, `lint`, `typecheck`, `test`, `build`, `test:e2e`, `size`, `perf`, `shots`): every step exit 0. 305 unit tests (290 before); e2e 130 passed, 92 skipped (rows meant for the other project); no earlier test edited.
 
-**First load** (shared ruling 7): before this ticket **166.9 KB**, **206.4 KB** with the `nomodule` polyfills; after it **168.2 KB** and **207.7 KB**. 31.8 KB left under 200 KB for 5.1d to 5.2c.
+**First load** (shared ruling 7): before this ticket **168.2 KB** (207.7 KB with the `nomodule` polyfills); after it **170.9 KB** (210.4 KB). 29.1 KB left under 200 KB for 5.1e to 5.2c.
 
-**Frame time** (`npm run perf`, ten runs; this PC, headless Chromium, no graphics card):
+**Frame time** (`npm run perf`, twelve runs; this PC, headless Chromium, no graphics card). The ten earlier runs hold 4.2b's targets: desktop p95 0.2 ms, longest 3.5 to 6.7 ms; phone ÷4 p95 0.3 to 0.5 ms, longest 17.2 to 19.1 ms. Ruling 9's two, to its rewritten targets (slowed phone: no frame over 50 ms, and at most 22 ms at the 95th percentile over the frames that did not redraw the base; desktop: at most 16.7 ms at the 95th percentile over every frame), in six runs of `npm run perf`:
 
-| Run | Gesture frames | p95 | Longest | Forced redraws (longest) | Longest settle redraw | Gap p95 (not gated) |
-| --- | --- | --- | --- | --- | --- | --- |
-| Desktop, terrain | 272 | 0.2 ms | 5.0 ms | 3 (5.0) | 6.4 ms | 50.0 ms |
-| Desktop, gold | 270 | 0.2 ms | 3.7 ms | 3 (3.7) | 5.7 ms | 50.0 ms |
-| Desktop, population | 268 | 0.2 ms | 4.0 ms | 3 (4.0) | 6.5 ms | 50.0 ms |
-| Desktop, badges | 271 | 0.2 ms | 4.0 ms | 3 (4.0) | 6.8 ms | 50.0 ms |
-| Desktop, terrain, `r=40602` (panel open) | 272 | 0.2 ms | 5.7 ms | 3 (5.7) | 6.2 ms | 50.0 ms |
-| Phone ÷4, terrain | 257 | 0.3 ms | 20.1 ms | 5 (20.1) | 15.7 ms | 50.0 ms |
-| Phone ÷4, gold | 260 | 0.3 ms | 19.9 ms | 3 (19.9) | 15.9 ms | 50.0 ms |
-| Phone ÷4, population | 259 | 0.3 ms | 18.4 ms | 5 (18.4) | 16.3 ms | 50.0 ms |
-| Phone ÷4, badges | 263 | 0.3 ms | 20.5 ms | 5 (20.5) | 17.6 ms | 50.0 ms |
-| **Phone ÷4, terrain, `r=40602`, sheet at the peek** | 243 | 0.5 ms | 20.2 ms | 5 (20.2) | 14.5 ms | 50.0 ms |
+| Run | p95, every frame | p95, frames with no redraw | Longest | Forced redraws, longest |
+| --- | --- | --- | --- | --- |
+| Desktop, the fly to 11703 (38 frames) | 4.0 to 4.6 ms | 0.2 ms | 6.3 to 7.1 ms | 6.3 to 7.1 ms |
+| Phone ÷4, the fly to 11703 (14 frames) | 31.8 to 33.4 ms | 1.0 to 1.6 ms | **31.8, 32.0, 32.9, 33.0, 33.2, 33.4 ms** | 12.3 to 15.7 ms |
 
-4.2b's targets hold on all ten (desktop p95 ≤ 16.7 ms; phone p95 ≤ 22 ms, longest ≤ 50 ms). The nine earlier runs' gestures are unchanged; the tenth taps the grabber twice (half → full → peek) and drags and pinches about the middle of the map area the peek leaves.
+- The phone's longest frame is now always the first: the base redrawn at the national view when the panel's bands bring it inside the pan limit (5.1c, ruling 6), which Fable ruled stays. The slow redraw of the names inside hexes, 46 to 52 ms before, is 12 to 16 ms.
+- **The load cost** of shaping the names inside hexes, measured by Fable on this build: about 9 ms on the desktop and 52 to 59 ms on the slowed phone, once, of the 0.9 to 1.0 s that phone takes to show the map.
+- What it does not cover (the code review's note, left as ruled): only the two `s` Fable named, 44 and 62, are shaped. Between 44 and about 56 the names keep their 8.5 px floor while the width allowed grows, so a few lines broken at an `s` in between are not shaped beforehand; above about 56 they are drawn at sizes other than 8.5 px. The six runs hold with that.
 
-**Pictures:** four new in `reports/panel/` (`390x844-sydney-peek`, `-half`, `-full-money`, `888x378-sydney`); `reports/renderer/390x844-sydney.png` re-taken (it shows the sheet now). `npm run shots` left the other fifteen renderer pictures and 5.1b's five panel pictures byte-identical.
+**Pictures:** three new in `reports/panel/` (`1440x900-search-syd`, `1024x768-search-syd`, `390x844-search-syd`); every earlier picture re-taken (the top bar now shows the field).
 
-## Earlier tests changed (ruling 9)
+## Judgment calls (5.1d)
 
-Within ruling 9: 5.1b's row 13 removed from `e2e/panel.spec.ts` (and its now-unused imports); `e2e/map.spec.ts` row 5: the sea search stays between the top and foot bands, and Sydney's point is read again once the map has settled, before the Esc check and the drag.
-**Outside ruling 9 (judgment calls):**
-- `map.spec.ts` "ruling 4: a double click…": on the phone the click point moves to the middle of the map area the half sheet leaves. The old point (0.4 × height) is not under the sheet, but it is within `s` of the new map area's edge, so the first click's keep-in-view pan moved the map under the second click.
-- `layout.test.ts`: one title changed ("…where the sheet waits for 5.1c" → "…when nothing is said of its panel"); its assertion is unchanged. New tests added beside it.
+1. **A sideways window gets the phone's field and list** (ruling 1 says "Phone", and a sideways window is the phone layout): the field fills the bar and the list runs from 10 px inside each edge. The list's height is held to the window (`100dvh` less the bar and 10 px) and it scrolls inside itself; ruling 10 and the Renzo-only check expect it to scroll. On the desktop and compact layouts it is held the same way.
+2. **A result in a sideways window** sets the controller's sheet height to half, which does nothing there (no sheet).
+3. **What ends a fly** is ruling 4's list; a fly cut short ends where it is and does not run shared ruling 4's check afterwards (the fly took that pan's place).
+4. **The list's look where the ticket is silent**: 4 px under the field on a phone and 6 px on the larger layouts; the active option on `track`; the name 14 px bold and the where-line 11 px `muted`; the nothing-found heading 14 px bold. The field's text is 14 px from 900 px wide (16 px on a phone, ruling 1).
+5. **The region's name takes the focus** through `tabIndex={-1}` and no focus ring (it is not a control).
+6. **The arrow keys with the focus on nothing** means `document.body` or `<html>`.
+7. `frontend-design` was not loaded: DESIGN.md and the mock fix the field; the list's details are call 4.
 
-## Judgment calls (5.1c)
+## Reviews of the diff (5.1d)
 
-1. **The bands change at the tap that selects** (half, while the sheet is still rising), as 5.1b's do for the panel; later heights reach the controller only when the sheet settles (ruling 6). Shared ruling 3 says the height is half "when a region is selected as the page loads"; I read a tap the same way.
-2. **The sheet rises from the foot on a cold open too** (ruling 2 says "by a tap or by the address"), and whenever it appears after a window turns upright.
-3. **The sheet's layout is unlayered CSS** in `globals.css` under the one media query, hooked by `sheet-*` class names; it overrides the panel's utilities. The sideways panel's 344 px and 48 px use Tailwind's `max-[899.98px]:`; the sheet's rules override those where the query matches. Unit tests hold the query and the three heights equal between the CSS and `layout.ts`.
-4. **Phone sizes (24 / 17 / 23 px, seal 40 × 45, head padding 2/16/10, Close at the head's top, yields 10 px down) apply to the sheet only**; the sideways panel keeps 5.1b's sizes (ruling 13: "5.1b's in every way but these").
-5. **A drag is a press that has moved more than 6 px at any point**; once it has, it ends at the nearest height even if released near where it started. A click within 500 ms of a drag's end is skipped once (the browser's click of the drag). A second finger on the grabber is ignored.
-6. **The sheet's numbers are written twice**, in CSS (ruling 1: "set in CSS") and in `layout.ts` for the bands and the drag; a unit test holds them equal.
-7. **Test hooks:** `data-testid="app"` on the app box (rows 1, 2, 9 read its height); `data-sheet` is also on the map's `<main>` (it sets `--sheet-h`).
-8. `frontend-design` was not loaded: DESIGN.md and the mock fix every size; the work was matching.
+`review`, three reads in parallel.
 
-## Reviews of the diff (5.1c)
+- **Security** (`renzo-security`, OWASP): nothing. No new sink (all text through React), no regex built from the query, nothing new in the address, no network call, dependency or `window` write.
+- **Quality**, fixed:
+  - **After one result, every later selection moved the focus to the region's name**, which broke the arrow keys after one press. The focus now moves once per result. New test: `review: after a result, the arrow keys keep moving the selection`, run red first.
+  - An arrow key whose quarter is empty no longer stops a fly; a zoom that cuts a fly short checks shared ruling 4 once the map settles, as for 5.1b's pan.
+  - Choosing the region already selected re-anchors it at its seat hex.
+  - A finger scrolling the list no longer moves the active option; Enter during an IME's composition does not choose; `aria-controls` is set only while the list is shown; no non-null assertions.
+- **Spec**, fixed: the first option is active whenever the list opens again; row 10's reduced-motion check compares the whole view, not `s` alone; row 7 also runs at 1,024 × 768.
+- **Left as they are:** a resize mid-fly that does not change the bands ends on a view worked out for the old size (one that changes them stops the fly); Shift with an arrow key moves the selection too.
+- **Fable's rulings on what was left** (now on 5.3's list): no focus ring on the field or on the region's name; the arrow keys doing nothing while the focus is on that name; the list's look; no Home and End. Shared ruling 8's order (the legend card before the list) stands.
+- **The follow-up** (Fable's four items), `review` and `renzo-security` again: security, nothing; the spec read found row 5's `ArrowDown` check would pass without the code (now the second option is made active before `Esc`, and `aria-activedescendant` is read) and the new unit test repeated the code (a hand-worked case added); the quality read's coverage note is under Frame time.
+- **Shared ruling 10, not in the ticket:** the field is in the top bar at every size, so all sixteen pictures in `reports/renderer/` and 5.1b's and 5.1c's nine in `reports/panel/` changed. All were re-taken by `npm run shots`.
 
-- `review`, three reads in parallel. **Security** (`renzo-security`, OWASP): nothing; no new sink, network call, dependency or `window` write. **Quality**: no critical findings; fixed: a drag cut short (the sheet closed or the phone turned mid-drag, a second finger, lost capture) left the inline height and the no-transition mark on `<main>` (now cleared, and a second finger is ignored); added the heights' CSS/TS parity test; a note at the `sheet-*` hooks. **Spec**: fixed: row 3 now reads `data-cx` after every move, row 5 taps Close at all three heights, row 11 re-reads the panel's box after the turn back, `map.spec.ts` re-reads Sydney after settling; matched the mock's 10 px yields gap and Close at the head's top.
-- Left as they are: the grabber says nothing of the current height to a screen reader (no sentence was given: shared ruling 9); `.follows-sheet`'s transition applies at every width; the controller learns a change of arrangement only on a resize of the map (an aspect flip always is one).
-- A reviewer worried that releasing a drag could flash the old height for a frame: the inline height is removed and React commits the new `data-sheet` inside the same pointer event, before any paint. Not seen in tests; Renzo's phone check covers it.
+## Fable's check of 5.1d (2026-12-02), on `ce3ac5e` and again on `9e14e1b`
 
-## Fable's check of 5.1c, `23cc44a` (2026-12-02)
+**The build passes and is ready for Renzo's phone.**
 
-**The build passes and is ready for Renzo's phone.** Nothing was sent back.
-
-- **The finish line re-run**, ten commands in order, each exit 0: 290 unit tests; e2e 112 passed, 74 skipped; first load 168.2 KB (207.7 KB); frame time within the targets on ten runs (desktop p95 0.2 ms, longest 5.1 ms; phone p95 0.3 to 0.5 ms, longest 21.4 ms; the new run p95 0.5 ms, longest 19.9 ms); the pictures re-taken byte-identical.
-- **Rows 1 to 9 and 11 on a browser script of my own** (not in the repository; Pixel 7 emulation with the browser's own touch input), 22 checks, all pass. Among them:
-  - The heights are 436.3, 771.9 and 184 px of an 839 px app box. During a drag the sheet's top stays within 3 px of the finger, the bands and `data-cx` do not change and the pill stays 8 px over the sheet; a drag past either end stops there.
-  - The region view on a cold open matches my own working for ten regions on the phone and at twelve window sizes. In all 340 regions the sheet is the model word for word, with "Why this badge" closed.
-  - Ruling 13's edges: 899 × 378 and 640 × 378 give the panel at the right, 900 × 378 the compact panel, 639 × 378 and 700 × 700 the sheet, 700 × 699 the panel at the right. Turning upright and back, by mouse and by touch, gives the sheet at half and then the panel again.
-- **What a finger meets** (computed styles on the built page): the body is its own scroller with `pointer-events: auto`, `touch-action: pan-y` and `overscroll-behavior: contain`; no ancestor of it has `pointer-events: none` or a `touch-action` but `auto`; the grabber and the sheet's head have `touch-action: none`; `html` and `body` do not scroll. Judgment call 5's 500 ms rule does not eat a real tap: a tap 60 to 700 ms after a slow drag always counted, since the next press clears the mark.
-- **The cascade in the built CSS** (judgment call 3): Tailwind's utilities are inside `@layer utilities` and the sheet's rules are outside any layer, so they win in any order; the computed sizes agree.
-- **Judgment calls 1 to 8 and both test changes outside ruling 9 are accepted.** Calls 1 and 5 and the `map.spec.ts` change are written into the ticket (rulings 6, 4 and 9).
-- **Found, none blocking; on 5.3's list in the ticket:**
-  - In a sideways window the Badges legend card is taller than the window: at 888 × 378 with the panel open its top 39 px and its Close button are cut off. It still closes by the pill, a tap on the map or `Esc`. Without the panel it was 9 px over before 5.1c.
-  - At the national view, opening the sheet moves the map (36 px on a Pixel 7) though the tapped tile was in view: the shorter map area puts the view outside the pan limit (shared ruling 3). The tile stays in the map area. Now a note in ruling 6 and row 7.
-  - At full a sliver of the chip row shows above the sheet; at 600 × 378 the sheet leaves the map 33 px (ruling 13 keeps the sheet there).
-- **What I could not check, and Renzo's phone can:** every touch above ran in Chromium's emulation. There, after a fast flick the next tap gets no click at all, on Close and on the grabber alike; a real phone may not do this. The sideways panel's head keeps 5.1b's `touch-action: auto`.
+- **The frame-time ruling** is in the ticket (ruling 9). The first wording asked every redraw of a fly to take under 22 ms, which 4.2b asks of no gesture; the slowed phone's gate is now no frame over 50 ms, and 22 ms at the 95th percentile for the frames that only move the picture. The one frame that sat at the 50 ms line, the first drawing of the names inside hexes, was sent back and is fixed. Renzo may overrule the new targets.
+- **The finish line re-run on `9e14e1b`**, ten commands in order, each exit 0: 305 unit tests; e2e 130 passed, 92 skipped; first load 170.9 KB; twelve perf runs to their targets; the pictures re-taken byte-identical.
+- **The phone fly, six runs of my own:** longest frame 31.4 to 33.4 ms, always the first (the bands' redraw); the names' redraw 12 to 14 ms; the frames that only move the picture about 1 ms.
+- **Rows 1 to 10 on a browser script of my own** (not in the repository), 13 checks, all pass on both commits. Among them:
+  - The list for 95 queries is what my own working of ruling 2 gives from the site files, option for option, with the "more" line and the nothing-found sentence.
+  - 60 region-and-key pairs go where my own whole-number working of ruling 5 says; all 340 regions are reached.
+  - The fly: the middle of the map area stays within 0.4 px of a straight line and `s` keeps equal ratios along it; a press, a wheel turn, a zoom key, an arrow key and another result each end it; reduced motion is a cut.
+  - On the phone the list is its own scroller with `pointer-events: auto` and `touch-action: pan-y`, and no ancestor of it has `pointer-events: none`; a result from the sheet at full puts it at half.
+- **The 25 re-taken pictures** compared with `main`'s, pixel by pixel: only the field's box in the top bar differs, and at the widths that show the chips a few dozen pixels on the chip row's edges by one colour level.
+- **Judgment calls 1 to 7 are accepted.** What the build left is ruled in the ticket: the items on 5.3's list, and shared ruling 8's order stands.
+- **What I could not check, and Renzo's phone can:** that the page does not zoom when the field takes the focus; the list above the phone's keyboard (its height is held to `100dvh`, which the keyboard does not shorten); that the keyboard goes when a result is chosen.
 
 ## Not checked
 
-- **Any real touch device or other browser**: everything ran in Chromium. Renzo's check is below.
-- At 390 × 844 the half sheet cuts the foot of the yields' line ("pressure." is clipped; `390x844-sydney-half.png`). DESIGN.md §5.6 says half shows all of §5.2; no row measures it. For the fidelity pass (5.3).
-- Whether the sheet "reads right" to a person; taste goes to 5.3. The sheet was not looked at with reduced motion.
+- **Any real touch device or other browser**: everything ran in Chromium. Ruling 10's three checks are Renzo's (below).
+- With a phone's keyboard open the visible area is shorter than `100dvh`; whether the list can be scrolled into view above it is the phone check.
 
 ## Renzo-only check before the pull request (shared ruling 6)
 
-**Result, 2026-12-02: all good.** Renzo ran the check below on his iPhone against this build (served from the PC at `http://192.168.0.56:4173`) and reported no fault, sideways and upright. That also covers 5.1b's deferred touch check of the panel at the right.
+**Done, 2026-12-02: Renzo ran the check below on his phone (the build served by Fable from this PC) and said it passed.** He reported no step as failing. One thing he asked while doing it: what "15 more. Keep typing." wants him to type. The sentence stands unless he asks for other words on the pull request.
 
-**How to open this build on your phone.** On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173` (it listens on every interface; Windows may ask to allow Node through the firewall). On the phone, on the same home network, open the PC's address with `:4173` (it was `http://192.168.0.56:4173` on 2026-12-02; `ipconfig` shows the PC's IPv4 address). Stop the server with Ctrl+C when done. Fable starts and stops the server for this check once Renzo says his phone is on the network.
+On your phone: tap the search field: the page must not zoom. Type "byron" on the phone's keyboard: the result shows above the keyboard. Tap it: the keyboard goes, the map flies and the sheet rises. Type "st", scroll the list with a finger, then tap the map to put it away. Use the Clear button.
 
-Then: tap a tile; scroll the sheet's body with a finger at half and at full; drag the grabber up and down and tap it through its three heights; drag a finger across the sheet's head (nothing should move, the page least of all); drag and pinch the map above the sheet; close the sheet with its button and again by tapping the sea; open the legend from the pill with the sheet up. Turn the phone sideways with a region selected: the panel should move to the right, the map beside it. Sideways, scroll the panel; close it with its button while scrolled; drag the map beside it; flick the map fast, then tap Close once. Turn it upright: the sheet should be back at half. Say whether the heights look right with the phone's own bars on screen.
+**How to open this build on your phone.** On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173` (it listens on every interface; Windows may ask to allow Node through the firewall). On the phone, on the same home network, open the PC's address with `:4173` (it was `http://192.168.0.56:4173` on 2026-12-02; `ipconfig` shows the PC's IPv4 address). Stop the server with Ctrl+C when done. Fable starts and stops the server once Renzo says his phone is on the network.
 
 ## Tier-tagged open items
 
-- **Opus-ready:** 5.1d once 5.1c is merged; then 5.1e to 5.2d in turn. Carried, pipeline: the list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
-  - For 5.3 (in its ticket's list): the half sheet clips the yields' line at 390 × 844; the grabber has no spoken height; the Badges legend card in a sideways window; the chip row's sliver at full.
-  - After a fast finger drag on the map, Chromium's emulation loses the next tap on a button. Renzo's iPhone did not (the flick-then-Close step passed on 2026-12-02), so it looks like the emulation's alone; other phones unchecked.
-  - **From 5.1a, latent:** `roundHalfUp` rounds a negative half towards zero, and `whole`/`one`/`two` write a negative with a hyphen, not U+2212. No row with those formats shows a negative today.
-  - The gap between frames is still recorded and not gated (50.0 ms p95 on every run).
-  - The fidelity pass, 5.3, with its carried list in the ticket.
-  - Phase 6's readiness pass: `OZCIV_SITE_URL`, a sitemap, the share previews on X and LinkedIn; memory of the canvases at double density; other browsers; a real trackpad.
-  - Not built, by ruling: search knows only region names, the 921 places inside them and the 40 wonders; the panel shows a wonder's one name (DESIGN.md §6.2).
-  - Retro entries in the ship-loop template for 3.1f, 3.3e and 4.2a to 4.2e. Whether `fetch` retries a read timeout. The empty Grid table in `DATA_AUDIT.md`.
-  - The flaky test environment: headless Chromium sometimes holds a page's first frame about 4.9 s; `openMap` waits 15 s.
+  - For Phase 6's performance work: whether shaping the names at load should wait until after the first paint (ruling 9 has the measured cost). No more `s` are to be shaped: ruled.
+  - Carried for 5.3: the half sheet clips the yields' line at 390 × 844; the grabber has no spoken height; the Badges legend card in a sideways window; the chip row's sliver at full.
+  - Carried: Chromium's lost tap after a fast drag (Renzo's iPhone does not do it); `roundHalfUp` on a negative half and the hyphen for a negative (5.1a, latent); the frame gap still not gated; Phase 6's readiness pass (`OZCIV_SITE_URL`, a sitemap, share previews, canvas memory, other browsers, a trackpad); search knows only region names, the 921 places and the 40 wonders, by ruling; ship-loop retro entries for 3.1f, 3.3e and 4.2a to 4.2e; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the flaky first frame (`openMap` waits 15 s).
+- **Opus-ready:** 5.1e once 5.1d is merged; then 5.2a to 5.2d in turn.
 - **Renzo-only:**
-  1. Say when to push `p5/5.1c-sheet` and open its pull request (the phone check is done); review and merge it. Ruling 13 (a sideways phone gets the panel at the right) is Fable's and yours to overrule.
-  2. **A frozen sentence that overstates** (found by 5.1a): Tumut – Tumbarumba's badge sentence reads "100% of it from wind, solar and hydro" (99.5%). Changing it is a new sentence format in `data/frozen/badges.config.json`; Fable advises allowing it before the 6.2 audit.
-  3. Before 5.2c: download Roboto Condensed (`RobotoCondensed-Regular.ttf`, `RobotoCondensed-Bold.ttf`) into `src/assets/fonts/`, with its licence as `LICENSE.txt`.
-  4. Before 5.2b's pull request: yes to the Acknowledgement of Country in `docs/copy/about.md`, or your own words.
-  5. The phone checks for 5.1d to 5.2b, each before its pull request.
-  6. On each pull request: the sentences the ticket put on the page. 5.1c adds one name of its own: "Resize panel" (the ticket's).
-  7. The retro entries marked `proposed`, this session's among them.
-  8. Carried: the judgment calls of 4.2a to 4.2g (archived hand-offs); reading EarthCiv; `DATA_AUDIT.md` for the first build-in-public post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
+  1. Say when to push `p5/5.1d-search` and open its pull request (the phone check passed). Ruling 9's rewritten targets are Fable's and yours to overrule.
+  2. On the pull request, the sentences this ticket put on the page: "Search regions and places", "Search a place: try Byron", "Search results" (the listbox's name, Fable's in ruling 1), "Clear search", "No region or place matches.", "Search knows the 340 regions, the 921 places listed inside them and the 40 wonders.", "15 more. Keep typing." (the number is counted).
+  3. Carried: the frozen sentence that overstates (Tumut – Tumbarumba's "100%", 99.5%); the Roboto Condensed files before 5.2c; the Acknowledgement of Country before 5.2b's pull request; the phone checks for 5.1e to 5.2b; the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
 
 ## Frozen artifacts
 
@@ -141,10 +124,11 @@ None was touched (hashes re-read this session).
 
 ## Next session
 
-**The pull request for 5.1c** on Renzo's word (his phone check passed). After the merge: **5.1d, Opus, effort medium**, on a branch from `main`. Kickoff: "Read HANDOFF.md, then session 5.1d in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
+**The pull request for 5.1d**, on Renzo's word (the phone check passed). After the merge: **5.1e, Opus, effort medium**, on a branch from `main`. Kickoff: "Read HANDOFF.md, then session 5.1e in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
 
 ## Gotchas found this session
 
-- The sheet rises from the foot on a cold open: a test that taps the grabber waits for it (about 700 ms), or the tap lands on the sheet's body.
-- The grabber moves with the sheet's top: find it again before each tap.
-- Prettier wraps a long `@media` query across lines; a test that reads the CSS compares with whitespace folded.
+- Python's text mode on Windows writes CRLF; a file edited that way fails `format:check` until Prettier rewrites it.
+- A press on the map moves the focus, and the search list closes with it, before the tap is known: whether the list was open is read at the press (as the legend card's focus is).
+- A fly has about ten frames, so its 95th percentile is its longest frame; ruling 9 now gates the phone on the frames that did not redraw the base.
+- In the Bash tool, `cat > file` with no heredoc waits on input until the timeout.

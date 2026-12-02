@@ -118,7 +118,8 @@ export function Panel({
             {model.head.where}
           </p>
           <h2
-            className={`sheet-name ${DISPLAY} mt-[3px] mb-0.5 pr-10 text-[30px] leading-[1.08] font-bold tracking-[0.02em] uppercase [font-stretch:80%]`}
+            tabIndex={-1}
+            className={`sheet-name outline-none ${DISPLAY} mt-[3px] mb-0.5 pr-10 text-[30px] leading-[1.08] font-bold tracking-[0.02em] uppercase [font-stretch:80%]`}
           >
             {model.head.name}
           </h2>

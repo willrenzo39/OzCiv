@@ -422,14 +422,17 @@ function metricRow(
   };
 }
 
-function head(region: Region): PanelModel["head"] {
+/** A region's where-line (ruling 6): its state, then its capital city where that differs. */
+export function whereLine(region: Region): string {
   const state = STATES[region.state];
-  const where =
-    region.capitalCity && region.capitalCity !== state
-      ? `${state} · ${region.capitalCity}`
-      : state;
+  return region.capitalCity && region.capitalCity !== state
+    ? `${state} · ${region.capitalCity}`
+    : state;
+}
+
+function head(region: Region): PanelModel["head"] {
   return {
-    where,
+    where: whereLine(region),
     name: region.name,
     aka: region.aka.length > 0 ? region.aka.join(" · ") : null,
   };

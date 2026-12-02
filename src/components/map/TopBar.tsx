@@ -1,13 +1,22 @@
-// The top bar (session 4.2e, ruling 1; DESIGN.md §8), built with the wordmark alone until 5.1 and
-// 5.2 add search, the menu, About, All regions and Share. 52 px on the desktop and compact layouts;
-// on a phone a 48 px bar over the map's top holding the wordmark's hexagon (the word is kept for
-// screen readers).
-export function TopBar({ className = "" }: { className?: string }) {
+// The top bar (session 4.2e, ruling 1; DESIGN.md §8): the wordmark, then the search field (5.1d);
+// 5.2 adds the menu, About, All regions and Share. 52 px on the desktop and compact layouts; on a
+// phone a 48 px bar over the map's top holding the wordmark's hexagon (the word is kept for screen
+// readers) and the field, which fills the bar to its right padding. Above the panel, so the search
+// list lies over whatever else is open (5.1d, ruling 3).
+import type { ReactNode } from "react";
+
+export function TopBar({
+  className = "",
+  children,
+}: {
+  className?: string;
+  children?: ReactNode;
+}) {
   return (
     <header
-      className={`relative z-20 flex h-12 items-center border-b-2 border-chrome-rule bg-chrome px-2.5 text-chrome-ink min-[900px]:h-[52px] min-[900px]:px-4 ${className}`}
+      className={`relative z-40 flex h-12 items-center gap-2.5 border-b-2 border-chrome-rule bg-chrome px-2.5 text-chrome-ink min-[900px]:h-[52px] min-[900px]:gap-[18px] min-[900px]:px-4 ${className}`}
     >
-      <h1 className="flex items-center gap-[9px] font-[family-name:var(--font-display)] text-[21px] leading-none font-bold tracking-[0.16em] uppercase [font-stretch:78%]">
+      <h1 className="flex flex-none items-center gap-[9px] font-[family-name:var(--font-display)] text-[21px] leading-none font-bold tracking-[0.16em] uppercase [font-stretch:78%]">
         <svg viewBox="0 0 20 22" aria-hidden="true" className="h-[22px] w-5">
           <path
             d="M10 1.2 18.6 6v10L10 20.8 1.4 16V6z"
@@ -19,6 +28,7 @@ export function TopBar({ className = "" }: { className?: string }) {
         </svg>
         <span className="sr-only min-[900px]:not-sr-only">OzCiv</span>
       </h1>
+      {children}
     </header>
   );
 }
