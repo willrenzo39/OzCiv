@@ -2220,7 +2220,7 @@ As 4.2e's.
 
 ## 7. Phase 5 — Inspect, compare, receipts, share
 
-Nine Opus build sessions and one Fable session. The design is `docs/DESIGN.md`, the data is in `public/data/`, and the rulings below fill what DESIGN.md left open.
+Ten Opus build sessions and one Fable session (nine as first cut, and 5.1f, added on 2026-12-03). The design is `docs/DESIGN.md`, the data is in `public/data/`, and the rulings below fill what DESIGN.md left open.
 
 ### Sessions 5.1a to 5.3 — what changed in the readiness pass
 
@@ -2234,7 +2234,8 @@ Checked by Fable on 2026-12-01, after 4.2g was merged (PR #35, `main` at `ed88fd
 | 5.1d | Search, the arrow keys and `/` | 5.1c merged |
 | 5.1e | Compare | 5.1d merged |
 | 5.2a | Receipts: the Data & Sources drawer | 5.1e merged |
-| 5.2b | About, All regions, the top bar's links and the menu | 5.2a merged |
+| 5.1f | The map makes room for the panel (added 2026-12-03, at Renzo's request) | 5.2a merged |
+| 5.2b | About, All regions, the top bar's links and the menu | 5.1f merged |
 | 5.2c | Region pages, the address and the share image | 5.2b merged; Renzo has placed the two font files |
 | 5.2d | The five journeys at three sizes, the pictures and the review | 5.2c merged |
 | 5.3 | The fidelity pass (Fable, with Renzo's eye) | 5.2d merged |
@@ -2255,7 +2256,7 @@ Checked by Fable on 2026-12-01, after 4.2g was merged (PR #35, `main` at `ed88fd
    - Phone, in a sideways window (5.1c, ruling 13): top 96; right 344 while the panel is shown, else 0; bottom 52.
    - Phone: top 96; right 0; bottom 52 with no sheet, 236 at the peek (184 + 52), and the half height + 52 at half and at full (at full the map is hidden, so nothing is re-fitted).
    - **The limits follow the map area.** The smallest `s` is the national view's for the map area, and it is the map point at the middle of the map area, not of the map element, that stays inside the box round every cell's centre. (With no bands the two are the same point. Without this, a tile near the east coast could not be brought out from under the panel.) A resize still keeps the map point at the middle of the map element and `s`, then applies the limits.
-   - When the bands change, nothing moves but by ruling 4, and the view is brought inside the limits.
+   - When the bands change, nothing moves but by ruling 4, and the view is brought inside the limits. **From 5.1f:** when the panel opens or closes at the right the map slides by half its width, and a resize keeps the middle of the map area, not of the map element (5.1f, rulings 1 and 4).
    - **The controller owns the bands.** It works them out itself, through `bandsFor` in `layout.ts`, from the window's width, from whether a region is selected, and on a phone from the sheet's height, which the page tells it each time the sheet settles and which is half when a region is selected as the page loads. So the bands are right before the first view is worked out, and they follow a window that crosses 900 or 1,280 px.
    - The map's root carries `data-bands`, written `top,right,bottom` in whole px. `e2e/map-helpers.ts` reads its bands from there.
 4. **Keeping the selection in view.** The **anchor hex** of a selection is the hex the visitor clicked or tapped; for a selection made any other way (search, an arrow key, the address) it is the region's seat hex. Whenever the selection or the bands change while a region is selected, once no gesture is under way: if the anchor hex's centre is outside the map area drawn in by `s` px on each side (by half the area's width or height where that is smaller), the map pans, at the same `s`, to put that centre at the middle of the map area, over `sheet` (240 ms; a cut under reduced motion). Otherwise nothing moves. A cold open is not this rule: its view is `v`, else the region view, for the map area the open panel leaves.
@@ -2275,7 +2276,7 @@ Checked by Fable on 2026-12-01, after 4.2g was merged (PR #35, `main` at `ed88fd
 13. **Three sizes.** "At three sizes" means the desktop project with its window set to 1,440 × 900, the desktop project with its window set to 1,024 × 768 (compact), and the phone project. (The desktop project's own window is 1,280 × 720; a row that names a size sets it.) A row that sets the window's size runs on the desktop project only; a touch row on the phone project only.
 14. **Names in the tables.** An acceptance row names a region for the reader and identifies it by its code. The site files write a name with a hyphen ("Tumut - Tumbarumba") where this file writes a dash; a test that reads a name on the page uses the site file's spelling.
 
-**What is Fable's call here and may be overruled by Renzo:** the split into nine; the panel laid over the map with a band, and the map moving only when the selection would be hidden (ruling 4; DESIGN.md §5.6 re-centred it on every change of the sheet); how a region's standing is worded, and a track that sits at the tick when the value is the median (5.1a, ruling 2); the number formats (5.1a, ruling 3); which 28 metrics the panel shows (5.1a, ruling 4); a Close button on the panel in every layout (5.1b); the sheet's body scrolling at half as well as at full, and one thing open over a phone's map at a time (5.1c); what search matches and how it ranks (5.1d, ruling 2); which region an arrow key moves to (5.1d, ruling 5); the compare view, which DESIGN.md §5.7 only sketched (5.1e); the drawer's rows and its second tab's sentences (5.2a); the columns of All regions (5.2b); a region's figures in its page's HTML, the share image's sizes by the length of the name, and the home page's share image (5.2c). Every sentence the tickets give is Fable's wording and waits for Renzo's review on its pull request; the Acknowledgement of Country needs his own yes (5.2b).
+**What is Fable's call here and may be overruled by Renzo:** the split into nine; the panel laid over the map with a band, and the map moving only when the selection would be hidden (ruling 4; DESIGN.md §5.6 re-centred it on every change of the sheet; overruled by Renzo on 2026-12-03 for the panel at the right and for a turned phone, which is session 5.1f); how a region's standing is worded, and a track that sits at the tick when the value is the median (5.1a, ruling 2); the number formats (5.1a, ruling 3); which 28 metrics the panel shows (5.1a, ruling 4); a Close button on the panel in every layout (5.1b); the sheet's body scrolling at half as well as at full, and one thing open over a phone's map at a time (5.1c); what search matches and how it ranks (5.1d, ruling 2); which region an arrow key moves to (5.1d, ruling 5); the compare view, which DESIGN.md §5.7 only sketched (5.1e); the drawer's rows and its second tab's sentences (5.2a); the columns of All regions (5.2b); a region's figures in its page's HTML, the share image's sizes by the length of the name, and the home page's share image (5.2c). Every sentence the tickets give is Fable's wording and waits for Renzo's review on its pull request; the Acknowledgement of Country needs his own yes (5.2b).
 
 ### Session 5.1a — The panel's figures and words · Opus · effort medium
 
@@ -2759,6 +2760,84 @@ As 5.1b's.
 - A touch test that drags the map and then taps a button drags slowly, 40 moves 30 ms apart: Chromium's emulation loses the tap after a fast drag (5.1c's notes).
 - The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
 
+### Session 5.1f — The map makes room for the panel · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The slide when the panel opens or closes at the right, and the view kept across a resize | Opus | A controller change against written rules | `tdd`, `renzo-testing` | `src/components/map/controller.ts`, `src/lib/view.ts` |
+| 2 | Review before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed |
+
+- **Type:** AFK, then a Renzo-only check on his phone before the pull request.
+- **Blocked by:** 5.2a merged.
+- **Branch:** `p5/5.1f-map-makes-room`, from `main`.
+- **Readiness:** Opus-ready. Written by Fable on 2026-12-03 against `main` with 5.2a merged, and checked against the ship-loop checklist.
+
+**Why.** Asked for by Renzo at 5.2a's phone check (2026-12-03): "when you flip the phone sideways can the map auto center, and also when he panel opens on the right can the map automatically move to the left". Shared rulings 3 and 4 left the map where it was when the panel opened, moving it only to bring a hidden selection into view, and a resize kept the middle of the map element, not of the part of it a visitor can see. Fable's reading of the request, which he confirmed the same day, is rulings 1 and 4 below.
+
+**User stories**
+
+- As a visitor on a desktop, a tablet or a phone held sideways, when the panel opens at the right the map moves aside with it, so what I was looking at is still in the middle of what I can see.
+- As a visitor who turns the phone, I am still looking at the same place; and if I was looking at the whole country, I still see the whole country.
+
+**Out of scope**
+
+- The sheet of an upright phone: when it opens, closes or changes height the map moves as it does today (shared ruling 4 only). Renzo asked for the panel at the right.
+- A cold open and a search result's fly: each already works out its view for the map area the panel leaves.
+- Any new control, wording or picture.
+
+**Rulings**
+
+1. **The slide.** When the right band changes because the panel opens or closes (0 to 404 px, or to 344 px in a sideways window, and back), the map point that was at the middle of the map area before is put at the middle of the map area after, at the same `s`: the map moves left by half the panel's width when the panel opens and right by as much when it closes. Over `sheet` (240 ms, the same easing as shared ruling 4's pan); a cut under reduced motion. The target is brought inside the limits of the new map area (shared ruling 3), `s` included.
+2. **One move, with shared ruling 4.** The target of ruling 1 is tested as shared ruling 4 tests the view: if the anchor hex's centre would still be outside the map area drawn in by `s` px, the target is the one that puts that centre at the middle of the map area instead. The map makes one move to that target, never two.
+3. **When it does not slide.**
+   - Choosing another tile, an arrow key, picking or a new B while the panel is already open: the right band has not changed, so shared ruling 4 alone applies, as today.
+   - A cold open, and a search result's fly (5.1d, ruling 4): their own view, as today.
+   - While a gesture is under way the slide waits, as shared ruling 4's pan does. If the visitor takes the map before it starts or while it runs (a drag, a pinch, the wheel), it stops where it is and is not taken up again; shared ruling 4 still checks the selection once the map settles.
+4. **A resize** (a window dragged, a phone turned). Today it keeps the map point at the middle of the map element and `s`. From this ticket:
+   - **The place:** the map point at the middle of the map area before the resize is at the middle of the map area after it.
+   - **The zoom:** if `s` was the national view's for the old map area (zoomed all the way out), it is the national view's for the new one. Else, if a region is selected and `s` was its region view's for the old map area, it is its region view's for the new one. Else `s` is unchanged. "Was" means equal as the address writes it, to two decimals.
+   - Then the limits, then shared ruling 4, as today. A resize is still a cut, not a move over time.
+   - So a view the address writes without `v` (the national view, or a selected region's view) is still written without `v` after a resize.
+5. **A double click zooms about the tile it was made on.** The first click of a double click selects, and from this ticket the map starts to slide at once, so the second click lands on a map that has moved. The second click therefore zooms by 1.5 about the map point that was under the first click, and ends with that point under the pointer; it ends the slide. (Today it zooms about whatever is under the second click, which 5.1b accepted for the rarer pan of shared ruling 4.) After it, shared ruling 4 checks the selection once the map settles, as today.
+6. **What a test can read** is unchanged: `data-cx` and `data-cy` are still the map point at the middle of the map element, and `data-bands` the bands. The middle of the map area in map units is `cx − right ÷ 2 ÷ s` and `cy + (top − bottom) ÷ 2 ÷ s`.
+7. **Shared rulings 3 and 4** are amended by this ticket where they say "nothing moves but by ruling 4" and "a resize still keeps the map point at the middle of the map element".
+8. **Frame time.** No new run: the slide is the animation shared ruling 4's pan already uses. `npm run perf` holds.
+9. **Pictures.** None new. Every picture is taken from a cold open or after a search, so `npm run shots` should leave them byte-identical; if one changes, `HANDOFF.md` says which and why.
+10. **What Chromium cannot vouch for here**, and so what Renzo's phone checks: that the slide is smooth on the phone held sideways; that turning the phone leaves the place he was looking at in the middle, both ways.
+
+11. **Earlier tests this ticket may change** (shared ruling 12), each for the slide or the resize rule alone, and each listed in `HANDOFF.md`:
+    - `e2e/panel.spec.ts`, "acceptance row 4: the tile stays in view": its tile is 150 px inside the panel's left edge, which the slide now brings into view without centring it. Either its tile moves to the rightmost 150 px of the map element, or its expectation becomes the slide's.
+    - Any earlier test that reads the view, or where a tile is, after the panel opened or closed at the right by a click or a key, or after a resize: its expected numbers.
+    - No change to a test of the sheet, of a cold open or of a search result's fly. If one of those fails, the code is wrong.
+
+**Finish line**
+
+As 5.1b's.
+
+**Acceptance.** Rows 1 to 10 run in Playwright on the built site, written and run red before the code. A row that sets the window's size runs on the desktop project. Positions are compared in map units within 0.02, and on the page within 1 px.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The slide | At 1,440 × 900 on `/?v=16.00,76.21,30.00`, click a land tile in the left half of the map area. Once the map settles: `data-s` is unchanged; the map point at the middle of the map area is the one that was there before the click; the tile's centre is 202 px to the left of where it was clicked. The same at 1,024 × 768 (202 px) and at 888 × 378 (172 px) | The map stays where it was; the zoom changes |
+| 2 | It slides back | From row 1's end, `Esc`: `data-cx` and `data-cy` are what they were before the click. The same for the panel's Close button and for a click on open sea | The map is left pushed aside |
+| 3 | Another tile | With the panel open, a click on a tile well inside the map area moves nothing | Every tap moves the map |
+| 4 | One move with ruling 4 | At 1,440 × 900 on `/?v=16.00,76.21,30.00`, click a land tile in the rightmost 150 px of the map element: once the map settles its centre is at the middle of the map area within 1 px, and `data-s` is unchanged | The tile is left under the panel; it is slid and then panned again to somewhere else |
+| 5 | A double click | At 1,440 × 900, a double click on a tile at 40% of the map's width and height with nothing selected: `data-s` is 1.5 times what it was and the hex under the pointer is the one double-clicked. The same with 150 ms between the two clicks | The zoom lands on a neighbour the slide brought under the pointer |
+| 6 | The visitor takes the map | At 1,440 × 900, click a tile and turn the wheel 60 ms later: 800 ms after that, the map point under the pointer is the one that was under it when the wheel turned | The slide carries on under the visitor's zoom |
+| 7 | The sheet is as it was | On the phone project, a tap on a tile at the middle of the map area the half sheet will leave moves nothing: `data-cx` and `data-cy` are unchanged once the sheet has settled | The map moves under an upright phone's sheet |
+| 8 | Turning, zoomed out | At 440 × 763 on `/`, then at 888 × 378, then at 440 × 763 again: each time the address has no `v`. The same on `/?r=11703`, where the panel is the sheet, then 344 px wide at the right, then the sheet. With a tile selected by a tap and `−` pressed until `data-s` stops falling, after the turn one more `−` changes nothing | The country is cut off after the turn; the region's view is lost |
+| 9 | Turning, anywhere else | At 440 × 763 on `/?v=16.00,76.21,30.00`, tap a tile above where the half sheet will be; note the map point at the middle of the map area. At 888 × 378 that point is at the middle of the map area and `data-s` is unchanged; back at 440 × 763 it is again. At 1,440 × 900 with the panel open, then 1,100 × 900: the same | The place the visitor was looking at leaves the middle |
+| 10 | Reduced motion, and numbers | With reduced motion, 50 ms after row 1's click `data-cx` has its final value. Every earlier test passes unedited but for those ruling 11 lists; `npm run perf` holds; `npm run size` passes; `npm run shots` changes no picture | The slide ignores the setting; an older test was changed beyond the list |
+
+- **Renzo-only check, before the pull request is opened** (shared ruling 6): on your own phone held sideways, tap a tile and watch the map move left as the panel opens; close the panel and watch it move back; double-tap a tile to zoom. Then, upright, look at the whole country and turn the phone; select a region, zoom in somewhere, and turn it both ways. Say whether the place you were looking at stays in the middle.
+
+**Notes for the builder**
+
+- Where to look: `applyBands()`, `select()`, `keepInView()`, `zoomStep()`, `onClick()` and `onResize()` in `src/components/map/controller.ts`; `areaMiddle`, `viewWithAreaMiddleAt`, `nationalView`, `regionView`, `clampView` and `sameView` in `src/lib/view.ts`. `flyTo()` calls `select(…, false)` and must not start a slide.
+- A new pure helper belongs in `src/lib/view.ts` with unit tests (for instance the view after a resize, from the view and the two viewports).
+- `HANDOFF.md`: bring the state up to date, do not start again, and end it with how Renzo opens this build on his phone.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
 ### Session 5.2a — Receipts: the Data & Sources drawer · Opus · effort medium
 
 | # | Task | Model | Why this model | Skills | Output |
@@ -2879,7 +2958,7 @@ As 5.1b's.
 | 4 | Review before hand-off | Opus | Required gate | `review`, `renzo-security`, `verification-discipline` | findings fixed or listed |
 
 - **Type:** AFK, then two Renzo-only steps before the pull request: his yes to the Acknowledgement of Country, and a check on his phone.
-- **Blocked by:** 5.2a merged.
+- **Blocked by:** 5.1f merged.
 - **Branch:** `p5/5.2b-pages`, from `main`.
 - **Readiness:** Opus-ready when 5.2a is merged. Checked against the ship-loop checklist on 2026-12-01. The About page's words are in `docs/copy/about.md`, a draft that Renzo reviews; the page is built from it as it stands.
 

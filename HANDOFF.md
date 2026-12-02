@@ -1,8 +1,9 @@
-# HANDOFF — 2026-12-03 — 5.2a built, checked by Fable and on Renzo's phone; waiting for his word to open the pull request
+# HANDOFF — 2026-12-03 — 5.2a merged; ticket 5.1f (the map makes room for the panel) written and ready to build
 
 ## State now
 
-- **5.2a is built** on `p5/5.2a-receipts`: Fable's ticket commit `efc0060`, the build `e9f1e63`, Fable's check written as ruling 10 (`cb6520a`), then the fix commit on top. Not pushed, no pull request (that waits for Renzo's phone check, shared ruling 6). `main` is still `4668aba`.
+- **2026-12-03: 5.2a is merged** (PR #42, `main` at `9bc685c`, CI green). On the pull request one of ruling 10's tests failed in CI and was fixed there (`4414271`): it asserted the pill's height in px, which another font changes; it now reads that the button's padding does not change the pill's box. **Next: build 5.1f**, a ticket Fable wrote on branch `p5/5.1f-map-makes-room` from Renzo's request at the phone check (below), to the reading he confirmed. Everything below this bullet is 5.2a's record, kept for the builder.
+- **5.2a was built** on `p5/5.2a-receipts`: Fable's ticket commit `efc0060`, the build `e9f1e63`, Fable's check written as ruling 10 (`cb6520a`), then the fix commit on top. Not pushed, no pull request (that waits for Renzo's phone check, shared ruling 6). `main` is still `4668aba`.
 - **Ruling 10's three fixes**, each with a `fable: …` test run red first (unit file and `e2e/receipts.spec.ts`):
   1. A file's size says its unit: "20,000,485 bytes" (in `sourcesModel`; my row 1 test updated to match).
   2. The pill's note button is at least 36 px high (37.75 px at 1,024 × 768, 51.75 px on the phone project; it was 15.75 and 29.75), by 11 px padding a negative margin takes back. The pill keeps its box: 31.75 px at 1,024, 45.75 px on the phone, as measured on `e9f1e63`.
@@ -98,18 +99,18 @@ Done in the planning session, with its own script written from the ticket before
 
 The steps: open a region, tap a figure, tap "Open in Data & Sources"; scroll the drawer with a finger; switch tabs; open a "Files and checksums"; close it; hold the phone sideways once, open the drawer from "Where the map bends" and close it with its cross; with no region selected, tap the pill's note line; read the second tab's sentences.
 
-**His one request, in his words:** "when you flip the phone sideways can the map auto center, and also when he panel opens on the right can the map automatically move to the left". This is not 5.2a's: it changes shared ruling 4 (the map moves only when the selection would be hidden), which was Fable's call and his to overrule. It waits for his word on what exactly should move, then becomes a ticket of its own.
+**His one request, in his words:** "when you flip the phone sideways can the map auto center, and also when he panel opens on the right can the map automatically move to the left". This is not 5.2a's: it changes shared ruling 4 (the map moves only when the selection would be hidden), which was Fable's call and his to overrule. He confirmed Fable's reading the same day ("Yes, as you read it"): the map slides by half the panel's width when the panel opens or closes at the right, and a turned phone keeps the place in the middle, with the whole country still fitted if that was the view. That is session 5.1f in `docs/PHASES.md`.
 
 ## Tier-tagged open items
 
 - **Still-needs-Fable:**
-  - A ticket for Renzo's request of 2026-12-03 (the map centring itself when the phone turns, and moving left when the panel opens at the right), once he has said what should move.
+  - Fable's check of 5.1f's build. Three things in the ticket Renzo did not ask for and may overrule: a double click zooms about the tile it started on (5.1f, ruling 5); the upright phone's sheet is left as it is; a turn keeps the zoom but for the national view and a region's own view (ruling 4).
   - Nothing else for 5.2a: Fable checked the build and the fix commit (above). After the merge, a re-check of ticket 5.2b against 5.2a as merged, then Fable's check of that build.
   - For 5.3: the drawer's type and spacing (call 2); no focus ring on a focused entry or heading. For Phase 6: call 8, and the buttons doing nothing once the drawer's code has failed to load.
   - Carried from 5.1e: calls 1 to 3 and ruling 10's three items for 5.3; from 5.1d: names shaped at load (Phase 6), the half sheet clipping the yields' line at 390 × 844, the grabber's spoken height, the Badges legend card sideways, the chip row's sliver at full; Chromium's lost tap after a fast drag; `roundHalfUp` on a negative half; the frame gap not gated; Phase 6's readiness list; ship-loop retro entries for 3.1f, 3.3e and 4.2a to 4.2e; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the flaky first frame.
-- **Opus-ready:** 5.2b, once 5.2a is merged.
+- **Opus-ready:** 5.1f. Then 5.2b, once 5.1f is merged.
 - **Renzo-only:**
-  1. Your word to push the branch and open its pull request (the phone check is done). Sentences this build puts on the page: every string of rulings 3 and 4 (a file's size with "bytes"), "Data & Sources", "Close Data & Sources", "Sources", "Where the map bends the truth", and the note's link words "Where the map bends" and "All 11 enlarged cities".
+  1. Done: 5.2a's pull request is merged. For 5.1f: your phone check before its pull request. Sentences this build puts on the page: every string of rulings 3 and 4 (a file's size with "bytes"), "Data & Sources", "Close Data & Sources", "Sources", "Where the map bends the truth", and the note's link words "Where the map bends" and "All 11 enlarged cities".
   2. Carried: the frozen sentence that overstates (Tumut – Tumbarumba's "100%"); the Roboto Condensed files before 5.2c; the Acknowledgement of Country before 5.2b's pull request; the phone check for 5.2b; the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
 
 ## Frozen artifacts
@@ -124,7 +125,7 @@ None was touched (`git status` shows nothing under `data/`, `public/data/`, `scr
 
 ## Next session
 
-**On Renzo's word, push `p5/5.2a-receipts` and open its pull request** (Fable's check and his phone check are done). His request about the map moving is a ticket of its own, to be ruled with him; then **5.2b, Opus, effort medium**, from `main` once merged.
+**5.1f, Opus, effort medium**, on `p5/5.1f-map-makes-room` (already cut from `main`, with Fable's ticket commit on it). Kickoff: "Read HANDOFF.md, then session 5.1f in docs/PHASES.md and the shared rulings it amends. Do that session only, to its acceptance checks, then hand off." Then Fable's check, Renzo's phone check, the pull request on his word; then a re-check of ticket 5.2b and **5.2b**.
 
 ## Gotchas found this session
 
