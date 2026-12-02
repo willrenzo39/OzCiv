@@ -1,4 +1,4 @@
-# HANDOFF — 2026-12-02 — after session 5.1d (Opus), built and checked by Fable; waiting for Renzo's phone check
+# HANDOFF — 2026-12-02 — after session 5.1d (Opus), built, checked by Fable and passed on Renzo's phone; waiting for his word to open the pull request
 
 ## State now
 
@@ -94,6 +94,8 @@ Also `ruling 6: the list takes the pointer and scrolls` (phone: `pointer-events`
 
 ## Renzo-only check before the pull request (shared ruling 6)
 
+**Done, 2026-12-02: Renzo ran the check below on his phone (the build served by Fable from this PC) and said it passed.** He reported no step as failing. One thing he asked while doing it: what "15 more. Keep typing." wants him to type. The sentence stands unless he asks for other words on the pull request.
+
 On your phone: tap the search field: the page must not zoom. Type "byron" on the phone's keyboard: the result shows above the keyboard. Tap it: the keyboard goes, the map flies and the sheet rises. Type "st", scroll the list with a finger, then tap the map to put it away. Use the Clear button.
 
 **How to open this build on your phone.** On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173` (it listens on every interface; Windows may ask to allow Node through the firewall). On the phone, on the same home network, open the PC's address with `:4173` (it was `http://192.168.0.56:4173` on 2026-12-02; `ipconfig` shows the PC's IPv4 address). Stop the server with Ctrl+C when done. Fable starts and stops the server once Renzo says his phone is on the network.
@@ -106,7 +108,7 @@ On your phone: tap the search field: the page must not zoom. Type "byron" on the
   - Carried: Chromium's lost tap after a fast drag (Renzo's iPhone does not do it); `roundHalfUp` on a negative half and the hyphen for a negative (5.1a, latent); the frame gap still not gated; Phase 6's readiness pass (`OZCIV_SITE_URL`, a sitemap, share previews, canvas memory, other browsers, a trackpad); search knows only region names, the 921 places and the 40 wonders, by ruling; ship-loop retro entries for 3.1f, 3.3e and 4.2a to 4.2e; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the flaky first frame (`openMap` waits 15 s).
 - **Opus-ready:** 5.1e once 5.1d is merged; then 5.2a to 5.2d in turn.
 - **Renzo-only:**
-  1. The phone check above, then say when to push `p5/5.1d-search` and open its pull request. Ruling 9's rewritten targets are Fable's and yours to overrule.
+  1. Say when to push `p5/5.1d-search` and open its pull request (the phone check passed). Ruling 9's rewritten targets are Fable's and yours to overrule.
   2. On the pull request, the sentences this ticket put on the page: "Search regions and places", "Search a place: try Byron", "Search results" (the listbox's name, Fable's in ruling 1), "Clear search", "No region or place matches.", "Search knows the 340 regions, the 921 places listed inside them and the 40 wonders.", "15 more. Keep typing." (the number is counted).
   3. Carried: the frozen sentence that overstates (Tumut – Tumbarumba's "100%", 99.5%); the Roboto Condensed files before 5.2c; the Acknowledgement of Country before 5.2b's pull request; the phone checks for 5.1e to 5.2b; the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
 
@@ -122,7 +124,7 @@ None was touched (hashes re-read this session).
 
 ## Next session
 
-**Renzo's phone check of 5.1d**, then the pull request. After the merge: **5.1e, Opus, effort medium**, on a branch from `main`. Kickoff: "Read HANDOFF.md, then session 5.1e in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
+**The pull request for 5.1d**, on Renzo's word (the phone check passed). After the merge: **5.1e, Opus, effort medium**, on a branch from `main`. Kickoff: "Read HANDOFF.md, then session 5.1e in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
 
 ## Gotchas found this session
 
