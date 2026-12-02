@@ -170,6 +170,32 @@ export function clampView(
   };
 }
 
+/** Whether two hex widths are equal as the address writes them, to two decimals. */
+function sameS(a: number, b: number): boolean {
+  return a.toFixed(2) === b.toFixed(2);
+}
+
+/**
+ * 5.1f, ruling 4: the view after a resize. The map point at the middle of the map area before is at
+ * the middle after. s becomes the new national view's if it was the old one's, else the region
+ * view's of `regionBox` (the selected region's, or null) if it was the old one's, else it is kept;
+ * "was" is to two decimals. Then the limits.
+ */
+export function viewAfterResize(
+  view: View,
+  before: Viewport,
+  after: Viewport,
+  regionBox: MapBox | null,
+  box: MapBox = CELL_BOX,
+): View {
+  let s = view.s;
+  if (sameS(s, nationalView(before, box).s)) s = nationalView(after, box).s;
+  else if (regionBox && sameS(s, regionView(before, regionBox, box).s))
+    s = regionView(after, regionBox, box).s;
+  const mid = areaMiddle(before, view);
+  return clampView(viewWithAreaMiddleAt(after, mid, s), after, box);
+}
+
 /** On load: `v` if given, brought inside the limits; else the region view of `r`; else the national view. */
 export function initialView(
   vp: Viewport,

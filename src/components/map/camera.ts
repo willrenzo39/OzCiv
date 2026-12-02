@@ -3,6 +3,7 @@
 // Pure functions: the component in HexMap.tsx calls them and touches the DOM.
 import {
   clampView,
+  mapToScreen,
   nationalView,
   screenToMap,
   type View,
@@ -52,6 +53,37 @@ export function zoomAbout(
     {
       cx: p.x - (px - vp.width / 2) / s,
       cy: p.y - (py - vp.height / 2) / s,
+      s,
+    },
+    vp,
+  );
+}
+
+/**
+ * 5.1f, ruling 5: a zoom by `factor` that brings the map point `at` to the screen point (px, py),
+ * `k` of the way (0 to 1): s goes by equal ratios and `at`'s place on screen in a straight line from
+ * where it is in `view`. s is held between the national view's and 90 first; then the limits.
+ */
+export function zoomBringing(
+  vp: Viewport,
+  view: View,
+  at: { x: number; y: number },
+  px: number,
+  py: number,
+  factor: number,
+  k = 1,
+): View {
+  const s = Math.min(
+    ZOOM.maxS,
+    Math.max(nationalView(vp).s, view.s * factor ** k),
+  );
+  const q = mapToScreen(view, vp, at.x, at.y);
+  const qx = q.x + (px - q.x) * k;
+  const qy = q.y + (py - q.y) * k;
+  return clampView(
+    {
+      cx: at.x - (qx - vp.width / 2) / s,
+      cy: at.y - (qy - vp.height / 2) / s,
       s,
     },
     vp,

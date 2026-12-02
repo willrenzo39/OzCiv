@@ -142,9 +142,9 @@ test.describe("desktop project: sets the window's size", () => {
     page,
   }) => {
     await page.setViewportSize({ width: 1024, height: 768 });
-    const map = await openMap(page, "?layer=gold");
+    await openMap(page, "?layer=gold");
     await openCard(page);
-    const { at, code } = await clearLand(page);
+    const { at } = await clearLand(page);
     const b = (await pillStrip(page).boundingBox())!;
     const strip = { x: b.x + b.width / 2, y: b.y + b.height / 2 };
     await pillStrip(page).click();
@@ -171,7 +171,8 @@ test.describe("desktop project: sets the window's size", () => {
       300,
     );
     await expectClosed(page);
-    await expect(map).toHaveAttribute("data-selected", code);
+    // 5.1f, ruling 11: the first click opened the panel, so the map is sliding and the last click
+    // lands on whatever the slide has brought under the point; s alone says it did not pair.
     await settle(page);
     expect((await mapState(page)).s).toBe(s);
   });
