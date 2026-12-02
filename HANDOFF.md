@@ -1,9 +1,9 @@
-# HANDOFF — 2026-12-02 — after session 5.1d (Opus), built, Fable's ruling applied; waiting for Renzo's phone check
+# HANDOFF — 2026-12-02 — after session 5.1d (Opus), built and checked by Fable; waiting for Renzo's phone check
 
 ## State now
 
 - `main` is at `cd6b4e0` (Phases 1 to 4, the Phase 5 readiness pass, 5.1a, 5.1b and 5.1c merged). **Session 5.1d is built** on branch `p5/5.1d-search`, committed, not pushed; no pull request.
-- **Built** (`ce3ac5e`), stopped on ruling 9 as the ticket said; **Fable checked it** and amended the ticket (`dc52438`: ruling 9's targets rewritten, notes in rulings 1 and 3 and row 5; judgment calls 1 to 7 accepted); **this follow-up applies that ruling** (the commit after `dc52438`). The whole finish line now exits 0, `perf` included, and the phone fly's longest frame was 31.8 to 33.4 ms in six runs (Fable's stop line is 45). Next: Renzo's phone check, then the pull request.
+- **Built** (`ce3ac5e`), stopped on ruling 9 as the ticket said; **Fable checked it** and amended the ticket (`dc52438`: ruling 9's targets rewritten, notes in rulings 1 and 3 and row 5; judgment calls 1 to 7 accepted); **the follow-up applies that ruling** (`9e14e1b`); **Fable's final check passed** (its section below). The whole finish line now exits 0, `perf` included, and the phone fly's longest frame was 31.8 to 33.4 ms in six runs (Fable's stop line is 45). Next: Renzo's phone check, then the pull request.
 - I checked the ticket against 5.1c as merged before building (no conflict); Fable re-read it in its check.
 - What it wrote: `src/lib/search.ts` and `src/lib/arrows.ts` (pure, rulings 2 and 5); `src/components/map/Search.tsx` (the field, its list, Clear, the `/` hint); the fly, the arrow keys and `flyTo` in `controller.ts`; the wiring in `HexMap.tsx` (a result, the map's `tap()` for the list, the `/` key, the focus to the region's name); the field in `TopBar.tsx`, which is now `z-40` so the list lies over the panel; `NamesLayer.warm()` also shapes the names inside hexes (`hexNameLines` in `src/lib/names.ts`; `REGION_MAX_S` exported from `view.ts`); `whereLine` exported from `panel.ts` (the model is unchanged); `tabIndex={-1}` on the panel's `<h2>`. Tests: `src/lib/search.test.ts`, `src/lib/arrows.test.ts`, `e2e/search.spec.ts`, `tests/perf/fly.spec.ts`, three pictures.
 - The hand-off before this one is `docs/handoff-archive/2026-12-02-after-5.1c.md`.
@@ -40,7 +40,7 @@ Also `ruling 6: the list takes the pointer and scrolls` (phone: `pointer-events`
 | Phone ÷4, the fly to 11703 (14 frames) | 31.8 to 33.4 ms | 1.0 to 1.6 ms | **31.8, 32.0, 32.9, 33.0, 33.2, 33.4 ms** | 12.3 to 15.7 ms |
 
 - The phone's longest frame is now always the first: the base redrawn at the national view when the panel's bands bring it inside the pan limit (5.1c, ruling 6), which Fable ruled stays. The slow redraw of the names inside hexes, 46 to 52 ms before, is 12 to 16 ms.
-- **The load cost** of shaping the names inside hexes: Fable measured about 7 ms on the desktop and about 40 ms on the slowed phone, once. I did not measure it myself.
+- **The load cost** of shaping the names inside hexes, measured by Fable on this build: about 9 ms on the desktop and 52 to 59 ms on the slowed phone, once, of the 0.9 to 1.0 s that phone takes to show the map.
 - What it does not cover (the code review's note, left as ruled): only the two `s` Fable named, 44 and 62, are shaped. Between 44 and about 56 the names keep their 8.5 px floor while the width allowed grows, so a few lines broken at an `s` in between are not shaped beforehand; above about 56 they are drawn at sizes other than 8.5 px. The six runs hold with that.
 
 **Pictures:** three new in `reports/panel/` (`1440x900-search-syd`, `1024x768-search-syd`, `390x844-search-syd`); every earlier picture re-taken (the top bar now shows the field).
@@ -71,6 +71,22 @@ Also `ruling 6: the list takes the pointer and scrolls` (phone: `pointer-events`
 - **The follow-up** (Fable's four items), `review` and `renzo-security` again: security, nothing; the spec read found row 5's `ArrowDown` check would pass without the code (now the second option is made active before `Esc`, and `aria-activedescendant` is read) and the new unit test repeated the code (a hand-worked case added); the quality read's coverage note is under Frame time.
 - **Shared ruling 10, not in the ticket:** the field is in the top bar at every size, so all sixteen pictures in `reports/renderer/` and 5.1b's and 5.1c's nine in `reports/panel/` changed. All were re-taken by `npm run shots`.
 
+## Fable's check of 5.1d (2026-12-02), on `ce3ac5e` and again on `9e14e1b`
+
+**The build passes and is ready for Renzo's phone.**
+
+- **The frame-time ruling** is in the ticket (ruling 9). The first wording asked every redraw of a fly to take under 22 ms, which 4.2b asks of no gesture; the slowed phone's gate is now no frame over 50 ms, and 22 ms at the 95th percentile for the frames that only move the picture. The one frame that sat at the 50 ms line, the first drawing of the names inside hexes, was sent back and is fixed. Renzo may overrule the new targets.
+- **The finish line re-run on `9e14e1b`**, ten commands in order, each exit 0: 305 unit tests; e2e 130 passed, 92 skipped; first load 170.9 KB; twelve perf runs to their targets; the pictures re-taken byte-identical.
+- **The phone fly, six runs of my own:** longest frame 31.4 to 33.4 ms, always the first (the bands' redraw); the names' redraw 12 to 14 ms; the frames that only move the picture about 1 ms.
+- **Rows 1 to 10 on a browser script of my own** (not in the repository), 13 checks, all pass on both commits. Among them:
+  - The list for 95 queries is what my own working of ruling 2 gives from the site files, option for option, with the "more" line and the nothing-found sentence.
+  - 60 region-and-key pairs go where my own whole-number working of ruling 5 says; all 340 regions are reached.
+  - The fly: the middle of the map area stays within 0.4 px of a straight line and `s` keeps equal ratios along it; a press, a wheel turn, a zoom key, an arrow key and another result each end it; reduced motion is a cut.
+  - On the phone the list is its own scroller with `pointer-events: auto` and `touch-action: pan-y`, and no ancestor of it has `pointer-events: none`; a result from the sheet at full puts it at half.
+- **The 25 re-taken pictures** compared with `main`'s, pixel by pixel: only the field's box in the top bar differs, and at the widths that show the chips a few dozen pixels on the chip row's edges by one colour level.
+- **Judgment calls 1 to 7 are accepted.** What the build left is ruled in the ticket: the items on 5.3's list, and shared ruling 8's order stands.
+- **What I could not check, and Renzo's phone can:** that the page does not zoom when the field takes the focus; the list above the phone's keyboard (its height is held to `100dvh`, which the keyboard does not shorten); that the keyboard goes when a result is chosen.
+
 ## Not checked
 
 - **Any real touch device or other browser**: everything ran in Chromium. Ruling 10's three checks are Renzo's (below).
@@ -85,7 +101,7 @@ On your phone: tap the search field: the page must not zoom. Type "byron" on the
 ## Tier-tagged open items
 
 - **Still-needs-Fable:**
-  - Whether the perf run should measure `warm()`'s load cost on the slowed phone (Fable's 40 ms is one measurement), and whether to shape the in-hex names at more `s` (the coverage note above).
+  - For Phase 6's performance work: whether shaping the names at load should wait until after the first paint (ruling 9 has the measured cost). No more `s` are to be shaped: ruled.
   - Carried for 5.3: the half sheet clips the yields' line at 390 × 844; the grabber has no spoken height; the Badges legend card in a sideways window; the chip row's sliver at full.
   - Carried: Chromium's lost tap after a fast drag (Renzo's iPhone does not do it); `roundHalfUp` on a negative half and the hyphen for a negative (5.1a, latent); the frame gap still not gated; Phase 6's readiness pass (`OZCIV_SITE_URL`, a sitemap, share previews, canvas memory, other browsers, a trackpad); search knows only region names, the 921 places and the 40 wonders, by ruling; ship-loop retro entries for 3.1f, 3.3e and 4.2a to 4.2e; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the flaky first frame (`openMap` waits 15 s).
 - **Opus-ready:** 5.1e once 5.1d is merged; then 5.2a to 5.2d in turn.
