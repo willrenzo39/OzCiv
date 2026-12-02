@@ -1,9 +1,9 @@
-# HANDOFF — 2026-12-02 — after session 5.1c (Opus), built and checked by Fable; waiting for Renzo's phone check
+# HANDOFF — 2026-12-02 — after session 5.1c (Opus), built, checked by Fable and on Renzo's phone; waiting for the pull request
 
 ## State now
 
 - `main` is at `01e67b4` (Phases 1 to 4, the Phase 5 readiness pass, 5.1a and 5.1b merged). **Session 5.1c is built** on branch `p5/5.1c-sheet`: Fable's ticket amendments `0bae7ec`, the build `23cc44a`, then Fable's check. Not pushed; no pull request. **Ruling 13 (the sideways window) is built too**: nothing of the ticket is left.
-- **Fable's check passed** (its section below). Next: **Renzo's phone check** (below), then Renzo says when to push and open the pull request.
+- **Fable's check passed** (its section below), and **Renzo's phone check passed** on 2026-12-02 (below). Next: Renzo says when to push and open the pull request.
 - What it wrote: the sheet in `src/components/panel/Panel.tsx` (the `Grabber`, the panel keyed by its arrangement with its content keyed by region, `--pad` for 20/16 px padding) and `src/app/globals.css` (the sheet's media query, the three heights as `--sheet-h` on the map's `<main>`, the sheet's frame and phone sizes, unlayered so they win over the utilities); `SHEET_QUERY`, the heights, `nearestSheet` and the phone's bands in `layout.ts`; `setSheet` and the arrangement in `controller.ts`; the sheet's height, ruling 8 and the controls' positions in `HexMap.tsx`; `data-testid="app"` in `page.tsx`. Tests: `e2e/sheet.spec.ts` (new), the tenth perf run, four pictures.
 - The hand-off before this one is `docs/handoff-archive/2026-12-02-after-5.1b.md`.
 
@@ -100,6 +100,8 @@ Within ruling 9: 5.1b's row 13 removed from `e2e/panel.spec.ts` (and its now-unu
 
 ## Renzo-only check before the pull request (shared ruling 6)
 
+**Result, 2026-12-02: all good.** Renzo ran the check below on his iPhone against this build (served from the PC at `http://192.168.0.56:4173`) and reported no fault, sideways and upright. That also covers 5.1b's deferred touch check of the panel at the right.
+
 **How to open this build on your phone.** On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173` (it listens on every interface; Windows may ask to allow Node through the firewall). On the phone, on the same home network, open the PC's address with `:4173` (it was `http://192.168.0.56:4173` on 2026-12-02; `ipconfig` shows the PC's IPv4 address). Stop the server with Ctrl+C when done. Fable starts and stops the server for this check once Renzo says his phone is on the network.
 
 Then: tap a tile; scroll the sheet's body with a finger at half and at full; drag the grabber up and down and tap it through its three heights; drag a finger across the sheet's head (nothing should move, the page least of all); drag and pinch the map above the sheet; close the sheet with its button and again by tapping the sea; open the legend from the pill with the sheet up. Turn the phone sideways with a region selected: the panel should move to the right, the map beside it. Sideways, scroll the panel; close it with its button while scrolled; drag the map beside it; flick the map fast, then tap Close once. Turn it upright: the sheet should be back at half. Say whether the heights look right with the phone's own bars on screen.
@@ -109,7 +111,7 @@ Then: tap a tile; scroll the sheet's body with a finger at half and at full; dra
 - **Opus-ready:** 5.1d once 5.1c is merged; then 5.1e to 5.2d in turn. Carried, pipeline: the list in `docs/handoff-archive/2026-11-30-after-3.3e.md`.
 - **Still-needs-Fable:**
   - For 5.3 (in its ticket's list): the half sheet clips the yields' line at 390 × 844; the grabber has no spoken height; the Badges legend card in a sideways window; the chip row's sliver at full.
-  - After a fast finger drag on the map, Chromium's emulation loses the next tap on a button: real phones, then a fix if it is real.
+  - After a fast finger drag on the map, Chromium's emulation loses the next tap on a button. Renzo's iPhone did not (the flick-then-Close step passed on 2026-12-02), so it looks like the emulation's alone; other phones unchecked.
   - **From 5.1a, latent:** `roundHalfUp` rounds a negative half towards zero, and `whole`/`one`/`two` write a negative with a hyphen, not U+2212. No row with those formats shows a negative today.
   - The gap between frames is still recorded and not gated (50.0 ms p95 on every run).
   - The fidelity pass, 5.3, with its carried list in the ticket.
@@ -118,7 +120,7 @@ Then: tap a tile; scroll the sheet's body with a finger at half and at full; dra
   - Retro entries in the ship-loop template for 3.1f, 3.3e and 4.2a to 4.2e. Whether `fetch` retries a read timeout. The empty Grid table in `DATA_AUDIT.md`.
   - The flaky test environment: headless Chromium sometimes holds a page's first frame about 4.9 s; `openMap` waits 15 s.
 - **Renzo-only:**
-  1. The phone check above, then say when to push `p5/5.1c-sheet` and open its pull request; review and merge it. Ruling 13 (a sideways phone gets the panel at the right) is Fable's and yours to overrule.
+  1. Say when to push `p5/5.1c-sheet` and open its pull request (the phone check is done); review and merge it. Ruling 13 (a sideways phone gets the panel at the right) is Fable's and yours to overrule.
   2. **A frozen sentence that overstates** (found by 5.1a): Tumut – Tumbarumba's badge sentence reads "100% of it from wind, solar and hydro" (99.5%). Changing it is a new sentence format in `data/frozen/badges.config.json`; Fable advises allowing it before the 6.2 audit.
   3. Before 5.2c: download Roboto Condensed (`RobotoCondensed-Regular.ttf`, `RobotoCondensed-Bold.ttf`) into `src/assets/fonts/`, with its licence as `LICENSE.txt`.
   4. Before 5.2b's pull request: yes to the Acknowledgement of Country in `docs/copy/about.md`, or your own words.
@@ -139,7 +141,7 @@ None was touched (hashes re-read this session).
 
 ## Next session
 
-**Renzo's phone check of 5.1c**, then the pull request on his word. After the merge: **5.1d, Opus, effort medium**, on a branch from `main`. Kickoff: "Read HANDOFF.md, then session 5.1d in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
+**The pull request for 5.1c** on Renzo's word (his phone check passed). After the merge: **5.1d, Opus, effort medium**, on a branch from `main`. Kickoff: "Read HANDOFF.md, then session 5.1d in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
 
 ## Gotchas found this session
 
