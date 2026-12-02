@@ -1,9 +1,11 @@
 // The layer rail (session 4.2d, ruling 2; DESIGN.md §3.6 and §8): 172 px wide at the left, one row
 // per layer with its icon, name and number key, as a radio group. The active row has a 4 px
-// `accent` edge. Arrow keys move the choice within the group, as a radio group's do.
-import { useRef, type KeyboardEvent } from "react";
+// `accent` edge. Arrow keys move the choice within the group, as a radio group's do. At its foot,
+// the "Data & Sources" button (5.2a).
+import { useContext, useRef, type KeyboardEvent } from "react";
 import type { IconName } from "../../lib/icons";
 import { LAYERS, type LayerId } from "../../lib/layers";
+import { LINK, ReceiptsContext } from "../sources/context";
 import { Icon } from "./Icon";
 
 /**
@@ -52,6 +54,7 @@ export function LayerRail({
   className?: string;
 }) {
   const { buttons, active, onKeyDown } = useLayerRadio(layer, onChoose);
+  const openReceipts = useContext(ReceiptsContext);
 
   return (
     <nav
@@ -103,6 +106,30 @@ export function LayerRail({
             </button>
           );
         })}
+      </div>
+      {/* PHASES 5.2a, ruling 9: the mock's foot (`.rail .foot`, `#sources`), outside the radio group. */}
+      <div className="mt-auto border-t border-chrome-rule px-4 pt-3 pb-3.5 text-[12px]">
+        <button
+          type="button"
+          onClick={(e) => openReceipts({ tab: "sources" }, e.currentTarget)}
+          className={`flex items-center gap-2 ${LINK}`}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="size-[15px] flex-none"
+          >
+            <path
+              d="M6 3.5h9l3.5 3.5v13.5H6z M9 11h6.5 M9 14.5h6.5 M9 7.5h3"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+          </svg>
+          Data &amp; Sources
+        </button>
       </div>
     </nav>
   );

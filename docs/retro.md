@@ -332,3 +332,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** all eleven rows passed, yet the reviews found four faults no row reached: a row lost its "national median" line when A had no value (row 2 only tested B missing); on a phone B was kept in view against the peek's bands before the sheet rose; starting to pick stopped the pan keeping A in view; and closing the compare view dropped the focus to the page. First phone runs also failed on taps read while the sheet was still moving.
 - **Worked:** rows 1 and 2 written from the ticket's numbers went green on the first run, and keeping B, picking and `vs` in the controller next to the selection meant the Esc ladder, the keys and the address needed no new wiring in the page.
 - **Rule change to propose:** a ticket that adds a state on top of the selection (picking, a second region) has a row that enters it while the last move is still animating, and one that leaves it with the focus inside what goes away.
+
+## 2026-12-03 — session 5.2a (Opus) — status: proposed
+- **Went wrong:** all thirteen rows passed, yet the quality review found Tab stuck at the first closed "Files and checksums" — row 6 walked Tab only on the second tab, which has no `<details>`, and checked "inside the drawer", which a stuck focus also satisfies.
+- **Worked:** one context for "open the drawer" kept every link a two-line change, and stopping keys natively at the drawer's root made row 12 pass with no change to the controller.
+- **Rule change to propose:** a focus-trap row walks Tab across every tab of the dialog and asserts that each press moves the focus, not only that it stays inside.

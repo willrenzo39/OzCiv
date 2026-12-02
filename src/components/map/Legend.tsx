@@ -5,12 +5,13 @@
 // (4.2f, ruling 2): the heading comes first on every layer (HexMap makes the card a flex column
 // there), stops short of the button, and whatever follows starts below it. The desktop hides the
 // button and keeps the Hazards buttons first.
-import { Fragment, useMemo } from "react";
+import { Fragment, useContext, useMemo } from "react";
 import { parseHex, textColourOn } from "../../lib/colour";
 import type { SiteData } from "../../lib/data";
 import { ICON_STROKE, ICONS, SOLID_ICONS } from "../../lib/icons";
 import { HAZARDS, type HazardChoice, type LayerChoice } from "../../lib/layers";
 import type { View, Viewport } from "../../lib/view";
+import { LINK, ReceiptsContext } from "../sources/context";
 import { Icon } from "./Icon";
 import {
   buildNoteCities,
@@ -268,6 +269,7 @@ export function Legend({
   );
   const city = seen ? noteCity(cities, seen.view, seen.viewport) : null;
   const line = noteLine(city, cities.length);
+  const openReceipts = useContext(ReceiptsContext);
 
   return (
     <section
@@ -320,7 +322,16 @@ export function Legend({
           >
             {line.chip}
           </span>
-          <span>{line.text}</span>
+          <span>
+            {line.text}{" "}
+            <button
+              type="button"
+              onClick={(e) => openReceipts({ tab: "bends" }, e.currentTarget)}
+              className={LINK}
+            >
+              {line.link}
+            </button>
+          </span>
         </p>
         <p data-testid="note-list" className={`${FINE} mt-[5px]`}>
           {cities.map((c, i) => (

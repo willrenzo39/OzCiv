@@ -29,7 +29,9 @@ const panel = (page: Page) => page.getByTestId("panel");
 const panelBody = (page: Page) => page.getByTestId("panel-body");
 const row = (page: Page, id: string) =>
   panel(page).locator(`[data-metric="${id}"]`);
-const rowButton = (page: Page, id: string) => row(page, id).getByRole("button");
+// 5.2a: an open note now holds a button too ("Open in Data & Sources"); the row's own is the first.
+const rowButton = (page: Page, id: string) =>
+  row(page, id).getByRole("button").first();
 const yieldButton = (page: Page, name: string) =>
   panel(page).getByRole("button", { name: new RegExp(`^${name}\\b`) });
 const closeButton = (page: Page) =>

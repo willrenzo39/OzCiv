@@ -1,10 +1,12 @@
 // The pill (session 4.2e, ruling 2; DESIGN.md §3.6 and §8): a strip of the layer's colours and the
 // first line of the on-map note. The strip is a button that opens and closes the legend card above
-// the pill. The note's line is plain text until 5.2. Compact and phone layouts only.
-import { useMemo, type Ref } from "react";
+// the pill. The note's line opens the Receipts drawer's second tab (5.2a). Compact and phone layouts
+// only.
+import { useContext, useMemo, type Ref } from "react";
 import type { SiteData } from "../../lib/data";
 import type { LayerChoice } from "../../lib/layers";
 import type { View, Viewport } from "../../lib/view";
+import { ReceiptsContext } from "../sources/context";
 import { buildNoteCities, noteCity, noteLine, pillStrip } from "./legendModel";
 
 const DISPLAY = "font-[family-name:var(--font-display)]";
@@ -34,6 +36,7 @@ export function Pill({
   const cities = useMemo(() => buildNoteCities(data), [data]);
   const city = seen ? noteCity(cities, seen.view, seen.viewport) : null;
   const line = noteLine(city, cities.length);
+  const openReceipts = useContext(ReceiptsContext);
 
   return (
     <div
@@ -63,14 +66,25 @@ export function Pill({
           ))}
         </span>
       </button>
-      <p data-testid="pill-note" className="flex items-baseline gap-2">
+      {/* PHASES 5.2a, ruling 9: the whole note line is one button (the link words alone are too
+          small for a thumb); it opens "Where the map bends the truth". Ruling 10: at least 36 px high, by
+          padding a negative margin takes back, so the pill's own box does not change. */}
+      <button
+        type="button"
+        data-testid="pill-note"
+        onClick={(e) => openReceipts({ tab: "bends" }, e.currentTarget)}
+        className="-my-[11px] flex cursor-pointer items-baseline gap-2 py-[11px] text-left"
+      >
         <span
           className={`${DISPLAY} flex-none rounded-[2px] border-[1.5px] border-current px-1 text-[11px] font-bold`}
         >
           {line.chip}
         </span>
-        <span>{line.text}</span>
-      </p>
+        <span>
+          {line.text}{" "}
+          <span className="underline underline-offset-3">{line.link}</span>
+        </span>
+      </button>
     </div>
   );
 }

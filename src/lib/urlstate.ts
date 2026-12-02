@@ -97,6 +97,15 @@ export function parseUrlState(
   };
 }
 
+/**
+ * PHASES 5.2a, ruling 6: `sources` opens the Receipts drawer on load, "1" on the first tab and
+ * "bends" on the second; any other value opens nothing. Read on load only, never written back.
+ */
+export function sourcesParam(search: string): "sources" | "bends" | null {
+  const value = new URLSearchParams(search).get("sources");
+  return value === "1" ? "sources" : value === "bends" ? "bends" : null;
+}
+
 /** A number to two decimals, never "-0.00". */
 function two(n: number): string {
   const text = n.toFixed(2);

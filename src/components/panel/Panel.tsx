@@ -7,6 +7,7 @@
 // takes the pointer itself. The mock's panel and sheet (design/mock.html) are matched, not imported.
 import {
   Fragment,
+  useContext,
   useEffect,
   useRef,
   type KeyboardEvent,
@@ -27,6 +28,7 @@ import {
   SHEET_PEEK,
   type SheetHeight,
 } from "../map/layout";
+import { ReceiptsContext, TALL_LINK } from "../sources/context";
 import { CompareBody, CompareHead } from "./CompareView";
 import { MetricRow } from "./MetricRow";
 import { Yields } from "./Yields";
@@ -79,6 +81,7 @@ export function Panel({
   /** When the last press on the map went down (an event's timeStamp), or −Infinity. */
   mapPressedAt: RefObject<number>;
 }) {
+  const openReceipts = useContext(ReceiptsContext);
   const r0 = rise(0);
   const r40 = rise(40);
   const r80 = rise(80);
@@ -326,7 +329,16 @@ export function Panel({
                 On this map
               </h3>
               <p>
-                {model.onThisMap.sentences.join(" ")} {model.onThisMap.link}
+                {model.onThisMap.sentences.join(" ")}{" "}
+                <button
+                  type="button"
+                  onClick={(e) =>
+                    openReceipts({ tab: "bends" }, e.currentTarget)
+                  }
+                  className={TALL_LINK}
+                >
+                  {model.onThisMap.link}
+                </button>
               </p>
             </section>
 

@@ -1,123 +1,116 @@
-# HANDOFF — 2026-12-02 — 5.1e built, checked by Fable and on Renzo's phone; pull request open
+# HANDOFF — 2026-12-03 — 5.2a built, checked by Fable and on Renzo's phone; waiting for his word to open the pull request
 
 ## State now
 
-- `main` is at `eb28e8c` (5.1a to 5.1d merged). **5.1e is built and checked** on `p5/5.1e-compare`: Fable's ticket commit (`2bfe47d`), the build (`7384e51`) and Fable's check on top. **Renzo's phone check is done** (below), and on his word the branch is pushed and its pull request opened. Next: Renzo reviews and merges it.
-- I did not re-check the ticket against 5.1c and 5.1d (Fable's ruling 9 and row 11 did that), and found no conflict with the merged code while building.
+- **5.2a is built** on `p5/5.2a-receipts`: Fable's ticket commit `efc0060`, the build `e9f1e63`, Fable's check written as ruling 10 (`cb6520a`), then the fix commit on top. Not pushed, no pull request (that waits for Renzo's phone check, shared ruling 6). `main` is still `4668aba`.
+- **Ruling 10's three fixes**, each with a `fable: …` test run red first (unit file and `e2e/receipts.spec.ts`):
+  1. A file's size says its unit: "20,000,485 bytes" (in `sourcesModel`; my row 1 test updated to match).
+  2. The pill's note button is at least 36 px high (37.75 px at 1,024 × 768, 51.75 px on the phone project; it was 15.75 and 29.75), by 11 px padding a negative margin takes back. The pill keeps its box: 31.75 px at 1,024, 45.75 px on the phone, as measured on `e9f1e63`.
+  3. With the focus on the page's body, the drawer still stops every key from reaching the map but prevents only `Esc` and `Tab`: `Ctrl+R`, `F5`, `Alt+ArrowLeft` and `Ctrl+F` come back not prevented; `c` and `2` still do nothing to the map.
 - What it wrote:
-  - `src/lib/compare.ts`: `compareModel(data, a, b)`, pure, from the two `panelModel`s (ruling 4).
-  - `src/components/panel/CompareView.tsx`: the compare view's head and body (ruling 3).
-  - `Panel.tsx`: the head's Compare button left of Close (one element, renamed "Close compare" in the compare view), the picking notice with Cancel, the footer from 900 px wide, `data-picking` and `data-compare`. The head's two buttons stay the same elements across views, so the focus stays on them.
-  - `controller.ts`: B, picking and B's anchor live next to the selection. It handles the `c` key, the Esc ladder, clicks while picking or comparing, `vs` in and out of the address (written once at load), `data-compare`, shared ruling 4 with B's anchor, and `pairing`, `toggleCompare()` and `chooseCompare()` for the page.
-  - `draw.ts`: B's outline (`BORDERS.compare` in `tokens.ts`: `pip` over `selectCase`).
-  - `HexMap.tsx`: the sheet's peek and half for picking, a search result becoming B, the focus, the live region.
-- Tests: `src/lib/compare.test.ts`, `e2e/compare.spec.ts`, five pictures in `tests/shots/shots.spec.ts`.
-- The previous hand-off is `docs/handoff-archive/2026-12-02-after-5.1d.md`.
+  - `src/lib/receipts.ts`: `sourcesModel(data)` and `bendsModel(data)`, pure, from the site files (rulings 3 and 4). `src/lib/site.ts`: `REPO_URL` alone.
+  - `src/lib/urlstate.ts`: `sourcesParam(search)` (ruling 6). `HexMap.tsx` reads it before the controller writes the address, so 5.1e's write drops it.
+  - `src/components/sources/Receipts.tsx`: the drawer, loaded with `lazy(() => import())` on first open. `context.ts`: `ReceiptsContext` (what opens it), `LINK` and `TALL_LINK`. `Guard.tsx`: an error boundary round the drawer (from the review).
+  - Link words made buttons: `LayerRail.tsx` (the new foot), `Legend.tsx`, `Pill.tsx` (the whole note line), `Panel.tsx` ("Where the map bends"), `SourceNote.tsx` ("Open in Data & Sources", so the compare view's rows too). `noteLine` returns `link` apart from `text`.
+- Tests: `src/lib/receipts.test.ts` (rows 1 and 2), `e2e/receipts.spec.ts` (rows 3 to 13, six `review: …` tests and four `fable: …` tests), four pictures in `tests/shots/shots.spec.ts`.
+- The previous hand-off is `docs/handoff-archive/2026-12-03-after-5.1e.md`.
 
-## Session 5.1e: the acceptance rows
+## Session 5.2a: the acceptance rows
 
-Rows 1 and 2 are in Vitest. Rows 3 to 11 are in `e2e/compare.spec.ts`, each test named `acceptance row N: …`, run at three sizes unless the row names one. Before any code: rows 3 to 11 failed on the unchanged build (18 tests), and rows 1 and 2 failed on the missing module.
+Rows 1 and 2 in Vitest; rows 3 to 13 in `e2e/receipts.spec.ts`, each test named `acceptance row N: …`, at three sizes unless the row names one. Before any code: 36 e2e tests failed on the unchanged build (3 passed that check an absence: `/?sources=x`, and row 10's script check), and the unit file failed on the missing module.
 
 | # | Check | Result |
 | --- | --- | --- |
-| 1 | The model: income $2,222 at 84.71 and $1,677 at 49.71, median $1,682; mines 50 and 50; disasters 0 at 0, 1 at 12.94; age 34 at 9.41, 30 at 0.29; the yields | Pass |
-| 2 | No `indigenous_share`; 27 metric rows plus top industries; Christmas Island's `price_to_income` reads "no data" with no position | Pass |
-| 3 | Journey 4 at three sizes: `c` or the head's button; search "melbourne city"; `vs=20604`; `data-s` unchanged; focus on B's name; letters A and B; diamonds within 1 px | Pass |
-| 4 | Picking by a click at 1,440 × 900: A's hex 11169 does nothing; a neighbour (found with `arrows.ts`) becomes B | Pass |
-| 5 | Esc, `c`, Cancel and a sea click each end picking, at three sizes; on the phone the sheet is back at half | Pass |
-| 6 | Close compare is 36 × 36 and goes back to A's panel; Esc, then Esc again; the panel's Close button clears both, at three sizes | Pass |
-| 7 | Cold opens: `r&vs` shows the compare view; `vs` alone and `vs=r` are dropped from the address | Pass |
-| 8 | The overlay with `vs` differs from the overlay without it | Pass |
-| 9 | Phone: the peek holds the notice and Cancel; a tap on a tile sets B and the half sheet; the three buttons are at least 36 px | Pass |
-| 10 | Numbers: no earlier test edited; twelve perf runs; `size`; the five pictures (a test checks the files exist) | Pass |
-| 11 | 888 × 378: no footer; one "Compare…" button, 36 × 36, clear of Close; the notice inside the panel; bands `96,344,52`; B by search; the panel 344 px wide with `data-sheet` empty; the cold open | Pass |
+| 1 | 20 entries in order; `a4-census-gcp` 12 / 335, four notes, "Fetched by script on 28 November 2026."; `a1` all 340; `b10` 1 / 264; `b9-forests` terrain, by hand; `b3` curated, 44 rows; `a3` 8 files; `b6`'s two DOIs; `b2`'s last note | Pass |
+| 2 | Eleven rows in order; Sydney 47, ×2.6, 18.2, 47; Adelaide ×4.0; the six sentences from the data | Pass |
+| 3 | Journey 2 at three sizes: tile, income row, "Open in Data & Sources"; entry in view, focused, scrolled (`scrollTop` > 0), its four texts | Pass |
+| 4 | Rail button → first tab; legend link, panel link, "All 11 enlarged cities" → second; pill line at 1,024 and phone; phone links ≥ 36 px | Pass |
+| 5 | Close 36 × 36, focus back; Esc keeps the selection; scrim click misses the field; pill + open card, one Esc; phone tap; `?sources=1` → focus on the map | Pass |
+| 6 | Two tabs, ArrowRight/Left, heading, table, "Not about the drawing"; Tab and Shift+Tab stay inside | Pass |
+| 7 | Sydney's outlined bar widest; solid = 18.2 ÷ 47 within 1 px; Newcastle = 3 ÷ 47 within 1 px | Pass |
+| 8 | Phone: body `overflow-y: auto`, takes the pointer; a slow swipe raises `scrollTop`; `data-cx` unchanged | Pass |
+| 9 | `?sources=bends` and `?sources=1` open their tabs and leave the address | Pass |
+| 10 | 20 titles: `target=_blank`, `rel` noopener noreferrer; no script of `out/index.html` holds "Files and checksums" | Pass |
+| 11 | Earlier tests pass (one edit, judgment call 1); perf, size; the four pictures exist | Pass |
+| 12 | Under the drawer `c`, `2`, `+`, `/`, ArrowUp and the wheel do nothing; Esc leaves the compare view; `r&sources=1`; `sources=x` | Pass |
+| 13 | 888 × 378: the drawer is the window; Close 36 × 36, focus back to the link; panel 344 px | Pass |
 
-**Finish line** on the final code, in order (`npm ci`, `format:check`, `lint`, `typecheck`, `test`, `build`, `test:e2e`, `size`, `perf`, `shots`): every step exits 0. 315 unit tests (305 before). E2e: 151 passed, 113 skipped (rows meant for the other project).
+**Finish line** on the final code (after ruling 10's fixes), in order (`npm ci`, `format:check`, `lint`, `typecheck`, `test`, `build`, `test:e2e`, `size`, `perf`, `shots`): every step exited 0. **335 unit tests** (315 before 5.2a). **E2e: 203 passed, 147 skipped** (rows meant for the other project).
 
-**First load:** before this ticket 170.9 KB (210.4 KB with the `nomodule` polyfills); after it **172.9 KB** (212.5 KB). That leaves 27.1 KB under 200 KB, with no `import()` needed.
+**First load:** 172.9 KB before 5.2a; **174.0 KB** after (213.6 KB with the `nomodule` polyfills). The drawer and its model are in their own chunk.
 
-**Frame time** (`npm run perf`, twelve runs, final code; this PC, headless Chromium, no graphics card). No new run (ruling 9).
+**Frame time** (`npm run perf`, twelve runs, final code; this PC, headless Chromium, no graphics card):
 
 | Run | p95 | Longest frame | Target |
 | --- | --- | --- | --- |
-| Desktop gestures ×5 (terrain, gold, population, badges, terrain with r=40602) | 0.2 ms | 4.0 to 6.2 ms | p95 ≤ 16.7 ms |
-| Phone ÷4 gestures ×5 (the four layers, and r=40602 with the sheet at the peek) | 0.4 to 0.7 ms | 21.3 to 25.9 ms | p95 ≤ 22 ms, none over 50 ms |
-| Desktop fly to 11703 (38 frames) | 5.2 ms, 0.2 ms without redraws | 6.6 ms | p95 ≤ 16.7 ms |
-| Phone ÷4 fly to 11703 (9 frames) | 1.7 ms without redraws | 35.9 ms (the bands' redraw; 33.0 ms in the first full run) | none over 50 ms; 45 ms stop line |
+| Desktop gestures ×5 | 0.2 ms | 3.7 to 7.8 ms | p95 ≤ 16.7 ms |
+| Phone ÷4 gestures ×5 | 0.3 to 0.6 ms | 17.6 to 24.1 ms | p95 ≤ 22 ms, none over 50 ms |
+| Desktop fly to 11703 (37 frames) | 6.3 ms, 0.2 ms without redraws | 8.5 ms | p95 ≤ 16.7 ms |
+| Phone ÷4 fly to 11703 (13 frames) | 1.9 ms without redraws | 32.5 ms (the bands' redraw) | none over 50 ms; 45 ms stop line |
 
-**Pictures:** five new ones in `reports/panel/`: `1440x900-compare`, `1024x768-compare`, `390x844-compare`, `888x378-compare`, `1440x900-picking`. `npm run shots` also re-took every picture that shows the panel's head or footer, because both are new: ten in `reports/panel/` and three in `reports/renderer/` (`1440x900-sydney`, `1024x768-sydney`, `390x844-sydney`). The ticket does not name these (shared ruling 10); see judgment call 12.
+**Pictures:** four new in `reports/panel/`: `1440x900-sources`, `1440x900-bends`, `390x844-sources`, `390x844-bends` (opened from the address). **Re-taken and changed** (ruling 9: the rail's foot and the underlines): all sixteen in `reports/renderer/`, and in `reports/panel/` sixteen: `1440x900-` and `1024x768-` `sydney`, `sydney-money`, `compare`, `search-syd`; `1440x900-christmas-housing`, `1440x900-picking`; `390x844-` `compare`, `search-syd`, `sydney-half`, `sydney-peek`; `888x378-` `compare`, `sydney`. Unchanged: `390x844-sydney-full-money` (the pill is hidden at full). Fable compared them with `main` pixel by pixel (ruling 10): only the foot and the underlines differ. **After ruling 10's fixes** no picture changed but `1440x900-search-syd`, in 21 pixels inside the wordmark's hexagon (x 18 to 33, y 17 to 20), which these fixes do not touch: re-take noise, so the committed picture was restored.
 
-## Judgment calls (5.1e)
+## Judgment calls (5.2a), for 5.3 unless marked
 
-1. **The compare view's head.** Names are 20 px display capitals; the letter is 13 px bold; the where-line is 10.5 px `muted` capitals; the badge's name is 12 px text. The head does not scroll, like the panel's (5.1b, ruling 3). Text keeps 80 px clear at the right for the two buttons.
-2. **The yields table.** The header row shows each letter with its diamond above an empty corner cell. Each yield's name has its icon. The number is 20 px, with the value and the caption on two lines under it. The table's cells do **not** open source notes; the ticket is silent here, and the group rows open the same sources.
-3. **A compare row.** Each value at the right has its letter in front, in 11 px `muted`. The track has no `pip` fill, only the two diamonds over the tick, and is left out when neither region has a position. "national median" sits at the right under the track. A missing value's reason ("not published for this region") is not shown. Top industries' two lines also start with their letters.
-4. **"not applicable"** stays as 5.1a's model has it, for `renewable_share` where there is no power station, although ruling 3 says a region with no value "reads 'no data'". The ticket also forbids changing the model. Asked below.
-5. **The median line** comes from whichever side has a value (the review's fix): `panelModel` gives a row no median when that region has no value.
-6. **B's outline is drawn under A's** where the two territories meet. B gets no hover outline.
-7. **The address is written once at load** (ruling 6). That also drops at once anything the address does not model: `names=0`, an unknown `r` or `vs`, a default `v`. `names=0` was already never written back.
-8. **The picking notice** sits between the head and the body and does not scroll. At the peek it shows in place of the badge. Cancel is the mock's outlined `.btn`.
-9. **The footer's key hint** is hidden from screen readers, and the button carries `aria-keyshortcuts="c"`, so its name is "Compare". While picking, the footer and the head's button keep their names, and a press ends picking.
-10. **The Compare button keeps its icon** in the compare view; only its name changes (ruling 9: the same button).
-11. **The focus** (from the review): when the focused element disappears with its view (B's name, a compare row, Cancel), the focus goes to the map element, as 5.1b ruling 1 does for the panel. Shift+C works like `c`; holding `c` down does not repeat it.
-12. **Earlier pictures re-taken** (listed under Pictures), and `rise` on the compare view: the head at 0 ms, the body at 40 ms.
+1. **An earlier test edited** (shared ruling 12; row 11 does not list it): `e2e/panel.spec.ts`'s `rowButton` takes `.first()`, because an open note now holds a second button. Nothing else in it changed.
+2. **Type and spacing**, from the panel's scale and the mock's `.bends`: heading "Data & Sources" 26 px display capitals; tabs 11.5 px capitals, the chosen one with a 3 px `accent` underline over a 2 px `ink` rule; padding 20 px (16 under 900 px). An entry: title 15 px bold link, the line 13 px, method and coverage 12 px `muted`, notes a bulleted list 12.5 px, credit 12 px `muted`; the file list is a `<details>` styled like "Why this badge", each file's name a link, then its size, then its `sha256` in 10.5 px monospace. The second tab: heading 19 px display, paragraph `muted`, the mock's table (bars 5 px solid, 6 px outlined with a 1.5 px edge), each bar's number at its right in a 34 px column.
+3. ~~The file's size as the bare number~~: ruled by Fable (ruling 10), now "20,000,485 bytes". Calls 1, 4 to 7 and the error boundary were ruled "as built, and it stays"; call 8 is left for Phase 6.
+4. **Plural forms** in sentences 1 and 3 ("1 hex", "1 region") and the number word of sentence 6 ("One" … "Ten") are worked out for other counts; today's data gives the ticket's sentences.
+5. **The panel's two links** are inline blocks 12 px taller each way, taken back by a negative margin: measured, the "On this map" paragraph keeps its 17.5 px lines. As blocks, the words do not break across lines. The same at every size.
+6. **The tablist** is named "Data & Sources"; both tabs share one tab panel, which goes back to its top when the tab changes.
+7. **Focus:** the scrim does not take the focus on a press; the dialog itself can take it (a click on plain text inside). Tab keeps the browser's order and wraps only at the ends.
+8. **The first open has no stand-in**: until the drawer's code arrives (a few ms here), a key still reaches the map. Not fixed (needs a slow network to see).
 
-## Reviews of the diff (5.1e)
+## Reviews of the diff (5.2a)
 
-I ran `review` as three parallel reads.
+I ran `review` as three parallel reads; the security read used `renzo-security` (OWASP).
 
-- **Security** (`renzo-security`, OWASP): nothing. `vs` goes through the same check as `r` (five digits, a known region); text reaches the page only through React; the address is built from the site files, not from the incoming string; no new dependency; nothing new on `window`.
-- **Spec**, fixed:
-  - the median was missing when A had no value (new unit test, run red first);
-  - row 3's letter check matched any capital in the entry, and now reads the letter's own element.
-  - Left: judgment calls 3, 4 and 7.
-- **Quality**, fixed (each with a `review: …` test in `e2e/compare.spec.ts`, run red first except the footer one, which only adds coverage):
-  - on a phone the bands are now the half sheet's as soon as B is chosen or picking ends, so B is kept in view for the map that will be left (it was kept against the peek's bands, then panned late);
-  - starting to pick no longer stops the pan that keeps A in view;
-  - closing the compare view or Cancel with the focus inside now puts the focus on the map;
-  - holding `c` no longer toggles over and over;
-  - the 300 ms swallow restarts only when B is chosen;
-  - the notice's sentence is written once.
-- **Left as is:** turning the phone upright while picking puts the sheet at half, not the peek (5.1c, ruling 2 runs first); after a search, Esc takes two presses (the field's own rung first, then picking), as ruling 2 says; `CompareBody` and `Panel` are over 50 lines.
+- **Security:** nothing to fix. Links carry `noopener noreferrer`; every `href` is from the site files (checked `https:` by the zod schema in tests) or `REPO_URL`; `sources` is an allow-list; the entry is found with `CSS.escape`; no new dependency; nothing on `window`.
+- **Quality, fixed** (each with a `review: …` test in `e2e/receipts.spec.ts`, run red first):
+  - Tab stuck at the first closed "Files and checksums" (Chromium gives a closed `<details>`' links boxes that cannot take the focus);
+  - Tab reached the unselected tab; Tab from a focused entry went to the Close button, not the entry's title; Shift+Tab from the heading;
+  - a failed load of the drawer's code took the whole page down (now `Guard.tsx`);
+  - a new tab opened part-way down.
+- **Spec, fixed:** the file list's name included its "+" (`content: '+' / ''` now; tested).
+- **Left:** judgment call 8; an opener under `visibility: hidden` would lose the focus (only if the sheet changes while the drawer is open); the page behind is not `inert` (relies on `aria-modal`); a key with Ctrl while the focus is on the page body is swallowed.
 
-## Fable's check of 5.1e, `7384e51` (2026-12-02)
+## Fable's check of 5.2a, `e9f1e63` then `1aec678` (2026-12-03)
 
-Done in the planning session (the Phase 5 Fable session was at its hand-off line), with its own script written from the ticket before the build handed off; not the build's tests.
+Done in the planning session, with its own script written from the ticket before the build handed off; not the build's tests.
 
-- **The finish line re-ran green** on the commit, in the ticket's order, every step exit 0: 315 unit tests; e2e 151 passed, 113 skipped; first load 172.9 KB (212.5 KB with the `nomodule` polyfills); twelve perf runs, the phone fly's longest frame 34.4 ms; `shots` left every picture byte-identical.
-- **The compare view against Fable's own working** from 5.1a's model: 212 pairs opened cold (the ticket's, the regions with the most missing values both ways round, 36 random, and every fourth region beside Sydney Inner City both ways). Head, yields table, all 28 rows with both values, chips, the median, the track, the tick and each diamond within 1 px: **none differs**.
-- **Rows 3 to 9 and 11, and what the rulings say that no row asks**, all pass: journey 4 at three sizes with B's seat hex brought to the middle of the map area at the same `s`; every way of ending picking and of closing the compare view; a new B by a click and by search, A never B; `vs` alone, `vs` equal to `r`, a `vs` that is no region; B's outline in `pip` over the dark case with A's cream outline unchanged; the phone's peek, half and grabber; the sideways window by mouse and by touch; the footer fixed at the panel's foot; the keyboard's focus after each way out.
-- **What a finger needs** (Phase 4's kind of fault): no element or ancestor of the compare view's body, of Cancel or of Close compare has `pointer-events: none`; the body is `touch-action: pan-y` and scrolled under an emulated finger without moving the map. Chromium only: Renzo's phone is the check.
-- **Out of scope, confirmed:** no earlier test edited; nothing under `public/`, `data/`, `scripts/` or the package files changed; the three frozen artifacts hash as below. Pictures against `main`, pixel by pixel: see the ticket's ruling 10.
-- **Ruled, all as built** (ticket ruling 10): "not applicable" stays; turning a phone upright while picking leaves the sheet at half with picking going on (checked: the map above the sheet takes the next tap); the build's judgment calls 4 to 12. Calls 1 to 3 are taste, for 5.3, with three items Fable added there.
-- **Faults found:** none in the build. Three of Fable's own checks failed first and were Fable's (a view written `s,cx,cy` where the address is `cx,cy,s`; a heading's box that includes the room it keeps clear; a too-tight test of "near B").
+- **The finish line re-ran green** on both commits, in the ticket's order, every step exit 0. On `1aec678`: 335 unit tests; e2e 203 passed, 147 skipped; first load 174.0 KB (213.6 KB with the `nomodule` polyfills); twelve perf runs, the phone fly's longest frame 33.9 ms; `shots` left every picture byte-identical.
+- **The Sources tab against Fable's own working** from `sources.v1.json` and `national.v1.json`: all 20 entries, in order; title and link, the line, how it was fetched, how much it covers, every note, the credit whole, and each file's name, link, size and checksum, or the rows of a curated list. **None differs.**
+- **The second tab against Fable's own working** from `map.v1.json`, `regions.v1.json` and the panel's models: the paragraph, the eleven rows, all 22 bars on one scale within 1 px, the six sentences (187 panels do say "outside its true boundary"), the census note and the audit link. **None differs.**
+- **What the rulings say that no row asks**, all pass: every control that opens it and the tab each opens, a compare row's note included; the drawer's box at 1,440, 1,024, 900, 899 and 640 px wide; the scrim over the top bar and the map; a scrim click that reaches neither the field nor a tile; the focus back on its opener, or on the map when opened from the address; `c`, `2`, `+`, `−`, `/`, the arrows, `9` and the wheel changing nothing under it; picking still on after it opens and closes; `sources` dropped from the address with `r` and `vs` kept, and four values that open nothing; Tab and Shift+Tab kept inside over 70 presses each way; the first load fetching the drawer's code only when it first opens.
+- **What a finger needs:** on the phone project the body is `overflow-y: auto`, `touch-action: pan-y`, `overscroll-behavior: contain`, with no `pointer-events: none` on it or above it or above Close; an emulated swipe scrolled it (617 to 980 px) and at its foot moved neither the map, the page nor the sheet's body; taps landed on both tabs (36 px high), a "Files and checksums" and Close; nothing reaches past the window's right edge. The sideways window by mouse and by emulated touch. Chromium only: Renzo's phone is the check.
+- **Pictures against `main`, pixel by pixel:** see the ticket's ruling 10. The fix commit changed no picture.
+- **Out of scope, confirmed:** nothing under `data/`, `public/data/`, `scripts/` or the package files changed; the frozen hashes are as below; one earlier test edited by one line (ruled allowed).
+- **Faults found:** one in the build (the browser's keys prevented with the focus on the page's body), fixed in `1aec678` and re-checked: `Ctrl+R`, `F5`, `Alt+ArrowLeft` and `Ctrl+F` are no longer prevented, inside the drawer or on the body. Two gaps in the ticket, ruled and fixed there too: the pill's note button (now 38 px high at 1,024 and 52 px on the phone, the pill still 32 and 46 px) and "bytes". Four of Fable's own checks failed first and were Fable's (the four inset regions counted as "outside"; a mark read as a width where it is a colour; a point taken for the scrim that lies in the drawer; "bytes" compared with its space).
 
 ## Not checked
 
-- **Any real touch device or other browser**: everything ran in Chromium. Ruling 7's checks are Renzo's (below).
-- On a real phone, only what Renzo's check covered, on one iPhone; an Android phone has not been tried.
-- The 300 ms rule for the press that chose B, and a held `c`, beyond the build's own tests. A screen reader, beyond names, roles and the live region's words.
+- Any real touch device or other browser: everything ran in Chromium. Ruling 7's checks are Renzo's (below).
+- A screen reader beyond names and roles. A slow or failing network (ruling 10 leaves two items for Phase 6).
 
 ## Renzo-only check before the pull request (shared ruling 6)
 
-**Done on 2026-12-02**, on the build served from this PC: Renzo was given these steps and reported "Works". He gave no detail beyond that, so nothing here says which step was tried how often. The steps:
+**Done on 2026-12-03**, on the build served from this PC (`1aec678`'s code): Renzo was given the steps below and reported "everything works". He did not say which step was tried how often, and did not comment on the second tab's sentences.
 
-1. Open a region, tap Compare (beside Close), tap a second tile, scroll the comparison, close it.
-2. Start again and cancel.
-3. Hold the phone sideways with a region selected. Tap the Compare button beside Close, tap a second tile beside the panel, scroll the comparison, close it.
+The steps: open a region, tap a figure, tap "Open in Data & Sources"; scroll the drawer with a finger; switch tabs; open a "Files and checksums"; close it; hold the phone sideways once, open the drawer from "Where the map bends" and close it with its cross; with no region selected, tap the pill's note line; read the second tab's sentences.
 
-Say whether each button lands under your thumb, and whether the sheet drops to the peek for picking with the map taking the next tap.
+**His one request, in his words:** "when you flip the phone sideways can the map auto center, and also when he panel opens on the right can the map automatically move to the left". This is not 5.2a's: it changes shared ruling 4 (the map moves only when the selection would be hidden), which was Fable's call and his to overrule. It waits for his word on what exactly should move, then becomes a ticket of its own.
 
 ## Tier-tagged open items
 
 - **Still-needs-Fable:**
-  - Fable's check of each build after 5.1e, 5.2a next; before 5.2a is built, a re-check of its ticket against 5.1b to 5.1e as merged.
-  - For 5.3: judgment calls 1 to 3, and the three items in the ticket's ruling 10 (the name's two lines and the compare head's height in a sideways window; where the letter sits).
-  - Carried from 5.1d: whether the names shaped at load wait until after the first paint (Phase 6); for 5.3, the half sheet clipping the yields' line at 390 × 844, the grabber's spoken height, the Badges legend card in a sideways window, the chip row's sliver at full; Chromium's lost tap after a fast drag; `roundHalfUp` on a negative half; the frame gap not gated; Phase 6's readiness list; ship-loop retro entries for 3.1f, 3.3e and 4.2a to 4.2e; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the flaky first frame.
-- **Opus-ready:** after 5.1e is merged, 5.2a.
+  - A ticket for Renzo's request of 2026-12-03 (the map centring itself when the phone turns, and moving left when the panel opens at the right), once he has said what should move.
+  - Nothing else for 5.2a: Fable checked the build and the fix commit (above). After the merge, a re-check of ticket 5.2b against 5.2a as merged, then Fable's check of that build.
+  - For 5.3: the drawer's type and spacing (call 2); no focus ring on a focused entry or heading. For Phase 6: call 8, and the buttons doing nothing once the drawer's code has failed to load.
+  - Carried from 5.1e: calls 1 to 3 and ruling 10's three items for 5.3; from 5.1d: names shaped at load (Phase 6), the half sheet clipping the yields' line at 390 × 844, the grabber's spoken height, the Badges legend card sideways, the chip row's sliver at full; Chromium's lost tap after a fast drag; `roundHalfUp` on a negative half; the frame gap not gated; Phase 6's readiness list; ship-loop retro entries for 3.1f, 3.3e and 4.2a to 4.2e; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the flaky first frame.
+- **Opus-ready:** 5.2b, once 5.2a is merged.
 - **Renzo-only:**
-  1. Review and merge the pull request. The sentences this ticket put on the page, for your review there: "Compare with another region", "Compare", "Close compare", "Pick a second tile on the map, or search for one.", "Cancel", "Comparing Sydney Inner City with Melbourne City." (the names are filled in).
-  2. Carried: the frozen sentence that overstates (Tumut – Tumbarumba's "100%"); the Roboto Condensed files before 5.2c; the Acknowledgement of Country before 5.2b's pull request; the phone checks for 5.2a and 5.2b; the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
+  1. Your word to push the branch and open its pull request (the phone check is done). Sentences this build puts on the page: every string of rulings 3 and 4 (a file's size with "bytes"), "Data & Sources", "Close Data & Sources", "Sources", "Where the map bends the truth", and the note's link words "Where the map bends" and "All 11 enlarged cities".
+  2. Carried: the frozen sentence that overstates (Tumut – Tumbarumba's "100%"); the Roboto Condensed files before 5.2c; the Acknowledgement of Country before 5.2b's pull request; the phone check for 5.2b; the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
 
 ## Frozen artifacts
 
@@ -127,17 +120,18 @@ Say whether each button lands under your thumb, and whether the sheet drops to t
 | `data/frozen/badges.config.json` | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` |
 | `data/frozen/yields.config.json` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` |
 
-None was touched (`git status` shows nothing under `data/`).
+None was touched (`git status` shows nothing under `data/`, `public/data/`, `scripts/` or the package files).
 
 ## Next session
 
-**Renzo reviews and merges 5.1e's pull request.** After the merge: Fable re-checks ticket 5.2a against what is merged, then **5.2a, Opus, effort medium**. Kickoff: "Read HANDOFF.md, then session 5.2a in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
+**On Renzo's word, push `p5/5.2a-receipts` and open its pull request** (Fable's check and his phone check are done). His request about the map moving is a ticket of its own, to be ruled with him; then **5.2b, Opus, effort medium**, from `main` once merged.
 
 ## Gotchas found this session
 
-- `next build` type-checks the test files too, so a unit test written before its module stops the build. For the red run, move the test aside, build, then move it back.
-- A phone test that reads a button's box right after picking starts or ends reads it while the sheet is still moving (240 ms); wait for it to settle first.
+- A key stopped at the drawer's root never reaches React's own listener higher up, so the drawer's keys (the tabs' arrows, Tab, Esc) are native listeners, not `onKeyDown`.
+- Chromium gives the links in a closed `<details>` client rects; filter on the `details` ancestor, not on boxes, when working out what Tab reaches.
+- `next build` type-checks the test files too: a unit test written before its module stops the build (move it aside for the red run).
 
 ## How Renzo opens this build on his phone
 
-On the PC, in the repository, run `npm run build`, then `node e2e/serve-out.mjs 4173`. The server listens on every interface; Windows may ask to allow Node through the firewall. On the phone, on the same home network, open the PC's address with `:4173` (it was `http://192.168.0.56:4173` on 2026-12-02; `ipconfig` shows the PC's IPv4 address). Stop the server with Ctrl+C when done. Fable starts and stops the server once Renzo says his phone is on the network.
+On the PC, in the repository, run `npm run build`, then `node e2e/serve-out.mjs 4173`. The server listens on every interface; Windows may ask to allow Node through the firewall. On the phone, on the same home network, open the PC's address with `:4173` (it was `http://192.168.0.56:4173` on 2026-12-02; `ipconfig` shows the PC's IPv4 address). Stop the server with Ctrl+C when done.

@@ -11,6 +11,8 @@
 // 900 px and in a sideways window, else as the phone's sheet (5.1c), whose height this page keeps
 // and tells the controller each time it settles.
 import {
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -22,8 +24,11 @@ import { compareModel } from "../../lib/compare";
 import { loadSiteData, type SiteData } from "../../lib/data";
 import type { LayerChoice, LayerId } from "../../lib/layers";
 import { panelModel } from "../../lib/panel";
+import { sourcesParam } from "../../lib/urlstate";
 import type { View, Viewport } from "../../lib/view";
 import { NOTICE, Panel } from "../panel/Panel";
+import { ReceiptsContext, type ReceiptsTarget } from "../sources/context";
+import { ReceiptsGuard } from "../sources/Guard";
 import { MapController } from "./controller";
 import { LayerChips } from "./LayerChips";
 import { LayerRail } from "./LayerRail";
@@ -41,6 +46,9 @@ import { TopBar } from "./TopBar";
 import { ZoomButtons } from "./ZoomButtons";
 
 const LEGEND_ID = "legend";
+
+/** PHASES 5.2a, ruling 1: the Receipts drawer's code comes when it is first opened. */
+const Receipts = lazy(() => import("../sources/Receipts"));
 
 /**
  * 5.1c, ruling 13: whether the panel is a sheet, from the one media query the CSS also uses (and
@@ -118,6 +126,9 @@ export default function HexMap() {
   const pairRef = useRef({ picking: false, compare: -1 });
   /** Whether the focus was inside the panel when picking or B last changed. */
   const focusInPanelAtPair = useRef(false);
+  /** 5.2a: the Receipts drawer's tab while it is open, else null, and the control that opened it. */
+  const [receipts, setReceipts] = useState<ReceiptsTarget | null>(null);
+  const receiptsOpener = useRef<HTMLElement | null>(null);
   const arrangement: Arrangement = useSyncExternalStore(
     subscribeSheet,
     sheetNow,
@@ -153,6 +164,10 @@ export default function HexMap() {
           !namesRef.current
         )
           return;
+        // 5.2a, ruling 6: `sources` is read on load, before the controller writes the address,
+        // which drops it.
+        const tab = sourcesParam(window.location.search);
+        if (tab) setReceipts({ tab });
         controllerRef.current = new MapController(
           rootRef.current,
           baseRef.current,
@@ -324,6 +339,25 @@ export default function HexMap() {
     [],
   );
   const searchEscape = useCallback(() => rootRef.current?.focus(), []);
+  // 5.2a, ruling 1: opening the drawer closes the pill's legend card and the search list; closing
+  // it gives the focus back to the control that opened it if that is still shown, else to the map.
+  const openReceipts = useCallback(
+    (target: ReceiptsTarget, opener: HTMLElement | null) => {
+      receiptsOpener.current = opener;
+      setLegendOpen(false);
+      searchRef.current?.close();
+      setReceipts(target);
+    },
+    [],
+  );
+  const closeReceipts = useCallback(() => {
+    const opener = receiptsOpener.current;
+    receiptsOpener.current = null;
+    setReceipts(null);
+    if (opener?.isConnected && opener.getClientRects().length > 0)
+      opener.focus();
+    else rootRef.current?.focus();
+  }, []);
   const layer = choice?.layer ?? null;
   // §7, shared ruling 2: the browser works the model out from the site files it already has.
   const model = useMemo(
@@ -408,136 +442,146 @@ export default function HexMap() {
   };
 
   return (
-    <div className="grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] min-[900px]:grid-rows-[52px_minmax(0,1fr)] min-[1280px]:grid-cols-[172px_minmax(0,1fr)]">
-      <TopBar className="col-start-1 row-start-1 self-start min-[900px]:col-span-full min-[900px]:self-stretch">
-        <Search
-          data={data}
-          onChoose={chooseResult}
-          onEmptyEscape={searchEscape}
-          handle={searchRef}
+    <ReceiptsContext value={openReceipts}>
+      <div className="grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] min-[900px]:grid-rows-[52px_minmax(0,1fr)] min-[1280px]:grid-cols-[172px_minmax(0,1fr)]">
+        <TopBar className="col-start-1 row-start-1 self-start min-[900px]:col-span-full min-[900px]:self-stretch">
+          <Search
+            data={data}
+            onChoose={chooseResult}
+            onEmptyEscape={searchEscape}
+            handle={searchRef}
+          />
+        </TopBar>
+        <LayerRail
+          layer={layer}
+          onChoose={chooseLayer}
+          className="hidden min-[1280px]:col-start-1 min-[1280px]:row-start-2 min-[1280px]:flex"
         />
-      </TopBar>
-      <LayerRail
-        layer={layer}
-        onChoose={chooseLayer}
-        className="hidden min-[1280px]:col-start-1 min-[1280px]:row-start-2 min-[1280px]:flex"
-      />
-      {/* 5.1c: `data-sheet` here sets `--sheet-h`, the sheet's height in CSS (globals.css), which
+        {/* 5.1c: `data-sheet` here sets `--sheet-h`, the sheet's height in CSS (globals.css), which
           the pill and its legend card are placed from. */}
-      <main
-        ref={mainRef}
-        data-sheet={sheetShown ? sheet : undefined}
-        className="sheet-host relative col-start-1 row-start-1 overflow-hidden min-[900px]:row-start-2 min-[1280px]:col-start-2"
-      >
-        {/* 5.1b, ruling 7: the map element can take the focus; 5.1d gives it the arrow keys. */}
-        <div
-          ref={rootRef}
-          data-testid="map"
-          role="region"
-          aria-label="Map"
-          tabIndex={0}
-          onPointerDown={(e) => {
-            mapPressedAt.current = e.timeStamp;
-          }}
-          className="peer absolute inset-0 touch-none overflow-hidden bg-sea outline-none select-none"
+        <main
+          ref={mainRef}
+          data-sheet={sheetShown ? sheet : undefined}
+          className="sheet-host relative col-start-1 row-start-1 overflow-hidden min-[900px]:row-start-2 min-[1280px]:col-start-2"
         >
-          {failed ? (
-            <p className="absolute inset-0 flex items-center justify-center p-8 text-center text-panel">
-              The map&rsquo;s data could not be loaded.
-            </p>
-          ) : (
+          {/* 5.1b, ruling 7: the map element can take the focus; 5.1d gives it the arrow keys. */}
+          <div
+            ref={rootRef}
+            data-testid="map"
+            role="region"
+            aria-label="Map"
+            tabIndex={0}
+            onPointerDown={(e) => {
+              mapPressedAt.current = e.timeStamp;
+            }}
+            className="peer absolute inset-0 touch-none overflow-hidden bg-sea outline-none select-none"
+          >
+            {failed ? (
+              <p className="absolute inset-0 flex items-center justify-center p-8 text-center text-panel">
+                The map&rsquo;s data could not be loaded.
+              </p>
+            ) : (
+              <>
+                <canvas
+                  ref={baseRef}
+                  role="img"
+                  aria-label={CANVAS_NAME}
+                  className="absolute top-0 left-0 origin-top-left will-change-transform"
+                />
+                <canvas
+                  ref={overlayRef}
+                  aria-hidden="true"
+                  className="absolute top-0 left-0"
+                />
+                <canvas
+                  ref={namesRef}
+                  aria-hidden="true"
+                  data-testid="names"
+                  className="absolute top-0 left-0 origin-top-left will-change-transform"
+                />
+              </>
+            )}
+          </div>
+          {/* 5.1b, ruling 7 as amended: the map's focus ring, a 2 px `accent` ring inside its edge on
+            :focus-visible, drawn above the canvases (an outline on the map element is painted
+            under them) and never taking the pointer. */}
+          <div
+            aria-hidden="true"
+            data-testid="map-focus-ring"
+            className="pointer-events-none absolute inset-0 hidden border-2 border-accent peer-focus-visible:block"
+          />
+          {/* 5.1b, ruling 2, and 5.1c, ruling 13: what is placed from the map's right edge is placed
+            from the panel's left edge while it shows; in a sideways window the chip row ends at it,
+            and the pill and its card end 10 px short of it. The sheet lies over all three. */}
+          <LayerChips
+            layer={layer}
+            onChoose={chooseLayer}
+            className={`top-[56px] min-[900px]:top-[10px] min-[1280px]:hidden ${sideShown ? "right-[344px] min-[900px]:right-[404px]" : ""}`}
+          />
+          {data && choice && (
             <>
-              <canvas
-                ref={baseRef}
-                role="img"
-                aria-label={CANVAS_NAME}
-                className="absolute top-0 left-0 origin-top-left will-change-transform"
+              <Legend
+                id={LEGEND_ID}
+                data={data}
+                choice={choice}
+                seen={seen}
+                onChange={change}
+                onClose={closeLegend}
+                className={`follows-sheet ${legendOpen ? "flex" : "hidden"} flex-col ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+58px)] left-[10px] z-20 min-[900px]:right-auto min-[900px]:bottom-[62px] min-[900px]:left-[14px] min-[900px]:w-[318px] min-[1280px]:bottom-[14px] min-[1280px]:block`}
               />
-              <canvas
-                ref={overlayRef}
-                aria-hidden="true"
-                className="absolute top-0 left-0"
-              />
-              <canvas
-                ref={namesRef}
-                aria-hidden="true"
-                data-testid="names"
-                className="absolute top-0 left-0 origin-top-left will-change-transform"
+              <Pill
+                data={data}
+                choice={choice}
+                seen={seen}
+                open={legendOpen}
+                legendId={LEGEND_ID}
+                stripRef={stripRef}
+                onToggle={toggleLegend}
+                className={`follows-sheet ${sheetShown && sheet === "full" ? "invisible" : ""} ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+8px)] left-[10px] min-[900px]:bottom-[14px] min-[900px]:left-[14px] min-[1280px]:hidden ${panelShown ? "min-[900px]:right-[466px]" : "min-[900px]:right-[62px]"}`}
               />
             </>
           )}
-        </div>
-        {/* 5.1b, ruling 7 as amended: the map's focus ring, a 2 px `accent` ring inside its edge on
-            :focus-visible, drawn above the canvases (an outline on the map element is painted
-            under them) and never taking the pointer. */}
-        <div
-          aria-hidden="true"
-          data-testid="map-focus-ring"
-          className="pointer-events-none absolute inset-0 hidden border-2 border-accent peer-focus-visible:block"
-        />
-        {/* 5.1b, ruling 2, and 5.1c, ruling 13: what is placed from the map's right edge is placed
-            from the panel's left edge while it shows; in a sideways window the chip row ends at it,
-            and the pill and its card end 10 px short of it. The sheet lies over all three. */}
-        <LayerChips
-          layer={layer}
-          onChoose={chooseLayer}
-          className={`top-[56px] min-[900px]:top-[10px] min-[1280px]:hidden ${sideShown ? "right-[344px] min-[900px]:right-[404px]" : ""}`}
-        />
-        {data && choice && (
-          <>
-            <Legend
-              id={LEGEND_ID}
-              data={data}
-              choice={choice}
-              seen={seen}
-              onChange={change}
-              onClose={closeLegend}
-              className={`follows-sheet ${legendOpen ? "flex" : "hidden"} flex-col ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+58px)] left-[10px] z-20 min-[900px]:right-auto min-[900px]:bottom-[62px] min-[900px]:left-[14px] min-[900px]:w-[318px] min-[1280px]:bottom-[14px] min-[1280px]:block`}
-            />
-            <Pill
-              data={data}
-              choice={choice}
-              seen={seen}
-              open={legendOpen}
-              legendId={LEGEND_ID}
-              stripRef={stripRef}
-              onToggle={toggleLegend}
-              className={`follows-sheet ${sheetShown && sheet === "full" ? "invisible" : ""} ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+8px)] left-[10px] min-[900px]:bottom-[14px] min-[900px]:left-[14px] min-[1280px]:hidden ${panelShown ? "min-[900px]:right-[466px]" : "min-[900px]:right-[62px]"}`}
-            />
-          </>
-        )}
-        <ZoomButtons
-          onZoom={zoom}
-          className={`hidden min-[900px]:flex ${panelShown ? "min-[900px]:right-[418px]" : ""}`}
-        />
-        {panelShown && (
-          <Panel
-            key={arrangement}
-            model={model}
-            compare={pair}
-            picking={picking}
-            onCompare={toggleCompare}
-            sheet={sheetShown ? sheet : null}
-            onSheet={settleSheet}
-            onDrag={dragSheet}
-            onClose={closePanel}
-            panelRef={panelRef}
-            mapPressedAt={mapPressedAt}
+          <ZoomButtons
+            onZoom={zoom}
+            className={`hidden min-[900px]:flex ${panelShown ? "min-[900px]:right-[418px]" : ""}`}
           />
-        )}
-        {/* 5.1b, ruling 8: a polite live region says the name and the badge when the selection
+          {panelShown && (
+            <Panel
+              key={arrangement}
+              model={model}
+              compare={pair}
+              picking={picking}
+              onCompare={toggleCompare}
+              sheet={sheetShown ? sheet : null}
+              onSheet={settleSheet}
+              onDrag={dragSheet}
+              onClose={closePanel}
+              panelRef={panelRef}
+              mapPressedAt={mapPressedAt}
+            />
+          )}
+          {/* 5.1b, ruling 8: a polite live region says the name and the badge when the selection
             changes; 5.1e, ruling 2: the notice when picking starts, and the two names when B is
             chosen. */}
-        <p aria-live="polite" className="sr-only">
-          {!panelShown
-            ? ""
-            : picking
-              ? NOTICE
-              : pair
-                ? `Comparing ${pair.a.name} with ${pair.b.name}.`
-                : `${model.head.name}. ${model.badge.name}.`}
-        </p>
-      </main>
-    </div>
+          <p aria-live="polite" className="sr-only">
+            {!panelShown
+              ? ""
+              : picking
+                ? NOTICE
+                : pair
+                  ? `Comparing ${pair.a.name} with ${pair.b.name}.`
+                  : `${model.head.name}. ${model.badge.name}.`}
+          </p>
+        </main>
+        {/* 5.2a: the Receipts drawer, over everything (the top bar is z-40). */}
+        {receipts && data && (
+          <ReceiptsGuard onError={closeReceipts}>
+            <Suspense fallback={null}>
+              <Receipts data={data} target={receipts} onClose={closeReceipts} />
+            </Suspense>
+          </ReceiptsGuard>
+        )}
+      </div>
+    </ReceiptsContext>
   );
 }

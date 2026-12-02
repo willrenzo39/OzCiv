@@ -282,19 +282,24 @@ const WORDS = [
   "Twelve",
 ];
 
-/** The note's first line (DESIGN.md §6 item 2); the link words are plain text until 5.2. */
+/**
+ * The note's first line (DESIGN.md §6 item 2): the sentence, then its link words apart from it
+ * (PHASES 5.2a, ruling 9), which open "Where the map bends the truth".
+ */
 export function noteLine(
   city: NoteCity | null,
   count: number,
-): { chip: string; text: string } {
+): { chip: string; text: string; link: string } {
   if (city)
     return {
       chip: city.chip,
-      text: `${city.shortName} is drawn ${city.factor.toFixed(1)} times its true area, so each district gets a tile. All ${count} enlarged cities`,
+      text: `${city.shortName} is drawn ${city.factor.toFixed(1)} times its true area, so each district gets a tile.`,
+      link: `All ${count} enlarged cities`,
     };
   return {
     chip: "×",
-    text: `${WORDS[count] ?? count} cities are drawn larger than life, so every region gets a tile. Where the map bends`,
+    text: `${WORDS[count] ?? count} cities are drawn larger than life, so every region gets a tile.`,
+    link: "Where the map bends",
   };
 }
 

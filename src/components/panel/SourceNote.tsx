@@ -1,6 +1,8 @@
 // A source note (PHASES 5.1a, ruling 5; DESIGN.md §5.3): on a `track` ground with a 3 px `accent`
-// edge at its left. Its link words are plain text until 5.2a makes them a link into Receipts.
+// edge at its left. Its link words open the Receipts drawer at the note's first source (5.2a, ruling 3).
+import { useContext } from "react";
 import type { SourceNote as Note } from "../../lib/panel";
+import { ReceiptsContext, TALL_LINK } from "../sources/context";
 
 export function SourceNote({
   note,
@@ -13,6 +15,7 @@ export function SourceNote({
   className?: string;
   testId?: string;
 }) {
+  const openReceipts = useContext(ReceiptsContext);
   return (
     <div
       id={id}
@@ -24,7 +27,20 @@ export function SourceNote({
       ))}
       {note.table && <p>{note.table}</p>}
       {note.counted && <p>{note.counted}</p>}
-      <p className="mt-0.5">{note.link}</p>
+      <p className="mt-0.5">
+        <button
+          type="button"
+          onClick={(e) =>
+            openReceipts(
+              { tab: "sources", sourceId: note.sourceId },
+              e.currentTarget,
+            )
+          }
+          className={TALL_LINK}
+        >
+          {note.link}
+        </button>
+      </p>
     </div>
   );
 }
