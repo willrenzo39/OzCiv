@@ -35,6 +35,7 @@ import {
 } from "./layout";
 import { Legend } from "./Legend";
 import { Pill } from "./Pill";
+import { Search, type SearchHandle } from "./Search";
 import { TopBar } from "./TopBar";
 import { ZoomButtons } from "./ZoomButtons";
 
@@ -54,6 +55,17 @@ const sheetOnServer = () => false;
 
 const reducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Whether an element takes typed text, where `/` is a character and not the search key. */
+function isTextField(el: Element | null): boolean {
+  if (!(el instanceof HTMLElement)) return false;
+  if (el.isContentEditable || el.tagName === "TEXTAREA") return true;
+  if (el.tagName !== "INPUT") return false;
+  const type = (el as HTMLInputElement).type;
+  return !/^(button|checkbox|radio|range|color|file|image|reset|submit)$/.test(
+    type,
+  );
+}
 
 /** Whether the focus is inside the legend card. */
 function focusInLegend(): boolean {
@@ -87,6 +99,16 @@ export default function HexMap() {
   /** When the last press on the map went down, for the panel's double-click rule (5.1b, ruling 1). */
   const mapPressedAt = useRef(-Infinity);
   const mainRef = useRef<HTMLElement>(null);
+  /** 5.1d: the search field's list, and whether it was open when the last pointer went down. */
+  const searchRef = useRef<SearchHandle>(null);
+  const searchOpenAtPress = useRef(false);
+  /**
+   * 5.1d, ruling 4: after a result, the focus goes to the region's name once the panel shows it,
+   * once (a later selection by a click or an arrow key leaves the focus where it is). The counter
+   * makes the effect run again when the region chosen is the one already shown.
+   */
+  const [focusName, setFocusName] = useState(0);
+  const focusPending = useRef(false);
   const arrangement: Arrangement = useSyncExternalStore(
     subscribeSheet,
     sheetNow,
@@ -144,13 +166,22 @@ export default function HexMap() {
               selectedRef.current = index;
               setSelected(index);
             },
-            // A tap on the map while the pill's card is open closes the card and does nothing else.
+            // A tap on the map while the pill's card or the search list is open closes it and does
+            // nothing else; one tap closes both (4.2f, ruling 1; 5.1d, ruling 8).
             tap: () => {
-              if (!legendOpenRef.current) return false;
-              legendOpenRef.current = false;
-              if (focusInLegendAtPress.current) stripRef.current?.focus();
-              setLegendOpen(false);
-              return true;
+              let used = false;
+              if (searchOpenAtPress.current) {
+                searchOpenAtPress.current = false;
+                searchRef.current?.close();
+                used = true;
+              }
+              if (legendOpenRef.current) {
+                legendOpenRef.current = false;
+                if (focusInLegendAtPress.current) stripRef.current?.focus();
+                setLegendOpen(false);
+                used = true;
+              }
+              return used;
             },
           },
         );
@@ -191,6 +222,27 @@ export default function HexMap() {
     };
   }, [legendOpen]);
 
+  // 5.1d, ruling 8: whether the search list was open when a pointer went down, for the map's tap
+  // (the press moves the focus, and the list closes with it, before the tap is known). Ruling 6:
+  // `/` puts the focus in the search field and selects its text, unless the focus is in a text field.
+  useEffect(() => {
+    const onPointerDown = () => {
+      searchOpenAtPress.current = searchRef.current?.open() ?? false;
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isTextField(document.activeElement)) return;
+      e.preventDefault();
+      searchRef.current?.focus();
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, []);
+
   // The pill's card is the compact and phone layouts' own: crossing into the desktop layout closes it,
   // so it does not open by itself on the way back. Any crossing closes it: a quick crossing there and
   // back can deliver both change events after the second, when `matches` already reads false.
@@ -223,6 +275,15 @@ export default function HexMap() {
     controllerRef.current?.selectRegion(-1);
     rootRef.current?.focus();
   }, []);
+  // 5.1d, ruling 4: a result selects the region and flies the map to it; on a phone the sheet goes
+  // to half, whatever height it had; the focus then goes to the region's name in the panel.
+  const chooseResult = useCallback((region: number) => {
+    controllerRef.current?.flyTo(region);
+    setSheet("half");
+    focusPending.current = true;
+    setFocusName((n) => n + 1);
+  }, []);
+  const searchEscape = useCallback(() => rootRef.current?.focus(), []);
   const layer = choice?.layer ?? null;
   // §7, shared ruling 2: the browser works the model out from the site files it already has.
   const model = useMemo(
@@ -234,6 +295,14 @@ export default function HexMap() {
   const panelShown = model !== null;
   const sheetShown = panelShown && arrangement === "sheet";
   const sideShown = panelShown && arrangement === "side";
+
+  useEffect(() => {
+    if (!focusPending.current || !model) return;
+    focusPending.current = false;
+    panelRef.current
+      ?.querySelector<HTMLElement>("h2")
+      ?.focus({ preventScroll: true });
+  }, [focusName, model]);
 
   // 5.1c, ruling 6: the controller is told the sheet's height once it settles, not while it moves.
   // Ruling 8: when the sheet settles above the peek, the legend card closes.
@@ -282,7 +351,14 @@ export default function HexMap() {
 
   return (
     <div className="grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] min-[900px]:grid-rows-[52px_minmax(0,1fr)] min-[1280px]:grid-cols-[172px_minmax(0,1fr)]">
-      <TopBar className="col-start-1 row-start-1 self-start min-[900px]:col-span-full min-[900px]:self-stretch" />
+      <TopBar className="col-start-1 row-start-1 self-start min-[900px]:col-span-full min-[900px]:self-stretch">
+        <Search
+          data={data}
+          onChoose={chooseResult}
+          onEmptyEscape={searchEscape}
+          handle={searchRef}
+        />
+      </TopBar>
       <LayerRail
         layer={layer}
         onChoose={chooseLayer}

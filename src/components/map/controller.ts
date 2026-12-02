@@ -3,6 +3,12 @@
 // ruling 6) and the URL. The names canvas is kept, moved and redrawn exactly as the base is.
 // It works on the DOM directly, outside React, so a gesture frame costs no render; it tells React
 // when the layer changes and when the base is redrawn (for the legend and its on-map note).
+import {
+  ARROW_KEYS,
+  arrowTarget,
+  nearestRegionTo,
+  type ArrowKey,
+} from "../../lib/arrows";
 import { KIND_INSET, KIND_LAND, type SiteData } from "../../lib/data";
 import { hexCentre } from "../../lib/hex";
 import { layerForKey, type LayerChoice } from "../../lib/layers";
@@ -19,6 +25,7 @@ import {
   type UrlState,
 } from "../../lib/urlstate";
 import {
+  areaMiddle,
   clampView,
   initialView,
   mapToScreen,
@@ -104,6 +111,15 @@ type Animation = {
   factor: number;
   /** Set for a pan at the same s that keeps the selection in view: the view it ends at. */
   to?: View;
+  /**
+   * Set for a search result's fly (5.1d, ruling 4): s changes by equal ratios and the map point at
+   * the middle of the map area moves in a straight line, from `from` to `to`, ending at `end`.
+   */
+  fly?: {
+    from: { x: number; y: number };
+    to: { x: number; y: number };
+    end: View;
+  };
   start: number | null;
   duration: number;
 };
@@ -303,6 +319,47 @@ export class MapController {
   }
 
   /**
+   * A search result (5.1d, ruling 4): selects the region, anchored at its seat hex, puts the sheet
+   * at half whatever height it had, and flies the map to the region's view for the map area the
+   * open panel leaves, over `fly` (a cut under reduced motion). The fly takes the place of shared
+   * ruling 4's pan; choosing the region already selected flies too.
+   */
+  flyTo(index: number) {
+    const regions = this.data.regions.regions;
+    if (index < 0 || index >= regions.length) return;
+    this.stopPan();
+    this.keepPending = false;
+    this.sheet = "half";
+    if (index !== this.selected)
+      this.select(index, regions[index].seatHex, false);
+    else {
+      this.anchor = regions[index].seatHex;
+      this.applyBands();
+    }
+    const vp = this.viewport();
+    const target = regionView(vp, this.regionBox(index));
+    if (reducedMotion()) {
+      this.setView(target);
+      return;
+    }
+    this.animation = {
+      from: this.view,
+      px: 0,
+      py: 0,
+      factor: 1,
+      fly: {
+        from: areaMiddle(vp, this.view),
+        to: areaMiddle(vp, target),
+        end: target,
+      },
+      start: null,
+      duration: MOTION.fly,
+    };
+    this.gestureMoved();
+    this.requestFrame();
+  }
+
+  /**
    * The page says the sheet has settled at a height (5.1c, ruling 6): the bands change then, and
    * not while the sheet is dragged; shared ruling 4 then keeps the tile in view.
    */
@@ -474,8 +531,11 @@ export class MapController {
     this.writeUrl();
   }
 
-  /** Selects a region, or none with −1, anchored at `anchor` (§7, shared ruling 4). */
-  private select(index: number, anchor: number) {
+  /**
+   * Selects a region, or none with −1, anchored at `anchor` (§7, shared ruling 4). `keep` false
+   * leaves the view to the caller (a search result's fly).
+   */
+  private select(index: number, anchor: number, keep = true) {
     if (index === this.selected) {
       // Another hex of the same region: the selection has not changed, so nothing moves.
       if (index >= 0) this.anchor = anchor;
@@ -492,7 +552,7 @@ export class MapController {
       index >= 0 ? this.data.regions.regions[index].code : "";
     this.listener.select(this.selected, this.anchor);
     this.applyBands();
-    this.keepInView();
+    if (keep) this.keepInView();
     this.overlayDirty = true;
     this.requestFrame();
     this.writeUrl();
@@ -519,9 +579,9 @@ export class MapController {
     return true;
   }
 
-  /** Stops the pan of shared ruling 4 where it is, if one is running. */
+  /** Stops the pan of shared ruling 4, or a search result's fly, where it is, if one is running. */
   private stopPan() {
-    if (this.animation?.to) this.animation = null;
+    if (this.animation?.to || this.animation?.fly) this.animation = null;
   }
 
   /** The visitor has taken the map (a drag, a pinch, the wheel): no pan, and no check waiting. */
@@ -593,6 +653,12 @@ export class MapController {
   /** Zooms by `factor` about a point over `zoom-step` (0 under reduced motion). */
   private zoomStep(px: number, py: number, factor: number) {
     const reduced = reducedMotion();
+    // 5.1d, ruling 4: a zoom ends a fly where it is, and starts from there; as for the pan of
+    // shared ruling 4 (5.1b, ruling 5), the selection is checked again once the map settles.
+    if (this.animation?.fly) {
+      this.animation = null;
+      this.keepPending = true;
+    }
     // A step that cuts short the pan of shared ruling 4 checks the selection again once it settles.
     if (this.animation?.to) this.keepPending = true;
     // A step taken while one is running starts from where the map is, towards the running
@@ -630,6 +696,16 @@ export class MapController {
     const a = this.animation!;
     if (a.start === null) a.start = now;
     const t = Math.min(1, (now - a.start) / a.duration);
+    if (a.fly) {
+      const { from, to, end } = a.fly;
+      if (t >= 1) return end;
+      const k = easeOut(t);
+      return viewWithAreaMiddleAt(
+        this.viewport(),
+        { x: from.x + (to.x - from.x) * k, y: from.y + (to.y - from.y) * k },
+        a.from.s * (end.s / a.from.s) ** k,
+      );
+    }
     if (a.to) {
       const k = easeOut(t);
       return {
@@ -786,6 +862,8 @@ export class MapController {
 
   private onPointerDown(e: PointerEvent) {
     if (e.pointerType === "mouse" && e.button !== 0) return;
+    // 5.1d, ruling 4: a press on the map ends a fly where it is.
+    if (this.animation?.fly) this.animation = null;
     const p = this.local(e);
     this.root.setPointerCapture?.(e.pointerId);
     this.pointers.set(e.pointerId, {
@@ -947,13 +1025,38 @@ export class MapController {
     if (e.key === "+" || e.key === "=") this.zoomButton(ZOOM_STEP_FACTOR);
     else if (e.key === "-") this.zoomButton(1 / ZOOM_STEP_FACTOR);
     else if (e.key === "Escape") this.select(-1, -1);
-    else {
+    else if (ARROW_KEYS.includes(e.key)) {
+      // 5.1d, ruling 6: the arrow keys move the selection only while the focus is on the map
+      // element or on nothing; inside a control they are the control's own.
+      if (
+        target &&
+        target !== this.root &&
+        target !== document.body &&
+        target !== document.documentElement
+      )
+        return;
+      this.arrowKey(e.key as ArrowKey);
+    } else {
       // Ruling 2: the keys 1 to 9 choose the nine layers.
       const layer = layerForKey(e.key);
       if (!layer) return;
       this.setChoice({ ...this.choice, layer });
     }
     e.preventDefault();
+  }
+
+  /**
+   * 5.1d, ruling 5: an arrow key selects the nearest region in its quarter, anchored at its seat
+   * hex (shared ruling 4 keeps it in view); with none selected, the region whose seat hex centre is
+   * nearest the middle of the map area. A selection ends a fly where it is (select → stopPan); a
+   * key whose quarter is empty does nothing.
+   */
+  private arrowKey(key: ArrowKey) {
+    const next =
+      this.selected >= 0
+        ? arrowTarget(this.data, this.selected, key)
+        : nearestRegionTo(this.data, areaMiddle(this.viewport(), this.view));
+    if (next >= 0) this.selectRegion(next);
   }
 
   /** Ruling 7: resizing keeps the map point at the middle and s, then applies the limits. */
