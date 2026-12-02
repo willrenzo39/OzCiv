@@ -615,11 +615,20 @@ for (const size of SIZES.slice(1)) {
     const note = await boxOf(pillNote(page));
     const pill = await boxOf(page.getByTestId("pill"));
     expect(note.height).toBeGreaterThanOrEqual(36);
-    // The pill's height as built in e9f1e63, measured on this PC: 31.75 px at 1,024 × 768, 45.75 px
-    // on the phone project.
-    expect(Math.abs(pill.height - (phone ? 45.75 : 31.75))).toBeLessThanOrEqual(
-      0.5,
-    );
+    // The pill keeps its box: its height is what it is with the button's padding and margin taken
+    // away. (Not a height in px: the note wraps differently in another font; shared ruling 6.)
+    const bare = await pillNote(page).evaluate((el) => {
+      const button = el as HTMLElement;
+      button.style.padding = "0";
+      button.style.margin = "0";
+      const height = button
+        .closest('[data-testid="pill"]')!
+        .getBoundingClientRect().height;
+      button.style.padding = "";
+      button.style.margin = "";
+      return height;
+    });
+    expect(Math.abs(pill.height - bare)).toBeLessThanOrEqual(0.01);
   });
 }
 
