@@ -1,8 +1,9 @@
-# HANDOFF — 2026-12-02 — 5.1e built, checked by Fable and on Renzo's phone; pull request open
+# HANDOFF — 2026-12-03 — 5.1e merged; ticket 5.2a re-checked and ready to build
 
 ## State now
 
-- `main` is at `eb28e8c` (5.1a to 5.1d merged). **5.1e is built and checked** on `p5/5.1e-compare`: Fable's ticket commit (`2bfe47d`), the build (`7384e51`) and Fable's check on top. **Renzo's phone check is done** (below), and on his word the branch is pushed and its pull request opened. Next: Renzo reviews and merges it.
+- **2026-12-03: 5.1e is merged** (PR #41, `main` at `4668aba`, CI green), so 5.1a to 5.1e are all in. Fable re-checked ticket 5.2a against the merged code on branch `p5/5.2a-receipts` and added its ruling 9 and rows 12 and 13 (the rail's button is new; where the link words are and how big; the map's keys and wheel under the drawer; the sideways window; `sources` in the address). **Next: build 5.2a.** Everything below this bullet is 5.1e's record, kept for the builder.
+- Before the merge: `main` was at `eb28e8c` (5.1a to 5.1d merged). **5.1e was built and checked** on `p5/5.1e-compare`: Fable's ticket commit (`2bfe47d`), the build (`7384e51`) and Fable's check on top. **Renzo's phone check is done** (below), and on his word the branch was pushed and its pull request opened.
 - I did not re-check the ticket against 5.1c and 5.1d (Fable's ruling 9 and row 11 did that), and found no conflict with the merged code while building.
 - What it wrote:
   - `src/lib/compare.ts`: `compareModel(data, a, b)`, pure, from the two `panelModel`s (ruling 4).
@@ -114,9 +115,9 @@ Say whether each button lands under your thumb, and whether the sheet drops to t
   - Fable's check of each build after 5.1e, 5.2a next; before 5.2a is built, a re-check of its ticket against 5.1b to 5.1e as merged.
   - For 5.3: judgment calls 1 to 3, and the three items in the ticket's ruling 10 (the name's two lines and the compare head's height in a sideways window; where the letter sits).
   - Carried from 5.1d: whether the names shaped at load wait until after the first paint (Phase 6); for 5.3, the half sheet clipping the yields' line at 390 × 844, the grabber's spoken height, the Badges legend card in a sideways window, the chip row's sliver at full; Chromium's lost tap after a fast drag; `roundHalfUp` on a negative half; the frame gap not gated; Phase 6's readiness list; ship-loop retro entries for 3.1f, 3.3e and 4.2a to 4.2e; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the flaky first frame.
-- **Opus-ready:** after 5.1e is merged, 5.2a.
+- **Opus-ready:** 5.2a.
 - **Renzo-only:**
-  1. Review and merge the pull request. The sentences this ticket put on the page, for your review there: "Compare with another region", "Compare", "Close compare", "Pick a second tile on the map, or search for one.", "Cancel", "Comparing Sydney Inner City with Melbourne City." (the names are filled in).
+  1. Done: 5.1e's pull request is merged. The sentences it put on the page were: "Compare with another region", "Compare", "Close compare", "Pick a second tile on the map, or search for one.", "Cancel", "Comparing Sydney Inner City with Melbourne City." (the names are filled in).
   2. Carried: the frozen sentence that overstates (Tumut – Tumbarumba's "100%"); the Roboto Condensed files before 5.2c; the Acknowledgement of Country before 5.2b's pull request; the phone checks for 5.2a and 5.2b; the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
 
 ## Frozen artifacts
@@ -131,7 +132,7 @@ None was touched (`git status` shows nothing under `data/`).
 
 ## Next session
 
-**Renzo reviews and merges 5.1e's pull request.** After the merge: Fable re-checks ticket 5.2a against what is merged, then **5.2a, Opus, effort medium**. Kickoff: "Read HANDOFF.md, then session 5.2a in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
+**5.2a, Opus, effort medium**, on `p5/5.2a-receipts` (already cut from `main`, with Fable's ticket commit on it). Kickoff: "Read HANDOFF.md, then session 5.2a in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
 
 ## Gotchas found this session
 
