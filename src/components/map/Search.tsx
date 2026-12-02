@@ -54,7 +54,8 @@ export function Search({
   );
   const shown = results.slice(0, SHOWN);
   // A query under two characters once normalised finds nothing and shows no list (ruling 2).
-  const listShown = open && index !== null && normalise(query).length >= 2;
+  const canList = index !== null && normalise(query).length >= 2;
+  const listShown = open && canList;
 
   const openRef = useRef(false);
   useEffect(() => {
@@ -87,7 +88,12 @@ export function Search({
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    if (e.key === "ArrowDown" && !listShown && canList) {
+      // Ruling 3 (Fable's check): ArrowDown opens a closed list, the first option active.
+      e.preventDefault();
+      setActive(0);
+      setOpen(true);
+    } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       if (!listShown || shown.length === 0) return;
       e.preventDefault();
       setActive((a) =>
@@ -201,7 +207,7 @@ export function Search({
           onMouseDown={(e) => e.preventDefault()}
           className="absolute top-[calc(100%+4px)] right-2.5 left-2.5 z-50 max-h-[calc(100dvh-62px)] touch-pan-y overflow-y-auto overscroll-contain rounded-[3px] border-2 border-ink bg-panel text-ink shadow-[var(--shadow-card)] min-[900px]:top-[calc(100%+6px)] min-[900px]:right-auto min-[900px]:left-[-1px] min-[900px]:w-[calc(100%+2px)] min-[900px]:max-h-[calc(100dvh-72px)] min-[900px]:min-w-[320px]"
         >
-          <ul role="listbox" id={listId}>
+          <ul role="listbox" id={listId} aria-label="Search results">
             {shown.map((r, i) => {
               const region = data.regions.regions[r.region];
               const where = whereLine(region);

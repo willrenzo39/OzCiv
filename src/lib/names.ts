@@ -10,7 +10,13 @@ import { coreOpacity, hexFill } from "./fills";
 import { hexCentre } from "./hex";
 import type { LayerChoice } from "./layers";
 import { CORE, INSET_RING, MAP, MAP_TYPE, ZOOM } from "./tokens";
-import { mapToScreen, zoomTier, type View, type ZoomTier } from "./view";
+import {
+  mapToScreen,
+  REGION_MAX_S,
+  zoomTier,
+  type View,
+  type ZoomTier,
+} from "./view";
 
 export type TextStyle = {
   size: number;
@@ -661,6 +667,22 @@ export function layoutNames(
     islands,
     insets,
   };
+}
+
+/**
+ * 5.1d, ruling 9: every line the names inside hexes break into at the city tier's first s and at
+ * the region view's largest (62), each once. The canvas measures them after loading, so a search
+ * result's fly does not pay for their first drawing mid-flight (Fable measured 37 to 52 ms on the
+ * slowed phone without this, 15 to 22 ms with it). Those two s are the ruling's: between 44 and
+ * about 56 the size stays at its 8.5 px floor while the width allowed grows, so a few lines broken
+ * at an s in between are not among these, and above about 56 the size is drawn at others.
+ */
+export function hexNameLines(index: NameIndex, measure: Measure): string[] {
+  const lines = new Set<string>();
+  for (const r of index.inHex)
+    for (const s of [ZOOM.cityFrom, REGION_MAX_S])
+      for (const line of wrapHexName(r.name, s, measure) ?? []) lines.add(line);
+  return [...lines];
 }
 
 /**

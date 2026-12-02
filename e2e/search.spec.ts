@@ -107,6 +107,10 @@ for (const size of SIZES) {
     await openMap(page);
     await field(page).fill("syd");
     await expect(options(page)).toHaveCount(4);
+    // Ruling 1 (Fable's check): the listbox is named "Search results".
+    await expect(
+      page.getByRole("listbox", { name: "Search results", exact: true }),
+    ).toBeVisible();
     const names = await options(page).evaluateAll((els) =>
       els.map((el) => el.querySelector("[data-name]")?.textContent ?? ""),
     );
@@ -127,9 +131,27 @@ for (const size of SIZES) {
 
     await field(page).fill("syd");
     await expect(list(page)).toBeVisible();
+    // The second option is made active before Esc, so the first being active after ArrowDown is
+    // the reopening's doing.
+    await field(page).press("ArrowDown");
+    await expect(options(page).nth(1)).toHaveAttribute("aria-selected", "true");
     await field(page).press("Escape");
     await expect(list(page)).toBeHidden();
     await expect(field(page)).toHaveValue("syd");
+    // Fable's check: ArrowDown opens the closed list with the first option active, and does not
+    // move to the second.
+    await field(page).press("ArrowDown");
+    await expect(options(page)).toHaveCount(4);
+    await expect(options(page).first()).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(field(page)).toHaveAttribute(
+      "aria-activedescendant",
+      (await options(page).first().getAttribute("id")) ?? "",
+    );
+    await field(page).press("Escape");
+    await expect(list(page)).toBeHidden();
     await field(page).press("Escape");
     await expect(field(page)).toHaveValue("");
     await expect(field(page)).toBeFocused();

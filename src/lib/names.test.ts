@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildNameIndex,
   hexNameColour,
+  hexNameLines,
   insetLabelLines,
   layoutNames,
   placeNames,
@@ -11,7 +12,14 @@ import {
   type Box,
   type Measure,
 } from "./names";
-import { mapToScreen, nationalView, zoomTier, type View } from "./view";
+import { ZOOM } from "./tokens";
+import {
+  mapToScreen,
+  nationalView,
+  REGION_MAX_S,
+  zoomTier,
+  type View,
+} from "./view";
 import { siteData } from "../test/site-files";
 
 const data = siteData();
@@ -253,5 +261,34 @@ describe("the colour of a name inside a hex", () => {
 
   it("follows the fill where there is no core: cream on dark forest (hex 8716)", () => {
     expect(hexNameColour(data, terrain, 8716)).toBe("#fff7e6");
+  });
+});
+
+describe("5.1d, ruling 9: the names inside hexes shaped at load", () => {
+  it("are every line the city tier wraps at its first s and at 62, each once", () => {
+    const lines = hexNameLines(index, measure);
+    expect(new Set(lines).size).toBe(lines.length);
+    const want = new Set<string>();
+    for (const r of index.inHex)
+      for (const s of [ZOOM.cityFrom, REGION_MAX_S])
+        for (const line of wrapHexName(r.name, s, measure) ?? [])
+          want.add(line);
+    expect(new Set(lines)).toEqual(want);
+    expect(lines.length).toBeGreaterThan(index.inHex.length / 2);
+  });
+  it("wraps at 44 and at 62, worked by hand, each line once", () => {
+    // 6 px a character: at s = 44 a line is at most 36.96 px (six characters), at 62 52.08 (eight).
+    const two = index.inHex.slice(0, 2);
+    const lines = hexNameLines(
+      {
+        ...index,
+        inHex: [
+          { ...two[0], name: "Ab Cd Ef" },
+          { ...two[1], name: "Ef" },
+        ],
+      },
+      measure,
+    );
+    expect(lines).toEqual(["Ab Cd", "Ef", "Ab Cd Ef"]);
   });
 });

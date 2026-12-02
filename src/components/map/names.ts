@@ -23,6 +23,8 @@ import {
   buildNameIndex,
   fixedTexts,
   hexNameColour,
+  hexNameLines,
+  hexNameStyle,
   layoutNames,
   type Measure,
   type NameIndex,
@@ -102,6 +104,9 @@ export class NamesLayer {
    * Shapes every fixed-size string once at its own size, at load. On the slowed phone run the
    * first drawing of a string cost about 10 ms more than later ones (the inset labels' first
    * appearance mid-gesture pushed a forced redraw past 50 ms); a measured string is shaped already.
+   * 5.1d, ruling 9: also the names inside hexes, wrapped at the city tier's first s and at 62
+   * through `measure` (which fills the width cache) and each line measured once at the city tier's
+   * size, so a search result's fly does not shape them mid-flight.
    */
   private warm() {
     const { ctx } = this;
@@ -109,6 +114,9 @@ export class NamesLayer {
       this.setFont(style);
       ctx.measureText(text);
     }
+    const lines = hexNameLines(this.index, this.measure);
+    this.setFont(hexNameStyle(ZOOM.cityFrom));
+    for (const line of lines) ctx.measureText(line);
   }
 
   /** Another layer: names inside hexes and "+n" take their colour from its fills. */

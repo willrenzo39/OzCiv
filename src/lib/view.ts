@@ -38,7 +38,8 @@ export const CELL_BOX: MapBox = {
 
 const NARROW_WINDOW = 900;
 const REGION_SHARE = 0.55;
-const REGION_MAX_S = 62;
+/** The region view's largest s (56 under a 900 px window). */
+export const REGION_MAX_S = 62;
 const REGION_MAX_S_NARROW = 56;
 
 /** The box round the centres of the given hexes. */

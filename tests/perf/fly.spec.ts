@@ -3,7 +3,10 @@
 // recorded until the map settles. One run on each project (desktop 1,440 × 900; a Pixel 7 with the
 // processor slowed four times). The gesture runs' own checks (frame count, final s) do not fit a
 // fly, so this spec has its own: `data-selected` ends as 11703, and frames were recorded between
-// Enter and the settle. 4.2b's targets hold.
+// Enter and the settle. The targets, as Fable's check of 2026-12-02 rewrote them: a fly has ten to
+// twenty frames, two or three of them redraws of the base, so its 95th percentile is a redraw. On
+// the slowed phone no frame takes over 50 ms, and the frames that did not redraw the base take at
+// most 22 ms at the 95th percentile; on the desktop every frame, at most 16.7 ms at the 95th.
 import { expect, test } from "@playwright/test";
 import type { PerfFrame } from "../../src/components/map/controller";
 
@@ -58,6 +61,11 @@ test("frame time, the fly to Sydney Inner City on population", async ({
     run: `${phone ? "Pixel 7, CPU ÷4" : "1,440 × 900"}, population, the fly to 11703`,
     gestureFrames: gesture.length,
     p95: percentile(durs, 0.95),
+    /** The 95th percentile over the frames that did not redraw the base (the phone's gate). */
+    p95NoRedraw: percentile(
+      gesture.filter((f) => f.base === "").map((f) => f.dur),
+      0.95,
+    ),
     longest: Math.max(...durs),
     forcedRedraws: forced.length,
     longestForced: forced.length ? Math.max(...forced) : NaN,
@@ -73,7 +81,7 @@ test("frame time, the fly to Sydney Inner City on population", async ({
   };
   console.log(
     `PERF ${info.project.name}: ${result.run}; ${result.gestureFrames} fly frames; ` +
-      `p95 ${ms(result.p95)} ms; longest ${ms(result.longest)} ms; ` +
+      `p95 ${ms(result.p95)} ms; p95 without redraws ${ms(result.p95NoRedraw)} ms; longest ${ms(result.longest)} ms; ` +
       `${result.forcedRedraws} forced redraws (longest ${ms(result.longestForced)} ms); ` +
       `longest settle redraw ${ms(result.longestSettle)} ms; frame gap p95 ${ms(result.gapP95)} ms (not gated)
   frames: ${result.frames.join("; ")}`,
@@ -86,7 +94,10 @@ test("frame time, the fly to Sydney Inner City on population", async ({
   expect(result.gestureFrames).toBeGreaterThan(0);
   if (phone) {
     expect
-      .soft(result.p95, "95th percentile, slowed phone")
+      .soft(
+        result.p95NoRedraw,
+        "95th percentile of the frames that did not redraw the base, slowed phone",
+      )
       .toBeLessThanOrEqual(22);
     expect
       .soft(result.longest, "longest frame, slowed phone")
