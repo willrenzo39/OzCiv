@@ -418,6 +418,8 @@ export type OverlayFrame = {
   /** Region indexes, or −1. */
   hover: number;
   selected: number;
+  /** B, the second region of a comparison (PHASES 5.1e), or −1. */
+  compare: number;
 };
 
 function boundaryPath(
@@ -438,11 +440,11 @@ export function drawOverlay(
   topo: Topology,
   frame: OverlayFrame,
 ) {
-  const { view, size, dpr, hover, selected } = frame;
+  const { view, size, dpr, hover, selected, compare } = frame;
   const { s } = view;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-  if (hover < 0 && selected < 0) return;
+  if (hover < 0 && selected < 0 && compare < 0) return;
   ctx.setTransform(
     dpr * s,
     0,
@@ -453,6 +455,17 @@ export function drawOverlay(
   );
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
+  // 5.1e, ruling 5: B's outline is the selection's in `pip` over the same case. It is drawn first,
+  // so where the two territories meet A's cream outline lies on top.
+  if (compare >= 0) {
+    boundaryPath(ctx, scene, topo, compare);
+    ctx.strokeStyle = BORDERS.selectCase.colour;
+    ctx.lineWidth = lineWidth(BORDERS.selectCase.width, s) / s;
+    ctx.stroke();
+    ctx.strokeStyle = BORDERS.compare.colour;
+    ctx.lineWidth = lineWidth(BORDERS.compare.width, s) / s;
+    ctx.stroke();
+  }
   if (selected >= 0) {
     boundaryPath(ctx, scene, topo, selected);
     ctx.strokeStyle = BORDERS.selectCase.colour;
@@ -462,7 +475,7 @@ export function drawOverlay(
     ctx.lineWidth = lineWidth(BORDERS.select.width, s) / s;
     ctx.stroke();
   }
-  if (hover >= 0 && hover !== selected) {
+  if (hover >= 0 && hover !== selected && hover !== compare) {
     boundaryPath(ctx, scene, topo, hover);
     // "At half the selection width": half the selection's outer (case) width. See HANDOFF.md.
     ctx.strokeStyle = BORDERS.select.colour;

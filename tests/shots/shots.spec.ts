@@ -179,3 +179,29 @@ for (const [width, height] of SIZES) {
     });
   });
 }
+
+// Session 5.1e, ruling 8: five more, `/?r=11703&vs=20604` at the three sizes and at 888 × 378 (a
+// phone held sideways), and at 1,440 × 900 the picking notice on `/?r=11703`.
+const COMPARE_SHOTS = [
+  ...SIZES.map(([width, height]) => ({ width, height, picking: false })),
+  { width: 888, height: 378, picking: false },
+  { width: 1440, height: 900, picking: true },
+];
+
+for (const { width, height, picking } of COMPARE_SHOTS) {
+  const name = `${width}x${height}-${picking ? "picking" : "compare"}`;
+  test(`panel ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(picking ? "/?r=11703" : "/?r=11703&vs=20604");
+    await expect(page.getByTestId("map")).toHaveAttribute("data-ready", "true");
+    await expect(page.getByTestId("panel")).toBeVisible();
+    if (picking) {
+      await page.waitForTimeout(700);
+      await page.keyboard.press("c");
+      await expect(page.getByTestId("picking-notice")).toBeVisible();
+    }
+    // Past the sheet's rise, `rise`, any pan that keeps a tile in view, and the names.
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: join(PANEL_OUT, `${name}.png`) });
+  });
+}

@@ -77,6 +77,11 @@ export type MapListener = {
    */
   select(regionIndex: number, anchorHex: number): void;
   /**
+   * Whether the visitor is picking a second tile, and B's index or −1 (5.1e), each time either
+   * changes, and once as the map starts.
+   */
+  compare(picking: boolean, regionIndex: number): void;
+  /**
    * Asked first on every tap or click on the map (4.2f, ruling 1): true when the page used it (the
    * pill's open legend card closed), and then the map does nothing else with it.
    */
@@ -156,6 +161,12 @@ export class MapController {
   private selected = -1;
   /** The selection's anchor hex (§7, shared ruling 4), or −1. */
   private anchor = -1;
+  /** 5.1e: whether the visitor is picking a second tile (ruling 2). */
+  private picking = false;
+  /** 5.1e: B, the second region of a comparison, or −1; never the selection itself (ruling 3). */
+  private compare = -1;
+  /** B's anchor hex, which shared ruling 4 keeps in view while comparing (ruling 5), or −1. */
+  private compareAnchor = -1;
   /** 5.1c, ruling 13: the media query that says the panel is a sheet. */
   private readonly sheetQuery = window.matchMedia(SHEET_QUERY);
   /** The arrangement the bands were last worked out for. */
@@ -223,6 +234,13 @@ export class MapController {
     this.selected = this.url.r ? regionIndexOf(this.topo, this.url.r) : -1;
     // A selection from the address is anchored at the region's seat hex.
     this.anchor = this.selected >= 0 ? regions[this.selected].seatHex : -1;
+    // 5.1e, ruling 6: `vs` with no `r`, and `vs` equal to `r`, are dropped here (urlstate.ts keeps
+    // parsing it as it did); the address written below then leaves them out.
+    const vs = this.url.vs ? regionIndexOf(this.topo, this.url.vs) : -1;
+    if (this.selected >= 0 && vs >= 0 && vs !== this.selected) {
+      this.compare = vs;
+      this.compareAnchor = regions[vs].seatHex;
+    }
 
     const baseCtx = base.getContext("2d", { alpha: false });
     const overlayCtx = overlay.getContext("2d");
@@ -248,10 +266,14 @@ export class MapController {
     this.root.dataset.layer = choice.layer;
     this.listener.choice(choice);
     this.listener.select(this.selected, this.anchor);
+    this.root.dataset.compare = this.codeOf(this.compare);
+    this.listener.compare(false, this.compare);
     this.pendingBase = "first";
     this.viewDirty = true;
     this.overlayDirty = true;
     this.requestFrame();
+    // 5.1e, ruling 6: the address is written once when the map first loads.
+    this.writeUrl();
 
     this.listen(root, "pointerdown", this.onPointerDown);
     this.listen(root, "pointermove", this.onPointerMove);
@@ -357,6 +379,68 @@ export class MapController {
     };
     this.gestureMoved();
     this.requestFrame();
+  }
+
+  /** Whether the visitor is picking a second tile or comparing (5.1e). */
+  get pairing(): boolean {
+    return this.picking || this.compare >= 0;
+  }
+
+  /**
+   * Compare (5.1e, rulings 2 and 3: the `c` key, the head's button, the footer's button): with a
+   * region selected, starts picking; while picking, ends it; while comparing, closes the compare
+   * view. A is kept in each case.
+   */
+  toggleCompare() {
+    if (this.selected < 0) return;
+    if (this.pairing) this.setPair(false, -1, -1);
+    else this.setPair(true, -1, -1);
+  }
+
+  /**
+   * A search result while picking or comparing (5.1e, ruling 9): it becomes B, anchored at its seat
+   * hex, and the map moves only by shared ruling 4. A, or a result while doing neither, does nothing
+   * here. True when B was set.
+   */
+  chooseCompare(index: number): boolean {
+    const regions = this.data.regions.regions;
+    if (!this.pairing || index < 0 || index >= regions.length) return false;
+    if (index === this.selected) return false;
+    this.setPair(false, index, regions[index].seatHex);
+    return true;
+  }
+
+  private codeOf(index: number): string {
+    return index >= 0 ? this.data.regions.regions[index].code : "";
+  }
+
+  /**
+   * Sets picking and B (5.1e). B is anchored at `anchor`; choosing B checks shared ruling 4 with
+   * B's anchor hex. Another hex of the same B moves its anchor and nothing else.
+   */
+  private setPair(picking: boolean, compare: number, anchor: number) {
+    this.compareAnchor = compare >= 0 ? anchor : -1;
+    if (picking === this.picking && compare === this.compare) return;
+    // A pan towards the last B stops where it is: its target was worked out for that one. Picking
+    // alone leaves a pan that keeps A in view running.
+    if (compare !== this.compare) this.stopPan();
+    const wasPicking = this.picking;
+    this.picking = picking;
+    this.compare = compare;
+    this.root.dataset.compare = this.codeOf(compare);
+    this.listener.compare(picking, compare);
+    // Ruling 2: when picking ends or B is chosen the sheet goes back to half. As for a first
+    // selection (5.1c, ruling 6), the bands are the half sheet's at once, while it rises.
+    let bandsChanged = false;
+    if (!picking && (wasPicking || compare >= 0)) {
+      this.sheet = "half";
+      bandsChanged = this.applyBands();
+    }
+    this.overlayDirty = true;
+    this.requestFrame();
+    this.writeUrl();
+    // Shared ruling 4, with B's anchor hex while comparing, else A's.
+    if (compare >= 0 || bandsChanged) this.keepInView();
   }
 
   /**
@@ -550,6 +634,14 @@ export class MapController {
     this.anchor = index >= 0 ? anchor : -1;
     this.root.dataset.selected =
       index >= 0 ? this.data.regions.regions[index].code : "";
+    // 5.1e: a new A, or none, ends picking and the comparison (the panel's Close button clears both).
+    if (this.pairing) {
+      this.picking = false;
+      this.compare = -1;
+      this.compareAnchor = -1;
+      this.root.dataset.compare = "";
+      this.listener.compare(false, -1);
+    }
     this.listener.select(this.selected, this.anchor);
     this.applyBands();
     if (keep) this.keepInView();
@@ -596,7 +688,9 @@ export class MapController {
    * pans at the same s to put that centre at the middle of the map area, over `sheet`.
    */
   private keepInView() {
-    if (this.selected < 0 || this.anchor < 0) {
+    // 5.1e, ruling 5: while comparing, the anchor kept in view is B's.
+    const anchor = this.compare >= 0 ? this.compareAnchor : this.anchor;
+    if (this.selected < 0 || anchor < 0) {
       this.keepPending = false;
       return;
     }
@@ -616,7 +710,7 @@ export class MapController {
     const inX = Math.min(this.view.s, (area.right - area.left) / 2);
     const inY = Math.min(this.view.s, (area.bottom - area.top) / 2);
     const hexes = this.data.hexes;
-    const c = hexCentre(hexes.q[this.anchor], hexes.r[this.anchor]);
+    const c = hexCentre(hexes.q[anchor], hexes.r[anchor]);
     const p = mapToScreen(this.view, vp, c.x, c.y);
     if (
       p.x >= area.left + inX &&
@@ -735,6 +829,8 @@ export class MapController {
     const state: UrlState = {
       ...this.url,
       r,
+      // 5.1e, ruling 6: B is `vs`.
+      vs: this.compare >= 0 ? regions[this.compare].code : null,
       v: sameView(this.view, fallback) ? null : this.view,
     };
     let query = writeUrlState(state);
@@ -818,6 +914,7 @@ export class MapController {
         dpr: this.dpr,
         hover: this.hover,
         selected: this.selected,
+        compare: this.compare,
       });
     }
 
@@ -993,7 +1090,15 @@ export class MapController {
     this.lastTap = tap;
     // The hex clicked is the selection's anchor (§7, shared ruling 4).
     const hex = this.regionHexAt(x, y);
-    this.select(hex < 0 ? -1 : this.data.hexes.region[hex], hex);
+    const region = hex < 0 ? -1 : this.data.hexes.region[hex];
+    // 5.1e, rulings 2 and 3: while picking or comparing, another region's tile becomes B; A's own
+    // tile does nothing; the sea ends picking, or closes the compare view, and keeps A.
+    if (this.pairing) {
+      if (region < 0) this.setPair(false, -1, -1);
+      else if (region !== this.selected) this.setPair(false, region, hex);
+      return;
+    }
+    this.select(region, hex);
   }
 
   private onWheel(e: WheelEvent) {
@@ -1024,8 +1129,19 @@ export class MapController {
     // 5.1b, ruling 6: + and − zoom about the middle of the map area, as the zoom buttons do.
     if (e.key === "+" || e.key === "=") this.zoomButton(ZOOM_STEP_FACTOR);
     else if (e.key === "-") this.zoomButton(1 / ZOOM_STEP_FACTOR);
-    else if (e.key === "Escape") this.select(-1, -1);
-    else if (ARROW_KEYS.includes(e.key)) {
+    // Shared ruling 8: Esc ends picking, then closes the compare view, then clears the selection.
+    else if (e.key === "Escape") {
+      if (this.pairing) this.setPair(false, -1, -1);
+      else this.select(-1, -1);
+    }
+    // 5.1e, ruling 2: `c` starts picking, ends it, or closes the compare view (not in a text field).
+    else if (e.key === "c" || e.key === "C") {
+      // A held key does not toggle again and again.
+      if (this.selected < 0 || e.repeat) return;
+      this.toggleCompare();
+    } else if (ARROW_KEYS.includes(e.key)) {
+      // 5.1e, rulings 2 and 3: the arrow keys do nothing while picking or comparing.
+      if (this.pairing) return;
       // 5.1d, ruling 6: the arrow keys move the selection only while the focus is on the map
       // element or on nothing; inside a control they are the control's own.
       if (
