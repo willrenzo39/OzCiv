@@ -2831,7 +2831,7 @@ As 5.1b's.
    - **No transition.** The drawer opens and closes at once; 5.3 may give it one.
    - **What is not given here** (type sizes, spacing, how an entry is laid out): take them from the panel's own scale and the mock's `.bends`, and list them in `HANDOFF.md` as judgment calls for 5.3.
    - **Earlier pictures.** The rail's foot and the underlines change pictures already taken. `npm run shots` re-takes them, and `HANDOFF.md` lists which changed. Nothing else in them may differ.
-10. **Settled in Fable's check of the build** (2026-12-03, commit `e9f1e63`). Three changes asked of the build, and its questions ruled:
+10. **Settled in Fable's check of the build** (2026-12-03, commit `e9f1e63`). Three changes asked of the build (made in `1aec678` and checked again there), and its questions ruled:
     - **A file's size says its unit**: "20,000,485 bytes". Ruling 3 gave the number alone, which reads as nothing in particular.
     - **The pill's note button is at least 36 px high** at every size, by padding that a negative margin takes back, so the pill's own box does not change. As built it was 16 px high at 1,024 × 768 and 30 px on a phone; ruling 9 made the whole line the button for a thumb's sake and gave no height.
     - **The drawer stops the map's keys, not the browser's.** With the focus on the page's body while the drawer was open, every key had its default prevented, `Ctrl+R`, `F5`, `Alt+ArrowLeft` and `Ctrl+F` among them. Only `Esc` and `Tab` are the drawer's to prevent there; the rest are stopped from reaching the map and otherwise left alone.

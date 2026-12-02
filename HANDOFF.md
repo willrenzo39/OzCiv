@@ -74,10 +74,23 @@ I ran `review` as three parallel reads; the security read used `renzo-security` 
 - **Spec, fixed:** the file list's name included its "+" (`content: '+' / ''` now; tested).
 - **Left:** judgment call 8; an opener under `visibility: hidden` would lose the focus (only if the sheet changes while the drawer is open); the page behind is not `inert` (relies on `aria-modal`); a key with Ctrl while the focus is on the page body is swallowed.
 
+## Fable's check of 5.2a, `e9f1e63` then `1aec678` (2026-12-03)
+
+Done in the planning session, with its own script written from the ticket before the build handed off; not the build's tests.
+
+- **The finish line re-ran green** on both commits, in the ticket's order, every step exit 0. On `1aec678`: 335 unit tests; e2e 203 passed, 147 skipped; first load 174.0 KB (213.6 KB with the `nomodule` polyfills); twelve perf runs, the phone fly's longest frame 33.9 ms; `shots` left every picture byte-identical.
+- **The Sources tab against Fable's own working** from `sources.v1.json` and `national.v1.json`: all 20 entries, in order; title and link, the line, how it was fetched, how much it covers, every note, the credit whole, and each file's name, link, size and checksum, or the rows of a curated list. **None differs.**
+- **The second tab against Fable's own working** from `map.v1.json`, `regions.v1.json` and the panel's models: the paragraph, the eleven rows, all 22 bars on one scale within 1 px, the six sentences (187 panels do say "outside its true boundary"), the census note and the audit link. **None differs.**
+- **What the rulings say that no row asks**, all pass: every control that opens it and the tab each opens, a compare row's note included; the drawer's box at 1,440, 1,024, 900, 899 and 640 px wide; the scrim over the top bar and the map; a scrim click that reaches neither the field nor a tile; the focus back on its opener, or on the map when opened from the address; `c`, `2`, `+`, `−`, `/`, the arrows, `9` and the wheel changing nothing under it; picking still on after it opens and closes; `sources` dropped from the address with `r` and `vs` kept, and four values that open nothing; Tab and Shift+Tab kept inside over 70 presses each way; the first load fetching the drawer's code only when it first opens.
+- **What a finger needs:** on the phone project the body is `overflow-y: auto`, `touch-action: pan-y`, `overscroll-behavior: contain`, with no `pointer-events: none` on it or above it or above Close; an emulated swipe scrolled it (617 to 980 px) and at its foot moved neither the map, the page nor the sheet's body; taps landed on both tabs (36 px high), a "Files and checksums" and Close; nothing reaches past the window's right edge. The sideways window by mouse and by emulated touch. Chromium only: Renzo's phone is the check.
+- **Pictures against `main`, pixel by pixel:** see the ticket's ruling 10. The fix commit changed no picture.
+- **Out of scope, confirmed:** nothing under `data/`, `public/data/`, `scripts/` or the package files changed; the frozen hashes are as below; one earlier test edited by one line (ruled allowed).
+- **Faults found:** one in the build (the browser's keys prevented with the focus on the page's body), fixed in `1aec678` and re-checked: `Ctrl+R`, `F5`, `Alt+ArrowLeft` and `Ctrl+F` are no longer prevented, inside the drawer or on the body. Two gaps in the ticket, ruled and fixed there too: the pill's note button (now 38 px high at 1,024 and 52 px on the phone, the pill still 32 and 46 px) and "bytes". Four of Fable's own checks failed first and were Fable's (the four inset regions counted as "outside"; a mark read as a width where it is a colour; a point taken for the scrim that lies in the drawer; "bytes" compared with its space).
+
 ## Not checked
 
 - Any real touch device or other browser: everything ran in Chromium. Ruling 7's checks are Renzo's (below).
-- The re-taken pictures beyond looking at the four new ones; a screen reader beyond names and roles.
+- A screen reader beyond names and roles. A slow or failing network (ruling 10 leaves two items for Phase 6).
 
 ## Renzo-only check before the pull request (shared ruling 6)
 
@@ -87,7 +100,7 @@ On your own phone: open a region, tap a figure, tap "Open in Data & Sources"; sc
 
 - **Still-needs-Fable:**
   - Fable's check of 5.2a's build.
-  - Fable's look at ruling 10's three fixes (the fix commit on top of `cb6520a`).
+  - Nothing for 5.2a: Fable checked the build and the fix commit (above). After the merge, a re-check of ticket 5.2b against 5.2a as merged, then Fable's check of that build.
   - For 5.3: the drawer's type and spacing (call 2); no focus ring on a focused entry or heading. For Phase 6: call 8, and the buttons doing nothing once the drawer's code has failed to load.
   - Carried from 5.1e: calls 1 to 3 and ruling 10's three items for 5.3; from 5.1d: names shaped at load (Phase 6), the half sheet clipping the yields' line at 390 × 844, the grabber's spoken height, the Badges legend card sideways, the chip row's sliver at full; Chromium's lost tap after a fast drag; `roundHalfUp` on a negative half; the frame gap not gated; Phase 6's readiness list; ship-loop retro entries for 3.1f, 3.3e and 4.2a to 4.2e; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the flaky first frame.
 - **Opus-ready:** 5.2b, once 5.2a is merged.
