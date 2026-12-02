@@ -1,4 +1,4 @@
-# HANDOFF — 2026-12-03 — 5.1f built and checked by Fable; waiting for Renzo's phone check
+# HANDOFF — 2026-12-03 — 5.1f built and checked by Fable; waiting for Renzo's phone check tonight; planning session handed off
 
 ## State now
 
@@ -56,12 +56,9 @@ These are in `e2e/map-room.spec.ts`, each named `acceptance row N: …`; row 7 r
 1. `e2e/panel.spec.ts`, "acceptance row 4: the tile stays in view". I took the second option: the expectation becomes the slide's. The tile is the same; it now ends 202 px left of where it was clicked (within 1 px), left of the panel's edge, at the same `s`. I tried the first option first (a tile in the rightmost 150 px). It put the test's own second pick, "a click well inside the map area", on the legend card, so I dropped it.
 2. `e2e/legend-close.spec.ts`, "ruling 1: a click before the card opened does not pair with the click after it closes". I dropped one expectation: that the fourth click selects the first click's region. The first click opens the panel, so the map is sliding, and the fourth click, at the same screen point inside 300 ms, lands on whatever the slide has brought there (a neighbour in one full run). The test's purpose, that the clicks do not pair, is still asserted by `s` unchanged. I removed the two bindings that became unused (`map` and `code`).
 
-## Judgment calls, for Fable
+## Judgment calls
 
-1. **A slide stopped part-way is carried on**, not dropped: choosing another tile, picking, a zoom step or a resize mid-slide makes the rest of the slide with the next move. Without this, choosing another tile 100 ms after the first leaves the map half slid, and closing the panel later slides back the full 202 px from there. Only the visitor taking the map (drag, pinch, wheel) and a double click drop it (rulings 3 and 5). The spec reviewer counted this as drift from "shared ruling 4 alone" in ruling 3's first bullet.
-2. `+` and `−` during a slide: the zoom runs, then the rest of the slide follows once the map settles. That is two moves in sequence (the keys are not "taking the map" in ruling 3).
-3. `zoomBringing` sits in `camera.ts` beside `zoomAbout`, not in `view.ts`. The ticket says "for instance".
-4. While a slide waits for a gesture to end, the view is not cut to the new limits. The slide's target is clamped when it is made.
+Four, all ruled as built in the ticket's ruling 12 (`docs/PHASES.md`, session 5.1f): a slide stopped part-way by another move of the map's own is carried on with it; `+` and `−` during a slide zoom first and the rest of the slide follows; `zoomBringing` lives in `camera.ts`; the new limits are applied when the slide is made.
 
 ## Reviews of the diff
 
@@ -129,6 +126,17 @@ None was touched. Nothing under `data/`, `public/data/`, `scripts/` or the packa
 ## Next session
 
 Renzo's phone check of 5.1f (Fable's check is done), then the pull request on his word. After the merge, a re-check of ticket 5.2b, then **5.2b** (Opus).
+
+### For the planning (Fable) session that resumes this
+
+The planning session handed off here on 2026-12-03 at its context line, while Renzo was at work. A fresh session resumes with the resume prompt at the foot of this section.
+
+- **Goal.** OzCiv: a static hex-grid map of Australia from public data. Phase 5 (panel, compare, Receipts, share) runs one ticket at a time: Fable rules the ticket and checks the build itself, Opus builds, Renzo checks on his phone, reviews and merges.
+- **Status.** Merged: 5.1a to 5.1e and 5.2a (`main` at `9bc685c`). 5.1f is built and checked on `p5/5.1f-map-makes-room`, not pushed. **Next action:** when Renzo says his phone is on the home network, run `npm run build`, start `node e2e/serve-out.mjs 4173` in the background, confirm it answers on the PC's address (`ipconfig`), give him the steps of "Renzo-only check" above, stop the server when he reports, record his words here, and push and open the pull request only on his word. Then, after he merges: re-check ticket 5.2b against `main`, cut `p5/5.2b-…`, and start its Opus build on his go-ahead.
+- **How a build is started and checked.** One Opus session, effort medium, in this checkout, with the ticket's kickoff line; about US$4, said before starting. A session can be started only in a turn that begins with Renzo's own message. Fable writes its own browser script from the ticket before the build hands off, re-runs the finish line first (nothing else while `npm run perf` measures), then the script, then compares re-taken pictures with `main`, and traces every failing check before blaming the build: most first-run failures have been the script's. The scripts and their README are outside the repository, in `C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_8cbaba85-2bbb-4de7-8265-3a91f462d7e1\p5-check-scripts\`.
+- **Decisions not to reopen.** Renzo confirmed the reading behind 5.1f on 2026-12-03. Rulings in a ticket are Fable's and his to overrule at the pull request. Fixes found in a check go back to the build session as a message, test-first. A text-dependent size in px is never asserted (CI draws another font; PR #42 failed for it).
+- **Open threads.** Renzo's before 5.2b's pull request: the Acknowledgement of Country wording. Before 5.2c: the two Roboto Condensed files. Still his: the Tumut – Tumbarumba badge sentence. The Codex review bot comments on every pull request that it is out of quota; nothing to fix, never re-trigger it.
+- **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the 'For the planning (Fable) session' part of it. You are the planning session. I'm home and my phone is on the network: run 5.1f's phone check with me, then follow the next action."
 
 ## Gotchas found this session
 

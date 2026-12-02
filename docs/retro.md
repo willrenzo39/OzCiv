@@ -342,3 +342,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** all ten rows passed, yet the quality review found that my resize change cut a search result's fly short (no row resizes during a fly), and an earlier double-click test failed only on its second full run, because its clicks now land on a sliding map.
 - **Worked:** carrying the slide as px still to move (`slideBy`) and folding it into shared ruling 4's check gave "one move" by construction, and rows 2 and 4 read it exactly (view text back to the same digits; `cx` never turns back).
 - **Rule change to propose:** a ticket that adds a new movement of the map lists each running animation (pan, fly, zoom step) and says whether a resize or a selection made during it stops, carries or ignores it; and the finish line runs the e2e suite twice when a ticket changes when the map moves.
+
+## 2026-12-03 — planning session, 5.1e to 5.1f (Fable) — status: proposed
+- **Went wrong:** a test of 5.2a's fix failed in CI because Fable's note to the build gave it a pill height in px to assert; and across three checks, eleven of Fable's own checks failed first for faults in the script, not the build.
+- **Worked:** writing the check script from the ticket before the build hands off, and tracing each failure before reporting it, kept every false alarm from reaching Renzo; one real fault (browser keys swallowed) and two ticket gaps were caught before the phone check.
+- **Rule change to propose:** a fix Fable sends back to a build names what to assert, never a measured number in px; and Fable's check script reads the site's own constants (the cell box, the largest zoom) from the source rather than restating them.
