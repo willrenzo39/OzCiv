@@ -67,12 +67,13 @@ export function Pill({
         </span>
       </button>
       {/* PHASES 5.2a, ruling 9: the whole note line is one button (the link words alone are too
-          small for a thumb); it opens "Where the map bends the truth". */}
+          small for a thumb); it opens "Where the map bends the truth". Ruling 10: at least 36 px high, by
+          padding a negative margin takes back, so the pill's own box does not change. */}
       <button
         type="button"
         data-testid="pill-note"
         onClick={(e) => openReceipts({ tab: "bends" }, e.currentTarget)}
-        className="flex cursor-pointer items-baseline gap-2 text-left"
+        className="-my-[11px] flex cursor-pointer items-baseline gap-2 py-[11px] text-left"
       >
         <span
           className={`${DISPLAY} flex-none rounded-[2px] border-[1.5px] border-current px-1 text-[11px] font-bold`}

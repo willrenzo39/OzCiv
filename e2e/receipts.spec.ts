@@ -597,6 +597,74 @@ test.describe("review: the drawer's Tab order", () => {
   });
 });
 
+// Fable's check of the build (ruling 10), each written to fail first.
+test("fable: a file's size says its unit", async ({ page }) => {
+  await openMap(page, "?sources=1");
+  const entry = drawer(page).locator('[data-source="a3-mesh-blocks"]');
+  await entry.locator("summary").click();
+  await expect(entry).toContainText("20,000,485 bytes");
+});
+
+for (const size of SIZES.slice(1)) {
+  test(`fable: the pill's note button is at least 36 px high at ${size.name}, and the pill keeps its box`, async ({
+    page,
+  }, info) => {
+    const phone = isPhone(info);
+    await atSize(page, size, phone);
+    await openMap(page);
+    const note = await boxOf(pillNote(page));
+    const pill = await boxOf(page.getByTestId("pill"));
+    expect(note.height).toBeGreaterThanOrEqual(36);
+    // The pill's height as built in e9f1e63, measured on this PC: 31.75 px at 1,024 × 768, 45.75 px
+    // on the phone project.
+    expect(Math.abs(pill.height - (phone ? 45.75 : 31.75))).toBeLessThanOrEqual(
+      0.5,
+    );
+  });
+}
+
+test("fable: with the focus on the page's body, the drawer stops the map's keys and leaves the browser's", async ({
+  page,
+}, info) => {
+  test.skip(isPhone(info), "keyboard");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const map = await openMap(page, "?r=11703&sources=1");
+  await expect(drawer(page)).toBeVisible();
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  const allowed = await page.evaluate(() =>
+    [
+      { key: "r", ctrlKey: true },
+      { key: "F5" },
+      { key: "ArrowLeft", altKey: true },
+      { key: "f", ctrlKey: true },
+    ].map((init) =>
+      document.body.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          ...init,
+          bubbles: true,
+          cancelable: true,
+        }),
+      ),
+    ),
+  );
+  expect(allowed).toEqual([true, true, true, true]);
+  const before = await mapState(page);
+  await page.keyboard.press("c");
+  await page.keyboard.press("2");
+  await page.waitForTimeout(300);
+  const after = await mapState(page);
+  expect(after.layer).toBe(before.layer);
+  await expect(panel(page)).toHaveAttribute("data-compare", "");
+  await expect(panel(page)).toHaveAttribute("data-picking", "");
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.keyboard.press("Tab");
+  expect(await focusInDrawer(page)).toBe(true);
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.keyboard.press("Escape");
+  await expect(drawer(page)).toHaveCount(0);
+  await expect(map).toHaveAttribute("data-selected", "11703");
+});
+
 test("review: a file list is named as ruling 3 gives it, without its + or –", async ({
   page,
 }) => {

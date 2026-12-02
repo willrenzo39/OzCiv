@@ -1,14 +1,18 @@
-# HANDOFF — 2026-12-03 — 5.2a built on `p5/5.2a-receipts`; waiting for Fable's check and Renzo's phone
+# HANDOFF — 2026-12-03 — 5.2a built and checked by Fable; ruling 10's three fixes in; waiting for Renzo's phone
 
 ## State now
 
-- **5.2a is built** on `p5/5.2a-receipts`: Fable's ticket commit `efc0060`, then the build commit on top. Not pushed, no pull request (that waits for Renzo's phone check, shared ruling 6). `main` is still `4668aba`.
+- **5.2a is built** on `p5/5.2a-receipts`: Fable's ticket commit `efc0060`, the build `e9f1e63`, Fable's check written as ruling 10 (`cb6520a`), then the fix commit on top. Not pushed, no pull request (that waits for Renzo's phone check, shared ruling 6). `main` is still `4668aba`.
+- **Ruling 10's three fixes**, each with a `fable: …` test run red first (unit file and `e2e/receipts.spec.ts`):
+  1. A file's size says its unit: "20,000,485 bytes" (in `sourcesModel`; my row 1 test updated to match).
+  2. The pill's note button is at least 36 px high (37.75 px at 1,024 × 768, 51.75 px on the phone project; it was 15.75 and 29.75), by 11 px padding a negative margin takes back. The pill keeps its box: 31.75 px at 1,024, 45.75 px on the phone, as measured on `e9f1e63`.
+  3. With the focus on the page's body, the drawer still stops every key from reaching the map but prevents only `Esc` and `Tab`: `Ctrl+R`, `F5`, `Alt+ArrowLeft` and `Ctrl+F` come back not prevented; `c` and `2` still do nothing to the map.
 - What it wrote:
   - `src/lib/receipts.ts`: `sourcesModel(data)` and `bendsModel(data)`, pure, from the site files (rulings 3 and 4). `src/lib/site.ts`: `REPO_URL` alone.
   - `src/lib/urlstate.ts`: `sourcesParam(search)` (ruling 6). `HexMap.tsx` reads it before the controller writes the address, so 5.1e's write drops it.
   - `src/components/sources/Receipts.tsx`: the drawer, loaded with `lazy(() => import())` on first open. `context.ts`: `ReceiptsContext` (what opens it), `LINK` and `TALL_LINK`. `Guard.tsx`: an error boundary round the drawer (from the review).
   - Link words made buttons: `LayerRail.tsx` (the new foot), `Legend.tsx`, `Pill.tsx` (the whole note line), `Panel.tsx` ("Where the map bends"), `SourceNote.tsx` ("Open in Data & Sources", so the compare view's rows too). `noteLine` returns `link` apart from `text`.
-- Tests: `src/lib/receipts.test.ts` (rows 1 and 2), `e2e/receipts.spec.ts` (rows 3 to 13 and six `review: …` tests), four pictures in `tests/shots/shots.spec.ts`.
+- Tests: `src/lib/receipts.test.ts` (rows 1 and 2), `e2e/receipts.spec.ts` (rows 3 to 13, six `review: …` tests and four `fable: …` tests), four pictures in `tests/shots/shots.spec.ts`.
 - The previous hand-off is `docs/handoff-archive/2026-12-03-after-5.1e.md`.
 
 ## Session 5.2a: the acceptance rows
@@ -31,26 +35,26 @@ Rows 1 and 2 in Vitest; rows 3 to 13 in `e2e/receipts.spec.ts`, each test named 
 | 12 | Under the drawer `c`, `2`, `+`, `/`, ArrowUp and the wheel do nothing; Esc leaves the compare view; `r&sources=1`; `sources=x` | Pass |
 | 13 | 888 × 378: the drawer is the window; Close 36 × 36, focus back to the link; panel 344 px | Pass |
 
-**Finish line** on the final code, in order (`npm ci`, `format:check`, `lint`, `typecheck`, `test`, `build`, `test:e2e`, `size`, `perf`, `shots`): every step exited 0. **334 unit tests** (315 before). **E2e: 198 passed, 144 skipped** (rows meant for the other project).
+**Finish line** on the final code (after ruling 10's fixes), in order (`npm ci`, `format:check`, `lint`, `typecheck`, `test`, `build`, `test:e2e`, `size`, `perf`, `shots`): every step exited 0. **335 unit tests** (315 before 5.2a). **E2e: 203 passed, 147 skipped** (rows meant for the other project).
 
-**First load:** 172.9 KB before; **174.0 KB** after (213.5 KB with the `nomodule` polyfills). The drawer and its model are in their own chunk.
+**First load:** 172.9 KB before 5.2a; **174.0 KB** after (213.6 KB with the `nomodule` polyfills). The drawer and its model are in their own chunk.
 
 **Frame time** (`npm run perf`, twelve runs, final code; this PC, headless Chromium, no graphics card):
 
 | Run | p95 | Longest frame | Target |
 | --- | --- | --- | --- |
-| Desktop gestures ×5 | 0.2 ms | 4.0 to 6.1 ms | p95 ≤ 16.7 ms |
-| Phone ÷4 gestures ×5 | 0.3 to 0.6 ms | 18.6 to 21.2 ms | p95 ≤ 22 ms, none over 50 ms |
-| Desktop fly to 11703 (37 frames) | 5.4 ms, 0.3 ms without redraws | 6.9 ms | p95 ≤ 16.7 ms |
-| Phone ÷4 fly to 11703 (13 frames) | 1.1 ms without redraws | 33.3 ms (the bands' redraw) | none over 50 ms; 45 ms stop line |
+| Desktop gestures ×5 | 0.2 ms | 3.7 to 7.8 ms | p95 ≤ 16.7 ms |
+| Phone ÷4 gestures ×5 | 0.3 to 0.6 ms | 17.6 to 24.1 ms | p95 ≤ 22 ms, none over 50 ms |
+| Desktop fly to 11703 (37 frames) | 6.3 ms, 0.2 ms without redraws | 8.5 ms | p95 ≤ 16.7 ms |
+| Phone ÷4 fly to 11703 (13 frames) | 1.9 ms without redraws | 32.5 ms (the bands' redraw) | none over 50 ms; 45 ms stop line |
 
-**Pictures:** four new in `reports/panel/`: `1440x900-sources`, `1440x900-bends`, `390x844-sources`, `390x844-bends` (opened from the address). **Re-taken and changed** (ruling 9: the rail's foot and the underlines): all sixteen in `reports/renderer/`, and in `reports/panel/` sixteen: `1440x900-` and `1024x768-` `sydney`, `sydney-money`, `compare`, `search-syd`; `1440x900-christmas-housing`, `1440x900-picking`; `390x844-` `compare`, `search-syd`, `sydney-half`, `sydney-peek`; `888x378-` `compare`, `sydney`. Unchanged: `390x844-sydney-full-money` (the pill is hidden at full). I did not compare them pixel by pixel to show that only the foot and the underlines differ.
+**Pictures:** four new in `reports/panel/`: `1440x900-sources`, `1440x900-bends`, `390x844-sources`, `390x844-bends` (opened from the address). **Re-taken and changed** (ruling 9: the rail's foot and the underlines): all sixteen in `reports/renderer/`, and in `reports/panel/` sixteen: `1440x900-` and `1024x768-` `sydney`, `sydney-money`, `compare`, `search-syd`; `1440x900-christmas-housing`, `1440x900-picking`; `390x844-` `compare`, `search-syd`, `sydney-half`, `sydney-peek`; `888x378-` `compare`, `sydney`. Unchanged: `390x844-sydney-full-money` (the pill is hidden at full). Fable compared them with `main` pixel by pixel (ruling 10): only the foot and the underlines differ. **After ruling 10's fixes** no picture changed but `1440x900-search-syd`, in 21 pixels inside the wordmark's hexagon (x 18 to 33, y 17 to 20), which these fixes do not touch: re-take noise, so the committed picture was restored.
 
 ## Judgment calls (5.2a), for 5.3 unless marked
 
 1. **An earlier test edited** (shared ruling 12; row 11 does not list it): `e2e/panel.spec.ts`'s `rowButton` takes `.first()`, because an open note now holds a second button. Nothing else in it changed.
 2. **Type and spacing**, from the panel's scale and the mock's `.bends`: heading "Data & Sources" 26 px display capitals; tabs 11.5 px capitals, the chosen one with a 3 px `accent` underline over a 2 px `ink` rule; padding 20 px (16 under 900 px). An entry: title 15 px bold link, the line 13 px, method and coverage 12 px `muted`, notes a bulleted list 12.5 px, credit 12 px `muted`; the file list is a `<details>` styled like "Why this badge", each file's name a link, then its size, then its `sha256` in 10.5 px monospace. The second tab: heading 19 px display, paragraph `muted`, the mock's table (bars 5 px solid, 6 px outlined with a 1.5 px edge), each bar's number at its right in a 34 px column.
-3. **The file's size is the bare number** ("20,000,485"): ruling 3 gives no unit word, so "bytes" is not written. Still-needs-Fable below.
+3. ~~The file's size as the bare number~~: ruled by Fable (ruling 10), now "20,000,485 bytes". Calls 1, 4 to 7 and the error boundary were ruled "as built, and it stays"; call 8 is left for Phase 6.
 4. **Plural forms** in sentences 1 and 3 ("1 hex", "1 region") and the number word of sentence 6 ("One" … "Ten") are worked out for other counts; today's data gives the ticket's sentences.
 5. **The panel's two links** are inline blocks 12 px taller each way, taken back by a negative margin: measured, the "On this map" paragraph keeps its 17.5 px lines. As blocks, the words do not break across lines. The same at every size.
 6. **The tablist** is named "Data & Sources"; both tabs share one tab panel, which goes back to its top when the tab changes.
@@ -83,11 +87,12 @@ On your own phone: open a region, tap a figure, tap "Open in Data & Sources"; sc
 
 - **Still-needs-Fable:**
   - Fable's check of 5.2a's build.
-  - Whether a file's size says "bytes" (judgment call 3), and calls 2, 4 to 8 for 5.3.
+  - Fable's look at ruling 10's three fixes (the fix commit on top of `cb6520a`).
+  - For 5.3: the drawer's type and spacing (call 2); no focus ring on a focused entry or heading. For Phase 6: call 8, and the buttons doing nothing once the drawer's code has failed to load.
   - Carried from 5.1e: calls 1 to 3 and ruling 10's three items for 5.3; from 5.1d: names shaped at load (Phase 6), the half sheet clipping the yields' line at 390 × 844, the grabber's spoken height, the Badges legend card sideways, the chip row's sliver at full; Chromium's lost tap after a fast drag; `roundHalfUp` on a negative half; the frame gap not gated; Phase 6's readiness list; ship-loop retro entries for 3.1f, 3.3e and 4.2a to 4.2e; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the flaky first frame.
 - **Opus-ready:** 5.2b, once 5.2a is merged.
 - **Renzo-only:**
-  1. The phone check above, then on your word the branch is pushed and its pull request opened. Sentences this build puts on the page: every string of rulings 3 and 4, "Data & Sources", "Close Data & Sources", "Sources", "Where the map bends the truth", and the note's link words "Where the map bends" and "All 11 enlarged cities".
+  1. The phone check above, then on your word the branch is pushed and its pull request opened. Sentences this build puts on the page: every string of rulings 3 and 4 (a file's size with "bytes"), "Data & Sources", "Close Data & Sources", "Sources", "Where the map bends the truth", and the note's link words "Where the map bends" and "All 11 enlarged cities".
   2. Carried: the frozen sentence that overstates (Tumut – Tumbarumba's "100%"); the Roboto Condensed files before 5.2c; the Acknowledgement of Country before 5.2b's pull request; the phone check for 5.2b; the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
 
 ## Frozen artifacts
@@ -102,7 +107,7 @@ None was touched (`git status` shows nothing under `data/`, `public/data/`, `scr
 
 ## Next session
 
-**Fable checks 5.2a** on `p5/5.2a-receipts`; then Renzo's phone check, push and pull request; then **5.2b, Opus, effort medium**, from `main` once merged.
+**Renzo's phone check** of `p5/5.2a-receipts` (Fable checked the build; ruling 10's fixes are in), then on his word push and pull request; then **5.2b, Opus, effort medium**, from `main` once merged.
 
 ## Gotchas found this session
 

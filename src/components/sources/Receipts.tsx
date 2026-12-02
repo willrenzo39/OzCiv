@@ -140,10 +140,16 @@ export default function Receipts({
     // anything; Esc closes, Tab comes inside.
     const onOutsideKey = (e: KeyboardEvent) => {
       if (root.contains(e.target as Node)) return;
+      // Ruling 10: the map never hears it, but only Esc and Tab are the drawer's to prevent; the
+      // browser's own keys (reload, back, find) are left alone.
       e.stopImmediatePropagation();
-      e.preventDefault();
-      if (e.key === "Escape") closeRef.current();
-      else if (e.key === "Tab") focusables(dialog)[0]?.focus();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeRef.current();
+      } else if (e.key === "Tab") {
+        e.preventDefault();
+        focusables(dialog)[0]?.focus();
+      }
     };
     root.addEventListener("keydown", onKey);
     window.addEventListener("keydown", onOutsideKey, true);

@@ -70,7 +70,7 @@ describe("acceptance row 1: the sources", () => {
     expect(e.files?.list).toHaveLength(8);
     const first = e.files!.list[0];
     expect(first.name).toBe("LGA_2021_AUST.xlsx");
-    expect(first.bytes).toBe("20,000,485");
+    expect(first.bytes).toBe("20,000,485 bytes");
     expect(first.sha256).toMatch(/^[0-9a-f]{64}$/);
     expect(first.url).toMatch(/^https:\/\//);
   });
@@ -179,6 +179,14 @@ describe("acceptance row 2: where the map bends", () => {
       },
     });
     expect(REPO_URL).toBe("https://github.com/willrenzo39/OzCiv");
+  });
+});
+
+describe("fable: ruling 10", () => {
+  it("a file's size says its unit", () => {
+    const e = sourcesModel(data).find((x) => x.id === "a3-mesh-blocks")!;
+    expect(e.files!.list[0].bytes).toBe("20,000,485 bytes");
+    for (const f of e.files!.list) expect(f.bytes).toMatch(/^[0-9,]+ bytes$/);
   });
 });
 

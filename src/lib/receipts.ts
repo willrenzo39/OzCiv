@@ -9,7 +9,7 @@ import { REPO_URL } from "./site";
 export type SourceFileLine = {
   name: string;
   url: string;
-  /** The size in bytes with thousands separators: "20,000,485". */
+  /** The size with thousands separators and its unit: "20,000,485 bytes" (ruling 10). */
   bytes: string;
   sha256: string;
 };
@@ -101,7 +101,7 @@ export function sourcesModel(data: SiteData): SourceEntry[] {
             list: s.files.map((f) => ({
               name: f.name,
               url: f.url,
-              bytes: whole(f.bytes),
+              bytes: `${whole(f.bytes)} bytes`,
               sha256: f.sha256,
             })),
           }
