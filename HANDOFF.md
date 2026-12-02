@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-02 — 5.1e built; waiting for Fable's check, then Renzo's phone
+# HANDOFF — 2026-12-02 — 5.1e built and checked by Fable; waiting for Renzo's phone
 
 ## State now
 
-- `main` is at `eb28e8c` (5.1a to 5.1d merged). **5.1e is built** on `p5/5.1e-compare`: Fable's ticket commit (`2bfe47d`) and the build commit on top. Not pushed, no pull request. Next: **Fable checks the build**, then Renzo's phone check (below), then the pull request.
+- `main` is at `eb28e8c` (5.1a to 5.1d merged). **5.1e is built and checked** on `p5/5.1e-compare`: Fable's ticket commit (`2bfe47d`), the build (`7384e51`) and Fable's check on top. Not pushed, no pull request. Next: **Renzo's phone check** (below), then the pull request on his word.
 - I did not re-check the ticket against 5.1c and 5.1d (Fable's ruling 9 and row 11 did that), and found no conflict with the merged code while building.
 - What it wrote:
   - `src/lib/compare.ts`: `compareModel(data, a, b)`, pure, from the two `panelModel`s (ruling 4).
@@ -80,10 +80,23 @@ I ran `review` as three parallel reads.
   - the notice's sentence is written once.
 - **Left as is:** turning the phone upright while picking puts the sheet at half, not the peek (5.1c, ruling 2 runs first); after a search, Esc takes two presses (the field's own rung first, then picking), as ruling 2 says; `CompareBody` and `Panel` are over 50 lines.
 
+## Fable's check of 5.1e, `7384e51` (2026-12-02)
+
+Done in the planning session (the Phase 5 Fable session was at its hand-off line), with its own script written from the ticket before the build handed off; not the build's tests.
+
+- **The finish line re-ran green** on the commit, in the ticket's order, every step exit 0: 315 unit tests; e2e 151 passed, 113 skipped; first load 172.9 KB (212.5 KB with the `nomodule` polyfills); twelve perf runs, the phone fly's longest frame 34.4 ms; `shots` left every picture byte-identical.
+- **The compare view against Fable's own working** from 5.1a's model: 212 pairs opened cold (the ticket's, the regions with the most missing values both ways round, 36 random, and every fourth region beside Sydney Inner City both ways). Head, yields table, all 28 rows with both values, chips, the median, the track, the tick and each diamond within 1 px: **none differs**.
+- **Rows 3 to 9 and 11, and what the rulings say that no row asks**, all pass: journey 4 at three sizes with B's seat hex brought to the middle of the map area at the same `s`; every way of ending picking and of closing the compare view; a new B by a click and by search, A never B; `vs` alone, `vs` equal to `r`, a `vs` that is no region; B's outline in `pip` over the dark case with A's cream outline unchanged; the phone's peek, half and grabber; the sideways window by mouse and by touch; the footer fixed at the panel's foot; the keyboard's focus after each way out.
+- **What a finger needs** (Phase 4's kind of fault): no element or ancestor of the compare view's body, of Cancel or of Close compare has `pointer-events: none`; the body is `touch-action: pan-y` and scrolled under an emulated finger without moving the map. Chromium only: Renzo's phone is the check.
+- **Out of scope, confirmed:** no earlier test edited; nothing under `public/`, `data/`, `scripts/` or the package files changed; the three frozen artifacts hash as below. Pictures against `main`, pixel by pixel: see the ticket's ruling 10.
+- **Ruled, all as built** (ticket ruling 10): "not applicable" stays; turning a phone upright while picking leaves the sheet at half with picking going on (checked: the map above the sheet takes the next tap); the build's judgment calls 4 to 12. Calls 1 to 3 are taste, for 5.3, with three items Fable added there.
+- **Faults found:** none in the build. Three of Fable's own checks failed first and were Fable's (a view written `s,cx,cy` where the address is `cx,cy,s`; a heading's box that includes the room it keeps clear; a too-tight test of "near B").
+
 ## Not checked
 
 - **Any real touch device or other browser**: everything ran in Chromium. Ruling 7's checks are Renzo's (below).
 - Whether a tapped B stays clear of the half sheet on a real phone, and the sideways steps of the phone check.
+- The 300 ms rule for the press that chose B, and a held `c`, beyond the build's own tests. A screen reader, beyond names, roles and the live region's words.
 
 ## Renzo-only check before the pull request (shared ruling 6)
 
@@ -98,9 +111,8 @@ Say whether each button lands under your thumb, and whether the sheet drops to t
 ## Tier-tagged open items
 
 - **Still-needs-Fable:**
-  - Judgment call 4: should "not applicable" read "no data" in the compare view, which would break ruling 3's "no change to 5.1a's model"?
-  - Turning the phone upright while picking: should the sheet go to half (as now) or to the peek?
-  - Judgment calls 1 to 3 and 12 are taste, for 5.3.
+  - Fable's check of each build after 5.1e, 5.2a next; before 5.2a is built, a re-check of its ticket against 5.1b to 5.1e as merged.
+  - For 5.3: judgment calls 1 to 3, and the three items in the ticket's ruling 10 (the name's two lines and the compare head's height in a sideways window; where the letter sits).
   - Carried from 5.1d: whether the names shaped at load wait until after the first paint (Phase 6); for 5.3, the half sheet clipping the yields' line at 390 × 844, the grabber's spoken height, the Badges legend card in a sideways window, the chip row's sliver at full; Chromium's lost tap after a fast drag; `roundHalfUp` on a negative half; the frame gap not gated; Phase 6's readiness list; ship-loop retro entries for 3.1f, 3.3e and 4.2a to 4.2e; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the flaky first frame.
 - **Opus-ready:** after 5.1e is merged, 5.2a.
 - **Renzo-only:**
@@ -119,7 +131,7 @@ None was touched (`git status` shows nothing under `data/`).
 
 ## Next session
 
-**Fable's check of 5.1e** on `p5/5.1e-compare`, then Renzo's phone check. After the merge: **5.2a, Opus, effort medium**. Kickoff: "Read HANDOFF.md, then session 5.2a in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
+**Renzo's phone check of 5.1e** on `p5/5.1e-compare`, then the pull request on his word. After the merge: Fable re-checks ticket 5.2a against what is merged, then **5.2a, Opus, effort medium**. Kickoff: "Read HANDOFF.md, then session 5.2a in docs/PHASES.md and the PLAN.md sections it cites. Do that session only, to its acceptance checks, then hand off."
 
 ## Gotchas found this session
 
