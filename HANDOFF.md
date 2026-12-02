@@ -1,4 +1,4 @@
-# HANDOFF — 2026-12-03 — 5.2a built and checked by Fable; ruling 10's three fixes in; waiting for Renzo's phone
+# HANDOFF — 2026-12-03 — 5.2a built, checked by Fable and on Renzo's phone; waiting for his word to open the pull request
 
 ## State now
 
@@ -94,18 +94,22 @@ Done in the planning session, with its own script written from the ticket before
 
 ## Renzo-only check before the pull request (shared ruling 6)
 
-On your own phone: open a region, tap a figure, tap "Open in Data & Sources"; scroll the drawer with a finger; switch tabs; open a "Files and checksums"; close it. Read the second tab's sentences: they are public wording. Also hold the phone sideways once and close the drawer with its cross. Say whether the page behind moved.
+**Done on 2026-12-03**, on the build served from this PC (`1aec678`'s code): Renzo was given the steps below and reported "everything works". He did not say which step was tried how often, and did not comment on the second tab's sentences.
+
+The steps: open a region, tap a figure, tap "Open in Data & Sources"; scroll the drawer with a finger; switch tabs; open a "Files and checksums"; close it; hold the phone sideways once, open the drawer from "Where the map bends" and close it with its cross; with no region selected, tap the pill's note line; read the second tab's sentences.
+
+**His one request, in his words:** "when you flip the phone sideways can the map auto center, and also when he panel opens on the right can the map automatically move to the left". This is not 5.2a's: it changes shared ruling 4 (the map moves only when the selection would be hidden), which was Fable's call and his to overrule. It waits for his word on what exactly should move, then becomes a ticket of its own.
 
 ## Tier-tagged open items
 
 - **Still-needs-Fable:**
-  - Fable's check of 5.2a's build.
-  - Nothing for 5.2a: Fable checked the build and the fix commit (above). After the merge, a re-check of ticket 5.2b against 5.2a as merged, then Fable's check of that build.
+  - A ticket for Renzo's request of 2026-12-03 (the map centring itself when the phone turns, and moving left when the panel opens at the right), once he has said what should move.
+  - Nothing else for 5.2a: Fable checked the build and the fix commit (above). After the merge, a re-check of ticket 5.2b against 5.2a as merged, then Fable's check of that build.
   - For 5.3: the drawer's type and spacing (call 2); no focus ring on a focused entry or heading. For Phase 6: call 8, and the buttons doing nothing once the drawer's code has failed to load.
   - Carried from 5.1e: calls 1 to 3 and ruling 10's three items for 5.3; from 5.1d: names shaped at load (Phase 6), the half sheet clipping the yields' line at 390 × 844, the grabber's spoken height, the Badges legend card sideways, the chip row's sliver at full; Chromium's lost tap after a fast drag; `roundHalfUp` on a negative half; the frame gap not gated; Phase 6's readiness list; ship-loop retro entries for 3.1f, 3.3e and 4.2a to 4.2e; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the flaky first frame.
 - **Opus-ready:** 5.2b, once 5.2a is merged.
 - **Renzo-only:**
-  1. The phone check above, then on your word the branch is pushed and its pull request opened. Sentences this build puts on the page: every string of rulings 3 and 4 (a file's size with "bytes"), "Data & Sources", "Close Data & Sources", "Sources", "Where the map bends the truth", and the note's link words "Where the map bends" and "All 11 enlarged cities".
+  1. Your word to push the branch and open its pull request (the phone check is done). Sentences this build puts on the page: every string of rulings 3 and 4 (a file's size with "bytes"), "Data & Sources", "Close Data & Sources", "Sources", "Where the map bends the truth", and the note's link words "Where the map bends" and "All 11 enlarged cities".
   2. Carried: the frozen sentence that overstates (Tumut – Tumbarumba's "100%"); the Roboto Condensed files before 5.2c; the Acknowledgement of Country before 5.2b's pull request; the phone check for 5.2b; the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
 
 ## Frozen artifacts
@@ -120,7 +124,7 @@ None was touched (`git status` shows nothing under `data/`, `public/data/`, `scr
 
 ## Next session
 
-**Renzo's phone check** of `p5/5.2a-receipts` (Fable checked the build; ruling 10's fixes are in), then on his word push and pull request; then **5.2b, Opus, effort medium**, from `main` once merged.
+**On Renzo's word, push `p5/5.2a-receipts` and open its pull request** (Fable's check and his phone check are done). His request about the map moving is a ticket of its own, to be ruled with him; then **5.2b, Opus, effort medium**, from `main` once merged.
 
 ## Gotchas found this session
 
