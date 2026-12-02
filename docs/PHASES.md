@@ -2799,7 +2799,7 @@ As 5.1b's.
    - how much it covers, counted from `national.v1.json`: with N the metrics that list this source and L the smallest `published` among them, "Behind N of the map's figures. The least complete has a value for L of 340 regions."; where L is 340, "Behind N of the map's figures, each with a value for all 340 regions."; where N is 1, "Behind 1 of the map's figures, with a value for L of 340 regions." (or "for all 340 regions."); where N is 0, "Behind the terrain drawn on the map.";
    - its `notes`, as a plain list with no words before it;
    - "Credit: " and its `credit`, whole;
-   - for a dataset, a closed `<details>` named "Files and checksums (N)" with each file's name as a link to its `url`, its size in bytes with thousands separators, and its `sha256`; for a curated list, "44 rows in the list." from `rows`.
+   - for a dataset, a closed `<details>` named "Files and checksums (N)" with each file's name as a link to its `url`, its size with thousands separators and the word "bytes" ("20,000,485 bytes"), and its `sha256`; for a curated list, "44 rows in the list." from `rows`.
 
    A source note's link (5.1a, ruling 5) opens the drawer on this tab with that source's entry scrolled into view, focused and marked by a 3 px `accent` edge at its left.
 4. **Where the map bends the truth** (DESIGN.md §6, item 3). Numbers marked "from the data" are worked out from the site files, not typed.
@@ -2831,6 +2831,14 @@ As 5.1b's.
    - **No transition.** The drawer opens and closes at once; 5.3 may give it one.
    - **What is not given here** (type sizes, spacing, how an entry is laid out): take them from the panel's own scale and the mock's `.bends`, and list them in `HANDOFF.md` as judgment calls for 5.3.
    - **Earlier pictures.** The rail's foot and the underlines change pictures already taken. `npm run shots` re-takes them, and `HANDOFF.md` lists which changed. Nothing else in them may differ.
+10. **Settled in Fable's check of the build** (2026-12-03, commit `e9f1e63`). Three changes asked of the build, and its questions ruled:
+    - **A file's size says its unit**: "20,000,485 bytes". Ruling 3 gave the number alone, which reads as nothing in particular.
+    - **The pill's note button is at least 36 px high** at every size, by padding that a negative margin takes back, so the pill's own box does not change. As built it was 16 px high at 1,024 × 768 and 30 px on a phone; ruling 9 made the whole line the button for a thumb's sake and gave no height.
+    - **The drawer stops the map's keys, not the browser's.** With the focus on the page's body while the drawer was open, every key had its default prevented, `Ctrl+R`, `F5`, `Alt+ArrowLeft` and `Ctrl+F` among them. Only `Esc` and `Tab` are the drawer's to prevent there; the rest are stopped from reaching the map and otherwise left alone.
+    - **As built, and it stays:** `e2e/panel.spec.ts`'s `rowButton` takes the row's first button, since an open note now holds a second (the one earlier test edited; row 11 allows it). The plural forms and number words worked out for other counts. The panel's two links as inline blocks that do not break across lines. The tablist's name, one tab panel for both tabs, and a tab shown from its top. `Tab` in the browser's own order, wrapping at the two ends. The error boundary round the drawer.
+    - **Left for Phase 6** (they need a slow or failing network to see): until the drawer's code arrives on first open, nothing shows and a key still reaches the map; once that code has failed to load, the buttons do nothing until the page is loaded again.
+    - **For 5.3:** the drawer's type and spacing (the build's judgment call 2); no focus ring on a focused entry or heading, only the entry's `accent` edge.
+    - **Pictures against `main`, pixel by pixel:** the 32 re-taken pictures differ only at the rail's foot (from 1,280 px wide: its rule and its button) and in thin strips under link words (the legend's note, the pill's note, an open source note). No line of text moved in any of them.
 
 **Finish line**
 
