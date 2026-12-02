@@ -20,6 +20,13 @@ const RUNS = [
   { name: "population", query: `?layer=population&${START}` },
   { name: "badges", query: `?layer=badges&${START}` },
   { name: "terrain, r=40602", query: `?r=40602&${START}`, desktopOnly: true },
+  // Session 5.1c, ruling 10: a tenth run, phone only, with the same region selected and the sheet
+  // at the peek; the drags and pinches start in the map area the sheet leaves.
+  {
+    name: "terrain, r=40602, sheet at the peek",
+    query: `?r=40602&${START}`,
+    phoneOnly: true,
+  },
 ] as const;
 const SETTLE_MS = 600;
 const STEP_MS = 16;
@@ -121,15 +128,50 @@ for (const layer of RUNS)
   test(`frame time, ${layer.name}`, async ({ page }, info) => {
     const phone = info.project.name === "phone";
     test.skip(phone && "desktopOnly" in layer, "a 1,440 × 900 run");
+    test.skip(!phone && "phoneOnly" in layer, "a phone run");
     const cdp = await page.context().newCDPSession(page);
     await page.goto(`/${layer.query}`);
     const map = page.getByTestId("map");
     await expect(map).toHaveAttribute("data-ready", "true");
     if ("desktopOnly" in layer)
       await expect(page.getByTestId("panel")).toBeVisible();
+    if ("phoneOnly" in layer) {
+      // The sheet opens at half; two taps on the grabber give full, then the peek.
+      const panel = page.getByTestId("panel");
+      await expect(panel).toHaveAttribute("data-sheet", "half");
+      await page.waitForTimeout(700); // past its rise from the foot
+      for (let i = 0; i < 2; i++) {
+        // The grabber moves with the sheet's top, so it is found again for each tap.
+        const grab = (await page
+          .getByRole("button", { name: "Resize panel" })
+          .boundingBox())!;
+        const at = { x: grab.x + grab.width / 2, y: grab.y + grab.height / 2 };
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchStart",
+          touchPoints: [{ ...at, id: 0 }],
+        });
+        await cdp.send("Input.dispatchTouchEvent", {
+          type: "touchEnd",
+          touchPoints: [],
+        });
+        await page.waitForTimeout(700);
+      }
+      await expect(panel).toHaveAttribute("data-sheet", "peek");
+      await expect(map).toHaveAttribute("data-bands", "96,0,236");
+    }
     await page.waitForTimeout(500);
     const box = (await map.boundingBox())!;
-    const mid = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+    // The middle of the map element; for the sheet run, of the map area the peek leaves (above it).
+    const [top, , bottom] = ((await map.getAttribute("data-bands")) ?? "0,0,0")
+      .split(",")
+      .map(Number);
+    const mid = {
+      x: box.x + box.width / 2,
+      y:
+        "phoneOnly" in layer
+          ? box.y + top + (box.height - top - bottom) / 2
+          : box.y + box.height / 2,
+    };
     // 300 px across, centred, inside the map element. (Under 4.2d's rail the phone's map was 240 px
     // wide and the drag started near its right edge; from 4.2e the phone's map fills the screen.)
     const startX = Math.min(mid.x + 150, box.x + box.width - 8);

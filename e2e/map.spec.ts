@@ -187,12 +187,17 @@ test("acceptance row 5: selecting", async ({ page }, info) => {
 
   // A click on open sea clears it: find a point of the map element with no land or inset hex.
   // 5.1b: inside the map area, as the panel now covers the right 404 px on the desktop.
+  // 5.1c: and between the top and foot bands, as the sheet now covers the foot on the phone.
   const vp = await viewport(page);
   const areaWidth = vp.width - vp.bands.right;
+  const areaHeight = vp.height - vp.bands.top - vp.bands.bottom;
   let sea: { x: number; y: number } | null = null;
   for (let fy = 0.1; fy < 0.95 && !sea; fy += 0.05) {
     for (let fx = 0.05; fx < 0.95 && !sea; fx += 0.05) {
-      const p = { x: vp.x + areaWidth * fx, y: vp.y + vp.height * fy };
+      const p = {
+        x: vp.x + areaWidth * fx,
+        y: vp.y + vp.bands.top + areaHeight * fy,
+      };
       const id = await hexUnder(page, p.x, p.y);
       if (id < 0 || data.hexes.region[id] < 0) sea = p;
     }
@@ -204,16 +209,22 @@ test("acceptance row 5: selecting", async ({ page }, info) => {
 
   // Esc clears it too.
   await page.waitForTimeout(350); // not a double click
-  await pointer.click(sydney.x, sydney.y);
+  // 5.1c, ruling 9: the first selection may have panned the map; Sydney's point is read again
+  // once the map has settled.
+  await settle(page);
+  const sydney2 = await hexOnPage(page, 11169);
+  await pointer.click(sydney2.x, sydney2.y);
   await expect(map).toHaveAttribute("data-selected", "11703");
   await page.keyboard.press("Escape");
   await expect(map).toHaveAttribute("data-selected", "");
   await expect(page).not.toHaveURL(/[?&]r=/);
 
   // A drag does not select.
+  await settle(page);
+  const sydney3 = await hexOnPage(page, 11169);
   await pointer.drag(
-    { x: sydney.x, y: sydney.y },
-    { x: sydney.x + 40, y: sydney.y + 30 },
+    { x: sydney3.x, y: sydney3.y },
+    { x: sydney3.x + 40, y: sydney3.y + 30 },
   );
   await settle(page);
   await expect(map).toHaveAttribute("data-selected", "");
@@ -286,6 +297,12 @@ test("ruling 4: a double click zooms in by 1.5 about its point; + and - zoom abo
   const pointer = new Pointer(page, isPhone(info));
   const vp = await viewport(page);
   const at = { x: vp.x + vp.width * 0.4, y: vp.y + vp.height * 0.4 };
+  // 5.1c, ruling 9: on the phone the first click opens the sheet at half, so the point moves into
+  // the middle of the map area the half sheet leaves (where shared ruling 4 moves nothing).
+  if (isPhone(info)) {
+    const bottom = Math.round(0.52 * vp.height) + 52;
+    at.y = vp.y + vp.bands.top + (vp.height - vp.bands.top - bottom) / 2;
+  }
   const hex = await hexUnder(page, at.x, at.y);
   await pointer.click(at.x, at.y);
   await pointer.click(at.x, at.y);

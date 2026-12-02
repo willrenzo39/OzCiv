@@ -460,6 +460,8 @@ Tapping a tile opens the sheet at half. The peek has no yields: a yield must hav
 
 The pill sits above the sheet at the peek and at half. One thing is open over a phone's map at a time: opening the pill's legend card puts the sheet at the peek, and raising the sheet closes the card.
 
+A phone held sideways gets no sheet (ruled 2026-12-02; PHASES 5.1c, ruling 13). Its window is wide and very short (888 × 378 px on a large iPhone), and a sheet would hide the map. In a sideways window the panel is at the right, as in §5.5, 344 px wide, under the phone's top bar; the chips and the pill end at its left edge.
+
 ### 5.7 Compare
 
 As PLAN §11.1: each metric becomes one percentile track with three marks. The national median is the fixed 2 px tick; tile A is an `ink` diamond and tile B a `pip` diamond, each 9 px across and centred on the track. Raw values are printed at the right, A over B. The two names head the panel in the same two colours.

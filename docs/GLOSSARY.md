@@ -293,11 +293,14 @@ _Avoid_: sidebar, drawer (the drawer is Receipts)
 The layout for windows from 900 to 1,279 px wide: the desktop's side panel, with the phone's layer chips and legend pill over the map. Desktop starts at 1,280 px; phone ends at 899 px.
 
 **Sheet**:
-The panel on a phone: it rises from the foot of the screen and has three heights, the peek, half and full.
+The panel on a phone held upright: it rises from the foot of the screen and has three heights, the peek, half and full.
 _Avoid_: drawer (the drawer is Receipts), bottom bar
 
 **Peek**:
 The sheet's lowest height, 184 px: where, name, places inside and the badge.
+
+**Sideways window**:
+A window under 900 px wide that is at least 640 px wide and wider than it is tall: a phone held sideways. It has the phone layout, but the panel is at the right, not a sheet.
 
 **Standing**:
 Where a region's value sits among the regions that have a value for a metric: how many are lower and how many the same. The panel's sentence ("higher than 85% of 340 regions") and the fill of the percentile track both come from it.
