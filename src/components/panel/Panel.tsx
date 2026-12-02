@@ -15,6 +15,7 @@ import {
   type Ref,
   type RefObject,
 } from "react";
+import type { CompareModel } from "../../lib/compare";
 import type { IconName } from "../../lib/icons";
 import type { PanelModel } from "../../lib/panel";
 import { DOUBLE_CLICK_MS } from "../map/camera";
@@ -26,6 +27,7 @@ import {
   SHEET_PEEK,
   type SheetHeight,
 } from "../map/layout";
+import { CompareBody, CompareHead } from "./CompareView";
 import { MetricRow } from "./MetricRow";
 import { Yields } from "./Yields";
 
@@ -44,8 +46,14 @@ const TAP_SLOP = 6;
 /** A click this soon after a drag on the grabber ends is the browser's click of that drag. */
 const DRAG_CLICK_MS = 500;
 
+/** 5.1e, ruling 2: the notice while picking. */
+export const NOTICE = "Pick a second tile on the map, or search for one.";
+
 export function Panel({
   model,
+  compare,
+  picking,
+  onCompare,
   sheet,
   onSheet,
   onDrag,
@@ -54,6 +62,12 @@ export function Panel({
   mapPressedAt,
 }: {
   model: PanelModel;
+  /** The compare view's model while comparing (5.1e), else null. */
+  compare: CompareModel | null;
+  /** Whether the visitor is picking a second tile (5.1e). */
+  picking: boolean;
+  /** Compare: start picking, end it, or close the compare view (5.1e, rulings 2 and 3). */
+  onCompare: () => void;
   /** The sheet's height while the panel is the sheet; null for the panel at the right. */
   sheet: SheetHeight | null;
   /** The sheet is to go to a height (a tap on the grabber, a key, the end of a drag). */
@@ -72,11 +86,15 @@ export function Panel({
   // 5.1b, ruling 1: a double click whose second click lands on the panel the first one opened is
   // one click. A click on the panel within a double click's time of the press on the map that
   // opened its region is that second click (or the click a browser makes of a tap on a tile the
-  // panel then covers), and does nothing.
+  // panel then covers), and does nothing. 5.1e, ruling 9: so is one after the press that chose B.
   const opened = useRef(Infinity);
+  const compareCode = compare?.b.code ?? "";
   useEffect(() => {
     opened.current = performance.now();
   }, [model.code]);
+  useEffect(() => {
+    if (compareCode) opened.current = performance.now();
+  }, [compareCode]);
   const swallowSecondClick = (e: MouseEvent) => {
     const press = mapPressedAt.current;
     if (press <= opened.current && e.timeStamp - press < DOUBLE_CLICK_MS) {
@@ -104,33 +122,70 @@ export function Panel({
       data-testid="panel"
       data-region={model.code}
       data-sheet={sheet ?? ""}
+      data-picking={picking ? "true" : ""}
+      data-compare={compareCode}
       className="sheet absolute inset-y-0 right-0 z-30 flex w-[404px] flex-col border-l-2 border-ink bg-panel text-ink [--pad:20px] max-[899.98px]:top-[48px] max-[899.98px]:w-[344px] max-[899.98px]:[--pad:16px]"
     >
       {sheet && <Grabber sheet={sheet} onSheet={onSheet} onDrag={onDrag} />}
-      <Fragment key={model.code}>
-        {/* 5.1b, ruling 3 as amended: the head (where-line, name, places, Close) does not scroll;
-            the body under it does. */}
-        <div
-          className={`sheet-head relative flex-none px-(--pad) pt-4 pb-3.5 ${r0.className}`}
-          style={r0.style}
-        >
-          <p className={`${CAPS} pr-10 text-[10.5px] text-muted`}>
-            {model.head.where}
-          </p>
-          <h2
-            tabIndex={-1}
-            className={`sheet-name outline-none ${DISPLAY} mt-[3px] mb-0.5 pr-10 text-[30px] leading-[1.08] font-bold tracking-[0.02em] uppercase [font-stretch:80%]`}
+      {/* 5.1b, ruling 3 as amended: the head does not scroll; the body under it does. Its two
+          buttons stay the same elements whichever view it shows (5.1e, ruling 9). */}
+      <div
+        data-testid="panel-head"
+        className="sheet-head relative flex-none px-(--pad) pt-4 pb-3.5"
+      >
+        {compare ? (
+          <div
+            key={`${model.code}-${compareCode}`}
+            className={r0.className}
+            style={r0.style}
           >
-            {model.head.name}
-          </h2>
-          {model.head.aka && (
-            <p className="text-[13px] text-muted">{model.head.aka}</p>
-          )}
+            <CompareHead model={compare} />
+          </div>
+        ) : (
+          // The name stays a child of the head itself (5.1c's tests read the head through it).
+          <Fragment key={model.code}>
+            <p
+              className={`${CAPS} pr-[80px] text-[10.5px] text-muted ${r0.className}`}
+              style={r0.style}
+            >
+              {model.head.where}
+            </p>
+            <h2
+              tabIndex={-1}
+              className={`sheet-name outline-none ${DISPLAY} mt-[3px] mb-0.5 pr-[80px] text-[30px] leading-[1.08] font-bold tracking-[0.02em] uppercase [font-stretch:80%] ${r0.className}`}
+              style={r0.style}
+            >
+              {model.head.name}
+            </h2>
+            {model.head.aka && (
+              <p
+                className={`pr-[80px] text-[13px] text-muted ${r0.className}`}
+                style={r0.style}
+              >
+                {model.head.aka}
+              </p>
+            )}
+          </Fragment>
+        )}
+        {/* 5.1e, ruling 9: the Compare button to the left of the Close button, each 36 × 36 px; in
+            the compare view it is the "Close compare" button. */}
+        <div className="sheet-close absolute top-2.5 right-3 flex gap-1">
+          <button
+            type="button"
+            aria-label={
+              compare ? "Close compare" : "Compare with another region"
+            }
+            aria-keyshortcuts="c"
+            onClick={onCompare}
+            className="flex size-9 cursor-pointer items-center justify-center text-ink"
+          >
+            <Icon name="compare" className="size-[18px]" />
+          </button>
           <button
             type="button"
             aria-label="Close panel"
             onClick={onClose}
-            className="sheet-close absolute top-2.5 right-3 flex size-9 cursor-pointer items-center justify-center text-ink"
+            className="flex size-9 cursor-pointer items-center justify-center text-ink"
           >
             <svg
               viewBox="0 0 12 12"
@@ -145,8 +200,40 @@ export function Panel({
             </svg>
           </button>
         </div>
+      </div>
 
+      {/* 5.1e, ruling 2: while picking, the notice under the head; at the peek it is what shows in
+          place of the badge. */}
+      {picking && (
         <div
+          data-testid="picking-notice"
+          className="mx-(--pad) flex flex-none items-center gap-3 border-t-2 border-ink py-2"
+        >
+          <p className="flex-1 text-[13px] leading-[1.35]">{NOTICE}</p>
+          <button
+            type="button"
+            onClick={onCompare}
+            className={`${DISPLAY} h-9 flex-none cursor-pointer rounded-[3px] border-2 border-ink px-3 text-[13px] font-bold tracking-[0.1em] uppercase`}
+          >
+            Cancel
+          </button>
+        </div>
+      )}
+
+      {compare ? (
+        <div
+          key={`${model.code}-${compareCode}`}
+          ref={bodyRef}
+          data-testid="panel-body"
+          className="sheet-body pointer-events-auto min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain pb-5"
+        >
+          <div className={r40.className} style={r40.style}>
+            <CompareBody model={compare} />
+          </div>
+        </div>
+      ) : (
+        <div
+          key={model.code}
           ref={bodyRef}
           data-testid="panel-body"
           className="sheet-body pointer-events-auto min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain pb-5"
@@ -268,7 +355,26 @@ export function Panel({
             </section>
           </div>
         </div>
-      </Fragment>
+      )}
+
+      {/* 5.1e, ruling 2: the footer, the desktop and compact layouts' only (from 900 px wide; a
+          sideways window has none, ruling 9), fixed at the panel's foot. */}
+      <div
+        data-testid="panel-foot"
+        className="hidden flex-none border-t-2 border-ink px-(--pad) pt-2.5 pb-3 min-[900px]:flex"
+      >
+        <button
+          type="button"
+          aria-keyshortcuts="c"
+          onClick={onCompare}
+          className={`${DISPLAY} h-[38px] flex-1 cursor-pointer rounded-[3px] border-2 border-ink bg-ink text-[13px] font-bold tracking-[0.1em] text-panel uppercase`}
+        >
+          {compare ? "Close compare" : "Compare"}{" "}
+          <span aria-hidden="true" className="opacity-60">
+            c
+          </span>
+        </button>
+      </div>
     </aside>
   );
 }

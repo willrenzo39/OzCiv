@@ -18,11 +18,12 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { compareModel } from "../../lib/compare";
 import { loadSiteData, type SiteData } from "../../lib/data";
 import type { LayerChoice, LayerId } from "../../lib/layers";
 import { panelModel } from "../../lib/panel";
 import type { View, Viewport } from "../../lib/view";
-import { Panel } from "../panel/Panel";
+import { NOTICE, Panel } from "../panel/Panel";
 import { MapController } from "./controller";
 import { LayerChips } from "./LayerChips";
 import { LayerRail } from "./LayerRail";
@@ -108,7 +109,15 @@ export default function HexMap() {
    * makes the effect run again when the region chosen is the one already shown.
    */
   const [focusName, setFocusName] = useState(0);
-  const focusPending = useRef(false);
+  /** Which name a result sends the focus to: A's in the panel, or B's in the compare view (5.1e). */
+  const focusPending = useRef<"a" | "b" | null>(null);
+  /** 5.1e: whether the visitor is picking a second tile, and B's index or −1 (the controller tells). */
+  const [picking, setPicking] = useState(false);
+  const [compare, setCompare] = useState(-1);
+  /** The same, for the listener, which is made once. */
+  const pairRef = useRef({ picking: false, compare: -1 });
+  /** Whether the focus was inside the panel when picking or B last changed. */
+  const focusInPanelAtPair = useRef(false);
   const arrangement: Arrangement = useSyncExternalStore(
     subscribeSheet,
     sheetNow,
@@ -165,6 +174,23 @@ export default function HexMap() {
               if (index >= 0 && selectedRef.current < 0) setSheet("half");
               selectedRef.current = index;
               setSelected(index);
+            },
+            // 5.1e, ruling 2: on a phone the sheet goes to the peek for picking, and back to half
+            // when picking ends or B is chosen (in a sideways window there is no sheet, and the
+            // height kept here shows nowhere).
+            compare: (nowPicking, b) => {
+              const was = pairRef.current;
+              // As 5.1b, ruling 1, for the panel: when the element with the focus goes with the
+              // view it was in (B's name, a row, Cancel), the focus goes to the map element.
+              focusInPanelAtPair.current = !!panelRef.current?.contains(
+                document.activeElement,
+              );
+              pairRef.current = { picking: nowPicking, compare: b };
+              if (nowPicking) setSheet("peek");
+              else if (was.picking || (b >= 0 && b !== was.compare))
+                setSheet("half");
+              setPicking(nowPicking);
+              setCompare(b);
             },
             // A tap on the map while the pill's card or the search list is open closes it and does
             // nothing else; one tap closes both (4.2f, ruling 1; 5.1d, ruling 8).
@@ -278,11 +304,25 @@ export default function HexMap() {
   // 5.1d, ruling 4: a result selects the region and flies the map to it; on a phone the sheet goes
   // to half, whatever height it had; the focus then goes to the region's name in the panel.
   const chooseResult = useCallback((region: number) => {
-    controllerRef.current?.flyTo(region);
-    setSheet("half");
-    focusPending.current = true;
+    const c = controllerRef.current;
+    if (!c) return;
+    // 5.1e, ruling 9: while picking or comparing a result becomes B and does not fly; the focus
+    // goes to B's name in the compare view's head. A result that is A does nothing more.
+    if (c.pairing) {
+      if (!c.chooseCompare(region)) return;
+      focusPending.current = "b";
+    } else {
+      c.flyTo(region);
+      setSheet("half");
+      focusPending.current = "a";
+    }
     setFocusName((n) => n + 1);
   }, []);
+  // 5.1e, rulings 2 and 3: the head's and the footer's Compare buttons.
+  const toggleCompare = useCallback(
+    () => controllerRef.current?.toggleCompare(),
+    [],
+  );
   const searchEscape = useCallback(() => rootRef.current?.focus(), []);
   const layer = choice?.layer ?? null;
   // §7, shared ruling 2: the browser works the model out from the site files it already has.
@@ -295,14 +335,32 @@ export default function HexMap() {
   const panelShown = model !== null;
   const sheetShown = panelShown && arrangement === "sheet";
   const sideShown = panelShown && arrangement === "side";
+  // 5.1e, ruling 4: the compare view's model, from the same site files.
+  const pair = useMemo(
+    () =>
+      data && selected >= 0 && compare >= 0
+        ? compareModel(data, selected, compare)
+        : null,
+    [data, selected, compare],
+  );
 
   useEffect(() => {
-    if (!focusPending.current || !model) return;
-    focusPending.current = false;
+    if (!focusInPanelAtPair.current) return;
+    focusInPanelAtPair.current = false;
+    const el = document.activeElement;
+    if (!el || el === document.body) rootRef.current?.focus();
+  }, [picking, compare]);
+
+  useEffect(() => {
+    const target = focusPending.current;
+    if (!target || !model || (target === "b" && !pair)) return;
+    focusPending.current = null;
     panelRef.current
-      ?.querySelector<HTMLElement>("h2")
+      ?.querySelector<HTMLElement>(
+        target === "b" ? "[data-testid=compare-b] h2" : "h2",
+      )
       ?.focus({ preventScroll: true });
-  }, [focusName, model]);
+  }, [focusName, model, pair]);
 
   // 5.1c, ruling 6: the controller is told the sheet's height once it settles, not while it moves.
   // Ruling 8: when the sheet settles above the peek, the legend card closes.
@@ -456,6 +514,9 @@ export default function HexMap() {
           <Panel
             key={arrangement}
             model={model}
+            compare={pair}
+            picking={picking}
+            onCompare={toggleCompare}
             sheet={sheetShown ? sheet : null}
             onSheet={settleSheet}
             onDrag={dragSheet}
@@ -464,9 +525,17 @@ export default function HexMap() {
             mapPressedAt={mapPressedAt}
           />
         )}
-        {/* 5.1b, ruling 8: a polite live region says the name and the badge when the selection changes. */}
+        {/* 5.1b, ruling 8: a polite live region says the name and the badge when the selection
+            changes; 5.1e, ruling 2: the notice when picking starts, and the two names when B is
+            chosen. */}
         <p aria-live="polite" className="sr-only">
-          {panelShown ? `${model.head.name}. ${model.badge.name}.` : ""}
+          {!panelShown
+            ? ""
+            : picking
+              ? NOTICE
+              : pair
+                ? `Comparing ${pair.a.name} with ${pair.b.name}.`
+                : `${model.head.name}. ${model.badge.name}.`}
         </p>
       </main>
     </div>

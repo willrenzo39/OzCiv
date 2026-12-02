@@ -220,6 +220,8 @@ export const BORDERS = {
   coastEdge: { colour: MAP.sea, width: { k: 0.16, min: 1.5, max: 6 } },
   selectCase: { colour: MAP.selectCase, width: { k: 0.16, min: 4, max: 8 } },
   select: { colour: MAP.select, width: { k: 0.085, min: 2, max: 4.2 } },
+  /** PHASES 5.1e, ruling 5: B's outline is the selection's with `pip` in place of `select`. */
+  compare: { colour: UI.pip, width: { k: 0.085, min: 2, max: 4.2 } },
 } as const;
 
 /** The CSS-pixel width of a line at hex width `s`. Hover is `select` at half the selection width. */
