@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-04 — 5.2c built and checked on `p5/5.2c-region-pages`, not pushed
+# HANDOFF — 2026-12-04 — 5.2c built and checked; pull request #46 is open
 
 ## State now
 
-- **5.2c is built and committed** on `p5/5.2c-region-pages`: `6e5f3b5`, then the fix of the one fault from Fable's check of it (the foot strip's note, under "Reviews of the diff"). **Fable's check is done** (its section is below): one fault, fixed in `2492af1` and checked again there. Not pushed; no pull request. Next: Renzo's look at the six pictures, then the pull request on his word.
+- **5.2c is built and committed** on `p5/5.2c-region-pages`: `6e5f3b5`, then the fix of the one fault from Fable's check of it (the foot strip's note, under "Reviews of the diff"). **Fable's check is done** (its section is below): one fault, fixed in `2492af1` and checked again there. Renzo was sent the six pictures and said "Push and open PR" (2026-12-04): the branch is pushed and the pull request is **#46**. Next: Renzo merges it.
 - 5.2b's record (merged as #45) is now `docs/handoff-archive/2026-12-03-after-5.2b.md`, with the planning session's notes, the decisions not to reopen and Fable's scripts' location.
 - What 5.2c added:
   - **Address** (`src/lib/urlstate.ts`): `parseAddress(pathname, search, regions)` and `writeAddress(state, regions)`. The region is in the path, `/r/<slug>`; `r=<code>` in the query still wins on load. `parseUrlState` / `writeUrlState` are unchanged. `controller.ts` uses the pair and writes with `history.replaceState`.
@@ -98,7 +98,7 @@ Done in the planning session, with its own script written from the ticket before
 ## Tier-tagged open items
 
 - **Still-needs-Fable:** nothing for this ticket: the check is done and the judgment calls are ruled (ticket ruling 12).
-- **Renzo-only:** look at the six pictures in `reports/panel/` (`1200x630-card-*.png`); then the pull request on your word. The fonts' licence note is in the archived hand-off (the files' name tables say Apache 2.0; Google Fonts ships them under the OFL, which is the `LICENSE.txt` here). Carried items: see the archived hand-off.
+- **Renzo-only:** review and merge pull request #46. The fonts' licence note is in the archived hand-off (the files' name tables say Apache 2.0; Google Fonts ships them under the OFL, which is the `LICENSE.txt` here). Carried items: see the archived hand-off.
 
 ## Frozen artifacts
 
@@ -112,7 +112,7 @@ None was touched. Nothing under `data/`, `public/`, `scripts/` or the package fi
 
 ## Next session
 
-Renzo looks at the six pictures. On his word Fable pushes the branch and opens the pull request (its body shaped like #45's), and Renzo merges it. Then **5.2d**: re-check its ticket against `main` with 5.2c merged, and start its Opus build on Renzo's go-ahead.
+Renzo merges pull request #46 (never re-trigger the Codex review bot on it; a red CI check is traced before anything is changed). Then **5.2d**: re-check its ticket against `main` with 5.2c merged, and start its Opus build on Renzo's go-ahead.
 
 - **For the planning (Fable) session:** how a build is started and checked, the decisions not to reopen and the open threads are in the archived hand-off's "For the planning (Fable) session" part. This check's script, logs and lessons are in `fable-5.2c`, beside `fable-5.2b` (the archived hand-off says where), with a `README.md`. Say the cost before starting a build (about US$4), start it only in a turn that begins with Renzo's own message, and hand off at each ticket's boundary.
 - **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part. You are the planning session. Follow 'Next session'."

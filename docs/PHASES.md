@@ -108,7 +108,7 @@ Order is strict, with two exceptions:
 | 5.2a Receipts: the Data & Sources drawer | AFK, Opus, then Renzo's phone | 5.1e merged | **Done**, merged (PR #42) |
 | 5.1f The map makes room for the panel | AFK, Opus, then Renzo's phone | 5.2a merged | **Done** 2026-12-03, merged (PR #43), checked by Fable and on Renzo's phone; a race in an earlier test fixed after it (PR #44) |
 | 5.2b About, All regions, the top bar's links and the menu | AFK, Opus, then Renzo | 5.1f merged | **Done**, merged (PR #45) |
-| 5.2c Region pages, the address and the share image | AFK, Opus | 5.2b merged, and the two font files placed by Renzo | **Built** (`6e5f3b5`, and `2492af1` after Fable's check); checked by Fable on 2026-12-04. Waits for Renzo's look at the six pictures, then the pull request on his word |
+| 5.2c Region pages, the address and the share image | AFK, Opus | 5.2b merged, and the two font files placed by Renzo | **Built** (`6e5f3b5`, and `2492af1` after Fable's check); checked by Fable on 2026-12-04. Pull request #46, open on Renzo's word after he was sent the six pictures; waits for his merge |
 | 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Opus-ready** when 5.2c is merged |
 | 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | Not a build ticket: Renzo lays the pictures beside the mock, Fable rules and cuts the fix tickets |
 | Phase 6 | | | Not checked yet. It gets its readiness pass before it starts |
