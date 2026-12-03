@@ -588,7 +588,7 @@ For the readiness passes of sessions 3.1b to 3.1f, 3.2 and 3.3:
 **Made in the Phase 5 readiness pass (Fable, 2026-12-01)**, each open to Renzo's overruling; the rulings are in PHASES §7:
 
 - A region's standing is worded so that it is true to the letter, and a value equal to the median sits at the tick (§5.3).
-- The panel lies over the map, and the map moves only when the selection would be hidden (§5.5, §5.6).
+- The panel lies over the map, and the map moves only when the selection would be hidden (§5.5, §5.6). From PHASES session 5.1f (Renzo, 2026-12-03): when the panel opens or closes at the right the map slides by half the panel's width, and a turned phone keeps the place in the middle of what can be seen.
 - A Close button on the panel and the sheet (§5.3).
 - The compare view (§5.7) and search (§5.8), which this file had left as a sketch and as nothing.
 - The second tab of Receipts says only what the data shows (§6).

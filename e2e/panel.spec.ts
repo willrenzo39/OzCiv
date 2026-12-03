@@ -359,11 +359,13 @@ test.describe("desktop and compact", () => {
     expect(under, "a land hex under where the panel will be").toBeTruthy();
     await page.mouse.click(under.p.x, under.p.y);
     await expect(panel(page)).toBeVisible();
-    await page.waitForTimeout(600); // the pan (240 ms) and the settle
+    await page.waitForTimeout(600); // the slide (240 ms) and the settle
+    // 5.1f, ruling 11: the slide (202 px left) brings this tile into view without centring it.
     const centre = await hexOnPage(page, under.id);
     const mid = await areaMiddle(page);
-    expect(Math.abs(centre.x - mid.x)).toBeLessThanOrEqual(1);
-    expect(Math.abs(centre.y - mid.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(centre.x - (under.p.x - 202))).toBeLessThanOrEqual(1);
+    expect(Math.abs(centre.y - under.p.y)).toBeLessThanOrEqual(1);
+    expect(centre.x).toBeLessThan(panelLeft);
     expect((await viewText(page))[0]).toBe(s0);
 
     // A click well inside the map area moves nothing.

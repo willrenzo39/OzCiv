@@ -33,6 +33,7 @@ import {
   regionView,
   screenToMap,
   territoryBox,
+  viewAfterResize,
   viewWithAreaMiddleAt,
   zoomTier,
   type Bands,
@@ -50,6 +51,7 @@ import {
   wheelFactor,
   ZOOM_STEP_FACTOR,
   zoomAbout,
+  zoomBringing,
   type Margin,
   type Size,
   type Tap,
@@ -114,8 +116,17 @@ type Animation = {
   px: number;
   py: number;
   factor: number;
-  /** Set for a pan at the same s that keeps the selection in view: the view it ends at. */
+  /**
+   * Set for a pan that keeps the selection in view, or for 5.1f's slide (ruling 1): the view it
+   * ends at. s changes only when the limits of a new map area hold it.
+   */
   to?: View;
+  /** 5.1f: how many px of the move are the slide, carried on if the move is stopped part-way. */
+  slidePx?: number;
+  /** 5.1f, ruling 5: a zoom step that brings this map point to (px, py) as it zooms. */
+  at?: { x: number; y: number };
+  /** How far the move has got, eased, from 0 to 1, as of the last frame. */
+  k?: number;
   /**
    * Set for a search result's fly (5.1d, ruling 4): s changes by equal ratios and the map point at
    * the middle of the map area moves in a straight line, from `from` to `to`, ending at `end`.
@@ -177,8 +188,18 @@ export class MapController {
    * when the window comes to show the sheet (ruling 2).
    */
   private sheet: SheetHeight = "half";
-  /** A check of shared ruling 4 that waits for the gesture under way to end. */
+  /** A check of shared ruling 4, or a slide, that waits for the gesture under way to end. */
   private keepPending = false;
+  /**
+   * 5.1f, ruling 1: px the map has still to slide left (negative: right) because the right band
+   * changed, as a change of cx times s. keepInView makes the move.
+   */
+  private slideBy = 0;
+  /** The bands last written to `data-bands`, and the window's width last measured (5.1f, ruling 4). */
+  private bands: Bands = { top: 0, right: 0, bottom: 0 };
+  private windowWidth = 0;
+  /** 5.1f, ruling 5: the map point under the first click of a possible double click. */
+  private lastTapAt: { x: number; y: number } | null = null;
   private hover = -1;
   private mouse: { x: number; y: number } | null = null;
 
@@ -262,7 +283,8 @@ export class MapController {
       this.url.v,
       this.selected >= 0 ? this.regionBox(this.selected) : null,
     );
-    this.root.dataset.bands = bandsText(this.viewport().bands);
+    this.bands = this.viewport().bands;
+    this.root.dataset.bands = bandsText(this.bands);
     this.root.dataset.layer = choice.layer;
     this.listener.choice(choice);
     this.listener.select(this.selected, this.anchor);
@@ -351,6 +373,8 @@ export class MapController {
     if (index < 0 || index >= regions.length) return;
     this.stopPan();
     this.keepPending = false;
+    // 5.1f, ruling 3: a fly takes the place of the slide.
+    this.slideBy = 0;
     this.sheet = "half";
     if (index !== this.selected)
       this.select(index, regions[index].seatHex, false);
@@ -439,8 +463,9 @@ export class MapController {
     this.overlayDirty = true;
     this.requestFrame();
     this.writeUrl();
-    // Shared ruling 4, with B's anchor hex while comparing, else A's.
-    if (compare >= 0 || bandsChanged) this.keepInView();
+    // Shared ruling 4, with B's anchor hex while comparing, else A's; and a slide that a stopped
+    // move left part-way.
+    if (compare >= 0 || bandsChanged || this.slideBy !== 0) this.keepInView();
   }
 
   /**
@@ -540,6 +565,7 @@ export class MapController {
   private measure() {
     const rect = this.root.getBoundingClientRect();
     this.size = { width: rect.width, height: rect.height };
+    this.windowWidth = window.innerWidth;
     this.margin = marginFor(this.size);
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
     sizeCanvas(
@@ -643,7 +669,9 @@ export class MapController {
       this.listener.compare(false, -1);
     }
     this.listener.select(this.selected, this.anchor);
-    this.applyBands();
+    // 5.1f, ruling 1: when the panel opens or closes at the right the map slides with it, in one
+    // move with shared ruling 4 (ruling 2). A fly (keep false) is its own move (ruling 3).
+    this.applyBands(keep);
     if (keep) this.keepInView();
     this.overlayDirty = true;
     this.requestFrame();
@@ -652,15 +680,23 @@ export class MapController {
 
   /**
    * Writes `data-bands` and, when the bands have changed, brings the view inside the limits of the
-   * new map area; nothing else moves (§7, shared ruling 3). True when they changed.
+   * new map area (§7, shared ruling 3). With `slide`, a change of the right band is instead added to
+   * the slide still to make (5.1f, ruling 1), whose target keepInView brings inside the limits.
+   * True when they changed.
    */
-  private applyBands(): boolean {
+  private applyBands(slide = false): boolean {
     const vp = this.viewport();
     const text = bandsText(vp.bands);
     if (this.root.dataset.bands === text) return false;
     this.root.dataset.bands = text;
+    const right = vp.bands.right - this.bands.right;
+    this.bands = vp.bands;
     // A running pan's target was worked out for the old map area.
     this.stopPan();
+    if (slide && right !== 0) {
+      this.slideBy += right / 2;
+      return true;
+    }
     const held = clampView(this.view, vp);
     if (!sameExact(held, this.view)) {
       this.view = held;
@@ -671,26 +707,39 @@ export class MapController {
     return true;
   }
 
-  /** Stops the pan of shared ruling 4, or a search result's fly, where it is, if one is running. */
+  /**
+   * Stops the pan of shared ruling 4, 5.1f's slide, or a search result's fly, where it is, if one is
+   * running. The part of a slide not yet made is kept, to be made with the next move.
+   */
   private stopPan() {
-    if (this.animation?.to || this.animation?.fly) this.animation = null;
-  }
-
-  /** The visitor has taken the map (a drag, a pinch, the wheel): no pan, and no check waiting. */
-  private visitorTookMap() {
-    this.stopPan();
-    this.keepPending = false;
+    const a = this.animation;
+    if (!a?.to && !a?.fly) return;
+    if (a.slidePx) this.slideBy += a.slidePx * (1 - (a.k ?? 0));
+    this.animation = null;
   }
 
   /**
-   * §7, shared ruling 4: once no gesture is under way, if the anchor hex's centre is outside the map
-   * area drawn in by s px on each side (by half its width or height where that is smaller), the map
-   * pans at the same s to put that centre at the middle of the map area, over `sheet`.
+   * The visitor has taken the map (a drag, a pinch, the wheel): no pan, no slide (5.1f, ruling 3),
+   * and no check waiting.
+   */
+  private visitorTookMap() {
+    this.stopPan();
+    this.keepPending = false;
+    this.slideBy = 0;
+  }
+
+  /**
+   * §7, shared ruling 4, with 5.1f's slide: once no gesture is under way, the target is the view
+   * slid by what is still to slide (5.1f, ruling 1), inside the limits. If the anchor hex's centre
+   * would be outside the map area drawn in by s px on each side (by half its width or height where
+   * that is smaller), the target is instead the view that puts that centre at the middle of the map
+   * area (ruling 2). The map makes one move to the target, over `sheet`.
    */
   private keepInView() {
     // 5.1e, ruling 5: while comparing, the anchor kept in view is B's.
     const anchor = this.compare >= 0 ? this.compareAnchor : this.anchor;
-    if (this.selected < 0 || anchor < 0) {
+    const keeps = this.selected >= 0 && anchor >= 0;
+    if (!keeps && this.slideBy === 0) {
       this.keepPending = false;
       return;
     }
@@ -700,26 +749,17 @@ export class MapController {
     }
     this.keepPending = false;
     const vp = this.viewport();
-    const { top, right, bottom } = vp.bands;
-    const area = {
-      left: 0,
-      top,
-      right: vp.width - right,
-      bottom: vp.height - bottom,
-    };
-    const inX = Math.min(this.view.s, (area.right - area.left) / 2);
-    const inY = Math.min(this.view.s, (area.bottom - area.top) / 2);
-    const hexes = this.data.hexes;
-    const c = hexCentre(hexes.q[anchor], hexes.r[anchor]);
-    const p = mapToScreen(this.view, vp, c.x, c.y);
-    if (
-      p.x >= area.left + inX &&
-      p.x <= area.right - inX &&
-      p.y >= area.top + inY &&
-      p.y <= area.bottom - inY
-    )
-      return;
-    const to = clampView(viewWithAreaMiddleAt(vp, c, this.view.s), vp);
+    const slidePx = this.slideBy;
+    this.slideBy = 0;
+    let to = slidePx
+      ? clampView(
+          { ...this.view, cx: this.view.cx + slidePx / this.view.s },
+          vp,
+        )
+      : this.view;
+    const centred = keeps ? this.centredIfHidden(to, anchor, vp) : null;
+    if (centred) to = centred;
+    if ((!slidePx && !centred) || sameExact(to, this.view)) return;
     if (reducedMotion()) {
       this.setView(to);
       return;
@@ -730,11 +770,33 @@ export class MapController {
       py: 0,
       factor: 1,
       to,
+      slidePx,
       start: null,
       duration: MOTION.sheet,
     };
     this.gestureMoved();
     this.requestFrame();
+  }
+
+  /**
+   * Shared ruling 4's test: if the anchor hex's centre is outside the map area drawn in by s px on
+   * each side (by half its width or height where that is smaller) at `view`, the view at the same
+   * s that puts that centre at the middle of the map area, inside the limits; else null.
+   */
+  private centredIfHidden(view: View, anchor: number, vp: Viewport) {
+    const { top, right, bottom } = vp.bands;
+    const area = { top, right: vp.width - right, bottom: vp.height - bottom };
+    const inX = Math.min(view.s, area.right / 2);
+    const inY = Math.min(view.s, (area.bottom - area.top) / 2);
+    const hexes = this.data.hexes;
+    const c = hexCentre(hexes.q[anchor], hexes.r[anchor]);
+    const p = mapToScreen(view, vp, c.x, c.y);
+    const inside =
+      p.x >= inX &&
+      p.x <= area.right - inX &&
+      p.y >= area.top + inY &&
+      p.y <= area.bottom - inY;
+    return inside ? null : clampView(viewWithAreaMiddleAt(vp, c, view.s), vp);
   }
 
   private setHover(index: number) {
@@ -744,34 +806,40 @@ export class MapController {
     this.requestFrame();
   }
 
-  /** Zooms by `factor` about a point over `zoom-step` (0 under reduced motion). */
-  private zoomStep(px: number, py: number, factor: number) {
+  /**
+   * Zooms by `factor` about a point over `zoom-step` (0 under reduced motion); with `at`, bringing
+   * that map point to the point as it zooms (5.1f, ruling 5).
+   */
+  private zoomStep(
+    px: number,
+    py: number,
+    factor: number,
+    at?: { x: number; y: number },
+  ) {
     const reduced = reducedMotion();
     // 5.1d, ruling 4: a zoom ends a fly where it is, and starts from there; as for the pan of
-    // shared ruling 4 (5.1b, ruling 5), the selection is checked again once the map settles.
-    if (this.animation?.fly) {
-      this.animation = null;
+    // shared ruling 4 (5.1b, ruling 5), the selection is checked again once the map settles. A
+    // slide cut short so is made with that check (5.1f).
+    if (this.animation?.fly || this.animation?.to) {
+      this.stopPan();
       this.keepPending = true;
     }
-    // A step that cuts short the pan of shared ruling 4 checks the selection again once it settles.
-    if (this.animation?.to) this.keepPending = true;
     // A step taken while one is running starts from where the map is, towards the running
     // step's target times this factor, so two quick presses zoom by 1.5².
     const from = this.view;
     const aimed = this.animation
       ? this.animation.from.s * this.animation.factor
       : from.s;
-    const target = zoomAbout(
-      this.viewport(),
-      from,
-      px,
-      py,
-      (aimed * factor) / from.s,
-    );
+    const vp = this.viewport();
+    const by = (aimed * factor) / from.s;
+    const target = at
+      ? zoomBringing(vp, from, at, px, py, by)
+      : zoomAbout(vp, from, px, py, by);
     const anim: Animation = {
       from,
       px,
       py,
+      at,
       factor: target.s / from.s,
       start: null,
       duration: reduced ? 0 : MOTION.zoomStep,
@@ -802,12 +870,23 @@ export class MapController {
     }
     if (a.to) {
       const k = easeOut(t);
+      a.k = k;
       return {
         cx: a.from.cx + (a.to.cx - a.from.cx) * k,
         cy: a.from.cy + (a.to.cy - a.from.cy) * k,
-        s: a.from.s,
+        s: a.from.s + (a.to.s - a.from.s) * k,
       };
     }
+    if (a.at)
+      return zoomBringing(
+        this.viewport(),
+        a.from,
+        a.at,
+        a.px,
+        a.py,
+        a.factor,
+        easeOut(t),
+      );
     return zoomAbout(
       this.viewport(),
       a.from,
@@ -1051,6 +1130,9 @@ export class MapController {
     this.dragging = false;
     this.panAnchor = null;
     this.pinchPrev = null;
+    // A check or a slide that waited for this press (Esc while it was held, say) is made now; one
+    // that waits for a gesture to settle is made then.
+    if (this.keepPending) this.keepInView();
     if (pointer.type === "mouse") {
       this.mouse = this.local(e);
       this.setHover(this.regionAt(this.mouse.x, this.mouse.y));
@@ -1081,13 +1163,21 @@ export class MapController {
     }
     const tap = { t, x, y };
     if (isDoubleClick(this.lastTap, tap)) {
-      // The second click of a double click only zooms: the first selected, and a pan it started
-      // may have moved another region under this point.
+      // The second click of a double click only zooms: the first selected, and the slide or pan it
+      // started may have moved another region under this point. 5.1f, ruling 5: it zooms about the
+      // map point under the first click, ending with it under the pointer, and ends the slide;
+      // shared ruling 4 checks the selection once the map settles, as for a pan cut short.
+      const at = this.lastTapAt ?? undefined;
       this.lastTap = null;
-      this.zoomStep(x, y, ZOOM_STEP_FACTOR);
+      this.lastTapAt = null;
+      if (this.animation?.to) this.keepPending = true;
+      this.stopPan();
+      this.slideBy = 0;
+      this.zoomStep(x, y, ZOOM_STEP_FACTOR, at);
       return;
     }
     this.lastTap = tap;
+    this.lastTapAt = screenToMap(this.view, this.size, x, y);
     // The hex clicked is the selection's anchor (§7, shared ruling 4).
     const hex = this.regionHexAt(x, y);
     const region = hex < 0 ? -1 : this.data.hexes.region[hex];
@@ -1106,6 +1196,7 @@ export class MapController {
     const p = this.local(e);
     this.animation = null;
     this.keepPending = false;
+    this.slideBy = 0;
     this.setView(
       zoomAbout(
         this.viewport(),
@@ -1175,9 +1266,19 @@ export class MapController {
     if (next >= 0) this.selectRegion(next);
   }
 
-  /** Ruling 7: resizing keeps the map point at the middle and s, then applies the limits. */
+  /**
+   * A resize (5.1f, ruling 4, amending 4.2b's ruling 7): the map point at the middle of the map area
+   * stays there; s stays, but for the national view's and the selected region's view's, which become
+   * the new map area's; then the limits; then shared ruling 4. A cut.
+   */
   private onResize() {
     const before = this.size;
+    const was: Viewport = {
+      width: before.width,
+      height: before.height,
+      bands: this.bands,
+      windowWidth: this.windowWidth,
+    };
     this.measure();
     if (
       before.width === this.size.width &&
@@ -1191,13 +1292,27 @@ export class MapController {
       this.arranged = arrangement;
       if (arrangement === "sheet") this.sheet = "half";
     }
-    this.view = clampView(this.view, this.viewport());
+    // A slide under way was worked out for the old size: it stops, and what is left of it is made
+    // with shared ruling 4's check below. A fly works its frames out afresh, and a pan of shared
+    // ruling 4 alone is left as it was before 5.1f.
+    const sliding = !!this.animation?.slidePx;
+    if (sliding) this.stopPan();
+    const now = this.viewport();
+    this.view =
+      was.width > 0 && was.height > 0
+        ? viewAfterResize(
+            this.view,
+            was,
+            now,
+            this.selected >= 0 ? this.regionBox(this.selected) : null,
+          )
+        : clampView(this.view, now);
     this.viewDirty = true;
     this.overlayDirty = true;
     this.pendingBase = this.drawn ? "resize" : "first";
     // A window that crosses 900 or 1,280 px, or turns between upright and sideways, changes the
     // bands: shared ruling 4 then applies.
-    if (this.applyBands()) this.keepInView();
+    if (this.applyBands() || sliding) this.keepInView();
     this.requestFrame();
   }
 }
