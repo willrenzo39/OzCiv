@@ -94,7 +94,7 @@ I ran `review` as three parallel reads: quality, security (`renzo-security`, OWA
 - **Still-needs-Fable:** nothing for 5.2b: the build is checked and ruled (ticket ruling 7). Then the pull request's body, on Renzo's word. Carried items: see the archived hand-off's list.
 - **Opus-ready:** nothing until 5.2b is merged (5.2c also needs the font files).
 - **Renzo-only, before 5.2b's pull request:**
-  1. Your yes to the Acknowledgement of Country in `docs/copy/about.md`, or your own words.
+  1. ~~Your yes to the Acknowledgement of Country.~~ **Given on 2026-12-03: "Yes, as written."**
   2. The phone check below.
   - Carried: the Tumut – Tumbarumba "100%" sentence; the Roboto Condensed files (before 5.2c); the retro entries marked `proposed`; the earlier items in the archived hand-off.
 
@@ -119,11 +119,11 @@ None was touched. Nothing under `data/`, `public/data/`, `scripts/` or the packa
 
 ## Next session
 
-**Renzo's two steps** (the Acknowledgement of Country, the phone check), then the push and pull request on his word. Renzo merges. Then 5.2c, once the two font files are in place.
+**Renzo's phone check** (his yes to the Acknowledgement of Country was given on 2026-12-03), then the push and pull request on his word. Renzo merges. Then 5.2c, once the two font files are in place.
 
 ### For the planning (Fable) session that resumes this
 
-- **Status.** `main` is at `703a606` (5.1a to 5.1f and 5.2a merged). 5.2b is built and checked on `p5/5.2b-pages`, not pushed. **Next action:** ask Renzo for his yes to the Acknowledgement of Country and run the phone check with him (serve the build as the last section says, only when he says his phone is on the network; stop the server when he reports; record his words here). Push and open the pull request only on his word, with a body like #42's that lists the wording put on the page and ruling 7 for his review.
+- **Status.** `main` is at `703a606` (5.1a to 5.1f and 5.2a merged). 5.2b is built and checked on `p5/5.2b-pages`, not pushed. Renzo has said yes to the Acknowledgement of Country as written. **Next action:** run the phone check with him (serve the build as the last section says, only when he says his phone is on the network; stop the server when he reports; record his words here). Push and open the pull request only on his word, with a body like #42's that lists the wording put on the page and ruling 7 for his review.
 - **How a build is started and checked, the decisions not to reopen, and the open threads** are in the archived hand-off's section of the same name, unchanged. Fable's scripts and their README are outside the repository, in `C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_8cbaba85-2bbb-4de7-8265-3a91f462d7e1\p5-check-scripts\` (`fable-5.2b` is this check's).
 - **One session carried 5.1f's phone check through to this check and reached its context limit.** Hand off at each ticket's boundary.
 - **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the 'For the planning (Fable) session' part of it. You are the planning session. Follow the next action."
