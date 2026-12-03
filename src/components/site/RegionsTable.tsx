@@ -102,7 +102,7 @@ export function RegionsTable({ table }: { table: Table }) {
                 {row.cells.map((cell, i) =>
                   i === 0 ? (
                     <th key={i} scope="row">
-                      <a href={`/?r=${row.code}`}>{cell.text}</a>
+                      <a href={`/r/${row.slug}`}>{cell.text}</a>
                     </th>
                   ) : (
                     <td key={i}>{cell.text}</td>

@@ -130,3 +130,42 @@ export function writeUrlState(state: UrlState): string {
     pairs.push(`v=${two(state.v.cx)},${two(state.v.cy)},${two(state.v.s)}`);
   return pairs.length ? `?${pairs.join("&")}` : "";
 }
+
+/** What the address pair needs of a region (PHASES 5.2c, ruling 2). */
+export type AddressRegion = { readonly code: string; readonly slug: string };
+
+const REGION_PATH = /^\/r\/([a-z0-9-]{1,80})$/;
+
+/**
+ * PHASES 5.2c, ruling 2: reads the state from the whole address. The selected region is the one
+ * whose slug is in a path `/r/<slug>`; an `r=<code>` in the query is still read and wins over the
+ * path, and one that names no region is ignored, so the path stands. Everything else is the query,
+ * as parseUrlState reads it.
+ */
+export function parseAddress(
+  pathname: string,
+  search: string,
+  regions: readonly AddressRegion[],
+  known: Omit<KnownValues, "regions"> = {},
+): UrlState {
+  const codes = new Set(regions.map((r) => r.code));
+  const state = parseUrlState(search, { ...known, regions: codes });
+  if (state.r !== null) return state;
+  const slug = REGION_PATH.exec(pathname)?.[1];
+  const region = slug ? regions.find((r) => r.slug === slug) : undefined;
+  return { ...state, r: region?.code ?? null };
+}
+
+/**
+ * PHASES 5.2c, ruling 2: writes the whole address: `/r/<slug>` with a region selected, else `/`,
+ * then the rest of the state as writeUrlState writes it, without `r`.
+ */
+export function writeAddress(
+  state: UrlState,
+  regions: readonly AddressRegion[],
+): string {
+  const region =
+    state.r === null ? undefined : regions.find((r) => r.code === state.r);
+  const path = region ? `/r/${region.slug}` : "/";
+  return `${path}${writeUrlState({ ...state, r: null })}`;
+}

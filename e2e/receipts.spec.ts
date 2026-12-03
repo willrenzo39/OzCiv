@@ -493,7 +493,8 @@ test.describe("acceptance row 12: under the drawer", () => {
     await expect(panel(page)).toHaveAttribute("data-region", "11703");
     await expect(drawer(page)).toBeVisible();
     await settle(page);
-    expect(new URL(page.url()).searchParams.get("r")).toBe("11703");
+    // PHASES 5.2c, ruling 9: after a cold open the region is kept in the path.
+    expect(new URL(page.url()).pathname).toBe("/r/sydney-inner-city");
   });
 
   test("/?sources=x shows no drawer", async ({ page }) => {

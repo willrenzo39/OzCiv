@@ -318,6 +318,8 @@ for (const size of SIZES)
     await expect(panel(page)).toBeHidden();
     await expect(mapRoot(page)).toHaveAttribute("data-selected", "");
     await expect(mapRoot(page)).toHaveAttribute("data-compare", "");
+    // PHASES 5.2c, ruling 9: with no region the path is `/` (the region is no longer `r=`).
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/");
     await expect(page).not.toHaveURL(/[?&](vs|r)=/);
   });
 
@@ -521,7 +523,8 @@ test("review: the footer reads Close compare in the compare view", async ({
   test.skip(isPhone(info), "a row that sets the window's size");
   await page.setViewportSize({ width: 1440, height: 900 });
   await openMap(page, "?r=11703&vs=20604");
-  const foot = page.getByTestId("panel-foot").getByRole("button");
+  // PHASES 5.2c, ruling 9: the footer has two buttons; Compare is the first.
+  const foot = page.getByTestId("panel-foot").getByRole("button").first();
   await expect(foot).toHaveAccessibleName("Close compare");
   await foot.click();
   await expect(compareHead(page)).toBeHidden();

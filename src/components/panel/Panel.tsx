@@ -56,7 +56,10 @@ export function Panel({
   compare,
   picking,
   onCompare,
+  onShare,
+  onCopy,
   sheet,
+  whyOpen = sheet === null,
   onSheet,
   onDrag,
   onClose,
@@ -70,8 +73,16 @@ export function Panel({
   picking: boolean;
   /** Compare: start picking, end it, or close the compare view (5.1e, rulings 2 and 3). */
   onCompare: () => void;
+  /** 5.2c, ruling 3: the head's Share button and the footer's Copy link, given the control pressed. */
+  onShare: (opener: HTMLElement) => void;
+  onCopy: (opener: HTMLElement) => void;
   /** The sheet's height while the panel is the sheet; null for the panel at the right. */
   sheet: SheetHeight | null;
+  /**
+   * Whether "Why this badge" starts open: in the panel at the right, and in a region page's HTML as
+   * built (5.2c, ruling 1); closed when a region opens in the sheet (5.1c, ruling 5).
+   */
+  whyOpen?: boolean;
   /** The sheet is to go to a height (a tap on the grabber, a key, the end of a drag). */
   onSheet: (height: SheetHeight) => void;
   /** The sheet's top follows a drag on the grabber: its height in px. */
@@ -110,10 +121,8 @@ export function Panel({
   useEffect(() => {
     if (sheet === "peek" && bodyRef.current) bodyRef.current.scrollTop = 0;
   }, [sheet]);
-  // "Why this badge" is open in the panel at the right and closed when a region opens in the sheet
-  // (5.1c, ruling 5). The panel is mounted afresh when its arrangement changes, and its content
-  // when its region does.
-  const whyOpen = sheet === null;
+  // "Why this badge" (whyOpen): the panel is mounted afresh when its arrangement changes, and its
+  // content when its region does.
   // The `sheet-*` class names are hooks for globals.css: under the sheet's media query its rules,
   // outside Tailwind's layers, replace the utilities beside them (sizes, padding, the frame).
 
@@ -148,21 +157,21 @@ export function Panel({
           // The name stays a child of the head itself (5.1c's tests read the head through it).
           <Fragment key={model.code}>
             <p
-              className={`${CAPS} pr-[80px] text-[10.5px] text-muted ${r0.className}`}
+              className={`${CAPS} pr-[120px] text-[10.5px] text-muted ${r0.className}`}
               style={r0.style}
             >
               {model.head.where}
             </p>
             <h2
               tabIndex={-1}
-              className={`sheet-name outline-none ${DISPLAY} mt-[3px] mb-0.5 pr-[80px] text-[30px] leading-[1.08] font-bold tracking-[0.02em] uppercase [font-stretch:80%] ${r0.className}`}
+              className={`sheet-name outline-none ${DISPLAY} mt-[3px] mb-0.5 pr-[120px] text-[30px] leading-[1.08] font-bold tracking-[0.02em] uppercase [font-stretch:80%] ${r0.className}`}
               style={r0.style}
             >
               {model.head.name}
             </h2>
             {model.head.aka && (
               <p
-                className={`pr-[80px] text-[13px] text-muted ${r0.className}`}
+                className={`pr-[120px] text-[13px] text-muted ${r0.className}`}
                 style={r0.style}
               >
                 {model.head.aka}
@@ -171,8 +180,16 @@ export function Panel({
           </Fragment>
         )}
         {/* 5.1e, ruling 9: the Compare button to the left of the Close button, each 36 × 36 px; in
-            the compare view it is the "Close compare" button. */}
+            the compare view it is the "Close compare" button. 5.2c, ruling 3: Share beside it. */}
         <div className="sheet-close absolute top-2.5 right-3 flex gap-1">
+          <button
+            type="button"
+            aria-label="Share this region"
+            onClick={(e) => onShare(e.currentTarget)}
+            className="flex size-9 cursor-pointer items-center justify-center text-ink"
+          >
+            <Icon name="share" className="size-[18px]" />
+          </button>
           <button
             type="button"
             aria-label={
@@ -370,10 +387,11 @@ export function Panel({
       )}
 
       {/* 5.1e, ruling 2: the footer, the desktop and compact layouts' only (from 900 px wide; a
-          sideways window has none, ruling 9), fixed at the panel's foot. */}
+          sideways window has none, ruling 9), fixed at the panel's foot. 5.2c, ruling 3: Copy link
+          beside Compare, of equal width, outlined (the mock's `.btn` beside `.btn.pri`). */}
       <div
         data-testid="panel-foot"
-        className="hidden flex-none border-t-2 border-ink px-(--pad) pt-2.5 pb-3 min-[900px]:flex"
+        className="hidden flex-none gap-2 border-t-2 border-ink px-(--pad) pt-2.5 pb-3 min-[900px]:flex"
       >
         <button
           type="button"
@@ -385,6 +403,13 @@ export function Panel({
           <span aria-hidden="true" className="opacity-60">
             c
           </span>
+        </button>
+        <button
+          type="button"
+          onClick={(e) => onCopy(e.currentTarget)}
+          className={`${DISPLAY} h-[38px] flex-1 cursor-pointer rounded-[3px] border-2 border-ink text-[13px] font-bold tracking-[0.1em] text-ink uppercase`}
+        >
+          Copy link
         </button>
       </div>
     </aside>

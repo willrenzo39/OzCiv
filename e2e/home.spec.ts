@@ -9,7 +9,10 @@ test("home page is the top bar and the map, filling the window on sea", async ({
   page,
 }, info) => {
   await page.goto("/");
-  await expect(page).toHaveTitle("OzCiv");
+  // PHASES 5.2c, ruling 1: the home page's title.
+  await expect(page).toHaveTitle(
+    "OzCiv: Australia in 11,329 hexes, every number sourced",
+  );
   const map = page.getByTestId("map");
   await expect(map).toHaveAttribute("data-ready", "true", { timeout: 15_000 });
   const box = await map.boundingBox();
