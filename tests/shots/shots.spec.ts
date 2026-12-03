@@ -229,3 +229,30 @@ for (const { width, height, picking } of COMPARE_SHOTS) {
     await page.screenshot({ path: join(PANEL_OUT, `${name}.png`) });
   });
 }
+
+// Session 5.2b, ruling 6: five more, About and All regions at 1,440 × 900 and at 390 × 844, and the
+// open menu at 390 × 844.
+for (const [width, height] of [SIZES[0], SIZES[2]]) {
+  for (const page of ["about", "regions"] as const) {
+    test(`panel ${width}x${height}-${page}`, async ({ page: tab }) => {
+      await tab.setViewportSize({ width, height });
+      await tab.goto(`/${page}`);
+      await expect(tab.getByRole("heading", { level: 1 })).toBeVisible();
+      await tab.waitForTimeout(300);
+      await tab.screenshot({
+        path: join(PANEL_OUT, `${width}x${height}-${page}.png`),
+      });
+    });
+  }
+}
+
+test("panel 390x844-menu", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByTestId("map")).toHaveAttribute("data-ready", "true");
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(page.getByTestId("menu")).toBeVisible();
+  // Past the first draw's names.
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: join(PANEL_OUT, "390x844-menu.png") });
+});

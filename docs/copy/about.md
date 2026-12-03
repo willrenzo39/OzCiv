@@ -2,7 +2,7 @@
 
 The copy for `/about`, written by Fable in the Phase 5 readiness pass on 2026-12-01. Session 5.2b puts it on the page word for word: each `##` below is a heading on the page, in this order, and nothing is added but the page's own title, "About OzCiv".
 
-**Status: draft.** Renzo reviews it on 5.2b's pull request. The Acknowledgement of Country needs his own yes, or his own words, before that pull request is opened. The sentence about usaciv is taken from ADR-0008 and was not checked against Karpathy's own page.
+**Status: draft.** Renzo reviews it on 5.2b's pull request. The Acknowledgement of Country has his yes as written (2026-12-03, before that pull request was opened). The sentence about usaciv is taken from ADR-0008 and was not checked against Karpathy's own page.
 
 Links are written as `[words](address)`. An address that starts with `/` is on this site. `REPO` stands for the repository's address, the constant in `src/lib/site.ts`.
 
