@@ -367,3 +367,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** my first honesty run failed on the test's own guess at the cities' names (`name` where the drawer uses `shortName`); reading the model the page renders from, before writing the expectation, would have saved the run.
 - **Worked:** the gate's 112 rows were built by a script from PHASES.md's tables and the finish line's own log, so each "pass" points at a test that ran, and the one row with no test stood out by itself.
 - **Rule change to propose:** a phase-review ticket names its parallel reads (quality, security, spec) and asks each to verify against code before reporting, so the hand-off lists findings already checked, not leads.
+
+## 2026-12-04 — Fable's check of 5.2d — status: proposed
+- **Went wrong:** PLAN §13.5 ("no number lacks a source and a period") was never turned into a row of any Phase 5 ticket, so the yields, the badge's values and "On this map" shipped without one and only the phase review saw it; Fable's finish-line wrapper, called by a relative path, skipped every step and still printed DONE.
+- **Worked:** seeing each review finding in the browser before ruling it (the arrow key really does change the region), and checking the gate's 112 rows against Fable's own run log, not the build's.
+- **Rule change to propose:** at a phase's readiness pass, every line of PLAN's acceptance sections (§13) is mapped to a named acceptance row of a ticket, or marked out of scope with Renzo's name.

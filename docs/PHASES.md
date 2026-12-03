@@ -109,7 +109,7 @@ Order is strict, with two exceptions:
 | 5.1f The map makes room for the panel | AFK, Opus, then Renzo's phone | 5.2a merged | **Done** 2026-12-03, merged (PR #43), checked by Fable and on Renzo's phone; a race in an earlier test fixed after it (PR #44) |
 | 5.2b About, All regions, the top bar's links and the menu | AFK, Opus, then Renzo | 5.1f merged | **Done**, merged (PR #45) |
 | 5.2c Region pages, the address and the share image | AFK, Opus | 5.2b merged, and the two font files placed by Renzo | **Built** (`6e5f3b5`, and `2492af1` after Fable's check); checked by Fable on 2026-12-04. **Merged** (PR #46, `40a0792`) |
-| 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Opus-ready**: re-checked on 2026-12-04 against `main` with 5.2c merged |
+| 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Built** (`21db03e`); checked by Fable on 2026-12-04, no fault found. Waits for the pull request on Renzo's word |
 | 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | Not a build ticket: Renzo lays the pictures beside the mock, Fable rules and cuts the fix tickets |
 | Phase 6 | | | Not checked yet. It gets its readiness pass before it starts |
 
@@ -3167,7 +3167,7 @@ As 5.1b's.
 - **Type:** AFK
 - **Blocked by:** 5.2c merged.
 - **Branch:** `p5/5.2d-journeys`, from `main`.
-- **Readiness:** Opus-ready: 5.2c is merged (PR #46). Checked against the ship-loop checklist on 2026-12-01, and re-checked by Fable on 2026-12-04 against `main` with 5.2c merged (`40a0792`): the five journeys were walked on the built site at three sizes as ruling 1 gives them, and every value rows 1 to 7 expect is what the page shows; all 109 requests of a walk went to the test server. No ruling or row changed in what it asks for. Rulings 1, 3, 4 and 6 and rows 2, 4, 5 and 8 say what they were silent on now that 5.1f, 5.2b and 5.2c are built, and the notes for the builder say where the gate's table goes.
+- **Readiness:** Built and checked (ruling 7). Before the build: 5.2c is merged (PR #46). Checked against the ship-loop checklist on 2026-12-01, and re-checked by Fable on 2026-12-04 against `main` with 5.2c merged (`40a0792`): the five journeys were walked on the built site at three sizes as ruling 1 gives them, and every value rows 1 to 7 expect is what the page shows; all 109 requests of a walk went to the test server. No ruling or row changed in what it asks for. Rulings 1, 3, 4 and 6 and rows 2, 4, 5 and 8 say what they were silent on now that 5.1f, 5.2b and 5.2c are built, and the notes for the builder say where the gate's table goes.
 
 **User stories**
 
@@ -3194,6 +3194,13 @@ As 5.1b's.
 4. **Final numbers** in `HANDOFF.md`: `npm run perf` on all its runs (twelve since 5.1d), with 4.2b's targets; `npm run size` for `/` and for a region page, both figures; the build's time and `out/`'s size.
 5. **Pictures.** `npm run shots` is run once more and every picture under `reports/renderer/` and `reports/panel/` is committed as it then is, with a list in `HANDOFF.md` of which changed since its ticket.
 6. **The review** covers every file Phase 5 added or changed, against PLAN, DESIGN.md and the tickets. The security pass looks at least for: a value from the address reaching the page unchecked (`r`, `vs`, `sources`, the slug); any `dangerouslySetInnerHTML`; a link out without `rel="noopener noreferrer"`; a request to another host; the clipboard and share calls. Findings are fixed or listed by severity: this list is the phase gate's. (Added in the re-check of 2026-12-04.) What an earlier ticket already left for the fidelity pass or for 6.1 (5.2b, ruling 7; 5.2c, ruling 12; the "Left" lists of the archived hand-offs) is known: the review's list names it once, by where it is written, and does not fix it or count it as new.
+7. **Settled in Fable's check of the build** (2026-12-04, commit `21db03e`). No change was asked of the build. What its review found, ruled:
+   - **Figures with no period where they are shown** (finding 1). PLAN §13.5 stands, and it is the tickets that fell short of it, not the build. Seen in the check: a yield's note names its source and no period, and Food, Production and Science are not rows, so their period is nowhere in the panel; the badge's sentence and the values under "Why this badge" have neither at that place; "On this map" and "Nearest wonders" name no source. **To be fixed by a ticket cut in 5.3**, where its wording is written. It is not left as a miss.
+   - **The arrow keys after a click on the panel's text** (finding 2). Seen in the check: after a click on the badge's sentence the focus is on the page, and `ArrowDown` changes the selection from 11703 to 11802 while the panel does not scroll (`PageDown` and Space scroll it). 5.1d's ruling 6 ("on the map element or on nothing") was Fable's and is wrong here: a reader who clicks in the panel and presses an arrow loses the region. **To be fixed by a ticket cut in 5.3**; the direction is that an arrow key moves the selection only while the focus is on the map.
+   - **Findings 3 to 6** (the address during a search's fly, seen in the check for under a second; a failed load of the drawer's script; `Esc` while it loads; no length limit on the search field) are small and real. **One ticket cut in 5.3**, not Phase 6.
+   - **Findings 7 to 10 are left.** The `#hash` is the visitor's own and is never read. `window.__ozcivPerf` is 4.2b's, exists only under `?perf=1`, and the frame-time harness needs it. The repeated constants and the close icon are tidied only by a ticket that already touches those files. The two notes on the new test are as this ticket has them.
+   - **5.1b's row 13** is "not run" in the gate's table because 5.1c's ruling 9 replaced what it tested. It is superseded, not a miss.
+   - **A badge with no conditions.** Fable's wider read met fallback badges, which show "No badge rule passes here. Country Shire is the fallback for a region that fits no other." under "Why this badge", and yes-or-no conditions ("On the coast: yes"). Both are 5.1a's, and both show the rule.
 
 **Finish line**
 
@@ -3227,7 +3234,7 @@ Added on 2026-12-01, when Renzo moved the picture review from before Phase 5 to 
 
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|
-| 1 | Renzo lays the pictures in `reports/renderer/` beside `design/mock.html` at `#view=national`, `#view=sydney` and `#view=insets`, the pictures in `reports/panel/` beside the mock's panel and sheet, and the five share cards beside `design/share-card.html`, and says what reads wrong | Renzo | Taste | — | a list |
+| 1 | Renzo lays the pictures in `reports/renderer/` beside `design/mock.html` at `#view=national`, `#view=sydney` and `#view=insets`, the pictures in `reports/panel/` beside the mock's panel and sheet, and the six share cards (five regions' and the home page's) beside `design/share-card.html`, and says what reads wrong | Renzo | Taste | — | a list |
 | 2 | Rule each item on Renzo's list and each item carried for this pass: fix, leave, or change the design | Fable | Judgment on what matters to a visitor | `fable-orchestration`, `frontend-design` | rulings in this file; `docs/DESIGN.md` amended |
 | 3 | Cut the fixes into Opus-ready tickets (5.3a onward), each passing the ship-loop checklist | Fable | The seam is a file | `ship-loop` | tickets in this file |
 
@@ -3244,6 +3251,8 @@ Added on 2026-12-01, when Renzo moved the picture review from before Phase 5 to 
   - From Fable's check of 5.1c (2026-12-02): at 390 × 844 the half sheet cuts off the last line under the yields, where DESIGN.md §5.6 says half shows all of §5.2; at full a sliver of the chip row shows above the sheet's top; the grabber does not tell a screen reader which height the sheet has; in a sideways window the Badges legend card is taller than the window, so its top and its Close button are cut off (it still closes by the pill, a tap on the map or `Esc`; without the panel it was 30 px less so before 5.1c); at 600 × 378 the sheet leaves the map 33 px.
   - From Fable's check of 5.1d (2026-12-02): the search field shows no focus ring but its caret, and the region's name a result gives the focus to shows none (the rail and the map have one); with the focus on that name the arrow keys do nothing until the focus is back on the map (rulings 4 and 6 together); the list's look where the ticket was silent (the build's judgment call 4); the list has no `Home` and `End`.
   - Every judgment call the Phase 5 build sessions list for Fable.
+  - From the builds' own lists (added 2026-12-04): 5.2b, ruling 7 ("Left for the fidelity pass"); 5.2c, ruling 12 ("For the fidelity pass").
+  - From the review of Phase 5 and Fable's check of 5.2d (2026-12-04; 5.2d, ruling 7; the findings in full are in the hand-off archived after 5.2d). These three are fixes to cut, not questions of taste: a period and a source wherever a figure is shown (finding 1: the yields' notes, the badge's sentence and "Why this badge", "On this map", "Nearest wonders", and the same figures in the compare view, on All regions and on the cards); the arrow keys after a click on the panel's text (finding 2); findings 3 to 6 as one small ticket.
 - **Acceptance:** every item is ruled, in writing, as fixed by a named ticket, left as it is with a reason, or Renzo-only; no item is deferred to Phase 6 without Renzo's name against it. Each ticket it cuts passes the ship-loop checklist.
 
 ```

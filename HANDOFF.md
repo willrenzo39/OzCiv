@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-04 — 5.2d built: the five journeys, the final numbers and the phase review
+# HANDOFF — 2026-12-04 — 5.2d built and checked on `p5/5.2d-journeys`, not pushed
 
 ## State now
 
-- **5.2d is built and committed** on `p5/5.2d-journeys` (one commit on top of the re-checked ticket `91f8259`). Not pushed. **Next: Fable's check of it**, then the pull request on Renzo's word, then 5.3.
+- **5.2d is built and committed** on `p5/5.2d-journeys` (one commit on top of the re-checked ticket `91f8259`). Not pushed. **Fable's check is done** (its section is below): no fault found, the review's findings ruled (ticket ruling 7). Next: the pull request on Renzo's word, then 5.3.
 - 5.2c's record (merged as #46) is now `docs/handoff-archive/2026-12-04-after-5.2c.md`.
 - What 5.2d added: `e2e/journeys.spec.ts` (rows 1 to 7), `reports/phase-5-gate.md` (the gate's 112 rows), this file and three lines of `docs/retro.md`. No source file, picture, earlier test, package file or anything under `data/` changed.
 
@@ -73,15 +73,28 @@ Three parallel read-only reads of `git diff ed88fd3 HEAD` (quality, security wit
 
 **Known, named once and not counted:** 5.2b ruling 7, 5.2c ruling 12 and session 5.3's carried list (fidelity pass); the "Left" lists of the archived hand-offs (`HexMap.tsx` at 713 lines, the built panel before the site files load, a zoom step during a resize, Shift with an arrow, the page behind the drawer not `inert`, and the rest); `OZCIV_SITE_URL` at deploy (6.3); `out/` at 112 MB (6.1).
 
+## Fable's check of 5.2d, `21db03e` (2026-12-04)
+
+Done in the planning session with its own script, written from the ticket before the build handed off; not the build's tests.
+
+- **The finish line re-ran green**, every step exit 0: 371 unit tests; e2e 274 passed, 198 skipped; first load 176.8 KB for both pages; twelve perf runs, the phone fly's longest frame 35.1 ms; `shots` left every picture byte-identical, and none differs from `main`.
+- **The five journeys at three sizes**, walked by Fable's script as ruling 1 gives them, and every value rows 1 to 5 expect read from the page: all hold.
+- **Nothing leaves the site:** 1,078 requests over the journeys, About, All regions, a compare address, the 404 page, a layer and the drawer's two tabs, all to the test server. Read from `out/`: none of 5,443 script, style, picture or frame tags in 344 pages names another host.
+- **Honesty** on 11703 and 90101 as the ticket has it, and on 24 more regions: the eight with the most missing figures (Illawarra Catchment Reserve has 18) and sixteen spread over the list. Every one of their 29 rows shows a period and opens a note naming a publisher; every yield has a figure or "no data"; every badge shows its conditions, or the fallback's sentence.
+- **The gate's table:** 112 rows in the ten tickets' counts; every e2e test it names ran and passed in Fable's own finish line, with the run counts it gives; every unit test it names is in its file.
+- **The files:** `e2e/journeys.spec.ts` is new, no earlier test is edited, and no file under `src/`, `data/`, `public/` or `scripts/` changed. Journeys 1 to 4 open `/` and nothing else.
+- **Do the checks bite?** Three of 14 failed on the first run, all three the script's own (a yes-or-no condition has no number; a fallback badge has no conditions; the table quotes names in curly quotes). Three faults planted in the built site (a picture from another host, a publisher's name changed, Sydney's card taken away) were each caught, and the files put back.
+- **The review's findings, seen in the browser and ruled** (ticket ruling 7): 1 and 2 are real and are fixed by tickets cut in 5.3; 3 to 6 are one small ticket there; 7 to 10 are left, with reasons. 5.1b's row 13 is superseded, not a miss.
+
 ## Not checked
 
 Any browser but Chromium; a real phone (5.2d has no phone check); a screen reader.
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** Fable's check of 5.2d; review findings 1 and 2 (rule them, or carry them to 5.3); whether findings 3 to 6 become a ticket or go to 6.1.
-- **Opus-ready:** nothing until Fable rules.
-- **Renzo-only:** the pull request, after Fable's check. Carried items: see the archived hand-offs.
+- **Still-needs-Fable:** nothing for 5.2d: the check is done and the findings are ruled (ticket ruling 7). Then 5.3, which is Fable's, with Renzo.
+- **Opus-ready:** nothing until 5.3 cuts its tickets.
+- **Renzo-only:** your word for the pull request, then its merge. Then 5.3 needs you with the pictures open beside the mock. Carried items: see the archived hand-offs.
 
 ## Frozen artifacts
 
@@ -95,8 +108,9 @@ None was touched.
 
 ## Next session
 
-**Fable's check of 5.2d** (the planning session), on `p5/5.2d-journeys`. Then the pull request on Renzo's word, then **5.3, the fidelity pass**, which also takes review findings 1 and 2 if Fable carries them there.
-- **For the planning (Fable) session:** how a build is checked, the decisions not to reopen and the open threads are in `docs/handoff-archive/2026-12-03-after-5.1f.md` ("For the planning (Fable) session"); Fable's scripts' location is in `2026-12-03-after-5.2b.md` (`fable-5.2d` holds the re-check's probe).
+On Renzo's word, Fable pushes `p5/5.2d-journeys` and opens the pull request (its body shaped like #46's); Renzo merges it. Then **5.3, the fidelity pass** (Fable, effort high, with Renzo; its kickoff is in the ticket). It takes Renzo's list from the pictures, its carried list, and from this check: the fixes for review findings 1 and 2, and one small ticket for findings 3 to 6.
+
+- **For the planning (Fable) session:** how a build is checked, the decisions not to reopen and the open threads are in `docs/handoff-archive/2026-12-03-after-5.1f.md` ("For the planning (Fable) session"); Fable's scripts' location is in `2026-12-03-after-5.2b.md` (`fable-5.2d` is this check's, with a `README.md`). 5.3 starts in a fresh session.
 - **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part. You are the planning session. Follow 'Next session'."
 
 ## Gotchas found this session
