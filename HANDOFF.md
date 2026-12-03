@@ -1,10 +1,12 @@
-# HANDOFF — 2026-12-03 — 5.2b merged; 5.2c re-checked and waiting for the font files
+# HANDOFF — 2026-12-03 — 5.2b merged; 5.2c re-checked, fonts placed, ready to build
 
 ## State now
 
 - **5.2b is merged**: pull request #45 (`6e6d9ee`), and `main`'s CI is green on it. Fable's check, Renzo's yes to the Acknowledgement of Country ("Yes, as written") and his phone check ("All fine") were all done first.
 - **5.2c's ticket is re-checked** against `main` (2026-12-03) on `p5/5.2c-region-pages`, cut from `6e6d9ee`: nothing it asks for changed; ruling 3 says four things it was silent on, rulings 9 and 11 name the earlier tests and pictures, and its notes say where to look.
-- **5.2c's build has not started.** It is blocked on a Renzo-only step: `src/assets/fonts/` does not exist. It needs `RobotoCondensed-Regular.ttf`, `RobotoCondensed-Bold.ttf` (the static files) and their licence as `LICENSE.txt`.
+- **The font files are in `src/assets/fonts/`** (2026-12-03): `RobotoCondensed-Regular.ttf` (144,848 bytes, weight 400) and `RobotoCondensed-Bold.ttf` (145,528 bytes, weight 700), both static, and `LICENSE.txt`. Fable downloaded them on Renzo's yes from Google Fonts' own file list for Roboto Condensed (v31, `fonts.gstatic.com`); the licence is that list's `OFL.txt`.
+  - **For Renzo's eye:** Google Fonts ships the family under the SIL Open Font License 1.1 (the `LICENSE.txt` here), but the two files' own name tables still read "Licensed under the Apache License, Version 2.0", from before the family was relicensed. Both licences allow this use. Nothing was changed in the files.
+- **5.2c's build has not started** at the time of this commit; it is the next thing.
 - The rest of this file is 5.2b's record, kept until 5.2c's build brings it up to date.
 - What 5.2b added:
   - `src/lib/table.ts`: `regionsTable(data)`, the 36 columns and 340 rows from `panelModel`; each cell holds the panel's own text and sorts by the site file's own value (`region.metrics[id]`, a yield's number), or null. `sortedRows(table, col, direction)`: null last both ways, ties in Region order. `nextSort`: the direction a press gives.
@@ -122,11 +124,11 @@ None was touched. Nothing under `data/`, `public/data/`, `scripts/` or the packa
 
 ## Next session
 
-**5.2c** (Opus, effort high), on `p5/5.2c-region-pages`, once Renzo has placed the font files. Then Fable's check of the build, Renzo's look at the five pictures, and the pull request on his word.
+**5.2c** (Opus, effort high), on `p5/5.2c-region-pages`. The font files are in place. Then Fable's check of the build, Renzo's look at the five pictures, and the pull request on his word.
 
 ### For the planning (Fable) session that resumes this
 
-- **Status.** `main` is at `6e6d9ee` (5.1a to 5.1f, 5.2a and 5.2b merged). 5.2c's ticket is re-checked on `p5/5.2c-region-pages`. **Next action:** when the three font files are in `src/assets/fonts/`, start 5.2c's Opus build with the ticket's kickoff line (about US$4, said first; Renzo gave the go-ahead for 5.2c on 2026-12-03, and a session can be started only in a turn that begins with his own message). Fable's check script for it is begun in `fable-5.2c`; finish it from the ticket while the build runs. 5.2c has no phone check: Renzo looks at the five pictures.
+- **Status.** `main` is at `6e6d9ee` (5.1a to 5.1f, 5.2a and 5.2b merged). 5.2c's ticket is re-checked on `p5/5.2c-region-pages`. **Next action:** if 5.2c's Opus build is not already running or handed off (Renzo gave the go-ahead on 2026-12-03, about US$4), start it with the standard kickoff line; a session can be started only in a turn that begins with his own message. When it hands off, check it. Fable's check script for it is begun in `fable-5.2c`; finish it from the ticket while the build runs. 5.2c has no phone check: Renzo looks at the five pictures.
 - **How a build is started and checked, the decisions not to reopen, and the open threads** are in the archived hand-off's section of the same name, unchanged. Fable's scripts and their README are outside the repository, in `C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_8cbaba85-2bbb-4de7-8265-3a91f462d7e1\p5-check-scripts\` (`fable-5.2b` is this check's).
 - **One session carried 5.1f's phone check through to this check and reached its context limit.** Hand off at each ticket's boundary.
 - **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the 'For the planning (Fable) session' part of it. You are the planning session. Follow the next action."
