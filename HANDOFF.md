@@ -1,9 +1,12 @@
-# HANDOFF — 2026-12-03 — after session 5.2b (pull request #45 open)
+# HANDOFF — 2026-12-03 — 5.2b merged; 5.2c re-checked and waiting for the font files
 
 ## State now
 
-- **5.2b is built** on `p5/5.2b-pages` (from `main` at `703a606`, the ticket's re-check `831befd` on top), committed at session end (`86e3882`). **Fable's check is done** and found no fault (its section is below). Renzo's yes to the Acknowledgement of Country and his phone check were both given, and on his word the branch was pushed and **pull request #45** opened. Renzo reviews and merges it.
-- What was added:
+- **5.2b is merged**: pull request #45 (`6e6d9ee`), and `main`'s CI is green on it. Fable's check, Renzo's yes to the Acknowledgement of Country ("Yes, as written") and his phone check ("All fine") were all done first.
+- **5.2c's ticket is re-checked** against `main` (2026-12-03) on `p5/5.2c-region-pages`, cut from `6e6d9ee`: nothing it asks for changed; ruling 3 says four things it was silent on, rulings 9 and 11 name the earlier tests and pictures, and its notes say where to look.
+- **5.2c's build has not started.** It is blocked on a Renzo-only step: `src/assets/fonts/` does not exist. It needs `RobotoCondensed-Regular.ttf`, `RobotoCondensed-Bold.ttf` (the static files) and their licence as `LICENSE.txt`.
+- The rest of this file is 5.2b's record, kept until 5.2c's build brings it up to date.
+- What 5.2b added:
   - `src/lib/table.ts`: `regionsTable(data)`, the 36 columns and 340 rows from `panelModel`; each cell holds the panel's own text and sorts by the site file's own value (`region.metrics[id]`, a yield's number), or null. `sortedRows(table, col, direction)`: null last both ways, ties in Region order. `nextSort`: the direction a press gives.
   - `src/app/regions/page.tsx`, `src/components/site/RegionsTable.tsx`: `/regions`. All 340 rows are in the HTML; the heading buttons sort once hydrated (`data-ready` on the table). The box `regions-scroll` scrolls sideways with the Region column held (`sticky`). The cells are styled from the table (`BODY` in `RegionsTable.tsx`), which keeps the page's HTML at 0.70 MB, 115 KB gzipped; per-cell classes made it 1.6 MB.
   - `src/app/about/page.tsx`: `/about`, `docs/copy/about.md` set in JSX. `src/app/about/about.test.tsx` checks that its words, links, `<strong>`s and `<h2>`s match the file. With one word changed on the page it fails.
@@ -119,11 +122,11 @@ None was touched. Nothing under `data/`, `public/data/`, `scripts/` or the packa
 
 ## Next session
 
-**Renzo reviews and merges pull request #45.** Then 5.2c (Opus), once it is merged and the two font files are in place.
+**5.2c** (Opus, effort high), on `p5/5.2c-region-pages`, once Renzo has placed the font files. Then Fable's check of the build, Renzo's look at the five pictures, and the pull request on his word.
 
 ### For the planning (Fable) session that resumes this
 
-- **Status.** `main` is at `703a606` (5.1a to 5.1f and 5.2a merged). 5.2b is pull request #45 (`p5/5.2b-pages`), with Fable's check, Renzo's yes to the Acknowledgement of Country and his phone check ("All fine") all done. **Next action:** when Renzo says it is merged, re-check ticket 5.2c against `main`, confirm the two Roboto Condensed files are in `src/assets/fonts/`, and start its Opus build on his go-ahead (about US$4, said first). Write 5.2c's check script from the ticket while it builds.
+- **Status.** `main` is at `6e6d9ee` (5.1a to 5.1f, 5.2a and 5.2b merged). 5.2c's ticket is re-checked on `p5/5.2c-region-pages`. **Next action:** when the three font files are in `src/assets/fonts/`, start 5.2c's Opus build with the ticket's kickoff line (about US$4, said first; Renzo gave the go-ahead for 5.2c on 2026-12-03, and a session can be started only in a turn that begins with his own message). Fable's check script for it is begun in `fable-5.2c`; finish it from the ticket while the build runs. 5.2c has no phone check: Renzo looks at the five pictures.
 - **How a build is started and checked, the decisions not to reopen, and the open threads** are in the archived hand-off's section of the same name, unchanged. Fable's scripts and their README are outside the repository, in `C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_8cbaba85-2bbb-4de7-8265-3a91f462d7e1\p5-check-scripts\` (`fable-5.2b` is this check's).
 - **One session carried 5.1f's phone check through to this check and reached its context limit.** Hand off at each ticket's boundary.
 - **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the 'For the planning (Fable) session' part of it. You are the planning session. Follow the next action."
