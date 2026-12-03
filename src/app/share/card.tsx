@@ -289,8 +289,20 @@ function Left({ children }: { children: ReactNode }) {
   );
 }
 
-/** The foot strip: `sea` with a 3 px `ink` rule above it, a note at the left, two lines at the right. */
-function Foot({ left, right }: { left: ReactNode; right: [string, string] }) {
+/**
+ * The foot strip: `sea` with a 3 px `ink` rule above it, a note at the left, two lines at the right.
+ * The right side never moves or shrinks; the note takes the room left, on two balanced lines where
+ * one does not fit (Fable's check of 6e5f3b5: the Sunshine Coast's and Wollongong's notes). The note
+ * is drawn here and not passed in as a fragment: Satori lays a fragment out as a box that does not
+ * shrink, and the words then run under the right side.
+ */
+function Foot({
+  note,
+  right,
+}: {
+  note: { mark?: string; text: string } | null;
+  right: [string, string];
+}) {
   return (
     <div
       style={flex({
@@ -310,13 +322,34 @@ function Foot({ left, right }: { left: ReactNode; right: [string, string] }) {
         borderTop: `3px solid ${UI.ink}`,
       })}
     >
-      <div style={flex({ alignItems: "center", whiteSpace: "nowrap" })}>
-        {left}
+      <div style={flex({ alignItems: "center", flexShrink: 1, minWidth: 0 })}>
+        {note?.mark && (
+          <div
+            style={{
+              fontSize: 14,
+              fontWeight: 700,
+              border: "2px solid currentColor",
+              borderRadius: 2,
+              padding: "1px 6px",
+              marginRight: 8,
+              flexShrink: 0,
+              whiteSpace: "nowrap",
+            }}
+          >
+            {note.mark}
+          </div>
+        )}
+        {note && (
+          <div style={{ flexShrink: 1, minWidth: 0, textWrap: "balance" }}>
+            {note.text}
+          </div>
+        )}
       </div>
       <div
         style={flex({
           flexDirection: "column",
           alignItems: "flex-end",
+          flexShrink: 0,
           whiteSpace: "nowrap",
         })}
       >
@@ -433,24 +466,13 @@ export function regionCard(data: SiteData, regionIndex: number): ImageResponse {
         />
       </div>
       <Foot
-        left={
-          city ? (
-            <>
-              <div
-                style={{
-                  fontSize: 14,
-                  fontWeight: 700,
-                  border: "2px solid currentColor",
-                  borderRadius: 2,
-                  padding: "1px 6px",
-                  marginRight: 8,
-                }}
-              >
-                {`×${factor}`}
-              </div>
-              <div>{`${city.shortName} is drawn at ${factor} times its true size`}</div>
-            </>
-          ) : null
+        note={
+          city
+            ? {
+                mark: `×${factor}`,
+                text: `${city.shortName} is drawn at ${factor} times its true size`,
+              }
+            : null
         }
         right={["Every number sourced", "Sources on the region's page"]}
       />
@@ -480,7 +502,7 @@ export function homeCard(data: SiteData): ImageResponse {
         height={mapHeight}
       />
       <Foot
-        left={<div>Eleven cities are drawn larger than life.</div>}
+        note={{ text: "Eleven cities are drawn larger than life." }}
         right={["Every number sourced", "Sources on every region's page"]}
       />
       <Left>

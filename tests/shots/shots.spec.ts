@@ -258,8 +258,9 @@ test("panel 390x844-menu", async ({ page }) => {
   await page.screenshot({ path: join(PANEL_OUT, "390x844-menu.png") });
 });
 
-// Session 5.2c, ruling 11: five more, copies of share images from the build: four region cards
-// (the longest name; an inset region with "no data") and the home card, as `1200x630-card-<name>`.
+// Session 5.2c, ruling 11: six more, copies of share images from the build: five region cards
+// (the longest name; an inset region with "no data"; Buderim, whose city's note takes two lines) and
+// the home card, as `1200x630-card-<name>`.
 const CARDS = [
   ["sydney-inner-city", "share/sydney-inner-city/card.png"],
   ["east-pilbara", "share/east-pilbara/card.png"],
@@ -268,6 +269,7 @@ const CARDS = [
     "share/augusta-margaret-river-busselton/card.png",
   ],
   ["christmas-island", "share/christmas-island/card.png"],
+  ["buderim", "share/buderim/card.png"],
   ["home", "share-card.png"],
 ] as const;
 

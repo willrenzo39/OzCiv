@@ -432,3 +432,44 @@ test("review: the menu's Share this map closes the menu, and Esc on the field is
   await expect(page.getByTestId("panel")).toBeVisible();
   expect(new URL(page.url()).pathname).toBe(`/r/${SYDNEY}`);
 });
+
+// Fable's check of 6e5f3b5 (2026-12-03, ruling 4 amended): the foot strip's right side never moves;
+// a city's note that does not fit on one line takes two.
+const SEA: [number, number, number] = [15, 61, 74];
+const offSea = (p: number[]) =>
+  p.slice(0, 3).some((c, i) => Math.abs(c - SEA[i]) > 8);
+/** The rightmost x in the foot strip (y 572 to 627) with a pixel off `sea`. */
+function footRight(slug: string): number {
+  const png = readPng(readFileSync(join(OUT, "share", slug, "card.png")));
+  for (let x = png.width - 1; x >= 0; x--)
+    for (let y = 572; y <= 627; y++) if (offSea(png.pixel(x, y))) return x;
+  return -1;
+}
+
+test("review: the foot strip's right side keeps its 22 px on every enlarged city's card", async ({}, info) => {
+  desktopOnly(info);
+  const codes = new Set(
+    data.map.cities.filter((c) => c.enlarged).flatMap((c) => c.regions),
+  );
+  const cut: string[] = [];
+  for (const region of regions.filter((r) => codes.has(r.code))) {
+    const png = readPng(
+      readFileSync(join(OUT, "share", region.slug, "card.png")),
+    );
+    outer: for (let x = 1179; x <= 1199; x++)
+      for (let y = 572; y <= 627; y++)
+        if (offSea(png.pixel(x, y))) {
+          cut.push(region.slug);
+          break outer;
+        }
+  }
+  expect(codes.size).toBe(206);
+  expect(cut).toEqual([]);
+});
+
+test("review: Buderim's right side ends where a card with no note ends it", async ({}, info) => {
+  desktopOnly(info);
+  const plain = footRight("queanbeyan");
+  expect(plain).toBeGreaterThan(1100);
+  expect(Math.abs(footRight("buderim") - plain)).toBeLessThanOrEqual(1);
+});
