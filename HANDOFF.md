@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-04 — 5.2c built, Fable's fault fixed, on `p5/5.2c-region-pages`, not pushed
+# HANDOFF — 2026-12-04 — 5.2c built and checked on `p5/5.2c-region-pages`, not pushed
 
 ## State now
 
-- **5.2c is built and committed** on `p5/5.2c-region-pages`: `6e5f3b5`, then the fix of the one fault from Fable's check of it (the foot strip's note, under "Reviews of the diff"). Not pushed; no pull request. Next: Fable's look at the fix, Renzo's look at the six pictures, then the pull request on his word.
+- **5.2c is built and committed** on `p5/5.2c-region-pages`: `6e5f3b5`, then the fix of the one fault from Fable's check of it (the foot strip's note, under "Reviews of the diff"). **Fable's check is done** (its section is below): one fault, fixed in `2492af1` and checked again there. Not pushed; no pull request. Next: Renzo's look at the six pictures, then the pull request on his word.
 - 5.2b's record (merged as #45) is now `docs/handoff-archive/2026-12-03-after-5.2b.md`, with the planning session's notes, the decisions not to reopen and Fable's scripts' location.
 - What 5.2c added:
   - **Address** (`src/lib/urlstate.ts`): `parseAddress(pathname, search, regions)` and `writeAddress(state, regions)`. The region is in the path, `/r/<slug>`; `r=<code>` in the query still wins on load. `parseUrlState` / `writeUrlState` are unchanged. `controller.ts` uses the pair and writes with `history.replaceState`.
@@ -71,25 +71,24 @@
 - **A test for what was built but untested** (spec): "Share this map" closes the menu, and `Esc` from the notice's Close button closes it, keeps the selection and returns the focus to the menu button. It passed on the code; with `stopImmediatePropagation` removed it failed.
 - **Security, nothing else to fix:** the address is matched against `^/r/[a-z0-9-]{1,80}$` and the known slugs; `r`/`vs` against known codes; no data text enters SVG markup; no `dangerouslySetInnerHTML`; no new dependency.
 - **Left:**
-  - On a slow link the built panel shows before the site files: its Close and `Esc` do nothing until they load, and a Sources link opens the drawer only then.
-  - On a phone the built HTML has the side arrangement; after hydration the panel remounts as the sheet, closing "Why this badge" (ruling allows it; the page jumps).
+  - Before the site files load, the built panel's Close, `Esc` and Sources links do nothing; on a phone the built HTML has the side arrangement until the script runs. Both are on 5.3's list (ticket ruling 12).
   - `OZCIV_SITE_URL` unset at deploy would point every `og:image` at localhost (6.3).
   - Size: `HexMap.tsx` 713 lines (658 before), `card.tsx` 493, `sharemap.ts` 390; `terrainBody` about 99 lines, `useShareNotice` 92.
   - The head's Share is named "Share this region" in the compare view too, where it shares the pair's address.
   - `HOME_DESCRIPTION` says "340 regions" as a literal.
 
-## Judgment calls for Fable (the ticket was silent)
+## Fable's check of 5.2c, `6e5f3b5` then `2492af1` (2026-12-03 and 04)
 
-1. The head's right padding is `pr-[120px]` (was 80) to make room for the third button, in the panel and the compare head.
-2. A yield with no data has a blank caption line on the card, as the design's `no data<br>&nbsp;`.
-3. `Esc` closes only the field notice; "Link copied" takes no key, as it takes no tap.
-4. Share falls back to Copy link on any error but `AbortError` (the sheet closed).
-5. The home card's second line uses the name's "aka" style.
-6. The home map keeps settlement cores and the inset hexes' dashed rings.
-7. The locator draws each row's run of hexes as one flat bar; the design draws hexes.
-8. The foot strip is 66 px high; fills overlap by 0.5 px to hide seams.
-9. When the opener is gone, the focus goes to the map.
-10. Row 7's test opens `/` with a `v=` view, so hex 11169 is big enough to click.
+Done in the planning session, with its own script written from the ticket before the build started; not the build's tests.
+
+- **The finish line re-ran green** on both commits, every step exit 0. On `2492af1`: 371 unit tests; e2e 257 passed, 181 skipped; first load 176.8 KB for both pages; twelve perf runs, the phone fly's longest frame 29.8 ms; `shots` left every picture byte-identical.
+- **All 340 pages and cards, read from `out/`:** each page's title, description, share tags and canonical link; 34,315 strings of the panels' models, each in its page's HTML without its scripts; each card's size and bytes, its `panel` and `ink` pixels, its locator's ring (all 340 on one scale within 0.41 px) and its foot strip.
+- **In the browser:** journey 5 at three sizes, the same view as `/?r=` gives; the address after clicks, `Esc` and eight cold opens, with no page load and nothing pushed; a drag then a reload at three sizes; 29 regions opened both ways; Copy link and the three Shares with a clipboard, with a share sheet of the test's own, and over the home network, where the browser has neither (phone and 1,024 px); the page before its script and with JavaScript off. No console error.
+- **Fault found, one:** the foot strip's note pushed the right side's lines off the card on the Sunshine Coast's seven cards (and 4 px on Wollongong's four). Ruled in the ticket (ruling 4), fixed test-first in `2492af1`, and all 340 cards checked again: each right side ends at x = 1,176, and the two cities' notes are on two lines.
+- **Do the checks bite?** Four of 17 failed on the first run: three were the script's own (capitals by CSS, the `v` the map's slide adds, desert showing at the locator's corners) and one was the fault. Three faults planted in a built page (a figure, the title, the image's address) were each caught, and the page put back.
+- **Ruled** (ticket ruling 12): the build's ten judgment calls, all as built. Row 7 speaks of the path: after a click at the national view the address also carries `v`.
+- **Pictures:** Fable looked at the six cards and Wollongong's. Against `main` the re-taken pictures differ as the section above says, and nowhere else.
+- **For the fidelity pass (5.3), in ruling 12:** the compare head's where-lines wrap in a sideways window; on a phone the layer chips are squeezed until the script runs; Close and `Esc` wait for the site files on a slow link; the home card's empty left side. **For 6.1:** `out/` is 112 MB.
 
 ## Not checked
 
@@ -98,8 +97,8 @@
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** the check of this build and the judgment calls above. No product question stopped the build.
-- **Renzo-only:** look at the six pictures in `reports/panel/` (`1200x630-card-*.png`); then the pull request on your word. Carried items: see the archived hand-off.
+- **Still-needs-Fable:** nothing for this ticket: the check is done and the judgment calls are ruled (ticket ruling 12).
+- **Renzo-only:** look at the six pictures in `reports/panel/` (`1200x630-card-*.png`); then the pull request on your word. The fonts' licence note is in the archived hand-off (the files' name tables say Apache 2.0; Google Fonts ships them under the OFL, which is the `LICENSE.txt` here). Carried items: see the archived hand-off.
 
 ## Frozen artifacts
 
@@ -113,8 +112,10 @@ None was touched. Nothing under `data/`, `public/`, `scripts/` or the package fi
 
 ## Next session
 
-Fable's look at the foot strip's fix (its check of the rest of 5.2c passed; its script is `fable-5.2c`, beside `fable-5.2b`; see the archived hand-off for where). Then Renzo's look at the six pictures and the pull request. Then 5.2d.
-- **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part. You are the planning session. Check 5.2c."
+Renzo looks at the six pictures. On his word Fable pushes the branch and opens the pull request (its body shaped like #45's), and Renzo merges it. Then **5.2d**: re-check its ticket against `main` with 5.2c merged, and start its Opus build on Renzo's go-ahead.
+
+- **For the planning (Fable) session:** how a build is started and checked, the decisions not to reopen and the open threads are in the archived hand-off's "For the planning (Fable) session" part. This check's script, logs and lessons are in `fable-5.2c`, beside `fable-5.2b` (the archived hand-off says where), with a `README.md`. Say the cost before starting a build (about US$4), start it only in a turn that begins with Renzo's own message, and hand off at each ticket's boundary.
+- **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part. You are the planning session. Follow 'Next session'."
 
 ## Gotchas found this session
 
