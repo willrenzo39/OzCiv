@@ -1,8 +1,10 @@
-# HANDOFF — 2026-12-04 — 5.2d built and checked; pull request #47 is open
+# HANDOFF — 2026-12-04 — 5.2d merged (#47); 5.3 waits for Renzo's list
 
 ## State now
 
-- **5.2d is built and committed** on `p5/5.2d-journeys` (`21db03e`, on top of the re-checked ticket `91f8259`). **Fable's check is done** (its section is below): no fault found, the review's findings ruled (ticket ruling 7). Pushed on Renzo's word ("Push and open PR", 2026-12-04): the pull request is **#47**. Next: Renzo merges it, then 5.3.
+- **5.2d is merged** (pull request #47, `c1c576f` on `main`). Fable's check of it found no fault (its section is below); the review's findings are ruled in the ticket's ruling 7.
+- **5.3, the fidelity pass, is under way** on `p5/5.3-fidelity` (from `main` at `c1c576f`; Renzo said "merged, go ahead with 5.3" on 2026-12-04). It writes no code. **It waits for task 1, which is Renzo's:** his list of what reads wrong in the pictures. Nothing is ruled and no ticket is cut yet.
+- **A sheet for task 1** is at `reports/fidelity/index.html` on Renzo's machine: each of the 48 committed pictures beside the mock photographed at the same window size (23 pictures of the design, in `reports/fidelity/mock/`), a box for a note under each, and "Copy my list". The folder is not in the repository (`.git/info/exclude` keeps it out). It is rebuilt by `fable-5.3/sheet.mjs` among Fable's scripts, and `check-sheet.mjs` there checks it: every picture loads, each pair is the same size, notes survive a reload.
 - 5.2c's record (merged as #46) is now `docs/handoff-archive/2026-12-04-after-5.2c.md`.
 - What 5.2d added: `e2e/journeys.spec.ts` (rows 1 to 7), `reports/phase-5-gate.md` (the gate's 112 rows), this file and three lines of `docs/retro.md`. No source file, picture, earlier test, package file or anything under `data/` changed.
 
@@ -92,9 +94,9 @@ Any browser but Chromium; a real phone (5.2d has no phone check); a screen reade
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** nothing for 5.2d: the check is done and the findings are ruled (ticket ruling 7). Then 5.3, which is Fable's, with Renzo.
+- **Still-needs-Fable:** all of 5.3 after Renzo's list: rule each item of his list and of the ticket's carried list, amend `docs/DESIGN.md` where the design changes, cut tickets 5.3a onward.
 - **Opus-ready:** nothing until 5.3 cuts its tickets.
-- **Renzo-only:** review and merge pull request #47. Then 5.3 needs you with the pictures open beside the mock. Carried items: see the archived hand-offs.
+- **Renzo-only:** 5.3's task 1: open `reports/fidelity/index.html`, say what reads wrong, and paste the list into the planning session. Carried items: see the archived hand-offs.
 
 ## Frozen artifacts
 
@@ -108,10 +110,10 @@ None was touched.
 
 ## Next session
 
-Renzo merges pull request #47 (never re-trigger the Codex review bot on it; a red CI check is traced before anything is changed). Then **5.3, the fidelity pass** (Fable, effort high, with Renzo; its kickoff is in the ticket). It takes Renzo's list from the pictures, its carried list, and from this check: the fixes for review findings 1 and 2, and one small ticket for findings 3 to 6.
+**5.3, the fidelity pass** (Fable, effort high, with Renzo; the ticket is in `docs/PHASES.md`, with its kickoff). Start from Renzo's list, pasted into the session. Rule each item of it and of the ticket's carried list as fixed by a named ticket, left with a reason, or Renzo-only; nothing goes to Phase 6 without Renzo's name. The carried list already holds three fixes to cut: a period and a source wherever a figure is shown (review finding 1), the arrow keys after a click on the panel's text (finding 2), and one small ticket for findings 3 to 6. Each ticket passes the ship-loop checklist. End with the tier-tagged list.
 
-- **For the planning (Fable) session:** how a build is checked, the decisions not to reopen and the open threads are in `docs/handoff-archive/2026-12-03-after-5.1f.md` ("For the planning (Fable) session"); Fable's scripts' location is in `2026-12-03-after-5.2b.md` (`fable-5.2d` is this check's, with a `README.md`). 5.3 starts in a fresh session.
-- **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part. You are the planning session. Follow 'Next session'."
+- **For the planning (Fable) session:** how a build is checked, the decisions not to reopen and the open threads are in `docs/handoff-archive/2026-12-03-after-5.1f.md` ("For the planning (Fable) session"); Fable's scripts' location is in `2026-12-03-after-5.2b.md` (`fable-5.2d` is the last check's, `fable-5.3` builds the sheet). The rulings and the tickets are long: do them in a fresh session, not at the end of this one.
+- **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part, then session 5.3 in docs/PHASES.md. You are the planning session. Here is my list from the pictures: <paste>. Follow 'Next session'."
 
 ## Gotchas found this session
 
