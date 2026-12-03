@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-03 — 5.1f built and checked by Fable; waiting for Renzo's phone check tonight; planning session handed off
+# HANDOFF — 2026-12-03 — 5.1f built, checked by Fable, and passed Renzo's phone check; waiting for his word to push
 
 ## State now
 
-- **5.1f is built** on `p5/5.1f-map-makes-room` (Fable's ticket commit `7455fca`, then the build commit). Not pushed, no pull request: that waits for Fable's check and then Renzo's phone check (shared ruling 6). `main` is still `9bc685c` (5.2a merged).
+- **5.1f is built** on `p5/5.1f-map-makes-room` (Fable's ticket commit `7455fca`, then the build commit). Fable's check and Renzo's phone check are both done (shared ruling 6). Not pushed, no pull request: that waits for Renzo's word. `main` is still `9bc685c` (5.2a merged).
 - What changed:
   - `src/components/map/controller.ts`:
     - **The slide (rulings 1 to 3).** `applyBands(slide)` adds half of a change in the right band to `slideBy` (px), instead of cutting the view to the new limits. `keepInView()` now makes one move: the view slid by `slideBy`, inside the limits; or, if the anchor hex would still be hidden, shared ruling 4's centring (`centredIfHidden`). The animation is the `to` pan over `sheet`, which now also eases `s` when the limits raise it.
@@ -91,7 +91,7 @@ Done in the planning session, with its own script written from the ticket before
 
 ## Not checked
 
-- Any real touch device or other browser. Everything ran in Chromium. Ruling 10's two checks are Renzo's (below).
+- Any browser but Chromium, and any real touch device but Renzo's phone (his check is below; its browser was not recorded).
 - A slide interrupted by a phone turn, beyond reading the code: there is no row for it.
 
 ## Tier-tagged open items
@@ -102,7 +102,7 @@ Done in the planning session, with its own script written from the ticket before
   - Carried from 5.2a: the drawer's type and spacing, and no focus ring on a focused entry, for 5.3; the drawer's code failing to load, for Phase 6. Carried from 5.1e and 5.1d: see the archived hand-off's list (calls for 5.3, Phase 6's readiness list, Chromium's lost tap, `roundHalfUp`, the frame gap not gated, the flaky first frame, ship-loop retro entries).
 - **Opus-ready:** 5.2b, after 5.1f is merged and Fable has re-checked ticket 5.2b against it.
 - **Renzo-only:**
-  1. 5.1f's phone check before its pull request (below). This build adds no new sentences.
+  1. His word to push 5.1f and open its pull request (the phone check is done, below), then the review and the merge. This build adds no new sentences.
   2. Carried: the frozen sentence that overstates (Tumut – Tumbarumba's "100%"); the Roboto Condensed files, before 5.2c; the Acknowledgement of Country, before 5.2b's pull request; the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
 
 ## Renzo-only check before the pull request (5.1f)
@@ -112,6 +112,8 @@ Done in the planning session, with its own script written from the ticket before
 3. Select a region, zoom in somewhere, and turn the phone both ways.
 
 Say whether the place you were looking at stays in the middle, and whether the slide looks smooth.
+
+**Done, 2026-12-03 (evening).** The build of `6bdf1a8` was served from the PC at `http://192.168.0.56:4173` and Renzo ran the three steps on his phone. Asked "Did the place stay in the middle, and did the slide look smooth?", he answered: **"Both fine"**. He said nothing about the three things he may overrule (the double click's tile, the upright sheet, a turn keeping the zoom); they stand until he does.
 
 ## Frozen artifacts
 
@@ -125,18 +127,18 @@ None was touched. Nothing under `data/`, `public/data/`, `scripts/` or the packa
 
 ## Next session
 
-Renzo's phone check of 5.1f (Fable's check is done), then the pull request on his word. After the merge, a re-check of ticket 5.2b, then **5.2b** (Opus).
+5.1f's pull request on Renzo's word (Fable's check and his phone check are done). After the merge, a re-check of ticket 5.2b, then **5.2b** (Opus).
 
 ### For the planning (Fable) session that resumes this
 
 The planning session handed off here on 2026-12-03 at its context line, while Renzo was at work. A fresh session resumes with the resume prompt at the foot of this section.
 
 - **Goal.** OzCiv: a static hex-grid map of Australia from public data. Phase 5 (panel, compare, Receipts, share) runs one ticket at a time: Fable rules the ticket and checks the build itself, Opus builds, Renzo checks on his phone, reviews and merges.
-- **Status.** Merged: 5.1a to 5.1e and 5.2a (`main` at `9bc685c`). 5.1f is built and checked on `p5/5.1f-map-makes-room`, not pushed. **Next action:** when Renzo says his phone is on the home network, run `npm run build`, start `node e2e/serve-out.mjs 4173` in the background, confirm it answers on the PC's address (`ipconfig`), give him the steps of "Renzo-only check" above, stop the server when he reports, record his words here, and push and open the pull request only on his word. Then, after he merges: re-check ticket 5.2b against `main`, cut `p5/5.2b-…`, and start its Opus build on his go-ahead.
+- **Status.** Merged: 5.1a to 5.1e and 5.2a (`main` at `9bc685c`). 5.1f is built and checked on `p5/5.1f-map-makes-room`, and passed Renzo's phone check ("Both fine", recorded above); not pushed. **Next action:** push the branch and open the pull request only on his word. Then, after he merges: re-check ticket 5.2b against `main`, cut `p5/5.2b-…`, and start its Opus build on his go-ahead.
 - **How a build is started and checked.** One Opus session, effort medium, in this checkout, with the ticket's kickoff line; about US$4, said before starting. A session can be started only in a turn that begins with Renzo's own message. Fable writes its own browser script from the ticket before the build hands off, re-runs the finish line first (nothing else while `npm run perf` measures), then the script, then compares re-taken pictures with `main`, and traces every failing check before blaming the build: most first-run failures have been the script's. The scripts and their README are outside the repository, in `C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_8cbaba85-2bbb-4de7-8265-3a91f462d7e1\p5-check-scripts\`.
 - **Decisions not to reopen.** Renzo confirmed the reading behind 5.1f on 2026-12-03. Rulings in a ticket are Fable's and his to overrule at the pull request. Fixes found in a check go back to the build session as a message, test-first. A text-dependent size in px is never asserted (CI draws another font; PR #42 failed for it).
 - **Open threads.** Renzo's before 5.2b's pull request: the Acknowledgement of Country wording. Before 5.2c: the two Roboto Condensed files. Still his: the Tumut – Tumbarumba badge sentence. The Codex review bot comments on every pull request that it is out of quota; nothing to fix, never re-trigger it.
-- **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the 'For the planning (Fable) session' part of it. You are the planning session. I'm home and my phone is on the network: run 5.1f's phone check with me, then follow the next action."
+- **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the 'For the planning (Fable) session' part of it. You are the planning session. Follow the next action."
 
 ## Gotchas found this session
 
