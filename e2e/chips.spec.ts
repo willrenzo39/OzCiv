@@ -52,16 +52,23 @@ async function inView(page: Page, target: Locator): Promise<boolean> {
   const r = (await row(page).boundingBox())!;
   let left = r.x;
   let right = r.x + r.width;
-  if (await leftArrow(page).isVisible()) {
-    const a = (await leftArrow(page).boundingBox())!;
-    left = Math.max(left, a.x + a.width);
-  }
-  if (await rightArrow(page).isVisible()) {
-    const a = (await rightArrow(page).boundingBox())!;
-    right = Math.min(right, a.x);
-  }
+  const la = await arrowBox(leftArrow(page));
+  if (la) left = Math.max(left, la.x + la.width);
+  const ra = await arrowBox(rightArrow(page));
+  if (ra) right = Math.min(right, ra.x);
   return c.x >= left - 0.5 && c.x + c.width <= right + 0.5;
 }
+
+/**
+ * An arrow's box, or null when it is not shown, read in one step. The row takes an arrow off the
+ * page as it scrolls to that end, so "is it shown" and "where is it" asked one after the other can
+ * straddle that, and the second then has no box.
+ */
+const arrowBox = (arrow: Locator) =>
+  arrow.evaluateAll((els) => {
+    const b = els[0]?.getBoundingClientRect();
+    return b && b.width > 0 ? { x: b.x, width: b.width } : null;
+  });
 
 test.describe("phone project: touch", () => {
   test.skip(({ isMobile }) => !isMobile, "touch only");
