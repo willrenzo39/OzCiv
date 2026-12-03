@@ -19,7 +19,8 @@ export type TableColumn = {
 /** A cell's text, and what it sorts by: its text, its value, or null for no value (always last). */
 export type TableCell = { text: string; sort: string | number | null };
 
-export type TableRow = { code: string; cells: TableCell[] };
+/** A region's row; `slug` gives its Region link, `/r/<slug>` (5.2c, ruling 2). */
+export type TableRow = { code: string; slug: string; cells: TableCell[] };
 
 export type RegionsTable = { columns: TableColumn[]; rows: TableRow[] };
 
@@ -71,6 +72,7 @@ function rowOf(data: SiteData, i: number, metricRows: PanelRow[]): TableRow {
   const state = region.state === "OT" ? "Other Territories" : region.state;
   return {
     code: region.code,
+    slug: region.slug,
     cells: [
       { text: model.head.name, sort: model.head.name },
       { text: state, sort: state },

@@ -164,6 +164,10 @@ export default function About() {
             <strong>Privacy:</strong>
             {" no accounts, no cookies and no analytics."}
           </li>
+          <li>
+            <strong>Share images</strong>
+            {" are set in Roboto Condensed, used under its open licence."}
+          </li>
         </Ul>
       </article>
     </SiteFrame>

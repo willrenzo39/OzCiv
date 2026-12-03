@@ -71,7 +71,7 @@ function Entry({ letter, side }: { letter: Letter; side: CompareSide }) {
 /** The compare view's head: A's entry, then B's. */
 export function CompareHead({ model }: { model: CompareModel }) {
   return (
-    <div data-testid="compare-head" className="pr-[80px]">
+    <div data-testid="compare-head" className="pr-[120px]">
       <Entry letter="A" side={model.a} />
       <Entry letter="B" side={model.b} />
     </div>

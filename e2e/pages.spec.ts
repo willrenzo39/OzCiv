@@ -273,16 +273,17 @@ test.describe("acceptance row 7: the links and the menu", () => {
       await expect(button).toHaveAttribute("aria-expanded", "false");
       const pointer = new Pointer(page, isPhone(info));
 
-      // Three items, each at least 44 px high; "Data & Sources" opens the drawer.
+      // Four items (5.2c, ruling 9), each at least 44 px high; "Data & Sources" opens the drawer.
       await pointer.click(b.x + b.width / 2, b.y + b.height / 2);
       await expect(button).toHaveAttribute("aria-expanded", "true");
       const menu = page.getByTestId("menu");
       const items = menu.getByRole("listitem");
-      await expect(items).toHaveCount(3);
+      await expect(items).toHaveCount(4);
       await expect(items).toHaveText([
         "About",
         "All regions",
         "Data & Sources",
+        "Share this map",
       ]);
       for (const control of await menu.locator("a, button").all())
         expect((await boxOf(control)).height).toBeGreaterThanOrEqual(44);

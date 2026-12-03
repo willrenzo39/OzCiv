@@ -352,3 +352,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** every acceptance row passed on the first build, yet the quality review found the menu staying open under a drawer opened by the keyboard (so `Esc` closed the wrong thing), and the spec review found `Esc` reaching the menu before the search list; neither row combines the menu with anything else that opens.
 - **Worked:** building the table from `panelModel` and sorting by the site file's own values made row 1 and every sort order pass at once, and a word-for-word unit test of About (with one word changed to watch it fail) guards the copy the e2e row only samples.
 - **Rule change to propose:** a ticket that adds a rung to shared ruling 8 has a row that opens it together with each rung beside it (the one above and the one below) and presses `Esc` twice.
+
+## 2026-12-03 — session 5.2c (Opus) — status: proposed
+- **Went wrong:** a `review:` test of the share notice's `Esc` rung passed with the rung's `stopImmediatePropagation` removed, because the focus sat in the field and the map's own `Esc` skips text fields; only a planted fault showed the test proved nothing.
+- **Worked:** probing that Turbopack writes a route handler's PNG before building on it, and pixel checks read from `out/` (row 9), turned the share images from "looks right" into numbers a test holds.
+- **Rule change to propose:** every `review:` test that guards behaviour already built is run once against a planted fault before it is counted, and the hand-off says which fault.

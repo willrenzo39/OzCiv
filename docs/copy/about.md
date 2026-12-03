@@ -56,7 +56,4 @@ OzCiv was inspired by Andrej Karpathy's usaciv, a hex map of the United States b
 - **Code:** MIT.
 - **Data:** every dataset keeps its publisher's licence, mostly Creative Commons Attribution 4.0. OzCiv's figures are based on those datasets. OzCiv has aggregated, re-allocated and summarised them, so they are not the publishers' own figures, and no publisher endorses OzCiv.
 - **Privacy:** no accounts, no cookies and no analytics.
-
-<!-- Session 5.2c adds one line here, once the font files are in the repository:
 - **Share images** are set in Roboto Condensed, used under its open licence.
--->

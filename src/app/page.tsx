@@ -1,16 +1,24 @@
-import HexMap from "../components/map/HexMap";
+import type { Metadata } from "next";
+import { MapPage } from "../components/map/MapPage";
+import { HOME_DESCRIPTION, homeTitle } from "../lib/share";
+import { readSiteData } from "./site-data";
 
-// Session 4.2b, ruling 1: `/` is the map filling the window on `sea`, and nothing else.
+// PHASES 5.2c, ruling 1: the home page's title, description and share tags, with ruling 6's picture.
+export function generateMetadata(): Metadata {
+  const title = homeTitle(readSiteData());
+  return {
+    title,
+    description: HOME_DESCRIPTION,
+    openGraph: {
+      title,
+      description: HOME_DESCRIPTION,
+      url: "/",
+      images: [{ url: "/share-card.png", width: 1200, height: 630 }],
+    },
+    twitter: { card: "summary_large_image" },
+  };
+}
+
 export default function Home() {
-  return (
-    // The app's own box: the phone's sheet heights are shares of it (5.1c, ruling 1). `data-map-page`
-    // keeps the page from scrolling (globals.css; 5.2b, ruling 1).
-    <div
-      data-testid="app"
-      data-map-page=""
-      className="relative h-dvh w-full overflow-hidden"
-    >
-      <HexMap />
-    </div>
-  );
+  return <MapPage />;
 }

@@ -1,0 +1,17 @@
+import HexMap, { type BuiltRegion } from "./HexMap";
+
+// Session 4.2b, ruling 1: a map page is the map filling the window on `sea`, and nothing else. `/`
+// and every region page (5.2c, ruling 1) are one; a region page hands the map its region as built.
+export function MapPage({ initial }: { initial?: BuiltRegion }) {
+  return (
+    // The app's own box: the phone's sheet heights are shares of it (5.1c, ruling 1). `data-map-page`
+    // keeps the page from scrolling (globals.css; 5.2b, ruling 1).
+    <div
+      data-testid="app"
+      data-map-page=""
+      className="relative h-dvh w-full overflow-hidden"
+    >
+      <HexMap initial={initial} />
+    </div>
+  );
+}

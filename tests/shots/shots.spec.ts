@@ -2,6 +2,7 @@
 // `<width>x<height>-<view>.png` at one device pixel per CSS pixel. Lay them beside design/mock.html
 // at #view=national, #view=sydney and #view=insets.
 import { expect, test } from "@playwright/test";
+import { copyFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
 const OUT = join(__dirname, "..", "..", "reports", "renderer");
@@ -256,3 +257,24 @@ test("panel 390x844-menu", async ({ page }) => {
   await page.waitForTimeout(500);
   await page.screenshot({ path: join(PANEL_OUT, "390x844-menu.png") });
 });
+
+// Session 5.2c, ruling 11: five more, copies of share images from the build: four region cards
+// (the longest name; an inset region with "no data") and the home card, as `1200x630-card-<name>`.
+const CARDS = [
+  ["sydney-inner-city", "share/sydney-inner-city/card.png"],
+  ["east-pilbara", "share/east-pilbara/card.png"],
+  [
+    "augusta-margaret-river-busselton",
+    "share/augusta-margaret-river-busselton/card.png",
+  ],
+  ["christmas-island", "share/christmas-island/card.png"],
+  ["home", "share-card.png"],
+] as const;
+
+for (const [name, file] of CARDS) {
+  test(`panel 1200x630-card-${name}`, () => {
+    const from = join(__dirname, "..", "..", "out", file);
+    expect(existsSync(from), `${from}: run npm run build first`).toBe(true);
+    copyFileSync(from, join(PANEL_OUT, `1200x630-card-${name}.png`));
+  });
+}

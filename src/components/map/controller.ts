@@ -19,11 +19,7 @@ import {
   regionIndexOf,
   type Topology,
 } from "../../lib/topology";
-import {
-  parseUrlState,
-  writeUrlState,
-  type UrlState,
-} from "../../lib/urlstate";
+import { parseAddress, writeAddress, type UrlState } from "../../lib/urlstate";
 import {
   areaMiddle,
   clampView,
@@ -238,9 +234,9 @@ export class MapController {
       (b) => (b.variant ? [b.id, b.variant.id] : [b.id]),
     );
     const search = window.location.search;
-    this.url = parseUrlState(search, {
+    // 5.2c, ruling 2: the selected region is in the path, `/r/<slug>`; an `r=` in the query wins.
+    this.url = parseAddress(window.location.pathname, search, regions, {
       badges: new Set(badges),
-      regions: new Set(regions.map((r) => r.code)),
     });
     const choice: LayerChoice = {
       layer: this.url.layer,
@@ -912,14 +908,12 @@ export class MapController {
       vs: this.compare >= 0 ? regions[this.compare].code : null,
       v: sameView(this.view, fallback) ? null : this.view,
     };
-    let query = writeUrlState(state);
-    if (this.perf) query += `${query ? "&" : "?"}perf=1`;
-    if (query === window.location.search) return;
-    window.history.replaceState(
-      null,
-      "",
-      `${window.location.pathname}${query}${window.location.hash}`,
-    );
+    // 5.2c, ruling 2: the whole address, `/r/<slug>` or `/`, then the query.
+    let address = writeAddress(state, regions);
+    if (this.perf) address += `${address.includes("?") ? "&" : "?"}perf=1`;
+    const { pathname, search, hash } = window.location;
+    if (address === `${pathname}${search}`) return;
+    window.history.replaceState(null, "", `${address}${hash}`);
   }
 
   // ---- the frame loop ----

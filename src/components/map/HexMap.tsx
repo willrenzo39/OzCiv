@@ -9,7 +9,9 @@
 // ruling 6. It fetches the nine site files when it mounts (shared ruling 2); if they fail, its place
 // shows one plain sentence. While a region is selected the panel shows (5.1b): at the right from
 // 900 px and in a sideways window, else as the phone's sheet (5.1c), whose height this page keeps
-// and tells the controller each time it settles.
+// and tells the controller each time it settles. On a region page (5.2c, ruling 1) the first render
+// uses the props alone, on the server and in the browser: the panel shows the region's model as
+// built, with the sheet at half, until the site files are in and the browser's own model takes over.
 import {
   lazy,
   Suspense,
@@ -23,7 +25,8 @@ import {
 import { compareModel } from "../../lib/compare";
 import { loadSiteData, type SiteData } from "../../lib/data";
 import type { LayerChoice, LayerId } from "../../lib/layers";
-import { panelModel } from "../../lib/panel";
+import { panelModel, type PanelModel } from "../../lib/panel";
+import { homeTitle, regionTitle } from "../../lib/share";
 import { sourcesParam } from "../../lib/urlstate";
 import type { View, Viewport } from "../../lib/view";
 import { NOTICE, Panel } from "../panel/Panel";
@@ -43,6 +46,7 @@ import { Legend } from "./Legend";
 import { Menu, TopLinks } from "./Menu";
 import { Pill } from "./Pill";
 import { Search, type SearchHandle } from "./Search";
+import { ShareNotice, useShareNotice } from "./ShareNotice";
 import { TopBar } from "./TopBar";
 import { ZoomButtons } from "./ZoomButtons";
 
@@ -62,6 +66,11 @@ function subscribeSheet(onChange: () => void) {
 }
 const sheetNow = () => window.matchMedia(SHEET_QUERY).matches;
 const sheetOnServer = () => false;
+
+/** False on the server and in the browser's first pass (hydration), true after it. */
+const subscribeNothing = () => () => {};
+const hydratedNow = () => true;
+const hydratedOnServer = () => false;
 
 const reducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -84,7 +93,10 @@ function focusInLegend(): boolean {
 const CANVAS_NAME =
   "Map of Australia in hexes. Use search or the table of all regions to read it without the map.";
 
-export default function HexMap() {
+/** What a region page hands the map as built (5.2c, ruling 1): the region's code and its model. */
+export type BuiltRegion = { code: string; model: PanelModel };
+
+export default function HexMap({ initial }: { initial?: BuiltRegion }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const baseRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
@@ -147,6 +159,18 @@ export default function HexMap() {
   const [sheet, setSheet] = useState<SheetHeight>("half");
   /** Whether a region was selected, for the listener, which is made once. */
   const selectedRef = useRef(-1);
+  /**
+   * 5.2c, ruling 1: a region page's first render, the same on the server and in the browser's first
+   * pass, at every width: the panel as built, with the sheet at half and "Why this badge" open.
+   */
+  const built =
+    !useSyncExternalStore(subscribeNothing, hydratedNow, hydratedOnServer) &&
+    initial !== undefined;
+  // 5.2c, ruling 3: Share and Copy link answer in the share notice. Its `Esc` listener is added
+  // before the page's others, so it is the first rung while the notice's field shows.
+  const shareNotice = useShareNotice(() => rootRef.current?.focus());
+  const noticeFieldAtPress = shareNotice.fieldAtPress;
+  const closeShareNotice = shareNotice.close;
   // 5.1c, ruling 2: a window that comes to show the sheet shows it at half. (The controller does the
   // same for the bands.)
   const [arranged, setArranged] = useState(arrangement);
@@ -222,6 +246,11 @@ export default function HexMap() {
             // 5.2b, ruling 4: the menu itself closed when the press went down).
             tap: () => {
               let used = false;
+              // 5.2c, ruling 3: the notice with the field went at the press.
+              if (noticeFieldAtPress.current) {
+                noticeFieldAtPress.current = false;
+                used = true;
+              }
               if (menuOpenAtPress.current) {
                 menuOpenAtPress.current = false;
                 used = true;
@@ -252,7 +281,8 @@ export default function HexMap() {
       controllerRef.current?.destroy();
       controllerRef.current = null;
     };
-  }, []);
+    // A ref: the effect still runs once.
+  }, [noticeFieldAtPress]);
 
   // Esc closes the pill's legend card (ruling 2), and only that: caught before the map's own Esc,
   // which clears the selection. On the desktop the card is not the pill's, so Esc is left alone.
@@ -400,9 +430,11 @@ export default function HexMap() {
       menuOpenRef.current = false;
       setMenuOpen(false);
       searchRef.current?.close();
+      // review (5.2c): the address's field would otherwise take the drawer's `Esc`.
+      closeShareNotice(false);
       setReceipts(target);
     },
-    [],
+    [closeShareNotice],
   );
   const closeReceipts = useCallback(() => {
     const opener = receiptsOpener.current;
@@ -420,12 +452,26 @@ export default function HexMap() {
     () => openReceipts({ tab: "sources" }, menuButtonRef.current),
     [openReceipts],
   );
+  const { share, copy, close: closeNotice } = shareNotice;
+  // 5.2b, ruling 4, and 5.2c, ruling 3: the menu's "Share this map"; the focus comes back to the
+  // menu's button.
+  const menuShare = useCallback(() => share(menuButtonRef.current), [share]);
   const layer = choice?.layer ?? null;
-  // §7, shared ruling 2: the browser works the model out from the site files it already has.
+  // §7, shared ruling 2: the browser works the model out from the site files it already has; until
+  // they are in, a region page shows the model it was built with (5.2c, ruling 1).
   const model = useMemo(
-    () => (data && selected >= 0 ? panelModel(data, selected) : null),
-    [data, selected],
+    () =>
+      data
+        ? selected >= 0
+          ? panelModel(data, selected)
+          : null
+        : (initial?.model ?? null),
+    [data, selected, initial],
   );
+  // 5.2c, ruling 1: the title follows the selection on every map page.
+  useEffect(() => {
+    if (data) document.title = model ? regionTitle(model) : homeTitle(data);
+  }, [data, model]);
   // The panel shows while a region is selected, in every layout: under 900 px as the sheet, or in a
   // sideways window at the right (5.1c, ruling 13).
   const panelShown = model !== null;
@@ -513,12 +559,13 @@ export default function HexMap() {
             onEmptyEscape={searchEscape}
             handle={searchRef}
           />
-          <TopLinks />
+          <TopLinks onShare={share} />
           <Menu
             open={menuOpen}
             onToggle={toggleMenu}
             onChoose={closeMenu}
             onSources={menuSources}
+            onShare={menuShare}
             boxRef={menuBoxRef}
             buttonRef={menuButtonRef}
           />
@@ -532,7 +579,7 @@ export default function HexMap() {
           the pill and its legend card are placed from. */}
         <main
           ref={mainRef}
-          data-sheet={sheetShown ? sheet : undefined}
+          data-sheet={built ? "half" : sheetShown ? sheet : undefined}
           className="sheet-host relative col-start-1 row-start-1 overflow-hidden min-[900px]:row-start-2 min-[1280px]:col-start-2"
         >
           {/* 5.1b, ruling 7: the map element can take the focus; 5.1d gives it the arrow keys. */}
@@ -623,7 +670,10 @@ export default function HexMap() {
               compare={pair}
               picking={picking}
               onCompare={toggleCompare}
-              sheet={sheetShown ? sheet : null}
+              onShare={share}
+              onCopy={copy}
+              sheet={built ? "half" : sheetShown ? sheet : null}
+              whyOpen={built ? true : undefined}
               onSheet={settleSheet}
               onDrag={dragSheet}
               onClose={closePanel}
@@ -644,6 +694,11 @@ export default function HexMap() {
                   : `${model.head.name}. ${model.badge.name}.`}
           </p>
         </main>
+        <ShareNotice
+          notice={shareNotice.notice}
+          boxRef={shareNotice.boxRef}
+          onClose={() => closeNotice(true)}
+        />
         {/* 5.2a: the Receipts drawer, over everything (the top bar is z-40). */}
         {receipts && data && (
           <ReceiptsGuard onError={closeReceipts}>

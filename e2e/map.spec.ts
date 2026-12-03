@@ -182,7 +182,10 @@ test("acceptance row 5: selecting", async ({ page }, info) => {
   const sydney = await hexOnPage(page, 11169);
   await pointer.click(sydney.x, sydney.y);
   await expect(map).toHaveAttribute("data-selected", "11703");
-  await expect(page).toHaveURL(/[?&]r=11703(&|$)/);
+  // PHASES 5.2c, ruling 9: the selected region is in the path.
+  await expect
+    .poll(() => new URL(page.url()).pathname)
+    .toBe("/r/sydney-inner-city");
   expect(await page.evaluate(() => history.length)).toBe(historyLength);
 
   // A click on open sea clears it: find a point of the map element with no land or inset hex.
@@ -205,7 +208,7 @@ test("acceptance row 5: selecting", async ({ page }, info) => {
   expect(sea).not.toBeNull();
   await pointer.click(sea!.x, sea!.y);
   await expect(map).toHaveAttribute("data-selected", "");
-  await expect(page).not.toHaveURL(/[?&]r=/);
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/");
 
   // Esc clears it too.
   await page.waitForTimeout(350); // not a double click
@@ -217,7 +220,7 @@ test("acceptance row 5: selecting", async ({ page }, info) => {
   await expect(map).toHaveAttribute("data-selected", "11703");
   await page.keyboard.press("Escape");
   await expect(map).toHaveAttribute("data-selected", "");
-  await expect(page).not.toHaveURL(/[?&]r=/);
+  await expect.poll(() => new URL(page.url()).pathname).toBe("/");
 
   // A drag does not select.
   await settle(page);
