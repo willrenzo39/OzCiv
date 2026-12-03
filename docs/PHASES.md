@@ -107,7 +107,7 @@ Order is strict, with two exceptions:
 | 5.1e Compare | AFK, Opus, then Renzo's phone | 5.1d merged | **Done**, merged (PR #41) |
 | 5.2a Receipts: the Data & Sources drawer | AFK, Opus, then Renzo's phone | 5.1e merged | **Done**, merged (PR #42) |
 | 5.1f The map makes room for the panel | AFK, Opus, then Renzo's phone | 5.2a merged | **Done** 2026-12-03, merged (PR #43), checked by Fable and on Renzo's phone; a race in an earlier test fixed after it (PR #44) |
-| 5.2b About, All regions, the top bar's links and the menu | AFK, Opus, then Renzo | 5.1f merged | **Opus-ready**: re-checked on 2026-12-03 against `main` with 5.1f merged. **Renzo-only** before the pull request: his yes to the Acknowledgement of Country in `docs/copy/about.md`, and a check on his phone |
+| 5.2b About, All regions, the top bar's links and the menu | AFK, Opus, then Renzo | 5.1f merged | **Built** 2026-12-03 (`86e3882`) and checked by Fable the same day: all nine acceptance rows pass, no fault found (ruling 7). **Renzo-only** before the pull request: his yes to the Acknowledgement of Country in `docs/copy/about.md`, and a check on his phone |
 | 5.2c Region pages, the address and the share image | AFK, Opus | 5.2b merged, and the two font files placed by Renzo | **Opus-ready** when 5.2b is merged. **Renzo-only** first: download the two Roboto Condensed files into `src/assets/fonts/` |
 | 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Opus-ready** when 5.2c is merged |
 | 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | Not a build ticket: Renzo lays the pictures beside the mock, Fable rules and cuts the fix tickets |
@@ -2966,7 +2966,7 @@ As 5.1b's.
 - **Type:** AFK, then two Renzo-only steps before the pull request: his yes to the Acknowledgement of Country, and a check on his phone.
 - **Blocked by:** 5.1f merged.
 - **Branch:** `p5/5.2b-pages`, from `main`.
-- **Readiness:** Opus-ready. Checked against the ship-loop checklist on 2026-12-01, and re-checked by Fable on 2026-12-03 against `main` with 5.2a and 5.1f merged (`703a606`): no ruling or row changes; three notes for the builder were added below. The About page's words are in `docs/copy/about.md`, a draft that Renzo reviews; the page is built from it as it stands.
+- **Readiness:** Opus-ready. Checked against the ship-loop checklist on 2026-12-01, and re-checked by Fable on 2026-12-03 against `main` with 5.2a and 5.1f merged (`703a606`): no ruling or row changes; three notes for the builder were added below. **Built** on 2026-12-03 (`86e3882`) and checked by Fable the same day: the finish line re-ran green and Fable's own script found no fault; ruling 2's sorting was made exact and ruling 7 was added. The About page's words are in `docs/copy/about.md`, a draft that Renzo reviews; the page is built from it as it stands.
 
 **User stories**
 
@@ -2989,7 +2989,7 @@ As 5.1b's.
    - **Cells** hold the model's own text: "248,588", "no data", "not applicable". A yield with no value reads "no data".
    - **The page**: an `<h1>` "All regions"; then "Every region with its badge, its six yields and 27 of its panel's figures, as a table. Press a column's heading to sort by it. A region's name opens it on the map."; then "The Aboriginal and Torres Strait Islander share of each region's population is in its panel and not in this table: it is never ranked."; then the table; then, under the heading "Columns", each metric column's label, period and source note (5.1a, ruling 5, without the link words), and a link "Data & Sources" to `/?sources=1`.
    - **All 340 rows are in the page's HTML**, so the table reads with JavaScript off. It opens sorted by Region, A to Z.
-   - **Sorting.** Each heading holds a button. Pressing it sorts by that column: a text column A to Z, a number column largest first; pressing the column the table is sorted by reverses it (so the first press on Region, which the table opens on, gives Z to A). Numbers sort by their values, not their text; text by `localeCompare` in English. A cell with no value ("no data", "not applicable") is last in both directions. Rows that tie stay in Region order, A to Z, in both directions. The `<th>` carries `aria-sort`.
+   - **Sorting.** Each heading holds a button. Pressing it sorts by that column: a text column A to Z, a number column largest first; pressing the column the table is sorted by reverses it (so the first press on Region, which the table opens on, gives Z to A). Numbers sort by their values, not their text; text by `localeCompare` in English. (Made exact by Fable on 2026-12-03, during the build: a number column sorts by the site file's own value, `region.metrics[id]` or the yield's number, not by a number read back from the cell's rounded text, and rows tie only when those values are equal. The two orders differ in 23 of the 66 orders of the number columns.) A cell with no value ("no data", "not applicable") is last in both directions. Rows that tie stay in Region order, A to Z, in both directions. The `<th>` carries `aria-sort`.
    - **The Region cell** is a link to the region on the map.
    - **The table scrolls sideways** inside a box that takes the pointer itself (shared ruling 6), and the Region column stays in view while it does. The page scrolls up and down as a whole; the heading row is not held.
 3. **About** is `docs/copy/about.md`, word for word, under the page's own `<h1>`, "About OzCiv", in a column up to 680 px wide: each `##` is an `<h2>`, in order; each paragraph a `<p>`; each `-` list a `<ul>`; `**words**` are `<strong>`; `[words](address)` is a link. What is above the file's `---`, and its closing comment, are notes and are not on the page. `REPO` is the constant of 5.2a's ruling 4.
@@ -2998,6 +2998,14 @@ As 5.1b's.
    - Like the search list, the menu lies above whatever is open and changes nothing under it. DESIGN.md §8's fourth item, "Share this map", arrives in 5.2c.
 5. **What Chromium cannot vouch for here**, and so what Renzo's phone checks: that the two pages scroll under a finger; that the table scrolls sideways under a finger with its first column held; that the menu's items land.
 6. **Pictures** in `reports/panel/`: About and All regions at 1,440 × 900 and at 390 × 844, and the open menu at 390 × 844. Five pictures.
+7. **Settled in Fable's check of the build** (2026-12-03, commit `86e3882`). What the build decided where this ticket was silent, all as built:
+   - **Every link is a plain `<a>`**, a full page load, and none is `next/link`: the map reads `r` and `sources` from the address once, on load (5.2a, ruling 6). 5.2c may look again when the address follows the selection.
+   - **The desktop's links sit at the bar's right end**, as in the mock. That is "after the search field" (ruling 4).
+   - **`aria-sort`** is on the sorted column's `<th>` only; the others carry none. A ▲ or ▼ beside the sorted heading is hidden from screen readers. With JavaScript off the buttons do nothing and the table still reads (row 2).
+   - **Names this ticket did not give:** the links of both bars are a `<nav>` named "Pages", and the menu's list is named "Menu", as its button is. They wait for Renzo's review with the ticket's other wording.
+   - **The focus.** `Esc` on the menu puts the focus on its button. A drawer opened from the menu gives the focus back to the menu's button when it closes. `Esc` closes the search list before the menu (shared ruling 8), and a drawer opened by the keyboard closes the menu.
+   - **Earlier pictures.** The top bar changed in every layout, so all 35 earlier pictures were re-taken. Against `main` every changed pixel is inside the bar: the links, or the button; and from 1,280 px the bar's words are drawn with grey smoothing where `main`'s had colour fringes, in the same places. Outside the bar one pixel of `390x844-sydney-full-money` differs, by 2 levels.
+   - **For the fidelity pass (5.3):** on an upright phone the held Region column is as wide as its longest name, about 255 of 390 px, so one column of figures shows beside it; the heading row is as tall as its longest label, so it stands mostly empty over the short headings; `HexMap.tsx` is 650 lines, and the menu's state could be a hook; the focus falls to `<body>` when the window crosses 1,280 px with the focus in the menu.
 
 **Finish line**
 

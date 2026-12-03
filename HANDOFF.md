@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-03 — after session 5.2b (built, not pushed)
+# HANDOFF — 2026-12-03 — after session 5.2b (built, checked by Fable, not pushed)
 
 ## State now
 
-- **5.2b is built** on `p5/5.2b-pages` (from `main` at `703a606`, the ticket's re-check `831befd` on top), committed at session end. **Not pushed, no pull request:** that waits for Fable's check of the build, Renzo's yes to the Acknowledgement of Country, and his phone check.
+- **5.2b is built** on `p5/5.2b-pages` (from `main` at `703a606`, the ticket's re-check `831befd` on top), committed at session end (`86e3882`). **Fable's check is done** and found no fault (its section is below). **Not pushed, no pull request:** that waits for Renzo's yes to the Acknowledgement of Country, and his phone check.
 - What was added:
   - `src/lib/table.ts`: `regionsTable(data)`, the 36 columns and 340 rows from `panelModel`; each cell holds the panel's own text and sorts by the site file's own value (`region.metrics[id]`, a yield's number), or null. `sortedRows(table, col, direction)`: null last both ways, ties in Region order. `nextSort`: the direction a press gives.
   - `src/app/regions/page.tsx`, `src/components/site/RegionsTable.tsx`: `/regions`. All 340 rows are in the HTML; the heading buttons sort once hydrated (`data-ready` on the table). The box `regions-scroll` scrolls sideways with the Region column held (`sticky`). The cells are styled from the table (`BODY` in `RegionsTable.tsx`), which keeps the page's HTML at 0.70 MB, 115 KB gzipped; per-cell classes made it 1.6 MB.
@@ -53,13 +53,22 @@
 - At 1,280 px and wider the bar's text is drawn with greyscale anti-aliasing where `main` drew it with colour-fringed (LCD) smoothing. Positions and shapes are the same. I did not chase why.
 - Outside the bar, one pixel of `390x844-sydney-full-money` differs, by 2 levels.
 
-## Judgment calls (for Fable)
+## Fable's check of 5.2b, `86e3882` (2026-12-03)
 
-1. **Links into the map are plain `<a>`**, so they are full page loads, never `next/link`. The map reads `r` and `sources` from the address once, on load (5.2a, ruling 6), and only a cold open is tested. Lint's `no-html-link-for-pages` is disabled on the four `/` links, each with that reason.
-2. **The desktop links sit at the bar's right end** (`ml-auto`), as in the mock's `.bar nav`. Ruling 4 says "after the search field".
-3. **`aria-sort` is on the sorted column only**; the others have none, not `none`. There is a ▲/▼ mark beside the sorted heading, hidden from screen readers.
-4. **Names the ticket does not give:** `aria-label="Pages"` on both bars' links, and "Menu" on the menu's list as well as its button. They are labels, not sentences, but Renzo sees them in review.
-5. **Focus:** `Esc` on the menu puts the focus on the menu button. A drawer opened from the menu gives the focus back to the menu button when it closes.
+Done in the planning session, with its own script written from the ticket before the build handed off; not the build's tests.
+
+- **The finish line re-ran green** on the commit, in the ticket's order, every step exit 0: 360 unit tests; e2e 242 passed, 168 skipped; first load 175.1 KB (214.6 KB with the `nomodule` polyfills); twelve perf runs, the phone fly's longest frame 32.2 ms; `shots` left every picture byte-identical.
+- **The table, against Fable's own working** from the site files and the panel's models: all 12,240 cells; the 36 headings and periods; the page's words and its Columns list; 340 rows with JavaScript off (684 KB of HTML).
+- **Sorting:** every column both ways, 72 whole orders of 340 rows, against Fable's own order by the site file's value. Sorting by the cells' text instead would differ in 23 of the 66 number orders, so the check tells the two apart.
+- **About:** its 29 blocks against Fable's own reading of `docs/copy/about.md`, word for word; the three links; both drawer links open the drawer on the right tab.
+- **Under a finger** (Chromium's touch, an upright phone and 888 × 378): both pages scroll; the table scrolls sideways with the Region column held at 0 px and the heading row not held.
+- **The menu** at 1,024 × 768 by mouse, and by touch on the phone and at 888 × 378: button 40 × 40, three items of 44 px, each way of closing it, a tap on the map used up with the selection unchanged, the focus on the button after `Esc`. **The links** at 1,440 px. **The frame** of both pages at three sizes.
+- **Scrolling:** the map's page does not scroll, the two pages do, in both directions of travel between them. No console error on any page.
+- **Pictures:** the five new ones are there at their sizes, and Fable looked at each. In the 35 re-taken, every changed pixel is inside the top bar, but for one pixel by 2 levels (as the build said).
+- **Do the checks bite?** All 17 passed on the first run, so two faults were planted in the built pages and then put back: one figure changed by 1, one word of About changed. Each was caught, by cell and by block.
+- **Ruled** (ticket ruling 7): the build's five judgment calls, all as built: plain `<a>` links; the desktop links at the bar's right end; `aria-sort` on the sorted column only; the names "Pages" and "Menu"; where the focus goes. Ruling 2's sorting was made exact in the ticket.
+- **Left for the fidelity pass (5.3), also in ruling 7:** the held Region column's width on an upright phone; the tall, mostly empty heading row; `HexMap.tsx`'s length; the focus when the window crosses 1,280 px.
+- **Faults found:** none.
 
 ## Reviews of the diff
 
@@ -82,7 +91,7 @@ I ran `review` as three parallel reads: quality, security (`renzo-security`, OWA
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** check the build; rule the five judgment calls above. Fable's clarification of ruling 2 (2026-12-03: sort by the site file's own value) is built as stated and pinned by a unit test; Fable writes it into the ticket. Carried items: see the archived hand-off's list.
+- **Still-needs-Fable:** nothing for 5.2b: the build is checked and ruled (ticket ruling 7). Then the pull request's body, on Renzo's word. Carried items: see the archived hand-off's list.
 - **Opus-ready:** nothing until 5.2b is merged (5.2c also needs the font files).
 - **Renzo-only, before 5.2b's pull request:**
   1. Your yes to the Acknowledgement of Country in `docs/copy/about.md`, or your own words.
@@ -96,6 +105,7 @@ On your phone:
 2. Scroll About.
 3. On All regions, scroll the table down, then sideways with a finger, and see that the region names stay at the left.
 4. Tap a region's name and see it open on the map.
+5. Say whether the table is usable upright: the names take about two thirds of the width, so one column of figures shows at a time. If it is not, Fable sends the build a small fix before the pull request; if it is bearable, it waits for 5.3.
 
 ## Frozen artifacts
 
@@ -109,7 +119,14 @@ None was touched. Nothing under `data/`, `public/data/`, `scripts/` or the packa
 
 ## Next session
 
-**Fable's check of 5.2b**, then Renzo's two steps, then the push and pull request on his word. The planning session's resume prompt is in the archived hand-off: "Read HANDOFF.md in the OzCiv repository… You are the planning session. Follow the next action."
+**Renzo's two steps** (the Acknowledgement of Country, the phone check), then the push and pull request on his word. Renzo merges. Then 5.2c, once the two font files are in place.
+
+### For the planning (Fable) session that resumes this
+
+- **Status.** `main` is at `703a606` (5.1a to 5.1f and 5.2a merged). 5.2b is built and checked on `p5/5.2b-pages`, not pushed. **Next action:** ask Renzo for his yes to the Acknowledgement of Country and run the phone check with him (serve the build as the last section says, only when he says his phone is on the network; stop the server when he reports; record his words here). Push and open the pull request only on his word, with a body like #42's that lists the wording put on the page and ruling 7 for his review.
+- **How a build is started and checked, the decisions not to reopen, and the open threads** are in the archived hand-off's section of the same name, unchanged. Fable's scripts and their README are outside the repository, in `C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_8cbaba85-2bbb-4de7-8265-3a91f462d7e1\p5-check-scripts\` (`fable-5.2b` is this check's).
+- **One session carried 5.1f's phone check through to this check and reached its context limit.** Hand off at each ticket's boundary.
+- **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the 'For the planning (Fable) session' part of it. You are the planning session. Follow the next action."
 
 ## Gotchas found this session
 
