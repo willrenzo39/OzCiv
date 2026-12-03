@@ -1,9 +1,10 @@
-# HANDOFF — 2026-12-03 — 5.1f merged (#43); `main`'s CI went red on a race in an earlier test; its fix waits for Renzo's word
+# HANDOFF — 2026-12-03 — 5.1f merged (#43) and the test fix after it (#44); `main` is green; 5.2b starts
 
 ## State now
 
-- **5.1f is merged**: pull request #43, `main` at `9944f30`. Fable's check and Renzo's phone check were both done first (shared ruling 6).
-- **`main`'s CI run after the merge failed**, on a test 5.1f did not touch. The fix is one test helper, on `p5/5.1f-chips-test-race` (from `main`), not pushed: see "The red run on `main`" below.
+- **5.2b starts** on `p5/5.2b-pages`, cut from `main` at `703a606`. Its ticket was re-checked against `main` on 2026-12-03 (`docs/PHASES.md`, session 5.2b: readiness line and notes for the builder).
+- **5.1f is merged**: pull request #43 (`9944f30`). Fable's check and Renzo's phone check were both done first (shared ruling 6).
+- **`main`'s CI run after the merge failed**, on a test 5.1f did not touch. The fix, one test helper, is merged as pull request #44 (`703a606`), and `main`'s run on it passed: see "The red run on `main`" below.
 - What changed:
   - `src/components/map/controller.ts`:
     - **The slide (rulings 1 to 3).** `applyBands(slide)` adds half of a change in the right band to `slideBy` (px), instead of cutting the view to the new limits. `keepInView()` now makes one move: the view slid by `slideBy`, inside the limits; or, if the anchor hex would still be hidden, shared ruling 4's centring (`centredIfHidden`). The animation is the `to` pan over `sheet`, which now also eases `s` when the limits raise it.
@@ -106,12 +107,12 @@ Done in the planning session, with its own script written from the ticket before
 ## Tier-tagged open items
 
 - **Still-needs-Fable:**
-  - Nothing for 5.1f: Fable checked the build (above) and ruled its question and calls as built (ticket ruling 12). After the merge, a re-check of ticket 5.2b against 5.1f as merged.
+  - Nothing for 5.1f: Fable checked the build (above) and ruled its question and calls as built (ticket ruling 12). Ticket 5.2b is re-checked against 5.1f as merged.
   - Three things in the ticket that Renzo did not ask for and may overrule: the double click zooming about its first tile (ruling 5); the upright phone's sheet left as it is; and a turn keeping the zoom, except for the national view and a region's own view (ruling 4).
   - Carried from 5.2a: the drawer's type and spacing, and no focus ring on a focused entry, for 5.3; the drawer's code failing to load, for Phase 6. Carried from 5.1e and 5.1d: see the archived hand-off's list (calls for 5.3, Phase 6's readiness list, Chromium's lost tap, `roundHalfUp`, the frame gap not gated, the flaky first frame, ship-loop retro entries).
-- **Opus-ready:** 5.2b, after 5.1f is merged and Fable has re-checked ticket 5.2b against it.
+- **Opus-ready:** 5.2b, now.
 - **Renzo-only:**
-  1. His word to push `p5/5.1f-chips-test-race` and open its pull request, then the merge.
+  1. Before 5.2b's pull request: his yes to the Acknowledgement of Country in `docs/copy/about.md`, and 5.2b's phone check.
   2. Carried: the frozen sentence that overstates (Tumut – Tumbarumba's "100%"); the Roboto Condensed files, before 5.2c; the Acknowledgement of Country, before 5.2b's pull request; the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
 
 ## Renzo-only check before the pull request (5.1f)
@@ -136,14 +137,14 @@ None was touched. Nothing under `data/`, `public/data/`, `scripts/` or the packa
 
 ## Next session
 
-The test fix's pull request on Renzo's word, so `main` is green again. Then a re-check of ticket 5.2b, then **5.2b** (Opus).
+**5.2b** (Opus), on `p5/5.2b-pages`. Then Fable's check of the build, Renzo's two steps, and the pull request on his word.
 
 ### For the planning (Fable) session that resumes this
 
 The planning session handed off here on 2026-12-03 at its context line, while Renzo was at work. A fresh session resumes with the resume prompt at the foot of this section.
 
 - **Goal.** OzCiv: a static hex-grid map of Australia from public data. Phase 5 (panel, compare, Receipts, share) runs one ticket at a time: Fable rules the ticket and checks the build itself, Opus builds, Renzo checks on his phone, reviews and merges.
-- **Status.** Merged: 5.1a to 5.1f and 5.2a (`main` at `9944f30`). `main`'s CI is red on a test race (above); its fix is on `p5/5.1f-chips-test-race`. **Next action:** push that branch and open its pull request only on Renzo's word. After he merges it: cut `p5/5.2b-pages` from `main` and start the Opus build on his go-ahead. Ticket 5.2b was read against 5.1f's code on 2026-12-03 and nothing conflicts (the menu closes through `tap()` in `HexMap.tsx`, which 5.1f left as it was); two edits to make on its branch first: its readiness line should name 5.1f, not 5.2a, and its builder's notes should carry the gotcha below about a second click at the same point.
+- **Status.** Merged: 5.1a to 5.1f and 5.2a (`main` at `703a606`). The test race that turned `main` red is fixed (#44). 5.2b's ticket is re-checked and its Opus build was started on Renzo's go-ahead on 2026-12-03, on `p5/5.2b-pages`. **Next action:** when the build hands off, check it (below); then Renzo's yes to the Acknowledgement of Country and his phone check; then push and open the pull request only on his word.
 - **How a build is started and checked.** One Opus session, effort medium, in this checkout, with the ticket's kickoff line; about US$4, said before starting. A session can be started only in a turn that begins with Renzo's own message. Fable writes its own browser script from the ticket before the build hands off, re-runs the finish line first (nothing else while `npm run perf` measures), then the script, then compares re-taken pictures with `main`, and traces every failing check before blaming the build: most first-run failures have been the script's. The scripts and their README are outside the repository, in `C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_8cbaba85-2bbb-4de7-8265-3a91f462d7e1\p5-check-scripts\`.
 - **Decisions not to reopen.** Renzo confirmed the reading behind 5.1f on 2026-12-03. Rulings in a ticket are Fable's and his to overrule at the pull request. Fixes found in a check go back to the build session as a message, test-first. A text-dependent size in px is never asserted (CI draws another font; PR #42 failed for it).
 - **Open threads.** Renzo's before 5.2b's pull request: the Acknowledgement of Country wording. Before 5.2c: the two Roboto Condensed files. Still his: the Tumut – Tumbarumba badge sentence. The Codex review bot comments on every pull request that it is out of quota; nothing to fix, never re-trigger it.

@@ -65,7 +65,7 @@ PLAN.md and the frozen artifacts are the spec. If the spec is wrong or silent, s
 | 2 | The hex grid: Australia that looks like Australia, every region seated | 2.1, 2.2 | **2.2** grid sign-off |
 | 3 | Metrics, yields and badges from real data | 3.1a to 3.1f, 3.2, 3.3a to 3.3e | **3.2** scoring calibration |
 | 4 | Visual direction and the map renderer | 4.1, 4.2a to 4.2g | **4.1** visual direction |
-| 5 | Inspect, compare, receipts, share pages | 5.1a to 5.1e, 5.2a to 5.2d, 5.3 | **5.3** fidelity pass |
+| 5 | Inspect, compare, receipts, share pages | 5.1a to 5.1f, 5.2a to 5.2d, 5.3 | **5.3** fidelity pass |
 | 6 | Audit, performance, deploy, launch kit | 6.1, 6.2, 6.3, 6.4 | **6.2** end-to-end audit |
 
 Order is strict, with two exceptions:
@@ -100,13 +100,14 @@ Order is strict, with two exceptions:
 | 4.2e The three layouts, the smoke test and the screenshots | AFK, Opus | 4.2d merged | **Done** 2026-12-01, merged (PR #33), ticket amended (ruling 8, row 4: all four perf runs): all four acceptance rows pass (rows 1 to 3 as named Playwright tests, row 1 on both projects); `npm run perf` eight runs, desktop p95 0.2 ms, slowed phone p95 0.3 ms and longest 21.8 ms; first load 196.7 KB gzipped (157.2 KB without the `nomodule` polyfills); sixteen pictures in `reports/renderer/`; finish line exits 0 |
 | 4.2f Closing the legend card by touch | AFK, Opus | Nothing | **Done** 2026-12-01, merged (PR #34), ticket amended twice (after Fable's check: rulings 2, 5, 6, rows 5 and 7; after Renzo's second look: the chip row, rulings 7 to 9, rows 8 to 10): all ten acceptance rows pass as named Playwright tests; first load 198.0 KB; finish line exits 0 |
 | 4.2g The chip row scrolls under a finger on an iPhone | AFK, Opus | Nothing | **Done** 2026-12-01, merged (PR #35): all four acceptance rows pass as named Playwright tests; Renzo's finger swiped the chips on his iPhone before the pull request; first load 198.1 KB, 158.5 KB without the `nomodule` polyfills; finish line exits 0 |
-| 5.1a The panel's figures and words | AFK, Opus | Nothing | **Built** 2026-12-02 on `p5/5.1a-panel-model` (`2699013`), not yet merged: all fifteen acceptance rows pass as named Vitest tests (273 tests); Fable's check compared 186,923 values of the model over all 340 regions with its own figures; first load 158.5 KB; finish line exits 0 |
+| 5.1a The panel's figures and words | AFK, Opus | Nothing | **Done**, merged (PR #37) |
 | 5.1b The panel in the desktop and compact layouts | AFK, Opus, then Renzo's phone | 5.1a merged | **Done**: merged 2026-12-02 as PR #38 (`01e67b4`), checked by Fable. Its touch check on a real device is deferred: Renzo's phone held sideways is 888 px wide. 5.1c's phone check now covers it (5.1c, ruling 13) |
-| 5.1c The sheet: the panel on a phone | AFK, Opus, then Renzo's phone | 5.1b merged | **Opus-ready**: checked again on 2026-12-02 against 5.1b as merged, and ruled for a phone held sideways (ruling 13). Renzo-only check on his phone before the pull request |
-| 5.1d Search, the arrow keys and `/` | AFK, Opus, then Renzo's phone | 5.1c merged | **Opus-ready** when 5.1c is merged. Renzo-only check on his phone before the pull request |
-| 5.1e Compare | AFK, Opus, then Renzo's phone | 5.1d merged | **Opus-ready** when 5.1d is merged. Renzo-only check on his phone before the pull request |
-| 5.2a Receipts: the Data & Sources drawer | AFK, Opus, then Renzo's phone | 5.1e merged | **Opus-ready** when 5.1e is merged. Renzo-only check on his phone before the pull request |
-| 5.2b About, All regions, the top bar's links and the menu | AFK, Opus, then Renzo | 5.2a merged | **Opus-ready** when 5.2a is merged. **Renzo-only** before the pull request: his yes to the Acknowledgement of Country in `docs/copy/about.md`, and a check on his phone |
+| 5.1c The sheet: the panel on a phone | AFK, Opus, then Renzo's phone | 5.1b merged | **Done**, merged (PR #39) |
+| 5.1d Search, the arrow keys and `/` | AFK, Opus, then Renzo's phone | 5.1c merged | **Done**, merged (PR #40) |
+| 5.1e Compare | AFK, Opus, then Renzo's phone | 5.1d merged | **Done**, merged (PR #41) |
+| 5.2a Receipts: the Data & Sources drawer | AFK, Opus, then Renzo's phone | 5.1e merged | **Done**, merged (PR #42) |
+| 5.1f The map makes room for the panel | AFK, Opus, then Renzo's phone | 5.2a merged | **Done** 2026-12-03, merged (PR #43), checked by Fable and on Renzo's phone; a race in an earlier test fixed after it (PR #44) |
+| 5.2b About, All regions, the top bar's links and the menu | AFK, Opus, then Renzo | 5.1f merged | **Opus-ready**: re-checked on 2026-12-03 against `main` with 5.1f merged. **Renzo-only** before the pull request: his yes to the Acknowledgement of Country in `docs/copy/about.md`, and a check on his phone |
 | 5.2c Region pages, the address and the share image | AFK, Opus | 5.2b merged, and the two font files placed by Renzo | **Opus-ready** when 5.2b is merged. **Renzo-only** first: download the two Roboto Condensed files into `src/assets/fonts/` |
 | 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Opus-ready** when 5.2c is merged |
 | 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | Not a build ticket: Renzo lays the pictures beside the mock, Fable rules and cuts the fix tickets |
@@ -2965,7 +2966,7 @@ As 5.1b's.
 - **Type:** AFK, then two Renzo-only steps before the pull request: his yes to the Acknowledgement of Country, and a check on his phone.
 - **Blocked by:** 5.1f merged.
 - **Branch:** `p5/5.2b-pages`, from `main`.
-- **Readiness:** Opus-ready when 5.2a is merged. Checked against the ship-loop checklist on 2026-12-01. The About page's words are in `docs/copy/about.md`, a draft that Renzo reviews; the page is built from it as it stands.
+- **Readiness:** Opus-ready. Checked against the ship-loop checklist on 2026-12-01, and re-checked by Fable on 2026-12-03 against `main` with 5.2a and 5.1f merged (`703a606`): no ruling or row changes; three notes for the builder were added below. The About page's words are in `docs/copy/about.md`, a draft that Renzo reviews; the page is built from it as it stands.
 
 **User stories**
 
@@ -3021,7 +3022,10 @@ As 5.1b's.
 **Notes for the builder**
 
 - Read the guide in `node_modules/next/dist/docs/` before writing Next code: these are the first pages beside `/`.
-- `HANDOFF.md`: bring the state up to date, do not start again, and end it with how Renzo opens this build on his phone.
+- Where to look: the top bar is `src/components/map/TopBar.tsx` and the field `Search.tsx`. `tap` in `HexMap.tsx` is where a tap on the map closes the search list and the legend card and is then used up; the menu is a third there. The rule that stops the page scrolling is `html, body { height: 100%; overflow: hidden; overscroll-behavior: none }` in `src/app/globals.css`: all three declarations are the map's page's alone (ruling 1). `REPO` in `docs/copy/about.md` is `REPO_URL` in `src/lib/site.ts`.
+- Since 5.1f, a click that opens the panel at the right starts the map sliding. A test that clicks a point and then the same point again soon after hits whatever the slide brought there: let the map settle first, or read the point again.
+- A test that asks whether something is shown and then asks for its box can straddle its leaving the page (`main`'s red run after #43). Read both in one `evaluate`.
+- `HANDOFF.md`: bring the state up to date, do not start again, keep it under 150 lines (move what is only 5.1f's to `docs/handoff-archive/`), and end it with how Renzo opens this build on his phone.
 - The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
 
 ### Session 5.2c — Region pages, the address and the share image · Opus · effort high
