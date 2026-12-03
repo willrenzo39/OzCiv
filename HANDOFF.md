@@ -1,8 +1,9 @@
-# HANDOFF — 2026-12-03 — 5.1f built, checked by Fable, and passed Renzo's phone check; waiting for his word to push
+# HANDOFF — 2026-12-03 — 5.1f merged (#43); `main`'s CI went red on a race in an earlier test; its fix waits for Renzo's word
 
 ## State now
 
-- **5.1f is built** on `p5/5.1f-map-makes-room` (Fable's ticket commit `7455fca`, then the build commit). Fable's check and Renzo's phone check are both done (shared ruling 6). Not pushed, no pull request: that waits for Renzo's word. `main` is still `9bc685c` (5.2a merged).
+- **5.1f is merged**: pull request #43, `main` at `9944f30`. Fable's check and Renzo's phone check were both done first (shared ruling 6).
+- **`main`'s CI run after the merge failed**, on a test 5.1f did not touch. The fix is one test helper, on `p5/5.1f-chips-test-race` (from `main`), not pushed: see "The red run on `main`" below.
 - What changed:
   - `src/components/map/controller.ts`:
     - **The slide (rulings 1 to 3).** `applyBands(slide)` adds half of a change in the right band to `slideBy` (px), instead of cutting the view to the new limits. `keepInView()` now makes one move: the view slid by `slideBy`, inside the limits; or, if the anchor hex would still be hidden, shared ruling 4's centring (`centredIfHidden`). The animation is the `to` pan over `sheet`, which now also eases `s` when the limits raise it.
@@ -89,6 +90,14 @@ Done in the planning session, with its own script written from the ticket before
 - **Ruled** (ticket ruling 12): the build's question on ruling 3 and its judgment calls 1 to 4, all as built; the two earlier tests it changed are allowed.
 - **Faults found:** none in the build. Four of Fable's own checks failed first and were Fable's (the national fit grows the box by a cell each side; a tile under where the panel opens, whose second click lands on the panel; a largest `s` of 90, not 96; a selected region far off screen, which shared ruling 4 rightly centred).
 
+## The red run on `main` (2026-12-03, after #43 merged)
+
+- **What failed:** `e2e/chips.spec.ts`, "acceptance row 9: the active chip is in view" (4.2g's, phone project), three times with its retries: `TypeError: Cannot read properties of null (reading 'x')` in the test's own `inView`, at its line 134 check. Everything else passed (214).
+- **Not 5.1f:** the pull request's run passed on the same tree (`fdeaf2b`, the tree of both `835e56b` and `9944f30`), and 5.1f changed neither the test nor `LayerChips.tsx`.
+- **Cause, a race in the test:** `inView` asked "is the left arrow shown" and then "where is it" in two steps. The row takes the arrow off the page when it scrolls back to its start (after the `1` key), and when that falls between the two steps the second has no box. On this PC, before the fix: 4 failures in 40 runs, the same error at the same line.
+- **Fix (test only):** `arrowBox` reads the arrow's box, or null, in one step. After it: 150 runs of the test, 0 failures; the whole file passes on both projects; `prettier`, `eslint` and `typecheck` pass. The full finish line was not re-run: no code under `src/` changed.
+- **Ruled by Fable** (shared ruling 12): this change to an earlier test is allowed. What the test asserts is unchanged.
+
 ## Not checked
 
 - Any browser but Chromium, and any real touch device but Renzo's phone (his check is below; its browser was not recorded).
@@ -102,7 +111,7 @@ Done in the planning session, with its own script written from the ticket before
   - Carried from 5.2a: the drawer's type and spacing, and no focus ring on a focused entry, for 5.3; the drawer's code failing to load, for Phase 6. Carried from 5.1e and 5.1d: see the archived hand-off's list (calls for 5.3, Phase 6's readiness list, Chromium's lost tap, `roundHalfUp`, the frame gap not gated, the flaky first frame, ship-loop retro entries).
 - **Opus-ready:** 5.2b, after 5.1f is merged and Fable has re-checked ticket 5.2b against it.
 - **Renzo-only:**
-  1. His word to push 5.1f and open its pull request (the phone check is done, below), then the review and the merge. This build adds no new sentences.
+  1. His word to push `p5/5.1f-chips-test-race` and open its pull request, then the merge.
   2. Carried: the frozen sentence that overstates (Tumut – Tumbarumba's "100%"); the Roboto Condensed files, before 5.2c; the Acknowledgement of Country, before 5.2b's pull request; the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
 
 ## Renzo-only check before the pull request (5.1f)
@@ -127,14 +136,14 @@ None was touched. Nothing under `data/`, `public/data/`, `scripts/` or the packa
 
 ## Next session
 
-5.1f's pull request on Renzo's word (Fable's check and his phone check are done). After the merge, a re-check of ticket 5.2b, then **5.2b** (Opus).
+The test fix's pull request on Renzo's word, so `main` is green again. Then a re-check of ticket 5.2b, then **5.2b** (Opus).
 
 ### For the planning (Fable) session that resumes this
 
 The planning session handed off here on 2026-12-03 at its context line, while Renzo was at work. A fresh session resumes with the resume prompt at the foot of this section.
 
 - **Goal.** OzCiv: a static hex-grid map of Australia from public data. Phase 5 (panel, compare, Receipts, share) runs one ticket at a time: Fable rules the ticket and checks the build itself, Opus builds, Renzo checks on his phone, reviews and merges.
-- **Status.** Merged: 5.1a to 5.1e and 5.2a (`main` at `9bc685c`). 5.1f is built and checked on `p5/5.1f-map-makes-room`, and passed Renzo's phone check ("Both fine", recorded above); not pushed. **Next action:** push the branch and open the pull request only on his word. Then, after he merges: re-check ticket 5.2b against `main`, cut `p5/5.2b-…`, and start its Opus build on his go-ahead.
+- **Status.** Merged: 5.1a to 5.1f and 5.2a (`main` at `9944f30`). `main`'s CI is red on a test race (above); its fix is on `p5/5.1f-chips-test-race`. **Next action:** push that branch and open its pull request only on Renzo's word. After he merges it: cut `p5/5.2b-pages` from `main` and start the Opus build on his go-ahead. Ticket 5.2b was read against 5.1f's code on 2026-12-03 and nothing conflicts (the menu closes through `tap()` in `HexMap.tsx`, which 5.1f left as it was); two edits to make on its branch first: its readiness line should name 5.1f, not 5.2a, and its builder's notes should carry the gotcha below about a second click at the same point.
 - **How a build is started and checked.** One Opus session, effort medium, in this checkout, with the ticket's kickoff line; about US$4, said before starting. A session can be started only in a turn that begins with Renzo's own message. Fable writes its own browser script from the ticket before the build hands off, re-runs the finish line first (nothing else while `npm run perf` measures), then the script, then compares re-taken pictures with `main`, and traces every failing check before blaming the build: most first-run failures have been the script's. The scripts and their README are outside the repository, in `C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_8cbaba85-2bbb-4de7-8265-3a91f462d7e1\p5-check-scripts\`.
 - **Decisions not to reopen.** Renzo confirmed the reading behind 5.1f on 2026-12-03. Rulings in a ticket are Fable's and his to overrule at the pull request. Fixes found in a check go back to the build session as a message, test-first. A text-dependent size in px is never asserted (CI draws another font; PR #42 failed for it).
 - **Open threads.** Renzo's before 5.2b's pull request: the Acknowledgement of Country wording. Before 5.2c: the two Roboto Condensed files. Still his: the Tumut – Tumbarumba badge sentence. The Codex review bot comments on every pull request that it is out of quota; nothing to fix, never re-trigger it.
@@ -143,6 +152,7 @@ The planning session handed off here on 2026-12-03 at its context line, while Re
 ## Gotchas found this session
 
 - `window.innerWidth` has already changed by the time the ResizeObserver fires. A resize rule that needs the old window width (the national view's margin, the region view's cap under 900 px) must keep it from the last measure.
+- A test that asks whether something is shown and then asks for its box can straddle its leaving the page. Read both in one `evaluate` (the red run on `main`, above).
 - A test that clicks a point, then clicks the same point again soon after, now hits whatever the slide brought there whenever the first click opened the panel.
 
 ## How Renzo opens this build on his phone
