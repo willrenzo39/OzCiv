@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-04 — 5.2d built and checked on `p5/5.2d-journeys`, not pushed
+# HANDOFF — 2026-12-04 — 5.2d built and checked; pull request #47 is open
 
 ## State now
 
-- **5.2d is built and committed** on `p5/5.2d-journeys` (one commit on top of the re-checked ticket `91f8259`). Not pushed. **Fable's check is done** (its section is below): no fault found, the review's findings ruled (ticket ruling 7). Next: the pull request on Renzo's word, then 5.3.
+- **5.2d is built and committed** on `p5/5.2d-journeys` (`21db03e`, on top of the re-checked ticket `91f8259`). **Fable's check is done** (its section is below): no fault found, the review's findings ruled (ticket ruling 7). Pushed on Renzo's word ("Push and open PR", 2026-12-04): the pull request is **#47**. Next: Renzo merges it, then 5.3.
 - 5.2c's record (merged as #46) is now `docs/handoff-archive/2026-12-04-after-5.2c.md`.
 - What 5.2d added: `e2e/journeys.spec.ts` (rows 1 to 7), `reports/phase-5-gate.md` (the gate's 112 rows), this file and three lines of `docs/retro.md`. No source file, picture, earlier test, package file or anything under `data/` changed.
 
@@ -94,7 +94,7 @@ Any browser but Chromium; a real phone (5.2d has no phone check); a screen reade
 
 - **Still-needs-Fable:** nothing for 5.2d: the check is done and the findings are ruled (ticket ruling 7). Then 5.3, which is Fable's, with Renzo.
 - **Opus-ready:** nothing until 5.3 cuts its tickets.
-- **Renzo-only:** your word for the pull request, then its merge. Then 5.3 needs you with the pictures open beside the mock. Carried items: see the archived hand-offs.
+- **Renzo-only:** review and merge pull request #47. Then 5.3 needs you with the pictures open beside the mock. Carried items: see the archived hand-offs.
 
 ## Frozen artifacts
 
@@ -108,7 +108,7 @@ None was touched.
 
 ## Next session
 
-On Renzo's word, Fable pushes `p5/5.2d-journeys` and opens the pull request (its body shaped like #46's); Renzo merges it. Then **5.3, the fidelity pass** (Fable, effort high, with Renzo; its kickoff is in the ticket). It takes Renzo's list from the pictures, its carried list, and from this check: the fixes for review findings 1 and 2, and one small ticket for findings 3 to 6.
+Renzo merges pull request #47 (never re-trigger the Codex review bot on it; a red CI check is traced before anything is changed). Then **5.3, the fidelity pass** (Fable, effort high, with Renzo; its kickoff is in the ticket). It takes Renzo's list from the pictures, its carried list, and from this check: the fixes for review findings 1 and 2, and one small ticket for findings 3 to 6.
 
 - **For the planning (Fable) session:** how a build is checked, the decisions not to reopen and the open threads are in `docs/handoff-archive/2026-12-03-after-5.1f.md` ("For the planning (Fable) session"); Fable's scripts' location is in `2026-12-03-after-5.2b.md` (`fable-5.2d` is this check's, with a `README.md`). 5.3 starts in a fresh session.
 - **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part. You are the planning session. Follow 'Next session'."
