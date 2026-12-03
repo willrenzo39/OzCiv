@@ -347,3 +347,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** a test of 5.2a's fix failed in CI because Fable's note to the build gave it a pill height in px to assert; and across three checks, eleven of Fable's own checks failed first for faults in the script, not the build.
 - **Worked:** writing the check script from the ticket before the build hands off, and tracing each failure before reporting it, kept every false alarm from reaching Renzo; one real fault (browser keys swallowed) and two ticket gaps were caught before the phone check.
 - **Rule change to propose:** a fix Fable sends back to a build names what to assert, never a measured number in px; and Fable's check script reads the site's own constants (the cell box, the largest zoom) from the source rather than restating them.
+
+## 2026-12-03 — session 5.2b (Opus) — status: proposed
+- **Went wrong:** every acceptance row passed on the first build, yet the quality review found the menu staying open under a drawer opened by the keyboard (so `Esc` closed the wrong thing), and the spec review found `Esc` reaching the menu before the search list; neither row combines the menu with anything else that opens.
+- **Worked:** building the table from `panelModel` and sorting by the site file's own values made row 1 and every sort order pass at once, and a word-for-word unit test of About (with one word changed to watch it fail) guards the copy the e2e row only samples.
+- **Rule change to propose:** a ticket that adds a rung to shared ruling 8 has a row that opens it together with each rung beside it (the one above and the one below) and presses `Esc` twice.

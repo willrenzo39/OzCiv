@@ -40,6 +40,7 @@ import {
   type SheetHeight,
 } from "./layout";
 import { Legend } from "./Legend";
+import { Menu, TopLinks } from "./Menu";
 import { Pill } from "./Pill";
 import { Search, type SearchHandle } from "./Search";
 import { TopBar } from "./TopBar";
@@ -129,6 +130,12 @@ export default function HexMap() {
   /** 5.2a: the Receipts drawer's tab while it is open, else null, and the control that opened it. */
   const [receipts, setReceipts] = useState<ReceiptsTarget | null>(null);
   const receiptsOpener = useRef<HTMLElement | null>(null);
+  /** 5.2b, ruling 4: whether the menu is open, and whether it was when the last pointer went down. */
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuOpenRef = useRef(false);
+  const menuOpenAtPress = useRef(false);
+  const menuBoxRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const arrangement: Arrangement = useSyncExternalStore(
     subscribeSheet,
     sheetNow,
@@ -151,6 +158,9 @@ export default function HexMap() {
   useEffect(() => {
     legendOpenRef.current = legendOpen;
   }, [legendOpen]);
+  useEffect(() => {
+    menuOpenRef.current = menuOpen;
+  }, [menuOpen]);
 
   useEffect(() => {
     let disposed = false;
@@ -207,10 +217,15 @@ export default function HexMap() {
               setPicking(nowPicking);
               setCompare(b);
             },
-            // A tap on the map while the pill's card or the search list is open closes it and does
-            // nothing else; one tap closes both (4.2f, ruling 1; 5.1d, ruling 8).
+            // A tap on the map while the pill's card, the search list or the menu is open closes
+            // it and does nothing else; one tap closes all of them (4.2f, ruling 1; 5.1d, ruling 8;
+            // 5.2b, ruling 4: the menu itself closed when the press went down).
             tap: () => {
               let used = false;
+              if (menuOpenAtPress.current) {
+                menuOpenAtPress.current = false;
+                used = true;
+              }
               if (searchOpenAtPress.current) {
                 searchOpenAtPress.current = false;
                 searchRef.current?.close();
@@ -284,12 +299,48 @@ export default function HexMap() {
     };
   }, []);
 
+  // 5.2b, ruling 4: a press outside the menu closes it (on the map the tap is then used up, above).
+  // `Esc` closes it, after the pill's legend card and the search list (shared ruling 8), and the focus
+  // goes to its button.
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      const outside =
+        menuOpenRef.current &&
+        !menuBoxRef.current?.contains(e.target as Node | null);
+      menuOpenAtPress.current = outside;
+      if (outside) {
+        menuOpenRef.current = false;
+        setMenuOpen(false);
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || !menuOpenRef.current) return;
+      if (legendOpenRef.current && window.innerWidth < DESKTOP_FROM) return;
+      if (searchRef.current?.open()) return;
+      e.stopPropagation();
+      e.preventDefault();
+      menuOpenRef.current = false;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    };
+    window.addEventListener("pointerdown", onPointerDown, true);
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, []);
+
   // The pill's card is the compact and phone layouts' own: crossing into the desktop layout closes it,
   // so it does not open by itself on the way back. Any crossing closes it: a quick crossing there and
   // back can deliver both change events after the second, when `matches` already reads false.
   useEffect(() => {
     const desktop = window.matchMedia(`(min-width: ${DESKTOP_FROM}px)`);
-    const onChange = () => setLegendOpen(false);
+    // The menu is theirs too (5.2b, ruling 4).
+    const onChange = () => {
+      setLegendOpen(false);
+      setMenuOpen(false);
+    };
     desktop.addEventListener("change", onChange);
     return () => desktop.removeEventListener("change", onChange);
   }, []);
@@ -339,12 +390,15 @@ export default function HexMap() {
     [],
   );
   const searchEscape = useCallback(() => rootRef.current?.focus(), []);
-  // 5.2a, ruling 1: opening the drawer closes the pill's legend card and the search list; closing
-  // it gives the focus back to the control that opened it if that is still shown, else to the map.
+  // 5.2a, ruling 1: opening the drawer closes the pill's legend card, the search list and (5.2b) the
+  // menu; closing it gives the focus back to the control that opened it if that is still shown, else
+  // to the map.
   const openReceipts = useCallback(
     (target: ReceiptsTarget, opener: HTMLElement | null) => {
       receiptsOpener.current = opener;
       setLegendOpen(false);
+      menuOpenRef.current = false;
+      setMenuOpen(false);
       searchRef.current?.close();
       setReceipts(target);
     },
@@ -358,6 +412,14 @@ export default function HexMap() {
       opener.focus();
     else rootRef.current?.focus();
   }, []);
+  const toggleMenu = useCallback(() => setMenuOpen((o) => !o), []);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
+  // 5.2b, ruling 4: the menu's "Data & Sources" opens the drawer on its first tab; closing the drawer
+  // gives the focus back to the menu button.
+  const menuSources = useCallback(
+    () => openReceipts({ tab: "sources" }, menuButtonRef.current),
+    [openReceipts],
+  );
   const layer = choice?.layer ?? null;
   // §7, shared ruling 2: the browser works the model out from the site files it already has.
   const model = useMemo(
@@ -450,6 +512,15 @@ export default function HexMap() {
             onChoose={chooseResult}
             onEmptyEscape={searchEscape}
             handle={searchRef}
+          />
+          <TopLinks />
+          <Menu
+            open={menuOpen}
+            onToggle={toggleMenu}
+            onChoose={closeMenu}
+            onSources={menuSources}
+            boxRef={menuBoxRef}
+            buttonRef={menuButtonRef}
           />
         </TopBar>
         <LayerRail

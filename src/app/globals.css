@@ -200,15 +200,23 @@
   transition: none;
 }
 
-html,
-body {
+/*
+ * The map's page does not scroll (4.2b); the pages beside it do (5.2b, ruling 1). The map's page
+ * carries the marker `data-map-page` (src/app/page.tsx), so these rules are its alone.
+ */
+html:has([data-map-page]),
+html:has([data-map-page]) body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
 }
 
-body {
+html:has([data-map-page]) body {
   background: var(--sea);
+}
+
+body {
+  background: var(--panel);
   color: var(--ink);
   font-family: var(--font-text);
   font-variant-numeric: tabular-nums;
