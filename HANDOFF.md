@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-03 — after session 5.2b (built, checked by Fable, not pushed)
+# HANDOFF — 2026-12-03 — after session 5.2b (pull request #45 open)
 
 ## State now
 
-- **5.2b is built** on `p5/5.2b-pages` (from `main` at `703a606`, the ticket's re-check `831befd` on top), committed at session end (`86e3882`). **Fable's check is done** and found no fault (its section is below). **Not pushed, no pull request:** that waits for Renzo's yes to the Acknowledgement of Country, and his phone check.
+- **5.2b is built** on `p5/5.2b-pages` (from `main` at `703a606`, the ticket's re-check `831befd` on top), committed at session end (`86e3882`). **Fable's check is done** and found no fault (its section is below). Renzo's yes to the Acknowledgement of Country and his phone check were both given, and on his word the branch was pushed and **pull request #45** opened. Renzo reviews and merges it.
 - What was added:
   - `src/lib/table.ts`: `regionsTable(data)`, the 36 columns and 340 rows from `panelModel`; each cell holds the panel's own text and sorts by the site file's own value (`region.metrics[id]`, a yield's number), or null. `sortedRows(table, col, direction)`: null last both ways, ties in Region order. `nextSort`: the direction a press gives.
   - `src/app/regions/page.tsx`, `src/components/site/RegionsTable.tsx`: `/regions`. All 340 rows are in the HTML; the heading buttons sort once hydrated (`data-ready` on the table). The box `regions-scroll` scrolls sideways with the Region column held (`sticky`). The cells are styled from the table (`BODY` in `RegionsTable.tsx`), which keeps the page's HTML at 0.70 MB, 115 KB gzipped; per-cell classes made it 1.6 MB.
@@ -119,11 +119,11 @@ None was touched. Nothing under `data/`, `public/data/`, `scripts/` or the packa
 
 ## Next session
 
-**The push and pull request, on Renzo's word.** His yes to the Acknowledgement of Country and his phone check were both given on 2026-12-03. Renzo merges. Then 5.2c, once the two font files are in place.
+**Renzo reviews and merges pull request #45.** Then 5.2c (Opus), once it is merged and the two font files are in place.
 
 ### For the planning (Fable) session that resumes this
 
-- **Status.** `main` is at `703a606` (5.1a to 5.1f and 5.2a merged). 5.2b is built and checked on `p5/5.2b-pages`, not pushed. Renzo has said yes to the Acknowledgement of Country as written, and his phone check is done ("All fine"). **Next action:** Push and open the pull request only on his word, with a body like #42's that lists the wording put on the page and ruling 7 for his review.
+- **Status.** `main` is at `703a606` (5.1a to 5.1f and 5.2a merged). 5.2b is pull request #45 (`p5/5.2b-pages`), with Fable's check, Renzo's yes to the Acknowledgement of Country and his phone check ("All fine") all done. **Next action:** when Renzo says it is merged, re-check ticket 5.2c against `main`, confirm the two Roboto Condensed files are in `src/assets/fonts/`, and start its Opus build on his go-ahead (about US$4, said first). Write 5.2c's check script from the ticket while it builds.
 - **How a build is started and checked, the decisions not to reopen, and the open threads** are in the archived hand-off's section of the same name, unchanged. Fable's scripts and their README are outside the repository, in `C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_8cbaba85-2bbb-4de7-8265-3a91f462d7e1\p5-check-scripts\` (`fable-5.2b` is this check's).
 - **One session carried 5.1f's phone check through to this check and reached its context limit.** Hand off at each ticket's boundary.
 - **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the 'For the planning (Fable) session' part of it. You are the planning session. Follow the next action."
