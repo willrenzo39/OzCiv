@@ -1,104 +1,100 @@
-# HANDOFF — 2026-12-04 — 5.2c built and checked; pull request #46 is open
+# HANDOFF — 2026-12-04 — 5.2d built and checked; pull request #47 is open
 
 ## State now
 
-- **5.2c is built and committed** on `p5/5.2c-region-pages`: `6e5f3b5`, then the fix of the one fault from Fable's check of it (the foot strip's note, under "Reviews of the diff"). **Fable's check is done** (its section is below): one fault, fixed in `2492af1` and checked again there. Renzo was sent the six pictures and said "Push and open PR" (2026-12-04): the branch is pushed and the pull request is **#46**. Next: Renzo merges it.
-- 5.2b's record (merged as #45) is now `docs/handoff-archive/2026-12-03-after-5.2b.md`, with the planning session's notes, the decisions not to reopen and Fable's scripts' location.
-- What 5.2c added:
-  - **Address** (`src/lib/urlstate.ts`): `parseAddress(pathname, search, regions)` and `writeAddress(state, regions)`. The region is in the path, `/r/<slug>`; `r=<code>` in the query still wins on load. `parseUrlState` / `writeUrlState` are unchanged. `controller.ts` uses the pair and writes with `history.replaceState`.
-  - **Region pages** `src/app/r/[slug]/page.tsx`: 340 static pages, `dynamicParams = false`, title `<name> · <badge> | OzCiv`, Open Graph and Twitter tags, canonical `/r/<slug>`. They render `MapPage` with `initial = {code, model}`: `HexMap` draws the panel from props until the site files load (`built`, through `useSyncExternalStore`), so the figures are in the HTML.
-  - **Home** `src/app/page.tsx`: title "OzCiv: Australia in 11,329 hexes, every number sourced" and its share tags (`src/lib/share.ts`). `layout.tsx`: `metadataBase` from `OZCIV_SITE_URL` (6.3 sets it), else `http://localhost:3000`.
-  - **Share images**: `src/app/share/[slug]/card.png/route.tsx` and `src/app/share-card.png/route.tsx` (`force-static`), drawn by `src/app/share/card.tsx` with `next/og`. Maps are SVG strings from `src/lib/sharemap.ts` (`shareMapSvg`, `locatorSvg`, `homeMapSvg`). Turbopack writes `out/share/<slug>/card.png` (checked first with a probe).
-  - **Share and Copy link**: `src/components/map/ShareNotice.tsx` (`useShareNotice` and the notice), the head's "Share this region", the footer's "Copy link", the bar's "Share" and the menu's "Share this map".
-  - `RegionsTable.tsx` links to `/r/<slug>`; `about.md` and About gain the font line; `tests/size.mjs` checks `/` and `/r/sydney-inner-city`.
+- **5.2d is built and committed** on `p5/5.2d-journeys` (`21db03e`, on top of the re-checked ticket `91f8259`). **Fable's check is done** (its section is below): no fault found, the review's findings ruled (ticket ruling 7). Pushed on Renzo's word ("Push and open PR", 2026-12-04): the pull request is **#47**. Next: Renzo merges it, then 5.3.
+- 5.2c's record (merged as #46) is now `docs/handoff-archive/2026-12-04-after-5.2c.md`.
+- What 5.2d added: `e2e/journeys.spec.ts` (rows 1 to 7), `reports/phase-5-gate.md` (the gate's 112 rows), this file and three lines of `docs/retro.md`. No source file, picture, earlier test, package file or anything under `data/` changed.
 
-## Session 5.2c: the acceptance rows
+## Session 5.2d: the acceptance rows
 
-**Red run, before any code:** rows 1 and 2 failed on the missing exports and module. On the unchanged build, all 11 runnable tests of rows 3 to 9 failed (the other 9 are skipped by project).
+The rows test code that was already built, so there was no red run. To show the new checks can fail, two faults were planted in a throwaway copy of the spec (deleted after): an image from `http://127.0.0.1:9` in journey 1 failed row 6 ("requests to another host"), and dropping the Australian Bureau of Statistics from the publishers failed row 7 on the first row's note. My own first run failed row 7 on the test's mistake (the drawer names cities by `shortName`, "Sydney", not "Greater Sydney"); fixed in the test.
 
 | # | Check | Result |
 | --- | --- | --- |
-| 1 | The address written and read, `r=` winning over the path, every region round-tripped (`src/lib/address.test.ts`) | Pass |
-| 2 | Share map: 11703 at `s` 46 centred on hex 11169 with its fill at the middle; East Pilbara under 46 and inside; no `<text>` (`src/lib/sharemap.test.ts`) | Pass |
-| 3 | 340 pages, 340 cards, each a PNG 1,200 × 630 under 300,000 bytes; the home card the same | Pass |
-| 4 | JavaScript off: the name, badge, sentence and "$2,222" on `/r/sydney-inner-city` | Pass |
-| 5 | The title, absolute `og:image`, width 1200, `summary_large_image`; the home title and card | Pass |
-| 6 | Journey 5 at three sizes: selection, layer, panel (half sheet on the phone), region view; the card answers as a PNG | Pass |
-| 7 | The path follows clicks and `Esc`; `/?r=11703&layer=gold` is rewritten; same view after drag and reload; no page load | Pass |
-| 8 | Copy link to the clipboard and "Link copied"; the share stub's title and address; the phone's field, Close 36 × 36, a map tap; Share 36 × 36; the title after another tile | Pass |
-| 9 | The card's pixels at (10, 10) and (914, 315); Sydney and East Pilbara differ | Pass |
-| 10 | The finish line below; the earlier tests with ruling 9's edits only | Pass |
+| 1 | Journey 1, "Byron" typed and chosen: 11201 and "Richmond Valley - Coastal" (sheet at half on the phone) | Pass, three sizes |
+| 2 | Journey 2: search, Close, `/?v=…`, tap hex 11169, the income row (reached by finger swipes on the phone), "Open in Data & Sources": `a4-census-gcp` in view and focused, "CC BY 4.0"; the title's `href` and `rel` read, not followed | Pass, three sizes |
+| 3 | Journey 3: two conditions, "at least 2.5" with "5.76" and "at least 1.5" with "4.10", each ✓ (tapped open on the phone) | Pass, three sizes |
+| 4 | Journey 4: Compare, "melbourne city": both named, "$2,222" (A) over "$1,677" (B), two diamonds | Pass, three sizes |
+| 5 | Journey 5: `/r/sydney-inner-city` cold gives the region view and the same `data-s/cx/cy` as `/?r=11703`; the card is a PNG of 1,200 × 630 | Pass, three sizes |
+| 6 | Every request (and any web socket) in each journey went to `localhost:4173`; `data:` and `blob:` left out | Pass, in all 15 journey runs |
+| 7 | Honesty at 1,440 × 900 on 11703 and 90101: 29 rows, each a period and a note naming one of `sources.v1.json`'s publishers; six yields, each a figure or "no data"; the badge's conditions (2 and 1) with threshold and value; the eleven cities on the second tab. 90101: four rows and Housing "no data"; both: one row "not applicable" | Pass |
+| 8 | This hand-off and `reports/phase-5-gate.md` | Pass |
 
-**Earlier tests edited (ruling 9 only):** `map.spec.ts` row 5 (path after a selection; path `/` after clearing, twice), `receipts.spec.ts` "…keeps r" (reads the path), `compare.spec.ts` line 321 (adds the path check, keeps its `vs|r` line), the footer test (`.first()` of two buttons), `home.spec.ts` (the home title), `pages.spec.ts` row 7 (four items). `panel.spec.ts`'s Tab-order test passed unchanged.
+**Finish line** (5.1b's), in order, on the final code but for the one test fix below, nothing else running: `npm ci` 29 s, `format:check`, `lint`, `typecheck`, `test`, `build` 20 s, `test:e2e` 118 s, `size`, `perf` 139 s, `shots` 45 s. **Every step exited 0, the first time.**
+- **Unit tests: 371** passed (34 files). **E2e: 274 passed, 198 skipped** (257 and 181 before; the new file is 34 tests, 17 run).
+- After the finish line, the review's one fix (`e2e/journeys.spec.ts`'s swipe helper now detaches its CDP session) was re-run alone: 17 passed; `eslint`, `tsc` and `prettier` clean on it.
 
-**Finish line** on the final code, in the order given (5.1b's): `npm ci`, `format:check`, `lint`, `typecheck`, `test`, `build`, `test:e2e`, `size`, `perf`, `shots`. Run on `6e5f3b5` and again after the foot strip's fix: both times every step exited 0, the first time, with nothing else running. The figures below are the second run's.
-- **Unit tests: 371** (360 before). **E2e: 257 passed, 181 skipped** (rows meant for the other project).
-- **First load (ruling 8): 176.8 KB** for `/` and the same for `/r/sydney-inner-city` (175.1 before; 216.3 KB with the `nomodule` polyfills).
-- **Build time (ruling 8): 9 s before, 20 s after** (22 s on the first run) (`npm run build`, warm `.next`, this PC; 687 pages and routes, of which 680 are the region pages and cards). Far under five minutes.
-- **`out/` (ruling 8): 111.4 MB in 2,087 files after; 4.46 MB in 46 files before.** `out/r/` is 60.1 MB (each page about 96 KB of HTML plus a 27 KB RSC payload, written more than once), `out/share/` 46.5 MB (cards of 78 to 226 KB).
+## Final numbers (ruling 4)
 
-**Frame time** (`npm run perf`, twelve runs). Nothing in the map's drawing changed.
+- **First load: 176.8 KB** gzipped for `/` and for `/r/sydney-inner-city` (limit 200; 216.3 KB with the `nomodule` polyfills).
+- **Build: 20 s** (`npm run build`, warm `.next`, this PC). **`out/`: 111.4 MB in 2,087 files.**
+- **Frame time** (`npm run perf`, all twelve runs; two skipped by project as before):
 
 | Run | p95 | Longest frame | Target |
 | --- | --- | --- | --- |
-| Desktop gestures ×5 | 0.2 ms | 3.6 to 6.0 ms | p95 ≤ 16.7 ms |
-| Phone ÷4 gestures ×5 | 0.3 to 0.5 ms | 16.7 to 18.7 ms | p95 ≤ 22 ms, none over 50 ms |
-| Desktop fly to 11703 (37 frames) | 5.5 ms, 0.2 ms without redraws | 8.5 ms | p95 ≤ 16.7 ms |
-| Phone ÷4 fly to 11703 (16 frames) | 1.8 ms without redraws | 33.1 ms (the bands' redraw) | none over 50 ms |
+| Desktop gestures ×5 (terrain, gold, population, badges, r=40602) | 0.2 ms | 3.5 to 5.3 ms | p95 ≤ 16.7 ms |
+| Phone ÷4 gestures ×5 (the same, the last with the sheet at the peek) | 0.3 to 0.6 ms | 17.1 to 20.8 ms | p95 ≤ 22 ms, none over 50 ms |
+| Desktop fly to 11703 (38 frames) | 4.7 ms, 0.2 ms without redraws | 7.0 ms | p95 ≤ 16.7 ms |
+| Phone ÷4 fly to 11703 (14 frames) | 1.7 ms without redraws | 34.5 ms (the bands' redraw) | none over 50 ms |
 
-## Pictures (ruling 11)
+## Pictures (ruling 5)
 
-**The six new ones** are in `reports/panel/`: `1200x630-card-sydney-inner-city`, `-east-pilbara`, `-augusta-margaret-river-busselton` (52 px name), `-christmas-island` (inset, Housing "no data"), `-buderim` (the Sunshine Coast's note on two lines, added after Fable's check) and `-home`, copied from `out/` by `npm run shots`. I looked at each, and at Wollongong's card in `out/`: nothing is cut off, overlapping or out of its box. For the fidelity pass: Christmas Island's map is one hex in a dashed ring on open sea; the locator sits over the map's top right corner as the design places it; Wollongong's map shows part of an inset hex's dashed ring cut by the card's right edge.
-- **Buderim:** "Sunshine Coast is drawn" over "at 1.5 times its true size", the mark centred against the two lines, the right side's words ending at x = 1,176 as on every card. **Wollongong:** "Wollongong is drawn at" over "1.8 times its true size".
+`npm run shots` left every picture under `reports/renderer/` and `reports/panel/` byte-identical (`git status` clean there), so all are committed as they are. **Changed since its own ticket** (by `git log`; each re-take is described in that ticket's archived hand-off):
+- `reports/renderer/` (all from 4.2e): all sixteen changed in 5.1d (the field in the bar), 5.2a (the rail's button) and 5.2b (the bar's links); the 390 × 844 four in 4.2f too; `1024x768-sydney`, `1440x900-sydney`, `390x844-sydney` also in 5.1b or 5.1c, 5.1e and 5.2c; the 1,280 and 1,440 national, gold and insets in 5.2c (the bar's Share).
+- `reports/panel/`: every picture from 5.1b to 5.1e changed in 5.2a, 5.2b and 5.2c (but `1024x768-search-syd` and `390x844-search-syd`, not in 5.2c, and `390x844-sydney-full-money`, not in 5.2a); 5.1b's and 5.1c's in 5.1d and 5.1e too, and `1440x900-search-syd` in 5.1e. `1440x900-bends` and `-sources` changed in 5.2b; `390x844-menu` in 5.2c.
+- **Unchanged since their ticket:** `1440x900-about`, `-regions`, `390x844-about`, `-regions`, `-bends`, `-sources`, and the six cards.
 
-**Re-taken earlier pictures**, against `main` (pixel diff of each):
-- **The bar's Share** (y 19 to 31, at the bar's right end): every 1,280 and 1,440 picture, and nothing else in `1440x900-national`, `-gold`, `-insets`, `-search-syd` and `1280x800-national`.
-- **The head's Share** (a 12 × 14 px icon left of Compare): every picture with the panel open. In `390x844-sydney-half`, `-peek`, `-compare`, `390x844-sydney` (renderer) and `888x378-sydney` it is the only change, but for a few pixels of anti-aliasing in the last.
-- **The footer's Copy link**: the 1,024 and 1,440 panel pictures (the footer is below the fold on the phone).
-- **The menu's fourth item**: `390x844-menu`.
-- **Beyond those four**, for Fable: in `888x378-compare`, the head's wider padding (judgment call 1) wraps A's and B's where-lines onto two lines ("NEW SOUTH WALES · GREATER / SYDNEY"). In `390x844-sydney-full-money` the change spans the head's first 131 px; looked at, it is the icon only.
+## Phase 5 → 6 gate
 
-## Reviews of the diff
+`reports/phase-5-gate.md` lists every acceptance row of 5.1a to 5.2d with its test or evidence: **111 pass, 0 fail, 1 not run.** Not a pass: **5.1b row 13** ("Under 900 px nothing changes"), removed by 5.1c under its ruling 9 when the sheet replaced it; 5.1c's rows test what replaced it.
 
-`review` ran as three parallel reads: quality, security (`renzo-security`, OWASP) and spec. Verification discipline was applied inline.
-- **Fixed, each with a test that failed first:**
-  - **Network call latent in the cards** (security): `next/og` fetches a font from Google Fonts, or an emoji from a CDN, for any character the two font files lack. None does today. `src/app/share/glyphs.ts` reads the fonts' `cmap`; `card.tsx`'s `checkGlyphs` stops the build, naming the character, before drawing. Tests: `glyphs.test.ts`, `card.test.tsx`; a planted fault was caught.
-  - **`Esc` taken by the field under the drawer** (quality): with the address's field open, a drawer opened from the keyboard left the field open, so `Esc` closed it and not the drawer. Opening the drawer now puts the field away (`review:` test in `region-pages.spec.ts`).
-  - **The foot strip's note overflowed** (Fable's check of `6e5f3b5`): on the Sunshine Coast's seven cards and Wollongong's four, the note pushed the right side's two lines into the padding or off the card. Now the right side does not shrink and the note takes the room left. Where it does not fit on one line it is set on two with `textWrap: "balance"`, which Satori supports. The mark is centred against the note. Cause of the first failed attempt: the note was passed into `Foot` as a fragment, and Satori lays a fragment out as a box that does not shrink, so the words ran under the right side; `Foot` now draws the note itself. Two `review:` tests in `region-pages.spec.ts` were red on `6e5f3b5`: 11 of the 206 enlarged cities' cards had words in x 1,179 to 1,199, and Buderim's right side ended 23 px right of Queanbeyan's. Both are green.
-    - **Satori's balance** gives "Sunshine Coast is drawn" over "at 1.5 times its true size": it narrows the box while the line count holds, so the shorter line is the first. The ruling's example puts "at" on the first line; neither line is a single word. Left where the generator puts it, as the ruling says.
-    - **One more change to the earlier cards:** a note on one line is now centred on the mark, where the fragment had set it 3 px higher. Of the five earlier pictures only `1200x630-card-sydney-inner-city` changes, and only there (x 743 to 976, y 590 to 608); the other four and the home card are pixel-identical. The note still starts at x = 694 on one line in the nine cities whose note fits.
-- **Also changed:** the `status` box stays in the page, empty, so a screen reader hears "Link copied"; an unknown badge icon stops the card's build; an empty `OZCIV_SITE_URL` falls back instead of throwing.
-- **A test for what was built but untested** (spec): "Share this map" closes the menu, and `Esc` from the notice's Close button closes it, keeps the selection and returns the focus to the menu button. It passed on the code; with `stopImmediatePropagation` removed it failed.
-- **Security, nothing else to fix:** the address is matched against `^/r/[a-z0-9-]{1,80}$` and the known slugs; `r`/`vs` against known codes; no data text enters SVG markup; no `dangerouslySetInnerHTML`; no new dependency.
-- **Left:**
-  - Before the site files load, the built panel's Close, `Esc` and Sources links do nothing; on a phone the built HTML has the side arrangement until the script runs. Both are on 5.3's list (ticket ruling 12).
-  - `OZCIV_SITE_URL` unset at deploy would point every `og:image` at localhost (6.3).
-  - Size: `HexMap.tsx` 713 lines (658 before), `card.tsx` 493, `sharemap.ts` 390; `terrainBody` about 99 lines, `useShareNotice` 92.
-  - The head's Share is named "Share this region" in the compare view too, where it shares the pair's address.
-  - `HOME_DESCRIPTION` says "340 regions" as a literal.
+## The review of Phase 5 (ruling 6)
 
-## Fable's check of 5.2c, `6e5f3b5` then `2492af1` (2026-12-03 and 04)
+Three parallel read-only reads of `git diff ed88fd3 HEAD` (quality, security with `renzo-security`'s OWASP list, spec against PLAN, DESIGN.md and the tickets); verification discipline applied inline, and each finding below checked against the code by me. **No high findings.** Fixed: one (the test's own leak). Everything else is listed, not fixed: the ticket keeps fixes to a line or two, and a product change would void the finish line.
 
-Done in the planning session, with its own script written from the ticket before the build started; not the build's tests.
+**Medium**
+1. **Figures with no period, some with no source** (spec): PLAN §13.5 says no number lacks a source and a period, but the tickets give none for the yields (a source note, no period; Food, Production and Science are not rows, so their period is nowhere), the badge sentence and "Why this badge" values (neither), "On this map" areas and wonder distances (no source), the compare yields table, `/regions`' yield columns and the cards. The code follows the tickets; the spec disagrees with itself. **Still-needs-Fable.**
+2. **Arrow keys after a click on panel text** (quality, `controller.ts:1232`): a click on plain text in the panel leaves the focus on `body`, so `ArrowDown` moves the selection to a neighbour instead of scrolling the panel. This is 5.1d ruling 6 as written ("on the map element or on nothing"). **Still-needs-Fable.**
 
-- **The finish line re-ran green** on both commits, every step exit 0. On `2492af1`: 371 unit tests; e2e 257 passed, 181 skipped; first load 176.8 KB for both pages; twelve perf runs, the phone fly's longest frame 29.8 ms; `shots` left every picture byte-identical.
-- **All 340 pages and cards, read from `out/`:** each page's title, description, share tags and canonical link; 34,315 strings of the panels' models, each in its page's HTML without its scripts; each card's size and bytes, its `panel` and `ink` pixels, its locator's ring (all 340 on one scale within 0.41 px) and its foot strip.
-- **In the browser:** journey 5 at three sizes, the same view as `/?r=` gives; the address after clicks, `Esc` and eight cold opens, with no page load and nothing pushed; a drag then a reload at three sizes; 29 regions opened both ways; Copy link and the three Shares with a clipboard, with a share sheet of the test's own, and over the home network, where the browser has neither (phone and 1,024 px); the page before its script and with JavaScript off. No console error.
-- **Fault found, one:** the foot strip's note pushed the right side's lines off the card on the Sunshine Coast's seven cards (and 4 px on Wollongong's four). Ruled in the ticket (ruling 4), fixed test-first in `2492af1`, and all 340 cards checked again: each right side ends at x = 1,176, and the two cities' notes are on two lines.
-- **Do the checks bite?** Four of 17 failed on the first run: three were the script's own (capitals by CSS, the `v` the map's slide adds, desert showing at the locator's corners) and one was the fault. Three faults planted in a built page (a figure, the title, the image's address) were each caught, and the page put back.
-- **Ruled** (ticket ruling 12): the build's ten judgment calls, all as built. Row 7 speaks of the path: after a click at the national view the address also carries `v`.
-- **Pictures:** Fable looked at the six cards and Wollongong's. Against `main` the re-taken pictures differ as the section above says, and nowhere else.
-- **For the fidelity pass (5.3), in ruling 12:** the compare head's where-lines wrap in a sideways window; on a phone the layer chips are squeezed until the script runs; Close and `Esc` wait for the site files on a slow link; the home card's empty left side. **For 6.1:** `out/` is 112 MB.
+**Low**
+3. **The address during a search's fly** (`controller.ts:376` → `select(…, false)` → `writeUrl`, line 674): for the ~600 ms fly the address holds the new region with the old `v`; Copy link, Share or a reload in that time opens the region at the old view. One line (skip `writeUrl` when `keep` is false; settle writes it).
+4. **A failed Receipts chunk fails for the visit** (`HexMap.tsx:56`, `Guard.tsx`): `React.lazy` caches the rejected `import()`, so after an offline failure the drawer closes at once on every try until a reload.
+5. **`Esc` before the Receipts chunk arrives** (`HexMap.tsx:703`): pressed while the drawer is loading, `Esc` reaches the map and clears the selection.
+6. **No length limit on the search field** (`search.ts`): no ReDoS (the patterns are linear); a long paste only costs a scan per keystroke. `maxLength` would do.
+
+**Info**
+7. The address's `#hash` is kept by `replaceState` and copied by Share and Copy link (never read; React escapes the field).
+8. `window.__ozcivPerf` with `?perf=1` (from 4.2b, before Phase 5; shared ruling 5 says nothing is added to `window`).
+9. Maintainability: `DISPLAY`, `CAPS`, `H3` and `MISSING` repeated across the panel, compare and drawer files; the close icon's SVG four times; `Panel.tsx:244–260` repeats a wrapper; `onThisMapSentences` scans every hex per region (build time only).
+10. In the new spec: journey 3 on the desktop sizes opens nothing ("Why this badge" starts open, by design); `page.request` for the card is not a page request, so row 6 does not see it (same host either way).
+
+**Security, nothing else:** `r`, `vs` (five digits, known codes), `sources` (`1` or `bends`), `layer`, `v` (clamped) and the slug (`^/r/[a-z0-9-]{1,80}$`, known slugs, `dynamicParams = false`) are all checked; no `dangerouslySetInnerHTML`, `innerHTML` or `eval`; every link out has `rel="noopener noreferrer"`; no request to another host (fonts from `src/assets/fonts`); clipboard and share write only the page's own address, from a press, with every rejection handled. Spec: 85 quoted sentences grepped, no mismatch; shared ruling 8's `Esc` order holds; the test hooks are as ruling 5 gives.
+
+**Known, named once and not counted:** 5.2b ruling 7, 5.2c ruling 12 and session 5.3's carried list (fidelity pass); the "Left" lists of the archived hand-offs (`HexMap.tsx` at 713 lines, the built panel before the site files load, a zoom step during a resize, Shift with an arrow, the page behind the drawer not `inert`, and the rest); `OZCIV_SITE_URL` at deploy (6.3); `out/` at 112 MB (6.1).
+
+## Fable's check of 5.2d, `21db03e` (2026-12-04)
+
+Done in the planning session with its own script, written from the ticket before the build handed off; not the build's tests.
+
+- **The finish line re-ran green**, every step exit 0: 371 unit tests; e2e 274 passed, 198 skipped; first load 176.8 KB for both pages; twelve perf runs, the phone fly's longest frame 35.1 ms; `shots` left every picture byte-identical, and none differs from `main`.
+- **The five journeys at three sizes**, walked by Fable's script as ruling 1 gives them, and every value rows 1 to 5 expect read from the page: all hold.
+- **Nothing leaves the site:** 1,078 requests over the journeys, About, All regions, a compare address, the 404 page, a layer and the drawer's two tabs, all to the test server. Read from `out/`: none of 5,443 script, style, picture or frame tags in 344 pages names another host.
+- **Honesty** on 11703 and 90101 as the ticket has it, and on 24 more regions: the eight with the most missing figures (Illawarra Catchment Reserve has 18) and sixteen spread over the list. Every one of their 29 rows shows a period and opens a note naming a publisher; every yield has a figure or "no data"; every badge shows its conditions, or the fallback's sentence.
+- **The gate's table:** 112 rows in the ten tickets' counts; every e2e test it names ran and passed in Fable's own finish line, with the run counts it gives; every unit test it names is in its file.
+- **The files:** `e2e/journeys.spec.ts` is new, no earlier test is edited, and no file under `src/`, `data/`, `public/` or `scripts/` changed. Journeys 1 to 4 open `/` and nothing else.
+- **Do the checks bite?** Three of 14 failed on the first run, all three the script's own (a yes-or-no condition has no number; a fallback badge has no conditions; the table quotes names in curly quotes). Three faults planted in the built site (a picture from another host, a publisher's name changed, Sydney's card taken away) were each caught, and the files put back.
+- **The review's findings, seen in the browser and ruled** (ticket ruling 7): 1 and 2 are real and are fixed by tickets cut in 5.3; 3 to 6 are one small ticket there; 7 to 10 are left, with reasons. 5.1b's row 13 is superseded, not a miss.
 
 ## Not checked
 
-- Any browser but Chromium; a real share sheet; previews on X and LinkedIn (ruling 10: the preview deploy, 6.3).
-- A screen reader hearing the notice.
+Any browser but Chromium; a real phone (5.2d has no phone check); a screen reader.
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** nothing for this ticket: the check is done and the judgment calls are ruled (ticket ruling 12).
-- **Renzo-only:** review and merge pull request #46. The fonts' licence note is in the archived hand-off (the files' name tables say Apache 2.0; Google Fonts ships them under the OFL, which is the `LICENSE.txt` here). Carried items: see the archived hand-off.
+- **Still-needs-Fable:** nothing for 5.2d: the check is done and the findings are ruled (ticket ruling 7). Then 5.3, which is Fable's, with Renzo.
+- **Opus-ready:** nothing until 5.3 cuts its tickets.
+- **Renzo-only:** review and merge pull request #47. Then 5.3 needs you with the pictures open beside the mock. Carried items: see the archived hand-offs.
 
 ## Frozen artifacts
 
@@ -108,18 +104,17 @@ Done in the planning session, with its own script written from the ticket before
 | `data/frozen/badges.config.json` | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` |
 | `data/frozen/yields.config.json` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` |
 
-None was touched. Nothing under `data/`, `public/`, `scripts/` or the package files changed. Earlier tests changed only as ruling 9 allows (listed above); `tests/shots/shots.spec.ts` gained the six cards.
+None was touched.
 
 ## Next session
 
-Renzo merges pull request #46 (never re-trigger the Codex review bot on it; a red CI check is traced before anything is changed). Then **5.2d**: re-check its ticket against `main` with 5.2c merged, and start its Opus build on Renzo's go-ahead.
+Renzo merges pull request #47 (never re-trigger the Codex review bot on it; a red CI check is traced before anything is changed). Then **5.3, the fidelity pass** (Fable, effort high, with Renzo; its kickoff is in the ticket). It takes Renzo's list from the pictures, its carried list, and from this check: the fixes for review findings 1 and 2, and one small ticket for findings 3 to 6.
 
-- **For the planning (Fable) session:** how a build is started and checked, the decisions not to reopen and the open threads are in the archived hand-off's "For the planning (Fable) session" part. This check's script, logs and lessons are in `fable-5.2c`, beside `fable-5.2b` (the archived hand-off says where), with a `README.md`. Say the cost before starting a build (about US$4), start it only in a turn that begins with Renzo's own message, and hand off at each ticket's boundary.
+- **For the planning (Fable) session:** how a build is checked, the decisions not to reopen and the open threads are in `docs/handoff-archive/2026-12-03-after-5.1f.md` ("For the planning (Fable) session"); Fable's scripts' location is in `2026-12-03-after-5.2b.md` (`fable-5.2d` is this check's, with a `README.md`). 5.3 starts in a fresh session.
 - **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part. You are the planning session. Follow 'Next session'."
 
 ## Gotchas found this session
 
-- Satori ignores `right` and `bottom` on absolute boxes: place with `left`, `top`, `width`, `height`.
-- Python on Windows writes CRLF unless the file is opened with `newline=''`.
-- The map's `Esc` skips text fields, so a test of an `Esc` rung presses it from a button, not a field.
-- In a `next/og` card, never pass flex children in as a fragment: Satori makes the fragment a box that does not shrink. A throwaway Vitest test that renders one strip with `debug: true` shows the boxes in a second; a full build takes 25 s.
+- The drawer's second tab names cities by `map.v1.json`'s `shortName`; `name` is the long form.
+- Playwright's list reporter marks a pass `ok` in a non-TTY log, not ✓; a script that reads the log must match both.
+- `page.request.get` does not fire the context's `request` event, so a host check built on that event does not see it.
