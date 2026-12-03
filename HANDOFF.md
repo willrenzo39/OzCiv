@@ -1,8 +1,9 @@
-# HANDOFF — 2026-12-04 — 5.2c built and checked; pull request #46 is open
+# HANDOFF — 2026-12-04 — 5.2c merged (#46); 5.2d's ticket re-checked, its build is next
 
 ## State now
 
-- **5.2c is built and committed** on `p5/5.2c-region-pages`: `6e5f3b5`, then the fix of the one fault from Fable's check of it (the foot strip's note, under "Reviews of the diff"). **Fable's check is done** (its section is below): one fault, fixed in `2492af1` and checked again there. Renzo was sent the six pictures and said "Push and open PR" (2026-12-04): the branch is pushed and the pull request is **#46**. Next: Renzo merges it.
+- **5.2c is built and committed** on `p5/5.2c-region-pages`: `6e5f3b5`, then the fix of the one fault from Fable's check of it (the foot strip's note, under "Reviews of the diff"). **Fable's check is done** (its section is below): one fault, fixed in `2492af1` and checked again there. Renzo was sent the six pictures and said "Push and open PR" (2026-12-04). **Merged as #46**; `main` is at `40a0792`.
+- **5.2d's ticket is re-checked** against `main` on `p5/5.2d-journeys` (2026-12-04, docs only): Fable walked the five journeys on the built site at three sizes and every value rows 1 to 7 expect is what the page shows. What the re-check added is marked in the ticket. **Next: 5.2d's build**, on this branch.
 - 5.2b's record (merged as #45) is now `docs/handoff-archive/2026-12-03-after-5.2b.md`, with the planning session's notes, the decisions not to reopen and Fable's scripts' location.
 - What 5.2c added:
   - **Address** (`src/lib/urlstate.ts`): `parseAddress(pathname, search, regions)` and `writeAddress(state, regions)`. The region is in the path, `/r/<slug>`; `r=<code>` in the query still wins on load. `parseUrlState` / `writeUrlState` are unchanged. `controller.ts` uses the pair and writes with `history.replaceState`.
@@ -97,8 +98,9 @@ Done in the planning session, with its own script written from the ticket before
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** nothing for this ticket: the check is done and the judgment calls are ruled (ticket ruling 12).
-- **Renzo-only:** review and merge pull request #46. The fonts' licence note is in the archived hand-off (the files' name tables say Apache 2.0; Google Fonts ships them under the OFL, which is the `LICENSE.txt` here). Carried items: see the archived hand-off.
+- **Opus-ready:** 5.2d.
+- **Still-needs-Fable:** nothing for 5.2c: the check is done and the judgment calls are ruled (ticket ruling 12). After 5.2d's build: Fable's check of it.
+- **Renzo-only:** nothing before 5.2d's build. The fonts' licence note is in the archived hand-off (the files' name tables say Apache 2.0; Google Fonts ships them under the OFL, which is the `LICENSE.txt` here). Carried items: see the archived hand-off.
 
 ## Frozen artifacts
 
@@ -112,9 +114,10 @@ None was touched. Nothing under `data/`, `public/`, `scripts/` or the package fi
 
 ## Next session
 
-Renzo merges pull request #46 (never re-trigger the Codex review bot on it; a red CI check is traced before anything is changed). Then **5.2d**: re-check its ticket against `main` with 5.2c merged, and start its Opus build on Renzo's go-ahead.
+**5.2d** (Opus, effort medium), on `p5/5.2d-journeys`, which holds the re-checked ticket. Then Fable's check of the build, and the pull request on Renzo's word. 5.2d has no phone check and no Renzo-only step before its pull request.
 
-- **For the planning (Fable) session:** how a build is started and checked, the decisions not to reopen and the open threads are in the archived hand-off's "For the planning (Fable) session" part. This check's script, logs and lessons are in `fable-5.2c`, beside `fable-5.2b` (the archived hand-off says where), with a `README.md`. Say the cost before starting a build (about US$4), start it only in a turn that begins with Renzo's own message, and hand off at each ticket's boundary.
+- **For the builder:** everything above this section is 5.2c's record. Move it to `docs/handoff-archive/2026-12-04-after-5.2c.md` and write 5.2d's in its place.
+- **For the planning (Fable) session:** how a build is started and checked, the decisions not to reopen and the open threads are in the archived hand-off's "For the planning (Fable) session" part (`2026-12-03-after-5.1f.md`). Fable's scripts are outside the repository, where `2026-12-03-after-5.2b.md` says: `fable-5.2c` is the last check's, and `fable-5.2d` holds the probe of this re-check, to be made into the check of the build. Hand off at each ticket's boundary.
 - **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part. You are the planning session. Follow 'Next session'."
 
 ## Gotchas found this session

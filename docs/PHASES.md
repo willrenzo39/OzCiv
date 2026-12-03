@@ -108,8 +108,8 @@ Order is strict, with two exceptions:
 | 5.2a Receipts: the Data & Sources drawer | AFK, Opus, then Renzo's phone | 5.1e merged | **Done**, merged (PR #42) |
 | 5.1f The map makes room for the panel | AFK, Opus, then Renzo's phone | 5.2a merged | **Done** 2026-12-03, merged (PR #43), checked by Fable and on Renzo's phone; a race in an earlier test fixed after it (PR #44) |
 | 5.2b About, All regions, the top bar's links and the menu | AFK, Opus, then Renzo | 5.1f merged | **Done**, merged (PR #45) |
-| 5.2c Region pages, the address and the share image | AFK, Opus | 5.2b merged, and the two font files placed by Renzo | **Built** (`6e5f3b5`, and `2492af1` after Fable's check); checked by Fable on 2026-12-04. Pull request #46, open on Renzo's word after he was sent the six pictures; waits for his merge |
-| 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Opus-ready** when 5.2c is merged |
+| 5.2c Region pages, the address and the share image | AFK, Opus | 5.2b merged, and the two font files placed by Renzo | **Built** (`6e5f3b5`, and `2492af1` after Fable's check); checked by Fable on 2026-12-04. **Merged** (PR #46, `40a0792`) |
+| 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Opus-ready**: re-checked on 2026-12-04 against `main` with 5.2c merged |
 | 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | Not a build ticket: Renzo lays the pictures beside the mock, Fable rules and cuts the fix tickets |
 | Phase 6 | | | Not checked yet. It gets its readiness pass before it starts |
 
@@ -3167,7 +3167,7 @@ As 5.1b's.
 - **Type:** AFK
 - **Blocked by:** 5.2c merged.
 - **Branch:** `p5/5.2d-journeys`, from `main`.
-- **Readiness:** Opus-ready when 5.2c is merged. Checked against the ship-loop checklist on 2026-12-01.
+- **Readiness:** Opus-ready: 5.2c is merged (PR #46). Checked against the ship-loop checklist on 2026-12-01, and re-checked by Fable on 2026-12-04 against `main` with 5.2c merged (`40a0792`): the five journeys were walked on the built site at three sizes as ruling 1 gives them, and every value rows 1 to 7 expect is what the page shows; all 109 requests of a walk went to the test server. No ruling or row changed in what it asks for. Rulings 1, 3, 4 and 6 and rows 2, 4, 5 and 8 say what they were silent on now that 5.1f, 5.2b and 5.2c are built, and the notes for the builder say where the gate's table goes.
 
 **User stories**
 
@@ -3182,37 +3182,41 @@ As 5.1b's.
 **Rulings**
 
 1. **The journeys** are written once and run at three sizes (shared ruling 13), each from a cold load of the built site, by what a visitor does: typing, clicking, tapping, scrolling and pressing keys. None opens a page at an address that skips a step: journeys 1 to 4 start at `/`, and journey 5 at the region page's address. Journeys 2, 3 and 4 reach Sydney Inner City as a visitor would, by searching "sydney inner" and choosing it. Journey 2 then closes the panel and taps the tile itself, which the fly has left large enough to tap.
+   - (Added in the re-check of 2026-12-04.) Since 5.1f the map slides when the panel opens or closes at the right, so a journey lets the map settle before it taps a tile. After the search's choice and Close, hex 11169 is inside the map area at all three sizes, at `s` 62 (56 on the phone), and the address is `/?v=…` (5.2c, ruling 12).
+   - (The same.) On the phone the panel is the sheet at half, and the household-income row is below its fold: scrolling the sheet's body to the row is what a visitor does. "Why this badge" is open already on the desktop and compact sizes, and is opened by a tap on the phone.
    1. Load the map, search "Byron", land on Richmond Valley – Coastal with its panel open.
    2. Tap a tile, read a figure, open its source in Receipts.
    3. Open "Why this badge" and see every condition with its threshold and the region's value.
    4. Compare two tiles and read the chart.
    5. Open a region's link cold and get the same view; its share image exists.
 2. **Nothing leaves the site.** During every journey the test records each request the page makes; every one that has a host (a `data:` or `blob:` address has none) goes to the test server's own address. The one link out, a source's title in Receipts, is checked by its `href`, not followed.
-3. **The honesty checks of PLAN §13.5**, as tests on Sydney Inner City and on Christmas Island, at 1,440 × 900: each of the panel's 29 rows, the Indigenous share and top industries among them, shows a period and opens a source note that names a publisher; every yield has its real figure or "no data"; the badge shows its rule; the second tab of Receipts lists the eleven cities.
-4. **Final numbers** in `HANDOFF.md`: `npm run perf` on all its runs, with 4.2b's targets; `npm run size` for `/` and for a region page, both figures; the build's time and `out/`'s size.
+3. **The honesty checks of PLAN §13.5**, as tests on Sydney Inner City and on Christmas Island, at 1,440 × 900: each of the panel's 29 rows, the Indigenous share and top industries among them, shows a period and opens a source note that names a publisher; every yield has its real figure or "no data"; the badge shows its rule; the second tab of Receipts lists the eleven cities. (Added in the re-check of 2026-12-04.) "Names a publisher" means the note holds one of the `publisher` names of `sources.v1.json` (nine today), read from the file, not typed into the test. "Every yield" is all six. "Shows its rule" means at least one condition under "Why this badge", each with its threshold and the region's value (two for 11703, one for 90101). On Christmas Island four rows and the Housing yield read "no data", and on both regions one row reads "not applicable": each still shows its period and opens its note.
+4. **Final numbers** in `HANDOFF.md`: `npm run perf` on all its runs (twelve since 5.1d), with 4.2b's targets; `npm run size` for `/` and for a region page, both figures; the build's time and `out/`'s size.
 5. **Pictures.** `npm run shots` is run once more and every picture under `reports/renderer/` and `reports/panel/` is committed as it then is, with a list in `HANDOFF.md` of which changed since its ticket.
-6. **The review** covers every file Phase 5 added or changed, against PLAN, DESIGN.md and the tickets. The security pass looks at least for: a value from the address reaching the page unchecked (`r`, `vs`, `sources`, the slug); any `dangerouslySetInnerHTML`; a link out without `rel="noopener noreferrer"`; a request to another host; the clipboard and share calls. Findings are fixed or listed by severity: this list is the phase gate's.
+6. **The review** covers every file Phase 5 added or changed, against PLAN, DESIGN.md and the tickets. The security pass looks at least for: a value from the address reaching the page unchecked (`r`, `vs`, `sources`, the slug); any `dangerouslySetInnerHTML`; a link out without `rel="noopener noreferrer"`; a request to another host; the clipboard and share calls. Findings are fixed or listed by severity: this list is the phase gate's. (Added in the re-check of 2026-12-04.) What an earlier ticket already left for the fidelity pass or for 6.1 (5.2b, ruling 7; 5.2c, ruling 12; the "Left" lists of the archived hand-offs) is known: the review's list names it once, by where it is written, and does not fix it or count it as new.
 
 **Finish line**
 
 As 5.1b's.
 
-**Acceptance.** Every row runs in Playwright on the built site, at three sizes.
+**Acceptance.** Rows 1 to 6 run in Playwright on the built site, at three sizes. Row 7 runs there on the desktop project at 1,440 × 900 (ruling 3; shared ruling 13). Row 8 is the hand-off's.
 
 | # | Check | Expected | Fails when |
 |---|---|---|---|
 | 1 | Journey 1 | Typing "Byron" and choosing the result ends with `data-selected` 11201 and the panel (the sheet on the phone project) naming "Richmond Valley - Coastal" | Search finds the place and the panel stays shut |
-| 2 | Journey 2 | After ruling 1's search and the panel's Close button: a tap on hex 11169, a press on the household-income row, and a press on "Open in Data & Sources" end with the drawer on the entry `a4-census-gcp`, showing "CC BY 4.0" | The source is named and cannot be opened |
+| 2 | Journey 2 | After ruling 1's search and the panel's Close button: a tap on hex 11169, a press on the household-income row, and a press on "Open in Data & Sources" end with the drawer on the entry `a4-census-gcp` (in view and holding the focus, as 5.2a's row 3 reads it), showing "CC BY 4.0" | The source is named and cannot be opened |
 | 3 | Journey 3 | On Sydney Inner City, "Why this badge" (opened by a tap on the phone project) shows two conditions, "at least 2.5" with "5.76" and "at least 1.5" with "4.10", each with a tick | A condition shows without its threshold |
-| 4 | Journey 4 | From Sydney Inner City, Compare, then the search "melbourne city": the compare view names both, and the household-income row reads "$2,222" over "$1,677" with two diamonds on its track | The chart shows one region |
-| 5 | Journey 5 | `/r/sydney-inner-city` opened cold shows the region view and the panel on Sydney Inner City; `/share/sydney-inner-city/card.png` answers with a PNG of 1,200 × 630 | The link opens the national view |
+| 4 | Journey 4 | From Sydney Inner City, Compare, then the search "melbourne city": the compare view names both, and the household-income row reads "$2,222" over "$1,677" (each value's box also holds its letter, A or B) with two diamonds on its track | The chart shows one region |
+| 5 | Journey 5 | `/r/sydney-inner-city` opened cold shows the region view (the `data-s`, `data-cx` and `data-cy` that `/?r=11703` gives at that size) and the panel on Sydney Inner City; `/share/sydney-inner-city/card.png` answers with a PNG of 1,200 × 630 | The link opens the national view |
 | 6 | Nothing leaves the site | Over the five journeys every request's host is the test server's | A font, a script or a picture comes from elsewhere |
 | 7 | Honesty | Ruling 3's four checks hold for 11703 and 90101 | A figure has no period; a yield has no real figure |
-| 8 | Numbers and review | Ruling 4's numbers and ruling 5's list are in `HANDOFF.md`; every earlier test passes unedited; the review's findings are fixed or listed by severity | A finding is left out of the hand-off |
+| 8 | Numbers and review | Ruling 4's numbers and ruling 5's list are in `HANDOFF.md`; every earlier test passes unedited; the review's findings are fixed or listed by severity; the gate's table is in `reports/phase-5-gate.md` with its 112 rows | A finding is left out of the hand-off |
 
 **Notes for the builder**
 
-- `HANDOFF.md`: bring the state up to date, do not start again. Its gate section lists, for Phase 5 → 6, every acceptance row of 5.1a to 5.2d as pass, fail or not run, each with its test's name.
+- `HANDOFF.md`: bring the state up to date, do not start again, and keep it under 150 lines (move what is only 5.2c's to `docs/handoff-archive/`).
+- **The gate's table** (changed in the re-check of 2026-12-04: 112 rows do not fit a hand-off of 150 lines). `reports/phase-5-gate.md` lists, for Phase 5 → 6, every acceptance row of 5.1a to 5.2d as pass, fail or not run, each with its test's file and name: 15, 14, 11, 11, 11, 10, 13, 9, 10 and 8 rows, 112 in all. A row with a test is a pass only if that test ran in this session's finish line; a row that is not a test (numbers in a hand-off, pictures, a Renzo-only check) names its evidence. `HANDOFF.md`'s gate section gives the three counts, names every row that is not a pass, and points to the file.
+- Where to look: `e2e/search.spec.ts` (the search box and its options), `e2e/receipts.spec.ts` (a row's note, "Open in Data & Sources", the drawer's entry and its second tab), `e2e/compare.spec.ts` (Compare, picking by search, `value-a`, `value-b` and the diamonds), `e2e/region-pages.spec.ts` (journey 5 and the card). The journeys reuse their helpers; they do not copy those files' tests.
 - The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
 
 ### Session 5.3 — The fidelity pass · **Fable** · effort high · with Renzo
