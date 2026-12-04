@@ -11,14 +11,15 @@ export const metadata: Metadata = { title: "All regions | OzCiv" };
 
 export default function Regions() {
   const table = regionsTable(readSiteData());
-  const metrics = table.columns.filter((c) => c.period !== null);
+  // 5.3a, ruling 9: every column with a note, in the table's order: the six yields, then the figures.
+  const noted = table.columns.filter((c) => c.note.length > 0);
   return (
     <SiteFrame page="regions">
       <div className={`max-w-[680px] ${BODY}`}>
         <h1 className={H1}>All regions</h1>
         <p className="mt-3">
           {
-            "Every region with its badge, its six yields and 27 of its panel's figures, as a table. Press a column's heading to sort by it. A region's name opens it on the map."
+            "Every region with its badge, its six yields and 27 of its panel's figures, as a table. Press a column's heading to sort by it. A region's name opens it on the map. Each column's period and source are listed under the table."
           }
         </p>
         <p className="mt-3">
@@ -30,13 +31,20 @@ export default function Regions() {
       <RegionsTable table={table} />
       <section className={`mt-10 max-w-[680px] ${BODY}`}>
         <h2 className={H2}>Columns</h2>
-        <dl>
-          {metrics.map((c) => (
+        <p className="mt-3">
+          {
+            "A yield runs from 1 to 10: which tenth of the regions a region falls in, on the figure named under it here. For Housing and Hazard, 10 means the most pressure."
+          }
+        </p>
+        <dl data-testid="columns">
+          {noted.map((c) => (
             <div key={c.id} className="border-b border-rule py-2.5">
               <dt className="font-bold">{c.label}</dt>
-              <dd className="text-[11px] leading-[1.35] text-muted">
-                {c.period}
-              </dd>
+              {c.period && (
+                <dd className="text-[11px] leading-[1.35] text-muted">
+                  {c.period}
+                </dd>
+              )}
               {c.note.map((line, k) => (
                 <dd key={k} className="text-[11px] leading-[1.35]">
                   {line}

@@ -17,12 +17,18 @@ import {
   fillSentence,
   INDIGENOUS_NOTE,
   onThisMapSentences,
+  sentenceMetricIds,
   type CheckLine,
 } from "./sentence";
 import { standing } from "./standing";
 
 /** A row's or a yield's sources (ruling 5). 5.2a makes `link` a link that opens `sourceId`. */
 export type SourceNote = {
+  /**
+   * 5.3a, ruling 2: "Label, period.", one per figure the note is for, shown first and in bold. Empty
+   * for a metric row, whose period is beside its name.
+   */
+  figures: string[];
   /** "Publisher: Title. Terms: Licence.", one per source. */
   sources: string[];
   /** "Table or measure: G02.", or null. */
@@ -86,13 +92,16 @@ export type PanelWonder = {
 export type PanelModel = {
   code: string;
   head: { where: string; name: string; aka: string | null };
-  badge: { name: string; icon: string; sentence: string };
+  /** `source`: the badge's note (5.3a, ruling 4). */
+  badge: { name: string; icon: string; sentence: string; source: SourceNote };
   why: { checks: CheckLine[]; closing: string; note: string };
   traits: string[];
   yields: { strip: PanelYield[]; note: string };
   groups: PanelGroup[];
-  onThisMap: { sentences: string[]; link: string };
-  wonders: { list: PanelWonder[]; note: string };
+  /** `source`: the last line of small print, naming the true area's source (5.3a, ruling 6). */
+  onThisMap: { sentences: string[]; link: string; source: string };
+  /** `source`: whose the list, the coordinates and the people are (5.3a, ruling 7). */
+  wonders: { list: PanelWonder[]; note: string; source: string };
 };
 
 type RowSpec =
@@ -217,11 +226,15 @@ const YIELDS_NOTE =
   "Each yield runs from 1 to 10: which tenth of regions this one falls in, on the figure underneath. For Housing and Hazard, 10 means the most pressure.";
 const WONDERS_NOTE =
   "Straight-line distance from the centre of where the region's people live.";
+const INSET_SOURCE = "The distance is OzCiv's own estimate.";
 
 /** Lookups built once per set of site files. */
 type Index = {
   metrics: Map<string, MetricMeta>;
-  sources: Map<string, { publisher: string; title: string; licence: string }>;
+  sources: Map<
+    string,
+    { publisher: string; title: string; licence: string; period: string }
+  >;
   badges: Map<string, BadgeDef>;
   fallbacks: Set<string>;
   traits: Map<string, string>;
@@ -269,15 +282,34 @@ function metaOf(index: Index, id: string): MetricMeta {
   return meta;
 }
 
-/** A metric's source note (ruling 5). */
-function sourceNote(index: Index, meta: MetricMeta): SourceNote {
-  const sources = meta.sourceIds.map((id) => {
-    const s = index.sources.get(id);
-    if (!s) throw new Error(`sources.v1.json has no source ${id}`);
+function sourceOf(index: Index, id: string) {
+  const s = index.sources.get(id);
+  if (!s) throw new Error(`sources.v1.json has no source ${id}`);
+  return s;
+}
+
+/** A metric's source lines, "Publisher: Title. Terms: Licence.", one per source (ruling 5). */
+function sourceLines(index: Index, meta: MetricMeta): string[] {
+  return meta.sourceIds.map((id) => {
+    const s = sourceOf(index, id);
     return `${s.publisher}: ${s.title}. Terms: ${s.licence}.`;
   });
+}
+
+/** A figure line (5.3a, ruling 2): "Median weekly household income, August 2021." */
+function figureLine(meta: MetricMeta): string {
+  return `${meta.label}, ${meta.period}.`;
+}
+
+/** A metric's source note (ruling 5); a yield's adds its quantity's figure line (5.3a, ruling 3). */
+function sourceNote(
+  index: Index,
+  meta: MetricMeta,
+  withFigure = false,
+): SourceNote {
   return {
-    sources,
+    figures: withFigure ? [figureLine(meta)] : [],
+    sources: sourceLines(index, meta),
     table: meta.table ? `Table or measure: ${meta.table}.` : null,
     counted:
       meta.counted === "residence"
@@ -450,6 +482,33 @@ function badge(index: Index, region: Region): PanelModel["badge"] {
     name: shown.name,
     icon: shown.icon,
     sentence: fillSentence(shown.sentence, region),
+    source: badgeNote(index, region, shown.sentence),
+  };
+}
+
+/**
+ * The badge's note (5.3a, ruling 4): a figure line for each metric of the sentence, then of each
+ * check, none twice; their sources in that order, none twice. No table or "counted" line: they
+ * differ from figure to figure, and each is in the figure's own row or in Receipts.
+ */
+function badgeNote(index: Index, region: Region, template: string): SourceNote {
+  const ids = [
+    ...sentenceMetricIds(template),
+    ...region.badge.checks.map((c) => c.metric),
+  ].filter((id, k, all) => all.indexOf(id) === k);
+  if (ids.length === 0)
+    throw new Error(`${region.code}: a badge note with no figure`);
+  const metas = ids.map((id) => metaOf(index, id));
+  const sources = metas
+    .flatMap((m) => sourceLines(index, m))
+    .filter((line, k, all) => all.indexOf(line) === k);
+  return {
+    figures: metas.map(figureLine),
+    sources,
+    table: null,
+    counted: null,
+    link: "Open in Data & Sources",
+    sourceId: metas[0].sourceIds[0],
   };
 }
 
@@ -491,13 +550,17 @@ function yields(
       number: typeof n === "number" ? String(n) : "–",
       value: typeof v === "number" ? formatValue(v, y.format) : NO_DATA,
       caption: text.caption,
-      source: sourceNote(index, metaOf(index, y.quantity)),
+      source: sourceNote(index, metaOf(index, y.quantity), true),
     };
   });
   return { strip, note: YIELDS_NOTE };
 }
 
-function wonders(data: SiteData, region: Region): PanelModel["wonders"] {
+function wonders(
+  data: SiteData,
+  index: Index,
+  region: Region,
+): PanelModel["wonders"] {
   const list = region.wonders.map((w): PanelWonder => {
     const point = data.points.points.find(
       (p) => p.id === w.id && p.kind === "wonder",
@@ -517,7 +580,20 @@ function wonders(data: SiteData, region: Region): PanelModel["wonders"] {
         : km,
     };
   });
-  return { list, note: WONDERS_NOTE };
+  const listed = sourceOf(index, "b5-wonders");
+  const people = sourceOf(index, "a7-regional-population");
+  return {
+    list,
+    note: WONDERS_NOTE,
+    source: `The list of wonders is OzCiv's, ${listed.period}, with coordinates from Wikidata. Where people live: ${people.publisher}, ${people.title}.`,
+  };
+}
+
+/** The last line of "On this map" (5.3a, ruling 6). */
+function onThisMapSource(index: Index, region: Region): string {
+  if (region.inset) return INSET_SOURCE;
+  const area = sourceOf(index, "a2-sa3-allocation");
+  return `True area: ${area.publisher}, ${area.title}.`;
 }
 
 /** Everything the inspect panel shows for region `regionIndex`, as plain data. */
@@ -552,7 +628,8 @@ export function panelModel(data: SiteData, regionIndex: number): PanelModel {
     onThisMap: {
       sentences: onThisMapSentences(data, regionIndex),
       link: "Where the map bends",
+      source: onThisMapSource(index, region),
     },
-    wonders: wonders(data, region),
+    wonders: wonders(data, index, region),
   };
 }

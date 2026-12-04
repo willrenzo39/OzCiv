@@ -230,3 +230,39 @@ describe("sorting (ruling 2; acceptance row 3's orders)", () => {
     expect(table.rows[order[339]].code).toBe("40101");
   });
 });
+
+// Session 5.3a, ruling 9: a yield's column has a note, and no period under its heading.
+describe("5.3a: the yields' columns", () => {
+  it("each yield's note is its figure line, then its sources, table and counted lines", () => {
+    const first = panelModel(data, 0).yields.strip;
+    for (const y of first) {
+      const c = table.columns[col(y.id)];
+      expect(c.period).toBeNull();
+      expect(c.note).toEqual([
+        ...y.source.figures,
+        ...y.source.sources,
+        ...(y.source.table ? [y.source.table] : []),
+        ...(y.source.counted ? [y.source.counted] : []),
+      ]);
+    }
+    expect(table.columns[col("gold")].note).toEqual([
+      "Median weekly household income, August 2021.",
+      "Australian Bureau of Statistics: Census of Population and Housing 2021, General Community Profile. Terms: CC BY 4.0.",
+      "Table or measure: G02.",
+      "Counted where people live.",
+    ]);
+  });
+
+  it("33 columns have a note: the six yields, then the 27 figures", () => {
+    const noted = table.columns.filter((c) => c.note.length > 0);
+    expect(noted).toHaveLength(33);
+    expect(noted.slice(0, 6).map((c) => c.label)).toEqual([
+      "Gold",
+      "Food",
+      "Production",
+      "Science",
+      "Housing",
+      "Hazard",
+    ]);
+  });
+});

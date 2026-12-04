@@ -2,7 +2,12 @@
 // panel model, so every figure is the panel's own text, and returned as plain data: the page renders
 // it at build time and its sort buttons reorder it in the browser.
 import type { SiteData } from "./data";
-import { panelModel, type PanelModel, type PanelRow } from "./panel";
+import {
+  panelModel,
+  type PanelModel,
+  type PanelRow,
+  type SourceNote,
+} from "./panel";
 
 export type TableColumn = {
   id: string;
@@ -12,7 +17,10 @@ export type TableColumn = {
   period: string | null;
   /** A text column sorts A to Z first; a number column largest first. */
   kind: "text" | "number";
-  /** A metric's source note without its link words, for the page's "Columns" list; else empty. */
+  /**
+   * A metric's or a yield's source note without its link words, for the page's "Columns" list; else
+   * empty. A yield's begins with its figure line (5.3a, ruling 9).
+   */
   note: string[];
 };
 
@@ -36,6 +44,16 @@ const textColumn = (id: string, label: string): TableColumn => ({
   note: [],
 });
 
+/** A source note's lines without its link words: figures, sources, table, counted. */
+function noteLines(note: SourceNote): string[] {
+  return [
+    ...note.figures,
+    ...note.sources,
+    ...(note.table ? [note.table] : []),
+    ...(note.counted ? [note.counted] : []),
+  ];
+}
+
 /** The 36 columns, from one region's panel model (every model has the same rows). */
 function columnsOf(model: PanelModel, metricRows: PanelRow[]): TableColumn[] {
   return [
@@ -45,17 +63,14 @@ function columnsOf(model: PanelModel, metricRows: PanelRow[]): TableColumn[] {
     ...model.yields.strip.map((y): TableColumn => ({
       ...textColumn(y.id, y.name),
       kind: "number",
+      note: noteLines(y.source),
     })),
     ...metricRows.map((r): TableColumn => ({
       id: r.id,
       label: r.name,
       period: r.period,
       kind: "number",
-      note: [
-        ...r.source.sources,
-        ...(r.source.table ? [r.source.table] : []),
-        ...(r.source.counted ? [r.source.counted] : []),
-      ],
+      note: noteLines(r.source),
     })),
   ];
 }

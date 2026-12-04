@@ -34,9 +34,17 @@ function sentenceValue(value: number, format: string): string {
   }
 }
 
+/** One `{id|format}` slot of a badge sentence. */
+const SLOT = /\{([a-z0-9_]+)\|([a-z0-9]+)\}/g;
+
+/** The metric ids of a badge sentence's `{id|format}` slots, in the template's order (5.3a). */
+export function sentenceMetricIds(template: string): string[] {
+  return [...template.matchAll(SLOT)].map((m) => m[1]);
+}
+
 /** The badge's sentence with each `{id|format}` filled from the region's metrics. */
 export function fillSentence(template: string, region: Region): string {
-  return template.replace(/\{([a-z0-9_]+)\|([a-z0-9]+)\}/g, (_, id, format) => {
+  return template.replace(SLOT, (_, id, format) => {
     const value = region.metrics[id];
     if (typeof value !== "number") {
       throw new Error(

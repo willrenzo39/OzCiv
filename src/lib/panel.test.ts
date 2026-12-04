@@ -20,6 +20,22 @@ const row = (m: PanelModel, id: string): PanelRow => {
 };
 
 const sydney = model("11703");
+/** 5.3a, ruling 4: Sydney Inner City's badge note, as the ticket gives it. */
+const SYDNEY_BADGE_NOTE = {
+  figures: [
+    "Financial and insurance services share of local jobs, August 2021.",
+    "Financial and insurance services jobs, as a multiple of the national share, August 2021.",
+    "Local jobs for each employed resident, August 2021.",
+  ],
+  sources: [
+    "Australian Bureau of Statistics: Census of Population and Housing 2021, Working Population Profile. Terms: CC BY 4.0.",
+    "Australian Bureau of Statistics: Census of Population and Housing 2021, General Community Profile. Terms: CC BY 4.0.",
+  ],
+  table: null,
+  counted: null,
+  link: "Open in Data & Sources",
+  sourceId: "a5-census-wpp",
+};
 const tumut = model("11302");
 const christmas = model("90101");
 const blueSouth = model("12402");
@@ -240,12 +256,26 @@ describe("acceptance row 10", () => {
       icon: "finance",
       sentence:
         "Finance is 21% of the jobs here: 5.8 times the national share.",
+      source: SYDNEY_BADGE_NOTE,
     });
     expect(tumut.badge).toEqual({
       name: "Renewable Powerhouse",
       icon: "renewable",
       sentence:
         "Its power stations can generate 4,058 megawatts, 100% of it from wind, solar and hydro.",
+      source: {
+        figures: [
+          "Installed generation capacity, Edited to April 2026.",
+          "Share of installed generation that is hydro, wind or solar, Edited to April 2026.",
+        ],
+        sources: [
+          "Geoscience Australia: Major Power Stations. Terms: CC BY 4.0.",
+        ],
+        table: null,
+        counted: null,
+        link: "Open in Data & Sources",
+        sourceId: "b2-power-stations",
+      },
     });
     expect(model("11503").badge.sentence).toBe(
       "There are 40 jobs here for every 100 working residents.",
@@ -453,6 +483,112 @@ describe("acceptance row 15", () => {
       // "bunda-cliffs-nullarbor" are the site files' own words, not a stray null.
       for (const s of strings)
         expect(s).not.toMatch(/\b(NaN|undefined|null)\b/);
+    }
+  });
+});
+
+// Session 5.3a, acceptance row 1: a figure line wherever a figure is shown (rulings 2 to 4, 6, 7).
+describe("5.3a acceptance row 1", () => {
+  const metas = new Map(data.national.metrics.map((m) => [m.id, m]));
+  const lineOf = (id: string) => {
+    const m = metas.get(id);
+    if (!m) throw new Error(`no metric ${id}`);
+    return `${m.label}, ${m.period}.`;
+  };
+  const defs = new Map(
+    [...data.badges.badges, ...data.badges.fallbacks].map((b) => [b.id, b]),
+  );
+  /** The `{id|format}` slots of the sentence the model fills for region `i`, in order. */
+  const sentenceIds = (i: number) => {
+    const b = regions[i].badge;
+    const def = defs.get(b.id);
+    if (!def) throw new Error(`no badge ${b.id}`);
+    const shown = b.variant && def.variant ? def.variant : def;
+    return [...shown.sentence.matchAll(/\{([a-z0-9_]+)\|/g)].map((m) => m[1]);
+  };
+
+  it("every yield's note has one figure line, its quantity's label and period", () => {
+    const quantities = new Map(
+      data.yields.yields.map((y) => [y.id, y.quantity]),
+    );
+    for (const m of all) {
+      expect(m.yields.strip).toHaveLength(6);
+      for (const y of m.yields.strip) {
+        expect(y.source.figures).toEqual([lineOf(quantities.get(y.id)!)]);
+        expect(y.source.figures[0]).toMatch(/, .+\.$/);
+      }
+    }
+    expect(sydney.yields.strip.map((y) => y.source.figures[0])).toEqual([
+      "Median weekly household income, August 2021.",
+      "Agriculture, forestry and fishing share of local jobs, August 2021.",
+      "Mining, manufacturing and utilities share of local jobs, August 2021.",
+      "Average rank, out of 100, on three knowledge measures, August 2021.",
+      "Median house price divided by median annual employee income, 2023–24.",
+      "Declared disasters, September 2017 to June 2026.",
+    ]);
+  });
+
+  it("every metric row's figures are empty", () => {
+    for (const m of all)
+      for (const r of rowsOf(m)) expect(r.source.figures).toEqual([]);
+  });
+
+  it("every badge's note: the sentence's metrics, then the checks', none twice", () => {
+    all.forEach((m, i) => {
+      const ids = [
+        ...sentenceIds(i),
+        ...regions[i].badge.checks.map((c) => c.metric),
+      ];
+      const unique = ids.filter((id, k) => ids.indexOf(id) === k);
+      expect(m.badge.source.figures).toEqual(unique.map(lineOf));
+      expect(m.badge.source.figures.length).toBeGreaterThan(0);
+      expect(m.badge.source.sources.length).toBeGreaterThan(0);
+      expect(new Set(m.badge.source.sources).size).toBe(
+        m.badge.source.sources.length,
+      );
+      expect(m.badge.source.table).toBeNull();
+      expect(m.badge.source.counted).toBeNull();
+      expect(m.badge.source.link).toBe("Open in Data & Sources");
+      expect(m.badge.source.sourceId).toBe(metas.get(unique[0])!.sourceIds[0]);
+    });
+  });
+
+  it("Sydney Inner City's and Snowy Mountains' badge notes, line for line", () => {
+    expect(sydney.badge.source).toEqual(SYDNEY_BADGE_NOTE);
+    expect(model("10103").badge.source).toEqual({
+      figures: [
+        "Estimated resident population, 30 June 2025.",
+        "People per square kilometre, 30 June 2025.",
+      ],
+      sources: [
+        "Australian Bureau of Statistics: Regional Population, 2024–25. Terms: CC BY 4.0.",
+        "Australian Bureau of Statistics: Statistical Area Level 3 allocation file, 2021. Terms: CC BY 4.0.",
+      ],
+      table: null,
+      counted: null,
+      link: "Open in Data & Sources",
+      sourceId: "a7-regional-population",
+    });
+  });
+
+  it("Boomtown names a condition's figure the sentence does not", () => {
+    expect(model("11504").badge.source.figures).toEqual([
+      "Population growth over five years, June 2020 to June 2025.",
+      "Estimated resident population, 30 June 2025.",
+    ]);
+  });
+
+  it("the source lines of 'On this map' and 'Nearest wonders'", () => {
+    expect(sydney.onThisMap.source).toBe(
+      "True area: Australian Bureau of Statistics, Statistical Area Level 3 allocation file, 2021.",
+    );
+    expect(christmas.onThisMap.source).toBe(
+      "The distance is OzCiv's own estimate.",
+    );
+    for (const m of all) {
+      expect(m.wonders.source).toBe(
+        "The list of wonders is OzCiv's, November 2026, with coordinates from Wikidata. Where people live: Australian Bureau of Statistics, Regional Population, 2024–25.",
+      );
     }
   });
 });

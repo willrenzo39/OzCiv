@@ -111,7 +111,7 @@ Order is strict, with two exceptions:
 | 5.2c Region pages, the address and the share image | AFK, Opus | 5.2b merged, and the two font files placed by Renzo | **Built** (`6e5f3b5`, and `2492af1` after Fable's check); checked by Fable on 2026-12-04. **Merged** (PR #46, `40a0792`) |
 | 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Merged** (PR #47, `c1c576f`) |
 | 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | **Done** 2026-12-04 on `p5/5.3-fidelity` (not pushed): Renzo listed nothing from the pictures; every carried item is ruled, `docs/DESIGN.md` is amended, and three fix tickets are cut |
-| 5.3a A period and a source wherever a figure is shown | AFK, Opus, then Renzo's phone | 5.3 merged | Ready |
+| 5.3a A period and a source wherever a figure is shown | AFK, Opus, then Renzo's phone | 5.3 merged | Built, checked by Fable (`628ce2d`) and seen on Renzo's phone; pull request open |
 | 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | Ready; its "where to look" is re-read by Fable when 5.3a is merged |
 | 5.3c A region page's first second on a phone, and the legend card in a short window | AFK, Opus, then Renzo's phone | 5.3b merged | Ready; its "where to look" is re-read by Fable when 5.3b is merged |
 | Phase 6 | | | Not checked yet. It gets its readiness pass before it starts |
@@ -3367,6 +3367,16 @@ The three tickets were checked against the ship-loop pre-build checklist on 2026
    - The page's first paragraph ends with one more sentence: "Each column's period and source are listed under the table."
 10. **The share cards are left as they are.** A card is a picture of its region's page and states nothing the page does not (§7); its foot strip already says where the sources are, and it is not pressable. Each figure's period on a card would be six more lines of 9 px type on 340 pictures that 5.2c fitted to the pixel. The page a card links to carries every period once this ticket is built.
 11. **Earlier tests this ticket may change:** unit tests that compare a whole object of the model, by adding the new fields and changing nothing else in them. Known: `src/lib/panel.test.ts`'s "the badge, its icon and its sentence" compares the whole `badge` of 11703 and of Tumut – Tumbarumba, and gains `source`. Any other in `panel.test.ts`, `compare.test.ts` or `table.test.ts` that compares a whole `SourceNote`, `CompareYield` or `TableColumn` is edited the same way. Nothing else. Every earlier Playwright test passes unedited: 5.1b's row 7 reads the Gold note's lines one by one, and they are all still there. **Pictures:** `npm run shots` is run; `HANDOFF.md` lists which pictures changed. Only pictures of All regions should.
+12. **Settled in Fable's check of the build** (2026-12-04, commit `628ce2d`). No change was asked of the build. What it decided where this ticket was silent, and what the check found:
+    - **As built:** `data-testid="columns"` on the Columns list; `aria-controls` set only while a note is open; the compare view's note is A's panel's (the two sides' notes are the same); the compare view's name buttons take the whole cell by a layer over it, with no box changed; the badge's focus ring is drawn inside the badge. The ring was seen on screen in the check, whole on all four sides.
+    - **"Edited to April 2026"** is left. Two metrics have that period, so Tumut – Tumbarumba's badge note reads "Installed generation capacity, Edited to April 2026." It is the period as the files give it and as the metric's own row shows it; a second form of one period inside a figure line would be worse than the capital. Renzo may overrule, and the fix would then be the period's wording in the pipeline, not this ticket.
+    - **The badge and the compare view's names show no "open" state.** Left: ruling 4 says the badge looks as it does now, and the note opening directly under it is the state.
+    - **`e2e/panel.spec.ts:35`'s `yieldButton` is not scoped to the strip**, so it would match the badge on a Science Campus region. It passes today. Left; whichever ticket next edits that helper scopes it to `.sheet-yields`, and that edit is allowed.
+    - **Two earlier tests and one picture are unsteady when the PC is busy, on `main` as on this branch.** Neither touches what this ticket changed.
+      - `e2e/map.spec.ts:249` (4.2a's row 6, the view in the URL) failed once in 4 runs here and once in 8 on a build of `main`.
+      - `e2e/panel.spec.ts:244` (the focus ring) timed out once in the full run and passed 4 of 4 alone.
+      - `npm run shots` now and then writes a scrolled "money" picture one pixel off; it did so on `main` too.
+      - These are not this ticket's and are not fixed here. Whether they join the flaky first frame on Phase 6's readiness list is Renzo's to say.
 
 **Finish line**
 
