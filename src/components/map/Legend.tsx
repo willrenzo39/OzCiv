@@ -6,8 +6,12 @@
 // follows starts below it. The desktop hides the button and keeps the Hazards buttons first.
 // 5.3c, ruling 5: the card is a flex column with the heading and a body under it. In the compact and
 // phone layouts HexMap caps the card's height, and what does not fit scrolls inside the body, under
-// the heading and the Close button, which stay where they are. On the desktop the body's box is
-// dropped (`contents`), so its children are the card's, and the Hazards buttons are ordered first.
+// the heading and the Close button, which stay where they are. Ruling 7: the body is a box that
+// does not clip, holding the one that scrolls, whose negative margins and equal padding put its clip
+// edge at the card's padding edge at the sides and 4 px outside the content above and below, so a
+// focus ring or a long name is not cut and nothing moves; its scroll padding keeps the same 4 px
+// round a button that Tab scrolls into view. On the desktop both boxes are dropped
+// (`contents`), so their children are the card's, and the Hazards buttons are ordered first.
 import { Fragment, useContext, useMemo } from "react";
 import { parseHex, textColourOn } from "../../lib/colour";
 import type { SiteData } from "../../lib/data";
@@ -311,54 +315,58 @@ export function Legend({
         </button>
       )}
       <Heading model={model} />
-      <div className="flex min-h-0 flex-col overflow-x-hidden overflow-y-auto overscroll-contain min-[1280px]:contents">
-        {choice.layer === "hazards" && (
-          <HazardButtons
-            hz={choice.hz}
-            onChoose={(hz) => onChange({ ...choice, hz })}
-          />
-        )}
-        {model.kind === "terrain" && <Terrain model={model} />}
-        {model.kind === "ramp" && <Ramp model={model} />}
-        {model.kind === "badges" && (
-          <Badges
-            model={model}
-            chosen={choice.badge}
-            onChoose={(badge) => onChange({ ...choice, badge })}
-          />
-        )}
-        <div className="mt-2 border-t border-rule pt-2">
-          <p
-            data-testid="note-line"
-            className="flex items-baseline gap-2 leading-[1.35]"
-          >
-            <span
-              className={`${DISPLAY} flex-none rounded-[2px] border-[1.5px] border-current px-1 text-[11px] font-bold`}
+      <div className="flex min-h-0 flex-col min-[1280px]:contents">
+        <div className="-mx-3 -my-1 flex min-h-0 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-1 scroll-py-1 min-[1280px]:contents">
+          {choice.layer === "hazards" && (
+            <HazardButtons
+              hz={choice.hz}
+              onChoose={(hz) => onChange({ ...choice, hz })}
+            />
+          )}
+          {model.kind === "terrain" && <Terrain model={model} />}
+          {model.kind === "ramp" && <Ramp model={model} />}
+          {model.kind === "badges" && (
+            <Badges
+              model={model}
+              chosen={choice.badge}
+              onChoose={(badge) => onChange({ ...choice, badge })}
+            />
+          )}
+          <div className="mt-2 border-t border-rule pt-2">
+            <p
+              data-testid="note-line"
+              className="flex items-baseline gap-2 leading-[1.35]"
             >
-              {line.chip}
-            </span>
-            <span>
-              {line.text}{" "}
-              <button
-                type="button"
-                onClick={(e) => openReceipts({ tab: "bends" }, e.currentTarget)}
-                className={LINK}
+              <span
+                className={`${DISPLAY} flex-none rounded-[2px] border-[1.5px] border-current px-1 text-[11px] font-bold`}
               >
-                {line.link}
-              </button>
-            </span>
-          </p>
-          <p data-testid="note-list" className={`${FINE} mt-[5px]`}>
-            {cities.map((c, i) => (
-              <Fragment key={c.shortName}>
-                {i > 0 && " · "}
-                <span data-testid="note-city">
-                  {c.shortName} {c.chip}
-                </span>
-              </Fragment>
-            ))}
-            . {trueSize} is drawn at about true size.
-          </p>
+                {line.chip}
+              </span>
+              <span>
+                {line.text}{" "}
+                <button
+                  type="button"
+                  onClick={(e) =>
+                    openReceipts({ tab: "bends" }, e.currentTarget)
+                  }
+                  className={LINK}
+                >
+                  {line.link}
+                </button>
+              </span>
+            </p>
+            <p data-testid="note-list" className={`${FINE} mt-[5px]`}>
+              {cities.map((c, i) => (
+                <Fragment key={c.shortName}>
+                  {i > 0 && " · "}
+                  <span data-testid="note-city">
+                    {c.shortName} {c.chip}
+                  </span>
+                </Fragment>
+              ))}
+              . {trueSize} is drawn at about true size.
+            </p>
+          </div>
         </div>
       </div>
     </section>

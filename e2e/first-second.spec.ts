@@ -412,3 +412,145 @@ for (const size of [PHONE, { width: 1024, height: 768 }])
     expect(s.card.scrollHeight).toBe(s.card.clientHeight);
     expect(s.scrollers, "nothing in the card scrolls").toBe(0);
   });
+
+/**
+ * The padding box of the box in the card that scrolls (its clip edge, the scrollbar left out), the
+ * card's own padding box, and the boxes of what is checked against them: in one evaluate.
+ */
+async function clipEdges(page: Page) {
+  return page.evaluate(() => {
+    const card = document.getElementById("legend")!;
+    const scroller = [...card.querySelectorAll<HTMLElement>("*")].find((el) =>
+      /^(auto|scroll)$/.test(getComputedStyle(el).overflowY),
+    );
+    const padding = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      const left = r.left + el.clientLeft;
+      const top = r.top + el.clientTop;
+      return {
+        left,
+        top,
+        right: left + el.clientWidth,
+        bottom: top + el.clientHeight,
+      };
+    };
+    const buttons = [...card.querySelectorAll("button")]
+      .filter((b) => b.getAttribute("aria-label") !== "Close legend")
+      .map((b) => {
+        const r = b.getBoundingClientRect();
+        return {
+          name: (b.textContent ?? "").trim() || b.getAttribute("aria-label"),
+          left: r.left,
+          top: r.top,
+          right: r.right,
+          bottom: r.bottom,
+        };
+      });
+    const texts: Record<string, number> = {};
+    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      texts[(n.textContent ?? "").trim()] = range.getBoundingClientRect().right;
+    }
+    return {
+      scroller: scroller ? padding(scroller) : null,
+      card: padding(card),
+      buttons,
+      texts,
+    };
+  });
+}
+
+for (const size of [{ width: 1024, height: 768 }, PHONE])
+  for (const layer of ["badges", "hazards"])
+    test(`acceptance row 10: a focus ring is whole (${layer}, ${size.width} × ${size.height})`, async ({
+      page,
+    }, info) => {
+      desktopOnly(info);
+      await page.setViewportSize(size);
+      await openSettled(page, `/?layer=${layer}`);
+      await page.getByRole("button", { name: "Legend", exact: true }).click();
+      await expect(page.getByRole("region", { name: "Legend" })).toBeVisible();
+      const e = await clipEdges(page);
+      expect(e.scroller, "something in the card scrolls").not.toBeNull();
+      expect(e.buttons.length).toBeGreaterThan(1);
+      const clip = e.scroller!;
+      for (const b of e.buttons) {
+        expect(b.left - 3, `${b.name}: left`).toBeGreaterThanOrEqual(
+          clip.left - 0.01,
+        );
+        expect(b.top - 3, `${b.name}: top`).toBeGreaterThanOrEqual(
+          clip.top - 0.01,
+        );
+        expect(b.right + 3, `${b.name}: right`).toBeLessThanOrEqual(
+          clip.right + 0.01,
+        );
+        expect(b.bottom + 3, `${b.name}: bottom`).toBeLessThanOrEqual(
+          clip.bottom + 0.01,
+        );
+      }
+    });
+
+test("acceptance row 11: a long badge name on a narrow phone", async ({
+  page,
+}, info) => {
+  desktopOnly(info);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openBadgesCard(page, "/?layer=badges");
+  const e = await clipEdges(page);
+  expect(e.scroller, "something in the card scrolls").not.toBeNull();
+  expect(Math.abs(e.scroller!.left - e.card.left)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(e.scroller!.right - e.card.right)).toBeLessThanOrEqual(0.5);
+  expect(e.texts["Retirement Coast"]).toBeDefined();
+  expect(e.texts["Retirement Coast"]).toBeLessThanOrEqual(
+    e.scroller!.right + 0.01,
+  );
+});
+
+test("acceptance row 10: a focus ring is whole as Tab walks the scrolled card", async ({
+  page,
+}, info) => {
+  desktopOnly(info);
+  await page.setViewportSize(SIDEWAYS);
+  const card = await openBadgesCard(page, "/?r=11703&layer=badges");
+  const link = card.getByTestId("note-line").getByRole("button");
+  const linkName = ((await link.textContent()) ?? "").trim();
+  // The Close button comes before the body: one Tab from it reaches the first badge.
+  await page.getByRole("button", { name: "Close legend", exact: true }).focus();
+  const seen: string[] = [];
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press("Tab");
+    // The browser's scroll into view is done by the next frame.
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => r(null))),
+    );
+    const at = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      const cardEl = document.getElementById("legend")!;
+      if (!el || !cardEl.contains(el)) return null;
+      const scroller = [...cardEl.querySelectorAll<HTMLElement>("*")].find(
+        (e) => /^(auto|scroll)$/.test(getComputedStyle(e).overflowY),
+      )!;
+      const r = scroller.getBoundingClientRect();
+      const top = r.top + scroller.clientTop;
+      const left = r.left + scroller.clientLeft;
+      const b = el.getBoundingClientRect();
+      return {
+        name: (el.textContent ?? "").trim(),
+        ok:
+          b.left - 3 >= left - 0.01 &&
+          b.top - 3 >= top - 0.01 &&
+          b.right + 3 <= left + scroller.clientWidth + 0.01 &&
+          b.bottom + 3 <= top + scroller.clientHeight + 0.01,
+        box: [b.top, b.bottom, top, top + scroller.clientHeight],
+      };
+    });
+    if (!at) break;
+    seen.push(at.name);
+    expect(at.ok, `${at.name}: ${at.box.join(", ")}`).toBe(true);
+    if (at.name === linkName) break;
+  }
+  expect(seen[0]).toBe("FIFO Outpost");
+  expect(seen[seen.length - 1]).toBe(linkName);
+});
