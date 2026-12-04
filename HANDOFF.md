@@ -1,11 +1,11 @@
-# HANDOFF — 2026-12-04 — 5.3c built and checked; Renzo's phone check, then the pull request
+# HANDOFF — 2026-12-05 — 5.3c built, checked and passed on Renzo's phone; its pull request waits for his merge
 
 ## State now
 
-- **5.3c is built** on `p5/5.3c-first-second` (from `main` at `4628c1c`, after the documents-only commit `27d5113`). Not pushed, no pull request.
+- **5.3c is built** on `p5/5.3c-first-second` (from `main` at `4628c1c`, after the documents-only commit `27d5113`). Pushed on Renzo's word on 2026-12-05, with its pull request; Renzo merges.
   - Fable's check at `a38cc4e` asked one change: ruling 7 and rows 10 and 11 (`f1c021e`, `b83cae0`, documents only). The fix is `7c5c502`.
   - **Fable's check passed** on `98765b4` (its section below; ticket 5.3c, ruling 8).
-  - Next: Renzo's phone check (below), then the pull request on Renzo's word.
+  - **Renzo's phone check passed** on 2026-12-05 (Chrome on his iPhone, the steps below).
 - **The record of 5.3b** (merged as pull request 50) is `docs/handoff-archive/2026-12-04-after-5.3b.md`.
 - **What changed:**
   - `src/components/map/HexMap.tsx`:
@@ -78,7 +78,7 @@ One independent read of the diff against rulings 1 to 6 and the rows (spec, qual
 - **Low, left:**
   - With the card open on a phone, a drag of the sheet up to full makes the cap negative, and the card shrinks to its padding. This was already broken before (the card ran off the top), and 5.1c's ruling 8 closes the card once the sheet settles above the peek. So it lasts only while the finger is down.
   - The px offsets assume the chip row's present height. A larger text size in the browser would let the card overlap the chips again.
-  - A finger scrolling the card is not tested, only the wheel. The card is a sibling of the map element, not inside it, and it has `overscroll-contain`. This is part of Renzo's phone check.
+  - A finger scrolling the card is not tested, only the wheel. The card is a sibling of the map element, not inside it, and it has `overscroll-contain`. Renzo's phone check covered it, and it passed.
 - **Security:** no new dependency, no new request, no HTML injection. The new attributes are static.
 
 ## Fable's check of the build
@@ -98,11 +98,11 @@ Fable's own scripts, written from the ticket (`p5-check-scripts/fable-5.3c/`, ou
 - Safari and Firefox. Every row ran in Chromium.
 - A screen reader on the moved heading. Its text and its order in the DOM are unchanged for the compact and phone layouts.
 
-## Renzo's phone check (before the pull request)
+## Renzo's phone check (passed on 2026-12-05)
 
-Fable walked these steps on an iPhone-size screen (390 × 664 upright, 750 × 340 sideways); each thing is where the step says.
+Fable walked these steps first on an iPhone-size screen (390 × 664 upright, 750 × 340 sideways); Renzo then on his phone.
 
-1. On the PC, in the repository: `node e2e/serve-out.mjs 4173` (`out/` is built from `98765b4`).
+1. On the PC: `node e2e/serve-out.mjs 4173` (`out/` is built from `98765b4`).
 2. On the phone, on the same network, open `http://192.168.0.56:4173/r/sydney-inner-city` in a new tab. Watch the first second. The sheet (the cream panel) should rise from the foot once. The layer chips (Terrain, Gold, Food…) under the search bar should span the screen and not move. The box of six yields is at the very bottom of the screen, cut off by its edge; it should not jump.
 3. Turn the phone sideways. The panel moves to the right. Tap the round arrow at the right end of the chips twice, then tap **Badges**.
 4. Tap the small strip of colours at the left of the bar along the map's foot. The Badges card opens above the bar, under the chips, with its heading and its ✕ on the screen.
@@ -112,7 +112,7 @@ Fable walked these steps on an iPhone-size screen (390 × 664 upright, 750 × 34
 
 - **Still-needs-Fable:** Phase 6's readiness pass.
 - **Renzo-only:**
-  - The phone check above, then the word to push 5.3c and open its pull request.
+  - Merging 5.3c's pull request.
   - "Edited to April 2026" inside Tumut's badge note.
   - Whether the unsteady earlier tests, and the unsteady scrolled picture, go on Phase 6's readiness list.
   - The share cards carry no periods.
@@ -124,7 +124,7 @@ Fable walked these steps on an iPhone-size screen (390 × 664 upright, 750 × 34
 
 ## Phase 5 → 6 gate
 
-5.1a to 5.2d, 5.3a and 5.3b are merged. **Still open:** 5.3c, built and checked, waiting on Renzo's phone check and the pull request.
+5.1a to 5.2d, 5.3a and 5.3b are merged. **Still open:** 5.3c, built, checked and passed on Renzo's phone, waiting on his merge.
 
 ## Frozen artifacts
 
@@ -136,7 +136,7 @@ Fable walked these steps on an iPhone-size screen (390 × 664 upright, 750 × 34
 
 ## Next session
 
-- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3c is built and checked on p5/5.3c-first-second: it waits for Renzo's phone check, then his word to push and open the pull request."
+- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3c passed Fable's check and Renzo's phone check; its pull request is open from p5/5.3c-first-second and waits for Renzo's merge. After the merge: the Phase 5 → 6 gate, then Phase 6's readiness pass."
 
 ## Gotchas found this session
 
