@@ -1,8 +1,9 @@
-# HANDOFF — 2026-12-04 — 5.3b built and checked; its pull request is open
+# HANDOFF — 2026-12-04 — 5.3b merged; 5.3c is next
 
 ## State now
 
-- **5.3b is built** on `p5/5.3b-keys` (from `main` at `baf409e`, after the documents-only commit `e8af2af`). It is pushed and its pull request is open; Renzo merges it. **Fable's check of the build passed** and asked no change (its section below; ticket 5.3b, ruling 9).
+- **5.3c is next**, on `p5/5.3c-first-second` from `main` at `4628c1c`. Fable re-read its "where to look" notes against `main` on 2026-12-04: all hold, and the ticket's notes say what 5.3a and 5.3b changed nearby. It ends with Renzo's phone check before its pull request. Everything below this bullet is the record of 5.3b.
+- **5.3b is built** on `p5/5.3b-keys` (from `main` at `baf409e`, after the documents-only commit `e8af2af`). It is merged: pull request 50, `main` at `4628c1c`. **Fable's check of the build passed** and asked no change (its section below; ticket 5.3b, ruling 9).
 - **The record of 5.3a** (merged as pull request 49) is `docs/handoff-archive/2026-12-04-after-5.3a.md`.
 - **What changed:**
   - `src/components/map/controller.ts`:
@@ -83,12 +84,11 @@ Its scripts are outside the repository, in `p5-check-scripts/fable-5.3b/` (`meas
 
 ## Tier-tagged open items
 
-- **Opus-ready:** **5.3c**, once 5.3b is merged (it shares `Panel.tsx` and `HexMap.tsx`).
+- **Opus-ready:** **5.3c**, now.
 - **Still-needs-Fable:**
-  - After 5.3b is merged, re-read 5.3c's "where to look" notes against `main`. `HexMap.tsx` no longer has `lazy`/`Suspense`; the drawer renders only once its code (`Receipts` state) is in. `Panel.tsx`'s grabber has a hidden `<span>` inside it.
   - 5.3c's check, then Phase 6's readiness pass.
 - **Renzo-only:**
-  - Merge 5.3b's pull request.
+  - The phone check of 5.3c, before its pull request (the ticket says what to do).
   - "Edited to April 2026" inside Tumut's badge note.
   - Whether the unsteady earlier tests, and the unsteady scrolled picture, go on Phase 6's readiness list.
   - The share cards carry no periods.
@@ -110,7 +110,7 @@ Its scripts are outside the repository, in `p5-check-scripts/fable-5.3b/` (`meas
 
 ## Phase 5 → 6 gate
 
-5.1a to 5.2d and 5.3a are merged. **Still open:** 5.3b (its pull request is open) and 5.3c.
+5.1a to 5.2d and 5.3a are merged. 5.3b is merged. **Still open:** 5.3c.
 
 ## Frozen artifacts
 
@@ -122,10 +122,10 @@ Its scripts are outside the repository, in `p5-check-scripts/fable-5.3b/` (`meas
 
 ## Next session
 
-Renzo merges 5.3b's pull request. Then Fable re-reads 5.3c's notes against `main`, and 5.3c is built. 5.3b changes no touch behaviour, so it needs no phone check.
+**5.3c** (Opus, effort medium), then Fable's check of it, then Renzo's phone check, then its pull request on Renzo's word.
 
-- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3b's pull request is merged: follow 'Next session'."
-- **Resume prompt for 5.3c** (after 5.3b is merged and Fable has re-read its notes): "Read HANDOFF.md in the OzCiv repository, then session 5.3c in docs/PHASES.md and its kickoff. You are the build session for 5.3c. Follow the kickoff."
+- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3c is built on p5/5.3c-first-second: check it against its ticket."
+- **Resume prompt for 5.3c:** "Read HANDOFF.md in the OzCiv repository, then session 5.3c in docs/PHASES.md and its kickoff. You are the build session for 5.3c. Follow the kickoff."
 
 ## Gotchas found this session
 

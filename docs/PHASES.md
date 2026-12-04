@@ -112,8 +112,8 @@ Order is strict, with two exceptions:
 | 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Merged** (PR #47, `c1c576f`) |
 | 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | **Done** 2026-12-04 on `p5/5.3-fidelity` (not pushed): Renzo listed nothing from the pictures; every carried item is ruled, `docs/DESIGN.md` is amended, and three fix tickets are cut |
 | 5.3a A period and a source wherever a figure is shown | AFK, Opus, then Renzo's phone | 5.3 merged | Merged (pull request 49) |
-| 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | Built and checked by Fable (`cd7b2a6`); pull request open |
-| 5.3c A region page's first second on a phone, and the legend card in a short window | AFK, Opus, then Renzo's phone | 5.3b merged | Ready; its "where to look" is re-read by Fable when 5.3b is merged |
+| 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | Merged (pull request 50) |
+| 5.3c A region page's first second on a phone, and the legend card in a short window | AFK, Opus, then Renzo's phone | 5.3b merged | Ready; its "where to look" was re-read against `main` at `4628c1c` on 2026-12-04 |
 | Phase 6 | | | Not checked yet. It gets its readiness pass before it starts |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
@@ -3558,7 +3558,12 @@ As 5.1b's.
 
 **Notes for the builder**
 
-- Where to look, as 5.2d left it (Fable re-reads these against `main` when 5.3b is merged):
+- Where to look. Fable re-read these against `main` at `4628c1c` (5.3a and 5.3b merged) on 2026-12-04, and all four hold. What those two changed nearby:
+  - The badge block is a `<button data-testid="badge">` (5.3a), built closed, with no note in the built HTML. It is "the badge block" of the rows' boxes.
+  - The grabber holds an unseen `<span>` with its description, and its id comes from `useId` (5.3b). Ruling 4 keeps the panel through the script's first pass, so that id must be the same in the built HTML and in the browser.
+  - `HexMap.tsx` has no `lazy` or `Suspense` now; the drawer's loading is its own (5.3b). Nothing in this ticket touches it.
+  - `e2e/periods.spec.ts` and `e2e/keys.spec.ts` are earlier tests now (ruling 6).
+- The four places:
   - `src/components/map/HexMap.tsx`: `sheetOnServer = () => false`, so the built HTML is arranged for the side panel; `sideShown` then gives the chip row `right-[344px] min-[900px]:right-[404px]` and the pill and its card `right-[354px]`. `built` is true for a region page's first render and gives `sheet="half"` and `whyOpen={true}`. The panel is rendered with `key={arrangement}`, which is what mounts it again when the script's first pass changes the arrangement from the server's to the phone's. The pill and the legend are rendered only once the site files are in (`data && choice`).
   - `src/app/globals.css`: the sheet's media query and the `.sheet-*` rules, which sit outside Tailwind's layers and so win over utility classes. That is the place for a rule that undoes the side panel's offsets where the panel is a sheet. Put new rules inside that one `@media` block: `src/components/map/layout.test.ts` holds that the file has exactly one media query with `max-aspect-ratio`, and it is not edited.
   - `src/components/panel/Panel.tsx`: the `<details>` of "Why this badge" and its `open={whyOpen}`.
