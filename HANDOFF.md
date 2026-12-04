@@ -1,55 +1,54 @@
-# HANDOFF — 2026-12-05 — the Phase 5 → 6 gate is passed
+# HANDOFF — 2026-12-05 — Phase 6's readiness pass is done
 
 ## State now
 
-- **Phase 5 is merged.** `main` is at `5893e05` (5.3c, pull request 51) and its CI is green (Site and Pipeline). Pull requests 37 to 51 hold 5.1a to 5.2d, the fidelity pass (5.3) and its three fixes, 5.3a to 5.3c.
-- **The gate is passed** (2026-12-05; `docs/PHASES.md`, under "HANDOFF gate, Phase 5 → 6"). Its record is merged (pull request 52); documents only.
-- **The record of 5.3c** is `docs/handoff-archive/2026-12-05-after-5.3c.md`: its rows, Fable's check, Renzo's phone check, and ruling 9 (a badge name wraps), which CI's wider font forced after the pull request was opened.
-- **The numbers as merged**, from the build's last finish line on 5.3c's code, every step exit 0:
-  - 380 unit tests; e2e 317 passed, 241 skipped by project, 0 failed.
-  - First load 177.8 KB gzipped for `/` and `/r/sydney-inner-city` (limit 200; 217.3 KB with the `nomodule` polyfills).
-  - `perf` 12 passed, 2 skipped; `shots` 48 passed, no picture changed; `out/` is 114 MB.
-- **Not verified in any ticket of Phase 5:** Safari, Firefox, an Android phone, a screen reader. Every test ran in Chromium; every phone check was Chrome on Renzo's iPhone.
-
-## Gate status (Phase 5 → 6)
-
-| Check | Result | Evidence |
-| --- | --- | --- |
-| 5.1a to 5.2d merged | pass | Pull requests 37 to 47 on `main`; the 112 acceptance rows are in `reports/phase-5-gate.md` (111 pass, 1 superseded) |
-| The fidelity pass (5.3) done | pass | Pull request 48; rulings in session 5.3 of `docs/PHASES.md` |
-| Its fixes merged, or listed with Renzo's name | pass | 5.3a (49), 5.3b (50), 5.3c (51) are merged; none is carried |
-| Open findings from `review` listed by severity | pass | `reports/phase-5-gate.md`, "Open findings from `review`, by severity": none high, none medium open; the rest low or for information, each left with its reason |
+- **Phase 5 is merged and its gate is passed.** `main` is at `a5f4548`; CI is green. The gate's record is `docs/handoff-archive/2026-12-05-after-the-gate.md`.
+- **Phase 6's readiness pass (session 6.0) is done**, on branch `p6/6.0-readiness`: documents only (`docs/PHASES.md` §8, `docs/GLOSSARY.md`, this file, `docs/retro.md`). Not pushed.
+- **Session 6.1 is now four tickets.** Three are ready for a build session: 6.1a, 6.1b, 6.1c. One is not: 6.1d.
+- **What was measured on the built site** (the table is in `docs/PHASES.md` §8, session 6.0):
+  - Data for first paint: 235.5 KB gzipped (limit 500). Holds.
+  - First-load script: 177.8 KB (limit 200). Holds. Frame times hold (`npm run perf`).
+  - **Largest contentful paint: about 3.4 s on `/` and on a region page, against 2.5 s. Misses.** This is a stand-in measure (a browser slowed to Lighthouse's phone), not Lighthouse.
+  - **Lighthouse: not measured.** It is not an approved dependency. Fable's estimate is Performance in the mid 80s on the two map pages, against 90.
+- **In a wide font** (a Linux desktop's, and CI's) four texts leave their box, and the yield name "Production" does so at every size. With a condensed label font, as on a Mac or a phone, only "Production" at 320 px does. 6.1a fixes them.
+- **Not verified in any ticket so far:** Safari, Firefox, an Android phone, a screen reader. 6.2 takes the first two.
 
 ## Next session
 
-- **Phase 6's readiness pass**, Fable, effort high. Phase 6 (6.1 to 6.4, `docs/PHASES.md` §8) has not been checked against the ship-loop checklist, and it gets that pass before 6.1 starts.
-- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. The Phase 5 → 6 gate is passed. Do Phase 6's readiness pass: check sessions 6.1 to 6.4 in docs/PHASES.md against the ship-loop checklist, take in what HANDOFF.md tags for it, and cut the tickets."
+- **6.1a, The layout in other systems' fonts**, Opus, effort medium, about US$4. A build session starts only on Renzo's word.
+- Kickoff: "Read HANDOFF.md, then section 8's opening and session 6.1a in docs/PHASES.md, and 5.3c's ruling 9. Build 6.1a on p6/6.1a-other-fonts, tests first, red before the code."
+- Then 6.1b, then 6.1c, one at a time, each from `main` after the one before is merged.
+- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. Phase 6's readiness pass is done. Check each 6.1 build with your own script (start from `p6-check-scripts/readiness/`), and close 6.1d's two open boxes."
 
 ## Tier-tagged open items
 
-- **Opus-ready:** nothing until the readiness pass cuts Phase 6's tickets.
-- **Still-needs-Fable:** Phase 6's readiness pass.
-- **Tagged for Phase 6's readiness pass, unchanged:**
-  - names shaped at load
-  - Chromium's lost tap after a fast drag
-  - `roundHalfUp` on a negative half
-  - the frame gap not gated
-  - the flaky first frame
-  - `fetch` retries
-  - the empty Grid table in `DATA_AUDIT.md`
-  - the ship-loop retro entries
-  - `OZCIV_SITE_URL` at deploy (6.3)
-  - `out/` at 114 MB (6.1)
-- **Added to Phase 6's readiness list by Renzo on 2026-12-05** ("Yes, all three"):
-  1. **The site in other systems' fonts.** The text font list starts with Bahnschrift, a narrow font only Windows has. Every picture and every check of Phase 5 was made in it. CI's Linux font showed the Badges list running past its card (5.3c, ruling 9); only the legend card has been looked at in other fonts since. A Mac and an iPhone draw with Avenir Next, an Android phone with Roboto.
-  2. **The two unsteady earlier tests** (`e2e/map.spec.ts:249`, `e2e/panel.spec.ts:244`) **and the unsteady scrolled picture.** They fail now and then on a busy machine and pass on a re-run.
-  3. **The legend card's cap at a larger text size.** Its cap is in px and assumes the chip row's present height (review of 5.3c, low).
-- **Renzo-only, to say or to overrule:**
-  - "Edited to April 2026" inside Tumut's badge note.
-  - The share cards carry no periods (5.3a, ruling 10).
-  - The two "left unless" pictures in `reports/fidelity/` (5.3, ruling 5).
-  - The three things in 5.1f he did not ask for: a double click zooms about its first tile; the upright sheet is left as it is; a turn keeps the zoom except at the national and region views.
-  - The older list in `docs/handoff-archive/2026-12-03-after-5.1f.md`: the frozen sentence that overstates (Tumut – Tumbarumba's "100%"); the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
+- **Opus-ready**, in this order:
+  1. **6.1a** The layout in other systems' fonts.
+  2. **6.1b** Steady tests and two loose ends (the two unsteady tests, the scrolled picture, `yieldButton`, a negative half).
+  3. **6.1c** Response headers, the sitemap and the site's address.
+- **Still-needs-Fable:**
+  - **6.1d, The load on a slow phone.** Its rulings so far are written. Two boxes are open:
+    1. Renzo's yes to `lighthouse` 13.7.0 as a development dependency (below).
+    2. Fable's reading of Lighthouse's own numbers, the day he says yes. The stand-in says the two cheap levers (the page asks for its site files at once; the map's names are shaped after the first frame) bring 3.4 s to about 3.1 s, not to 2.5 s. If Lighthouse agrees, a ruling on how the site files load comes first.
+  - **6.2, the end-to-end audit**: a fresh Fable session, after 6.1.
+  - Fable's own check of each 6.1 build before its pull request.
+- **Renzo-only, to say:**
+  1. **`lighthouse` as a development dependency** (PLAN §4.4). It measures PLAN's last two rows before anything is deployed; it is not shipped and not run in CI. On a no, those rows are read after the deploy from PageSpeed Insights, and a miss is found later.
+  2. **If the load still misses after the cheap levers:** change how the site files load (more work, some risk to a finished Phase 5), or restate PLAN §13.4's target. Not to decide until the numbers are in.
+  3. **At 6.3:** the domain (PLAN §14); creating the Vercel project, after which every merge to `main` is a production deploy; the share previews on X and LinkedIn; the site on his own phone.
+  4. **Before 6.4:** the name (PLAN §14), and the empty Grid table in `DATA_AUDIT.md` ("not now" twice; Fable would fill it before a post links to that file).
+  5. **Inside 6.2:** a download of Playwright's Firefox and WebKit; his minute as a stranger; a real trackpad; a screen reader if he wants it.
+  6. **Unchanged from the last hand-off:** "Edited to April 2026" in Tumut's badge note; the share cards carry no periods (5.3a, ruling 10); the two "left unless" pictures in `reports/fidelity/`; the three things in 5.1f he did not ask for; the retro entries marked `proposed`; and the older list in `docs/handoff-archive/2026-12-03-after-5.1f.md`.
+- **Left, each with its reason in `docs/PHASES.md` §8:** `out/` at 114 MB; the flaky first frame; the frame gap not gated; Chromium's lost tap after a fast drag; `fetch` not retrying a read timeout.
+
+## Gate status
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Phase 5 → 6 gate | pass (2026-12-05) | `docs/PHASES.md`, under "HANDOFF gate, Phase 5 → 6"; `reports/phase-5-gate.md` |
+| Every item tagged for this pass is ruled | pass | The table "What the pass took in" in §8: a named ticket, left with a reason, or Renzo-only |
+| 6.1a, 6.1b, 6.1c against the ship-loop checklist | pass | §8, "Readiness". An independent read as the builder found nineteen points to fix; all are closed in the tickets; the read was not repeated after the edits |
+| 6.1d against the checklist | **not ready** | Two boxes open, at the ticket's head |
 
 ## Frozen artifacts
 
@@ -63,7 +62,10 @@ Checked on 2026-12-05 with `shasum -a 256`; unchanged.
 
 ## Gotchas found this session
 
-- **CI draws in a wider font than this PC.** `--font-text` starts with Bahnschrift, which Linux lacks. A row that asserts a box holds its text can pass here and fail in CI. To see it here, set `:root{--font-text:"DejaVu Sans",sans-serif}` in a script (the font is installed), or add `letter-spacing` to widen any font.
-- A row must not assert anything that depends on the font: "no button ends past the card's content edge" holds in any font; "every row is 21 px" does not.
-- Fable's check scripts for 5.3c, with the wide-font check (`wide.mjs`), are outside the repository in `p5-check-scripts/fable-5.3c/`.
-- Run a finish line with no other browser script going: `perf` crashed ("Target crashed") beside other Chromium runs.
+- **The largest paint is not the map.** A canvas does not count, so Lighthouse's figure is the pill's note, which is drawn when the site files are in. The map's first frame comes at the same moment.
+- **The label font list is condensed on a Mac and a phone, and on nothing else.** A check under plain Arial or Verdana is harsher than any real phone; a Linux desktop and CI are the real wide case.
+- **A box that hides its overflow clips an absolutely placed element only from that element's nearest placed ancestor.** A probe without that rule reported the desktop rail's texts as cut.
+- **A static export supports no `headers()`.** Headers go in `vercel.json`, and the test server has to send them too or no test runs under them.
+- **Not confirmed in any doc:** that the host serves `/r/<slug>` from `<slug>.html` with no setting, and whether its 100 MB upload limit touches a build's output. Both are found at the first deploy (6.3, part c).
+- CI draws in a wider font than this PC; a row must not assert anything that depends on the font. Run a finish line with no other browser script going.
+- Fable's measures for this pass are outside the repository, in `p6-check-scripts/readiness/`, with a `README.md`.

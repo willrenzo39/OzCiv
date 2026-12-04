@@ -402,3 +402,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** ruling 7's rows held a box to its text, and every check of them ran in Bahnschrift, the narrow font only this PC has; CI's wider font failed them after the pull request was open and Renzo's phone check was done.
 - **Worked:** widening the text with `letter-spacing` gave a row that fails in any font before the fix, and the same measure under five fonts checked the fix before CI did.
 - **Rule change to propose:** a ticket that sizes, clips or scrolls a box around text has one row run with the text made wider, and Fable's check of it runs under a second font before the pull request.
+
+## 2026-12-05 — session 6.0, Phase 6's readiness pass (Fable) — status: proposed
+- **Went wrong:** PLAN §13.4 set a largest-paint target and a Lighthouse target on 2026-11-28, and no ticket in five phases measured either. The first measure, taken as the deploy comes into view, misses by about a second, and the cheap fix does not close it.
+- **Worked:** measuring the built site before cutting a ticket. A first probe in plain Arial found faults no real phone has (the label font list is condensed on a Mac and a phone), and a one-rule prototype settled the yields' strip in four fonts before the ticket was written.
+- **Rule change to propose:** every target in a plan's verification table names the command that measures it, and a target with no command is listed as unmeasured in every hand-off until it has one.

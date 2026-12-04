@@ -260,6 +260,16 @@ One unit of build work in `PHASES.md`: one model, one effort level, one branch a
 **Fable gate**:
 A session in which Fable makes a judgment call and signs it off: 2.2, 3.2, 4.1 and 6.2.
 
+**First load**:
+What a browser downloads to show a page for the first time. PLAN §13.4 sets two limits on it: the script files (`npm run size`) and the site files a map page asks for.
+
+**Slowed phone**:
+The test browser made to behave like a modest phone: a phone-sized window with its processor slowed four times. `npm run perf` gates frame times on it; session 6.1d measures the load on it with a slow line as well.
+
+**Wide run**:
+A test's second pass over the same pages with every text set in DejaVu Sans, the wide default font of a Linux desktop and of CI (session 6.1a, ruling 2). It stands for a system that has none of the fonts the site names.
+_Avoid_: font test, Linux run
+
 **Phase gate**:
 The checklist at the end of a phase in `PHASES.md` that must pass before the next phase starts.
 _Avoid_: HANDOFF gate
