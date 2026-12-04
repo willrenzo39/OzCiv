@@ -1,10 +1,11 @@
-# HANDOFF — 2026-12-04 — 5.3c built, ruling 7 added; Fable's re-check, then Renzo's phone check
+# HANDOFF — 2026-12-04 — 5.3c built and checked; Renzo's phone check, then the pull request
 
 ## State now
 
 - **5.3c is built** on `p5/5.3c-first-second` (from `main` at `4628c1c`, after the documents-only commit `27d5113`). Not pushed, no pull request.
-  - Fable's check of the build at `a38cc4e` found one fault: the legend card's scrolling box cut off focus rings and two long badge names that showed before. Fable added ruling 7 and rows 10 and 11 (`f1c021e`, `b83cae0`, documents only). The fix is `7c5c502`.
-  - Next: Fable's re-check, then Renzo's phone check (below), then the pull request on Renzo's word.
+  - Fable's check at `a38cc4e` asked one change: ruling 7 and rows 10 and 11 (`f1c021e`, `b83cae0`, documents only). The fix is `7c5c502`.
+  - **Fable's check passed** on `98765b4` (its section below; ticket 5.3c, ruling 8).
+  - Next: Renzo's phone check (below), then the pull request on Renzo's word.
 - **The record of 5.3b** (merged as pull request 50) is `docs/handoff-archive/2026-12-04-after-5.3b.md`.
 - **What changed:**
   - `src/components/map/HexMap.tsx`:
@@ -55,15 +56,14 @@ Each row was written first and run against a build of the old code (`main` plus 
 ## Finish line (5.1b's), run four times; the last on the code of `7c5c502`
 
 - **Fourth run (ruling 7 and the scroll padding), every step exit 0:** `npm ci`, `format:check`, `lint`, `typecheck`, `test` (380 unit tests), `build`, `test:e2e` (311 passed, 235 skipped by project, 0 failed), `size`, `perf` (12 passed, 2 skipped), `shots` (48 passed).
-- **Third run** (ruling 7's box, before the scroll padding): every step exit 0, e2e 310 passed. **Second run** (`a38cc4e`): every step exit 0, e2e 305 passed, 229 skipped by project.
-- **The first run** had every step exit 0 except `test:e2e`: 302 passed, 3 failed (the three cases above).
+- **Earlier runs:** the third (before the scroll padding) and the second (`a38cc4e`) had every step exit 0. The first failed only in `test:e2e`, with the three cases above.
 - **First load:** 177.8 KB gzipped for `/` and `/r/sydney-inner-city` (was 177.6; limit 200; 217.3 KB with the `nomodule` polyfills).
 - **Size:** `out/` is 114 MB (unchanged).
 - **Perf:** the phone's fly to 11703 (CPU ÷4) had a p95 of 30.3 ms. Every gate passed, and no "Target crashed" appeared.
 
 ## Pictures
 
-**None changed.** After `shots`, `git status` shows nothing under `reports/` in any of the four runs, and the one-pixel "money" picture did not appear. No picture `shots` takes shows the sideways legend card. `side-badges.png` in `reports/fidelity/` is the fidelity pass's "before", and `shots` does not retake it.
+**None changed.** After `shots`, `git status` shows nothing under `reports/` in any of the four runs, and the one-pixel "money" picture did not appear. No picture `shots` takes shows the sideways legend card.
 
 ## Review gate (task 3)
 
@@ -81,6 +81,17 @@ One independent read of the diff against rulings 1 to 6 and the rows (spec, qual
   - A finger scrolling the card is not tested, only the wheel. The card is a sibling of the map element, not inside it, and it has `overscroll-contain`. This is part of Renzo's phone check.
 - **Security:** no new dependency, no new request, no HTML injection. The new attributes are static.
 
+## Fable's check of the build
+
+Fable's own scripts, written from the ticket (`p5-check-scripts/fable-5.3c/`, outside the repository). The record is ticket 5.3c, ruling 8.
+
+- **Thirteen checks, all pass** on a fresh build of `98765b4`. Seven of the first eleven fail on the site before 5.3c. The two added for ruling 7 fail on `a38cc4e`.
+- **One change asked:** ruling 7. At `a38cc4e` the box that scrolls cut the focus ring of the card's buttons, and two badge names at 320 px wide.
+- **Every legend card against the site before** (132 cards): where a card fitted, the same box and insides; the pictures differ only in the smoothing of edges. Nineteen cards that ran above the chips now start under them and scroll.
+- **"Why this badge" tapped before the script takes over:** nothing shows and nothing moves; afterwards a tap opens it.
+- **A finger on the card** (the browser's touch events, 888 × 378 and 750 × 340): the card scrolls to its end; the map's view stays.
+- **The finish line, re-run alone:** every step exit 0; e2e 311 passed, 0 failed; first load 177.8 KB; perf 12 passed; shots 48 passed, no picture changed.
+
 ## Not verified
 
 - A real phone: the sheet rising once, a finger scrolling the card. That is Renzo's check below.
@@ -89,26 +100,31 @@ One independent read of the diff against rulings 1 to 6 and the rows (spec, qual
 
 ## Renzo's phone check (before the pull request)
 
-1. On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173`.
-2. On the phone, on the same network, open `http://<the PC's address>:4173/r/sydney-inner-city` cold. `ipconfig` gives the address (IPv4). Watch the first second: the sheet should rise once, and the chips and the yields should not move.
-3. Hold the phone sideways with a region selected, choose the Badges layer and open the legend card. Scroll it with a finger to its end, and close it with its own button.
+Fable walked these steps on an iPhone-size screen (390 × 664 upright, 750 × 340 sideways); each thing is where the step says.
+
+1. On the PC, in the repository: `node e2e/serve-out.mjs 4173` (`out/` is built from `98765b4`).
+2. On the phone, on the same network, open `http://192.168.0.56:4173/r/sydney-inner-city` in a new tab. Watch the first second. The sheet (the cream panel) should rise from the foot once. The layer chips (Terrain, Gold, Food…) under the search bar should span the screen and not move. The box of six yields is at the very bottom of the screen, cut off by its edge; it should not jump.
+3. Turn the phone sideways. The panel moves to the right. Tap the round arrow at the right end of the chips twice, then tap **Badges**.
+4. Tap the small strip of colours at the left of the bar along the map's foot. The Badges card opens above the bar, under the chips, with its heading and its ✕ on the screen.
+5. Drag a finger up on the card until the list of cities ends it. The map behind should not move. Tap the card's ✕.
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** 5.3c's re-check (ruling 7, rows 10 and 11), then Phase 6's readiness pass.
+- **Still-needs-Fable:** Phase 6's readiness pass.
 - **Renzo-only:**
   - The phone check above, then the word to push 5.3c and open its pull request.
   - "Edited to April 2026" inside Tumut's badge note.
   - Whether the unsteady earlier tests, and the unsteady scrolled picture, go on Phase 6's readiness list.
   - The share cards carry no periods.
+  - Whether the legend card's px cap at a larger text size (review, low) goes on Phase 6's readiness list.
   - The two "left unless" pictures in `reports/fidelity/`.
   - The three things in 5.1f.
   - The older list in `docs/handoff-archive/2026-12-03-after-5.1f.md`.
-- **Tagged for Phase 6's readiness pass, unchanged:** names shaped at load; Chromium's lost tap after a fast drag; `roundHalfUp` on a negative half; the frame gap not gated; the flaky first frame; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the ship-loop retro entries; `OZCIV_SITE_URL` at deploy (6.3); `out/` at 114 MB (6.1). New: the legend card's px cap at a larger text size (review, low).
+- **Tagged for Phase 6's readiness pass, unchanged:** names shaped at load; Chromium's lost tap after a fast drag; `roundHalfUp` on a negative half; the frame gap not gated; the flaky first frame; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the ship-loop retro entries; `OZCIV_SITE_URL` at deploy (6.3); `out/` at 114 MB (6.1).
 
 ## Phase 5 → 6 gate
 
-5.1a to 5.2d, 5.3a and 5.3b are merged. **Still open:** 5.3c, built and waiting on the checks above.
+5.1a to 5.2d, 5.3a and 5.3b are merged. **Still open:** 5.3c, built and checked, waiting on Renzo's phone check and the pull request.
 
 ## Frozen artifacts
 
@@ -120,7 +136,7 @@ One independent read of the diff against rulings 1 to 6 and the rows (spec, qual
 
 ## Next session
 
-- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3c is built on p5/5.3c-first-second, with ruling 7 fixed: re-check it against its ticket."
+- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3c is built and checked on p5/5.3c-first-second: it waits for Renzo's phone check, then his word to push and open the pull request."
 
 ## Gotchas found this session
 
