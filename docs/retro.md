@@ -397,3 +397,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** ruling 5 said a card that fits is "exactly as it is today", but no row tested what is drawn outside a box (a focus ring, a name that overhangs), so the build's scrolling box cut them and its own rows and review passed.
 - **Worked:** taking a picture of every legend card on the site before and on the build (132 cards, and the focus ring of the first and last button) and comparing them found it in one run.
 - **Rule change to propose:** a ticket that puts content in a box that clips or scrolls carries a row for the focus ring of a button at each edge of that box.
+
+## 2026-12-05 — the Phase 5 → 6 gate, and 5.3c's CI fix (Fable) — status: proposed
+- **Went wrong:** ruling 7's rows held a box to its text, and every check of them ran in Bahnschrift, the narrow font only this PC has; CI's wider font failed them after the pull request was open and Renzo's phone check was done.
+- **Worked:** widening the text with `letter-spacing` gave a row that fails in any font before the fix, and the same measure under five fonts checked the fix before CI did.
+- **Rule change to propose:** a ticket that sizes, clips or scrolls a box around text has one row run with the text made wider, and Fable's check of it runs under a second font before the pull request.

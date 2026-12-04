@@ -120,3 +120,43 @@ Written by session 5.2d on 2026-12-04 (PHASES §7, 5.2d's notes for the builder)
 | 5.2d | 8 | Numbers and review | pass | `HANDOFF.md`: ruling 4's numbers, ruling 5's picture list and the review's findings by severity (none fixed but one in the new test; every finding listed); no earlier test edited; this file |
 
 After the finish line, the review's one fix (a CDP session detached in `e2e/journeys.spec.ts`'s swipe helper) changed only that file; its 17 tests were run again alone and passed, with `lint`, `typecheck` and `format:check` on it.
+
+## Open findings from `review`, by severity
+
+Added by the planning (Fable) session on 2026-12-05, when the gate was passed (`main` at `5893e05`, 5.3c merged). It gathers what every review of Phase 5 left open: the review of the whole phase (5.2d, ruling 6) and the review gate of each ticket, 5.1a to 5.3c. Each line was read from the hand-off archived after its ticket; none was re-tested here. Where a later ticket or ruling closed a line, it is not listed.
+
+**High: none. Medium: none open.** The phase review's two medium findings were fixed by 5.3a (a period and a source wherever a figure is shown) and 5.3b (the arrow keys after a click in the panel). Its four low findings were fixed by 5.3b.
+
+**Low, left with a reason** (the reason is in the ticket's ruling or its hand-off)
+
+| From | Finding | Where it stands |
+| --- | --- | --- |
+| 5.1a | Parts are found by id prefix (`mines_`, `generation_mw_`, `declared_`); no guard for an area or a hex count of zero; a standing percentage at the 1% and 99% edges picks its decimals before rounding | Left by choice: no value in the site files reaches any of the three |
+| 5.1b | The panel's 404 px is written as literal classes beside `PANEL_WIDTH`; `model.badge.icon as IconName`; a row button's accessible name is the whole row | Left |
+| 5.1c | `.follows-sheet`'s transition applies at every width; the controller learns a change of arrangement only on a resize of the map | Left |
+| 5.1d | A resize in the middle of a fly that does not change the bands ends on a view worked out for the old size; Shift with an arrow key moves the selection too | Left |
+| 5.1e | Turning the phone upright while picking puts the sheet at half, not the peek; after a search, `Esc` takes two presses; `CompareBody` and `Panel` are over 50 lines | Left |
+| 5.1f | A zoom step running during a resize overwrites the resize's view on its next frame | Left (as before 5.1f) |
+| 5.2a | An opener hidden while the drawer is open would lose the focus; the page behind the drawer is not `inert` (it relies on `aria-modal`); a key with Ctrl while the focus is on the page body is swallowed | Left. The third was recorded before 5.3b changed where the keys are heard, and was not looked at again |
+| 5.2b | The sort buttons on All regions do nothing with JavaScript off; the site folder imports `Hexagon` from the map folder | Left |
+| 5.2b, 5.2c | `HexMap.tsx`'s length (713 lines at 5.2c), `card.tsx` 493, `sharemap.ts` 390; the menu's state as a hook; the focus falls to `<body>` when the window crosses 1,280 px with the focus in the menu | Left by 5.3's ruling 4: no refactor before launch without a fault to fix |
+| 5.2c | On a slow link a region page's Close button, `Esc` and Sources links do nothing until the site files are in; `HOME_DESCRIPTION` says "340 regions" as a literal | The first is left by 5.3's ruling 4; the second is left |
+| 5.3a | `e2e/panel.spec.ts:35` has an unscoped `yieldButton` that would match two things on a Science Campus region; the badge and the compare view's yield names show no "open" state; some unit expectations rebuild ruling 4 the way the model does | Left: the first could not be edited under the ticket's ruling 11 |
+| 5.3b | Row 6's `ArrowUp` cannot fail; while the drawer's code loads, the guard stops every key's handlers, not only the map's | Left (5.3b's hand-off) |
+| 5.3c | While a finger drags the sheet up with the legend card open, the card shrinks to its padding until the finger lifts; the card's cap is in px and assumes the chip row's present height, so at a larger text size the card could meet the chips again | Left (5.3c, ruling 8). Whether the second goes on Phase 6's readiness list is Renzo's to say |
+
+**Info, left** (the phase review's findings 7 to 10; 5.2d, ruling 7)
+
+- The address's `#hash` is kept and is copied by Share and Copy link. It is never read.
+- `window.__ozcivPerf` with `?perf=1` (from 4.2b).
+- Repeated constants and markup across the panel, the compare view and the drawer; `onThisMapSentences` scans every hex for each region, at build time only.
+- In `e2e/journeys.spec.ts`: journey 3 on the desktop sizes opens nothing, because "Why this badge" starts open there; the card's request is not a page request, so row 6 does not see it.
+
+**Found by Fable's checks, not by `review`, and left**
+
+- On a phone with JavaScript off, "Why this badge" cannot be opened; until the script runs, a screen reader can call the block expanded while nothing shows (5.3c, ruling 3's cost, and ruling 8).
+- In a wide font, a Hazards button in the legend card is cut at 320 px wide (5.3c, ruling 9). The Badges list was fixed there. Nothing else on the site has been looked at in another system's font: every picture and every check of Phase 5 was made in Bahnschrift, the narrow font this PC draws with.
+- On a page opened cold, the arrow keys do nothing until the map has the focus (5.3b, ruling 9; left on purpose).
+- At 360 × 640 the pill's note wraps to three lines and the open legend card's foot lies over the pill's top; at the peek under a name of two lines, the badge's sentence is cut at the fold (5.3, ruling 5: left unless Renzo says otherwise).
+
+**Not verified in any ticket of Phase 5:** Safari, Firefox, an Android phone, a screen reader. Every test ran in Chromium; every phone check was Chrome on Renzo's iPhone.
