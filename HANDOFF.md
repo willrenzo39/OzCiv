@@ -3,7 +3,7 @@
 ## State now
 
 - **Phase 5 is merged.** `main` is at `5893e05` (5.3c, pull request 51) and its CI is green (Site and Pipeline). Pull requests 37 to 51 hold 5.1a to 5.2d, the fidelity pass (5.3) and its three fixes, 5.3a to 5.3c.
-- **The gate is passed** (2026-12-05; `docs/PHASES.md`, under "HANDOFF gate, Phase 5 → 6"). This session wrote documents only, on `p5/gate-5-to-6`. Not pushed.
+- **The gate is passed** (2026-12-05; `docs/PHASES.md`, under "HANDOFF gate, Phase 5 → 6"). Its record is merged (pull request 52); documents only.
 - **The record of 5.3c** is `docs/handoff-archive/2026-12-05-after-5.3c.md`: its rows, Fable's check, Renzo's phone check, and ruling 9 (a badge name wraps), which CI's wider font forced after the pull request was opened.
 - **The numbers as merged**, from the build's last finish line on 5.3c's code, every step exit 0:
   - 380 unit tests; e2e 317 passed, 241 skipped by project, 0 failed.
@@ -40,7 +40,7 @@
   - the ship-loop retro entries
   - `OZCIV_SITE_URL` at deploy (6.3)
   - `out/` at 114 MB (6.1)
-- **Proposed for Phase 6's readiness list; each waits for Renzo's yes** (nothing goes to Phase 6 without his name):
+- **Added to Phase 6's readiness list by Renzo on 2026-12-05** ("Yes, all three"):
   1. **The site in other systems' fonts.** The text font list starts with Bahnschrift, a narrow font only Windows has. Every picture and every check of Phase 5 was made in it. CI's Linux font showed the Badges list running past its card (5.3c, ruling 9); only the legend card has been looked at in other fonts since. A Mac and an iPhone draw with Avenir Next, an Android phone with Roboto.
   2. **The two unsteady earlier tests** (`e2e/map.spec.ts:249`, `e2e/panel.spec.ts:244`) **and the unsteady scrolled picture.** They fail now and then on a busy machine and pass on a re-run.
   3. **The legend card's cap at a larger text size.** Its cap is in px and assumes the chip row's present height (review of 5.3c, low).
@@ -50,7 +50,6 @@
   - The two "left unless" pictures in `reports/fidelity/` (5.3, ruling 5).
   - The three things in 5.1f he did not ask for: a double click zooms about its first tile; the upright sheet is left as it is; a turn keeps the zoom except at the national and region views.
   - The older list in `docs/handoff-archive/2026-12-03-after-5.1f.md`: the frozen sentence that overstates (Tumut – Tumbarumba's "100%"); the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
-  - Pushing `p5/gate-5-to-6` and merging its pull request.
 
 ## Frozen artifacts
 
