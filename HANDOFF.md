@@ -1,8 +1,9 @@
-# HANDOFF — 2026-12-04 — 5.3a built, checked and seen on Renzo's phone: a period and a source wherever a figure is shown
+# HANDOFF — 2026-12-04 — 5.3a merged; 5.3b is next
 
 ## State now
 
-- **5.3a is built** on `p5/5.3a-periods` (from `main` at `065e902`, where 5.3's pull request 48 is merged). **Renzo's phone check passed** (2026-12-04, his iPhone, in Chrome: the badge's note opened and closed, the sheet scrolled from the badge, a yield's note opened, the badge at the peek, and both lines of small print were seen; the two sentences of All regions were read as quoted to him). The branch is pushed and its pull request is open; Renzo merges it. **Fable's check of the build passed** and asked no change (its section below; ticket 5.3a, ruling 12).
+- **5.3b is next**, on `p5/5.3b-keys` from `main` at `baf409e`. Fable re-read its "where to look" notes against `main` on 2026-12-04: all hold, and the ticket's notes say what 5.3a changed nearby. Everything below this bullet is the record of 5.3a.
+- **5.3a is built** on `p5/5.3a-periods` (from `main` at `065e902`, where 5.3's pull request 48 is merged). **Renzo's phone check passed** (2026-12-04, his iPhone, in Chrome: the badge's note opened and closed, the sheet scrolled from the badge, a yield's note opened, the badge at the peek, and both lines of small print were seen; the two sentences of All regions were read as quoted to him). It is merged: pull request 49, `main` at `baf409e`. **Fable's check of the build passed** and asked no change (its section below; ticket 5.3a, ruling 12).
 - **What changed:**
   - `src/lib/panel.ts`: a `SourceNote` gains `figures`; a yield's note has its figure line; the badge has its note; "On this map" and "Nearest wonders" have source lines.
   - `src/lib/sentence.ts` (`sentenceMetricIds`, the same pattern `fillSentence` uses), `compare.ts` (a yield's `source`), `table.ts` (a yield's column note).
@@ -84,13 +85,12 @@ On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173
 
 ## Tier-tagged open items
 
-- **Opus-ready:** **5.3b** once 5.3a is merged, then **5.3c**. They share `Panel.tsx` and `HexMap.tsx`. 5.3b's and 5.3c's "where to look" notes should be re-read against `main` after this merge: `Panel.tsx` now has a `Badge` component, and the badge block is a `<button>` (5.3c touches the badge block's sheet CSS).
+- **Opus-ready:** **5.3b** now, then **5.3c** once 5.3b is merged. They share `Panel.tsx` and `HexMap.tsx`.
 - **Still-needs-Fable:**
-  - After 5.3a is merged: re-read 5.3b's and 5.3c's "where to look" notes against `main`.
+  - After 5.3b is merged: re-read 5.3c's "where to look" notes against `main` (the badge block is a `<button>` now, and 5.3c touches its sheet CSS).
   - The checks of 5.3b and 5.3c.
   - Phase 6's readiness pass.
 - **Renzo-only:**
-  - Merge 5.3a's pull request.
   - Two things Fable left that are yours to overrule (ruling 12): "Edited to April 2026" inside Tumut's badge note; and whether the two unsteady earlier tests and the unsteady scrolled picture go on Phase 6's readiness list.
   - Unchanged from 5.3: the share cards carry no periods (5.3a ruling 10; yours to overrule); the two "left unless" pictures in `reports/fidelity/`; the three things in 5.1f; the older list in `docs/handoff-archive/2026-12-03-after-5.1f.md`.
 - **Tagged for Phase 6's readiness pass, unchanged:**
@@ -107,7 +107,7 @@ On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173
 
 ## Phase 5 → 6 gate
 
-5.1a to 5.2d are merged (111 rows pass, `reports/phase-5-gate.md`). The pass is done. **Still open:** 5.3a (its pull request is open), 5.3b and 5.3c, merged or listed with Renzo's name against each.
+5.1a to 5.2d are merged (111 rows pass, `reports/phase-5-gate.md`). The pass is done. 5.3a is merged. **Still open:** 5.3b and 5.3c, merged or listed with Renzo's name against each.
 
 ## Frozen artifacts
 
@@ -119,10 +119,10 @@ On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173
 
 ## Next session
 
-**Renzo merges 5.3a's pull request.** Then Fable re-reads 5.3b's notes against `main`, and **5.3b** is built (Opus, effort medium).
+**5.3b** (Opus, effort medium), then Fable's check of it, then its pull request on Renzo's word. It changes no touch behaviour, so it has no phone check.
 
-- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3a's pull request is merged: follow 'Next session'."
-- **Resume prompt for 5.3b (after 5.3a is merged):** "Read HANDOFF.md in the OzCiv repository, then session 5.3b in docs/PHASES.md and its kickoff. You are the build session for 5.3b. Follow the kickoff."
+- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3b is built on p5/5.3b-keys: check it against its ticket."
+- **Resume prompt for 5.3b:** "Read HANDOFF.md in the OzCiv repository, then session 5.3b in docs/PHASES.md and its kickoff. You are the build session for 5.3b. Follow the kickoff."
 
 ## Gotchas found this session
 

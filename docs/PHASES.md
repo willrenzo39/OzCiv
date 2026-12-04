@@ -111,8 +111,8 @@ Order is strict, with two exceptions:
 | 5.2c Region pages, the address and the share image | AFK, Opus | 5.2b merged, and the two font files placed by Renzo | **Built** (`6e5f3b5`, and `2492af1` after Fable's check); checked by Fable on 2026-12-04. **Merged** (PR #46, `40a0792`) |
 | 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Merged** (PR #47, `c1c576f`) |
 | 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | **Done** 2026-12-04 on `p5/5.3-fidelity` (not pushed): Renzo listed nothing from the pictures; every carried item is ruled, `docs/DESIGN.md` is amended, and three fix tickets are cut |
-| 5.3a A period and a source wherever a figure is shown | AFK, Opus, then Renzo's phone | 5.3 merged | Built, checked by Fable (`628ce2d`) and seen on Renzo's phone; pull request open |
-| 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | Ready; its "where to look" is re-read by Fable when 5.3a is merged |
+| 5.3a A period and a source wherever a figure is shown | AFK, Opus, then Renzo's phone | 5.3 merged | Merged (pull request 49) |
+| 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | Ready; its "where to look" was re-read against `main` at `baf409e` on 2026-12-04 |
 | 5.3c A region page's first second on a phone, and the legend card in a short window | AFK, Opus, then Renzo's phone | 5.3b merged | Ready; its "where to look" is re-read by Fable when 5.3b is merged |
 | Phase 6 | | | Not checked yet. It gets its readiness pass before it starts |
 
@@ -3478,7 +3478,11 @@ As 5.1b's.
 
 **Notes for the builder**
 
-- Where to look, as 5.2d left it (Fable re-reads these against `main` when 5.3a is merged):
+- Where to look. Fable re-read these against `main` at `baf409e` (5.3a merged) on 2026-12-04, and all three hold. What 5.3a changed nearby:
+  - `Panel.tsx` has a `Badge` component, and the badge block is a `<button>`. With the focus on it an arrow key is the browser's, as ruling 1 has it for any control. The head's Share button and the grabber are as they were.
+  - `e2e/periods.spec.ts` is new and is an earlier test now (ruling 8). Its one arrow press gives the map the focus first.
+  - The badge's note and the compare view's note each hold an "Open in Data & Sources" link. They are controls that open the drawer, so rulings 3 and 4 cover them.
+- The three places:
   - `src/components/map/controller.ts`, `onKeyDown`: the arrow keys' branch lets the key through when the target is the map's root, the body or the document's root. `flyTo()` calls `select()`, which calls `writeUrl()` before the fly's animation exists; `writeUrl()` writes `v` unless the view is the default one.
   - `src/components/map/HexMap.tsx`: `const Receipts = lazy(() => import("../sources/Receipts"))` keeps a rejected import for good. `ReceiptsGuard` (`src/components/sources/Guard.tsx`) catches the failure and calls `onError`. The drawer's key handlers (`onKey`, `onOutsideKey` in `Receipts.tsx`) are inside the lazy code, which is why keys reach the map until it arrives.
   - `src/components/map/Search.tsx` holds the field. `src/components/panel/Panel.tsx` holds the head's Share button (`aria-label="Share this region"`, in both views) and the grabber (`aria-label="Resize panel"`).
