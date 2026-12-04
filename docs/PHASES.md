@@ -112,7 +112,7 @@ Order is strict, with two exceptions:
 | 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Merged** (PR #47, `c1c576f`) |
 | 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | **Done** 2026-12-04 on `p5/5.3-fidelity` (not pushed): Renzo listed nothing from the pictures; every carried item is ruled, `docs/DESIGN.md` is amended, and three fix tickets are cut |
 | 5.3a A period and a source wherever a figure is shown | AFK, Opus, then Renzo's phone | 5.3 merged | Merged (pull request 49) |
-| 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | **Built** on `p5/5.3b-keys` (2026-12-04); waits for Fable's check |
+| 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | Built and checked by Fable (`cd7b2a6`); waits for Renzo's word to push |
 | 5.3c A region page's first second on a phone, and the legend card in a short window | AFK, Opus, then Renzo's phone | 5.3b merged | Ready; its "where to look" is re-read by Fable when 5.3b is merged |
 | Phase 6 | | | Not checked yet. It gets its readiness pass before it starts |
 
@@ -3455,6 +3455,12 @@ check.
 6. **The head's Share button** is named "Share this comparison" while the compare view shows, and "Share this region" otherwise. What it shares does not change.
 7. **The grabber** keeps its name, "Resize panel", and gains a description (`aria-describedby`, text that is not shown) that follows the sheet's height: "Panel at the peek", "Panel at half height" or "Panel at full height".
 8. **Earlier tests this ticket may change:** none. If one fails, the fault is in the build or in this ticket; stop and say which.
+9. **Settled in Fable's check of the build** (2026-12-04, commit `cd7b2a6`). No change was asked of the build. What it decided where this ticket was silent, and what the check found:
+   - **As built:** the drawer's code is loaded by the map page's own loader in place of `lazy` and `Suspense`, and a failed load is written to the console. While the code loads, every key is kept from every handler of the page, not only the map's, and nothing but `Esc` is prevented, so `Tab` and the browser's keys still work. That is wider than ruling 4's words and is what they are for.
+   - **Row 6's `ArrowUp` cannot fail:** with the focus on the rail's button and a comparison open, rulings 1 and 5.1e already stop it. The row is Fable's and stays as written; `c`, `2`, `+` and `/` each fail without the guard, and the check added `9` and `−`.
+   - **The address when a fly is not left alone.** Seen in the check: a fly stopped by a wheel turn, a drag, a press, the `+` key, or with a layer chosen during it, each ends on an address that opens the same view in a new page. Under reduced motion the address is the final one at once.
+   - **Ruling 1's cost, seen in the check and left.** On a page opened cold the focus is on nothing, so the arrow keys do nothing until the map has the focus: a click on the map, or seven presses of `Tab`. Before this ticket they moved the selection at once. The rule is the one a reader can predict, and it stops the arrows taking the region away from someone reading the panel. Renzo may overrule.
+   - **The drawer from other doors:** opened by the address (`?sources=1`), by the badge note's link, pressed twice while loading, and pressed offline and again online: each behaves as rulings 3 and 4 say.
 
 **Finish line**
 

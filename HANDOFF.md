@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-04 — 5.3b built; Fable's check is next
+# HANDOFF — 2026-12-04 — 5.3b built and checked; its pull request waits for Renzo's word
 
 ## State now
 
-- **5.3b is built** on `p5/5.3b-keys` (from `main` at `baf409e`, after the documents-only commit `e8af2af`). It is not pushed and has no pull request: Fable checks it first, then Renzo says when to push.
+- **5.3b is built** on `p5/5.3b-keys` (from `main` at `baf409e`, after the documents-only commit `e8af2af`). It is not pushed and has no pull request. **Fable's check of the build passed** and asked no change (its section below; ticket 5.3b, ruling 9). Renzo says when to push.
 - **The record of 5.3a** (merged as pull request 49) is `docs/handoff-archive/2026-12-04-after-5.3a.md`.
 - **What changed:**
   - `src/components/map/controller.ts`:
@@ -65,6 +65,16 @@ One independent read of the diff against rulings 1 to 8 and the rows (spec, qual
   - While the code loads, the guard stops every key, not only the map's keys: a focused control's own `onKeyDown` handlers are stopped too. Nothing but `Esc` is prevented, so typing and the browser's keys still work, and `openReceipts` has already closed the search list, the menu and the legend card. Ruling 4 says the map's keys must not reach the map; it does not say other handlers must still get them.
 - **Security:** no new dependency and no new network request (the drawer's chunk is the one it was). No new HTML injection. The address is still written only through `writeAddress`.
 
+## Fable's check of the build (the planning session, on `cd7b2a6`)
+
+Its scripts are outside the repository, in `p5-check-scripts/fable-5.3b/` (`measure.mjs`, `edges.mjs`, a `README.md`). They were written from the ticket before the build handed off.
+
+- **The diff was read** against rulings 1 to 8. The code matches the ticket.
+- **Fourteen checks pass on a fresh build** of the committed code. Nine of them failed on a copy of the site built before any 5.3b code, one for each fault this ticket fixes; the other five guard what must not change (the other keys from the body, a click on the map, the arrows while comparing).
+- **Edges the rows do not name** (ruling 9 lists them): a fly that is stopped or has a layer chosen during it; reduced motion; the drawer opened by the address, by the badge note's link, pressed twice while loading, and pressed offline then online. All hold.
+- **The finish line was run again:** every step exit 0. 380 unit tests; e2e 295 passed, 219 skipped by project, 0 failed; first load 177.6 KB; perf 12 passed; `shots` 48 passed and no picture changed. Neither unsteady earlier test failed this time.
+- **One cost of ruling 1, for Renzo to know:** on a page opened cold, the arrow keys do nothing until the map has the focus (a click on it, or seven presses of `Tab`). Before, they moved the selection at once.
+
 ## Not verified
 
 - A screen reader reading the new names and the grabber's description: only Playwright's accessibility tree was checked.
@@ -75,10 +85,11 @@ One independent read of the diff against rulings 1 to 8 and the rows (spec, qual
 
 - **Opus-ready:** **5.3c**, once 5.3b is merged (it shares `Panel.tsx` and `HexMap.tsx`).
 - **Still-needs-Fable:**
-  - Check 5.3b's build against its ticket.
   - After 5.3b is merged, re-read 5.3c's "where to look" notes against `main`. `HexMap.tsx` no longer has `lazy`/`Suspense`; the drawer renders only once its code (`Receipts` state) is in. `Panel.tsx`'s grabber has a hidden `<span>` inside it.
   - 5.3c's check, then Phase 6's readiness pass.
-- **Renzo-only, unchanged from 5.3a:**
+- **Renzo-only:**
+  - Say the word to push `p5/5.3b-keys` and open its pull request; then merge it.
+  - Ruling 1's cost on a cold page (ruling 9): yours to overrule.
   - "Edited to April 2026" inside Tumut's badge note.
   - Whether the unsteady earlier tests, and the unsteady scrolled picture, go on Phase 6's readiness list.
   - The share cards carry no periods.
@@ -100,7 +111,7 @@ One independent read of the diff against rulings 1 to 8 and the rows (spec, qual
 
 ## Phase 5 → 6 gate
 
-5.1a to 5.2d and 5.3a are merged. **Still open:** 5.3b (built, waiting for Fable's check and Renzo's push) and 5.3c.
+5.1a to 5.2d and 5.3a are merged. **Still open:** 5.3b (built and checked, waiting for Renzo's push) and 5.3c.
 
 ## Frozen artifacts
 
@@ -112,9 +123,9 @@ One independent read of the diff against rulings 1 to 8 and the rows (spec, qual
 
 ## Next session
 
-Fable's check of 5.3b, then its pull request on Renzo's word, then 5.3c. 5.3b changes no touch behaviour, so it needs no phone check.
+5.3b's pull request on Renzo's word, and Renzo merges it. Then Fable re-reads 5.3c's notes against `main`, and 5.3c is built. 5.3b changes no touch behaviour, so it needs no phone check.
 
-- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3b is built on p5/5.3b-keys: check it against its ticket."
+- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3b is built and checked on p5/5.3b-keys: follow 'Next session'."
 - **Resume prompt for 5.3c** (after 5.3b is merged and Fable has re-read its notes): "Read HANDOFF.md in the OzCiv repository, then session 5.3c in docs/PHASES.md and its kickoff. You are the build session for 5.3c. Follow the kickoff."
 
 ## Gotchas found this session
