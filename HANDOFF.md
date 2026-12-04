@@ -1,8 +1,10 @@
-# HANDOFF — 2026-12-04 — 5.3c built; Fable's check, then Renzo's phone check
+# HANDOFF — 2026-12-04 — 5.3c built, ruling 7 added; Fable's re-check, then Renzo's phone check
 
 ## State now
 
-- **5.3c is built** on `p5/5.3c-first-second` (from `main` at `4628c1c`, after the documents-only commit `27d5113`). Not pushed, no pull request. Next: Fable's check of the build, then Renzo's phone check (below), then the pull request on Renzo's word.
+- **5.3c is built** on `p5/5.3c-first-second` (from `main` at `4628c1c`, after the documents-only commit `27d5113`). Not pushed, no pull request.
+  - Fable's check of the build at `a38cc4e` found one fault: the legend card's scrolling box cut off focus rings and two long badge names that showed before. Fable added ruling 7 and rows 10 and 11 (`f1c021e`, `b83cae0`, documents only). The fix is `7c5c502`.
+  - Next: Fable's re-check, then Renzo's phone check (below), then the pull request on Renzo's word.
 - **The record of 5.3b** (merged as pull request 50) is `docs/handoff-archive/2026-12-04-after-5.3b.md`.
 - **What changed:**
   - `src/components/map/HexMap.tsx`:
@@ -17,11 +19,12 @@
   - `src/app/globals.css`, inside the one sheet `@media` block (`layout.test.ts` is unedited):
     - `.sheet-chips { right: 0 }` (ruling 2).
     - `.sheet[data-built] .sheet-why > :not(summary) { display: none }` and `… > summary::after { content: "+" }` (ruling 3).
-  - `src/components/map/Legend.tsx` (ruling 5):
+  - `src/components/map/Legend.tsx` (rulings 5 and 7):
     - The heading is drawn by a new `Heading` and is a direct child of the card again. The rest sits in a body that scrolls in the compact and phone layouts: `min-h-0`, `overflow-y-auto`, `overscroll-contain`.
     - From 1,280 px the body is `contents` and the card a flex column, with the Hazards buttons `order-first`, so the desktop card is laid out as before.
     - The heading lost `order-first`. It is first in the DOM now.
-  - Tests: `e2e/first-second.spec.ts` (new), rows 1 to 8. Every row sets the window's size, so every row runs on the desktop project only.
+    - Ruling 7: the body is a box that does not clip (`min-h-0`, a flex column). The box that scrolls sits inside it with `-mx-3 -my-1` and `px-3 py-1`, so its clip edge is the card's padding edge at the sides and 4 px outside the content above and below, and nothing moves. `scroll-py-1` keeps the same 4 px round a button that `Tab` scrolls into view. From 1,280 px both boxes are `contents`.
+  - Tests: `e2e/first-second.spec.ts` (new), rows 1 to 8, 10 and 11. Every row sets the window's size, so every row runs on the desktop project only.
   - Documents: `docs/PHASES.md` §2's 5.3c row; `docs/retro.md`.
 - Nothing under `data/frozen/` changed (hashes below, re-hashed at the end of the session). No dependency was added.
 
@@ -40,6 +43,8 @@ Each row was written first and run against a build of the old code (`main` plus 
 | 7 | Pass. 888 × 378, `/?r=11703&layer=badges`, card open:<br>• The card's top is at or below the chip row's foot.<br>• Its body scrolls. Scrolled to its end, the lowest badge row is inside the card, and the heading and the Close button stay within 1 px.<br>• A wheel turn over the card scrolls it and leaves `data-s`, `data-cx` and `data-cy` as they were.<br>• The Close button and the heading are inside the window, and the Close button closes the card.<br>Red before: the card's top was at −38.7 px | same |
 | 8 | Pass, before and after (a guard). 390 × 844 and 1,024 × 768, Badges, card open: the card's scroll height equals its client height, and nothing inside it scrolls | same |
 | 9 | Pass: details under "Finish line", "Pictures" and "Review gate" | — |
+| 10 | Pass. At 1,024 × 768 and 390 × 844, on Badges and on Hazards, card open: every button but "Close legend", grown by 3 px, lies inside the scrolling box's padding box. At 888 × 378 on `/?r=11703&layer=badges`, `Tab` from the Close button walks from "FIFO Outpost" to the link under the list, and each one, grown by 3 px, lies inside it. Red on `a38cc4e`: "FIFO Outpost" and "Cyclones" 3 px past the left clip edge. Red after the box fix but before `scroll-py-1`: "Renewable Powerhouse" scrolled flush to the bottom clip edge | `e2e/first-second.spec.ts` |
+| 11 | Pass. 320 × 568, `/?layer=badges`, card open: the scrolling box's left and right clip edges are the card's padding edges within 0.5 px, and "Retirement Coast" ends inside it. Red on `a38cc4e`: the clip edges 12 px inside | same |
 
 **Planted fault:** the "+" check (added after the review) was run once without the rule `summary::after { content: "+" }`. Row 4 failed with "–" as it should. Row 1 still passed, which is right: after the script runs the block really is closed. The file was put back and checked with `grep`.
 
@@ -47,17 +52,18 @@ Each row was written first and run against a build of the old code (`main` plus 
 
 **First full run's failure, fixed:** my first legend body held the heading. Three cases of 4.2f's row 5 (`e2e/legend-close.spec.ts:274`, at 1,024 × 768, 390 × 844 and 360 × 740) then failed: they hold that every child of the card except the heading starts below the Close button. The heading was moved out of the body (above), and the second run passed. Neither of the two unsteady earlier tests (`map.spec.ts:249`, `panel.spec.ts:244`) failed in either run.
 
-## Finish line (5.1b's), run twice, the second after the fixes
+## Finish line (5.1b's), run four times; the last on the code of `7c5c502`
 
-- **Second run, every step exit 0:** `npm ci`, `format:check`, `lint`, `typecheck`, `test` (380 unit tests), `build`, `test:e2e` (305 passed, 229 skipped by project, 0 failed), `size`, `perf` (12 passed, 2 skipped), `shots` (48 passed).
+- **Fourth run (ruling 7 and the scroll padding), every step exit 0:** `npm ci`, `format:check`, `lint`, `typecheck`, `test` (380 unit tests), `build`, `test:e2e` (311 passed, 235 skipped by project, 0 failed), `size`, `perf` (12 passed, 2 skipped), `shots` (48 passed).
+- **Third run** (ruling 7's box, before the scroll padding): every step exit 0, e2e 310 passed. **Second run** (`a38cc4e`): every step exit 0, e2e 305 passed, 229 skipped by project.
 - **The first run** had every step exit 0 except `test:e2e`: 302 passed, 3 failed (the three cases above).
-- **First load:** 177.7 KB gzipped for `/` and `/r/sydney-inner-city` (was 177.6; limit 200; 217.2 KB with the `nomodule` polyfills).
+- **First load:** 177.8 KB gzipped for `/` and `/r/sydney-inner-city` (was 177.6; limit 200; 217.3 KB with the `nomodule` polyfills).
 - **Size:** `out/` is 114 MB (unchanged).
-- **Perf:** the phone's fly to 11703 (CPU ÷4) had a p95 of 31.9 ms. Every gate passed.
+- **Perf:** the phone's fly to 11703 (CPU ÷4) had a p95 of 30.3 ms. Every gate passed, and no "Target crashed" appeared.
 
 ## Pictures
 
-**None changed.** After `shots`, `git status` shows nothing under `reports/` in either run, and the one-pixel "money" picture did not appear. No picture `shots` takes shows the sideways legend card. `side-badges.png` in `reports/fidelity/` is the fidelity pass's "before", and `shots` does not retake it.
+**None changed.** After `shots`, `git status` shows nothing under `reports/` in any of the four runs, and the one-pixel "money" picture did not appear. No picture `shots` takes shows the sideways legend card. `side-badges.png` in `reports/fidelity/` is the fidelity pass's "before", and `shots` does not retake it.
 
 ## Review gate (task 3)
 
@@ -89,7 +95,7 @@ One independent read of the diff against rulings 1 to 6 and the rows (spec, qual
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** 5.3c's check, then Phase 6's readiness pass.
+- **Still-needs-Fable:** 5.3c's re-check (ruling 7, rows 10 and 11), then Phase 6's readiness pass.
 - **Renzo-only:**
   - The phone check above, then the word to push 5.3c and open its pull request.
   - "Edited to April 2026" inside Tumut's badge note.
@@ -114,7 +120,7 @@ One independent read of the diff against rulings 1 to 6 and the rows (spec, qual
 
 ## Next session
 
-- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3c is built on p5/5.3c-first-second: check it against its ticket."
+- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3c is built on p5/5.3c-first-second, with ruling 7 fixed: re-check it against its ticket."
 
 ## Gotchas found this session
 
