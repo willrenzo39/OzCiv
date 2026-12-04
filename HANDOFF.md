@@ -1,4 +1,4 @@
-# HANDOFF — 2026-12-05 — 5.3c: ruling 9 fixed after CI went red; not pushed yet
+# HANDOFF — 2026-12-05 — 5.3c: ruling 9's fix pushed after CI went red; waits for CI and Renzo's merge
 
 ## State now
 
@@ -6,7 +6,7 @@
   - Fable's check at `a38cc4e` asked one change: ruling 7 and rows 10 and 11 (`f1c021e`, `b83cae0`, documents only). The fix is `7c5c502`.
   - **Fable's check passed** on `98765b4` (its section below; ticket 5.3c, ruling 8).
   - **Renzo's phone check passed** on 2026-12-05 (Chrome on his iPhone, the steps below).
-  - **CI went red** on the pull request (51), on rows 10 and 11: Linux has no Bahnschrift, and in its wider font the badge names were cut. Ruling 9 and row 12 (`b6f220b`, documents only) followed. The fix is committed with this file, **not pushed**.
+  - **CI went red** on the pull request (51), on rows 10 and 11: Linux has no Bahnschrift, and in its wider font the badge names were cut. Ruling 9 and row 12 (`b6f220b`, documents only) followed. The fix is `3d6fd28`, checked by Fable and pushed.
 - **The record of 5.3b** (merged as pull request 50) is `docs/handoff-archive/2026-12-04-after-5.3b.md`.
 - **What changed:**
   - `src/components/map/HexMap.tsx`:
@@ -82,12 +82,13 @@ One independent read of the diff against rulings 1 to 6 and the rows (spec, qual
 
 ## Fable's check of the build
 
-Fable's own scripts, written from the ticket (`p5-check-scripts/fable-5.3c/`, outside the repository). The record is ticket 5.3c, ruling 8.
+Fable's own scripts, written from the ticket (`p5-check-scripts/fable-5.3c/`, outside the repository). The record is ruling 8.
 
 - **Thirteen checks, all pass** on a fresh build of `98765b4`. Seven of the first eleven fail on the site before 5.3c. The two added for ruling 7 fail on `a38cc4e`.
-- **One change asked:** ruling 7. At `a38cc4e` the box that scrolls cut the focus ring of the card's buttons, and two badge names at 320 px wide.
+- **One change asked then:** ruling 7 (focus rings and two names cut at `a38cc4e`).
 - **Every legend card against the site before** (132), "Why this badge" tapped early, and a finger on the card: as ruling 8 records.
 - **The finish line, re-run alone:** every step exit 0; e2e 311 passed, 0 failed; first load 177.8 KB; perf 12 passed; shots 48 passed, no picture changed.
+- **Ruling 9's fix (`3d6fd28`), checked on 2026-12-05** (`wide.mjs`): as ruling 9's last paragraph records. Fable did not re-run the finish line.
 
 ## Not verified
 
@@ -109,7 +110,7 @@ Fable walked these steps first on an iPhone-size screen (390 × 664 upright, 750
 
 - **Still-needs-Fable:** Phase 6's readiness pass.
 - **Renzo-only:**
-  - Pushing ruling 9's fix, and merging 5.3c's pull request.
+  - Merging 5.3c's pull request (51) once CI is green.
   - "Edited to April 2026" inside Tumut's badge note.
   - Whether the unsteady earlier tests, and the unsteady scrolled picture, go on Phase 6's readiness list.
   - The share cards carry no periods.
@@ -121,7 +122,7 @@ Fable walked these steps first on an iPhone-size screen (390 × 664 upright, 750
 
 ## Phase 5 → 6 gate
 
-5.1a to 5.2d, 5.3a and 5.3b are merged. **Still open:** 5.3c: ruling 9's fix waits for Fable's check, a push on Renzo's word, CI, then his merge.
+5.1a to 5.2d, 5.3a and 5.3b are merged. **Still open:** 5.3c, pushed with ruling 9's fix: waits for CI, then Renzo's merge.
 
 ## Frozen artifacts
 
@@ -133,7 +134,7 @@ Fable walked these steps first on an iPhone-size screen (390 × 664 upright, 750
 
 ## Next session
 
-- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3c passed Fable's check and Renzo's phone check, then CI went red; ruling 9's fix is committed on p5/5.3c-first-second, not pushed. Check it, then the push, CI and Renzo's merge. After the merge: the Phase 5 → 6 gate, then Phase 6's readiness pass."
+- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3c passed Fable's check and Renzo's phone check, then CI went red; ruling 9's fix is pushed to pull request 51, which waits for CI and Renzo's merge. After the merge: the Phase 5 → 6 gate, then Phase 6's readiness pass."
 
 ## Gotchas found this session
 
