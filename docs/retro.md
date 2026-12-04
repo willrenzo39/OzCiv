@@ -392,3 +392,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** my first scroll wrapper for the legend card put its heading inside the scrolling box, and 4.2f's row 5 (every child of the card but the heading starts below the Close button) failed in the full run. I had run only the new rows before the finish line.
 - **Worked:** keying the panel on a count bumped only by a real change of arrangement (the server's arrangement does not count) kept the built panel through hydration with no change to 5.1c's behaviour, and row 3's watcher proved both halves.
 - **Rule change to propose:** before the full finish line, run every earlier spec that touches the files changed (here `legend-close.spec.ts` for `Legend.tsx`), so a structural assumption in an earlier test shows in minutes, not after a full run.
+
+## 2026-12-04 — session 5.3c, Fable's check — status: proposed
+- **Went wrong:** ruling 5 said a card that fits is "exactly as it is today", but no row tested what is drawn outside a box (a focus ring, a name that overhangs), so the build's scrolling box cut them and its own rows and review passed.
+- **Worked:** taking a picture of every legend card on the site before and on the build (132 cards, and the focus ring of the first and last button) and comparing them found it in one run.
+- **Rule change to propose:** a ticket that puts content in a box that clips or scrolls carries a row for the focus ring of a button at each edge of that box.
