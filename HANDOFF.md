@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-04 — 5.3a built and checked: a period and a source wherever a figure is shown
+# HANDOFF — 2026-12-04 — 5.3a built, checked and seen on Renzo's phone: a period and a source wherever a figure is shown
 
 ## State now
 
-- **5.3a is built** on `p5/5.3a-periods` (from `main` at `065e902`, where 5.3's pull request 48 is merged). It is committed and **not pushed**, and it has no pull request: Renzo's phone check comes first (below). **Fable's check of the build passed** and asked no change (its section below; ticket 5.3a, ruling 12).
+- **5.3a is built** on `p5/5.3a-periods` (from `main` at `065e902`, where 5.3's pull request 48 is merged). **Renzo's phone check passed** (2026-12-04, his iPhone, in Chrome: the badge's note opened and closed, the sheet scrolled from the badge, a yield's note opened, the badge at the peek, and both lines of small print were seen; the two sentences of All regions were read as quoted to him). The branch is pushed and its pull request is open; Renzo merges it. **Fable's check of the build passed** and asked no change (its section below; ticket 5.3a, ruling 12).
 - **What changed:**
   - `src/lib/panel.ts`: a `SourceNote` gains `figures`; a yield's note has its figure line; the badge has its note; "On this map" and "Nearest wonders" have source lines.
   - `src/lib/sentence.ts` (`sentenceMetricIds`, the same pattern `fillSentence` uses), `compare.ts` (a yield's `source`), `table.ts` (a yield's column note).
@@ -67,7 +67,7 @@ Its script is outside the repository, in `p5-check-scripts/fable-5.3a/` (`measur
 - **Seen on screen** (1,440 × 900 and a 390 × 844 phone): the badge's note for 11703 and for Tumut, the badge's focus ring by keyboard (whole, inside the badge), Gold's note, the compare view's note, the Columns list.
 - **The finish line was run again.** Every step exit 0 but `test:e2e`: 282 passed, 208 skipped, 2 failed. Both failures are earlier tests that this ticket's code does not touch, and both are unsteady on a busy PC on `main` too (ruling 12 has the counts). `npm run shots` wrote one scrolled "money" picture one pixel off, as it also does on `main`; it was put back, and the working tree is clean.
 
-## How to open this build on your phone
+## How to open a build on your phone
 
 On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173`. It listens on every interface; Windows may ask to allow Node through the firewall. On the phone, on the same home network, open the PC's address with `:4173` (it was `http://192.168.0.56:4173` on 2026-12-02; `ipconfig` shows the PC's IPv4 address). Stop it with Ctrl+C. Then do the ticket's check:
 1. Open a region; tap the badge and read the note; tap it again.
@@ -78,7 +78,7 @@ On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173
 
 ## Not verified
 
-- A real phone, iOS Safari and Firefox.
+- Safari itself, Firefox and an Android phone (the phone check was Chrome on an iPhone).
 - A screen reader.
 - That the badge's new accessible name (the badge's name and its sentence) reads well.
 
@@ -90,8 +90,7 @@ On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173
   - The checks of 5.3b and 5.3c.
   - Phase 6's readiness pass.
 - **Renzo-only:**
-  - The phone check above, and a read of the public sentences of rulings 6, 7 and 9.
-  - Then say the word to push `p5/5.3a-periods` and open its pull request. Renzo merges it.
+  - Merge 5.3a's pull request.
   - Two things Fable left that are yours to overrule (ruling 12): "Edited to April 2026" inside Tumut's badge note; and whether the two unsteady earlier tests and the unsteady scrolled picture go on Phase 6's readiness list.
   - Unchanged from 5.3: the share cards carry no periods (5.3a ruling 10; yours to overrule); the two "left unless" pictures in `reports/fidelity/`; the three things in 5.1f; the older list in `docs/handoff-archive/2026-12-03-after-5.1f.md`.
 - **Tagged for Phase 6's readiness pass, unchanged:**
@@ -108,7 +107,7 @@ On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173
 
 ## Phase 5 → 6 gate
 
-5.1a to 5.2d are merged (111 rows pass, `reports/phase-5-gate.md`). The pass is done. **Still open:** 5.3a (built, waiting on the phone check and its PR), 5.3b and 5.3c, merged or listed with Renzo's name against each.
+5.1a to 5.2d are merged (111 rows pass, `reports/phase-5-gate.md`). The pass is done. **Still open:** 5.3a (its pull request is open), 5.3b and 5.3c, merged or listed with Renzo's name against each.
 
 ## Frozen artifacts
 
@@ -120,9 +119,9 @@ On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173
 
 ## Next session
 
-**Renzo's phone check of 5.3a**, then the pull request on Renzo's word, and Renzo merges it. Then Fable re-reads 5.3b's notes against `main`, and **5.3b** is built (Opus, effort medium).
+**Renzo merges 5.3a's pull request.** Then Fable re-reads 5.3b's notes against `main`, and **5.3b** is built (Opus, effort medium).
 
-- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3a is built and checked on p5/5.3a-periods and waits on my phone check: follow 'Next session'."
+- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3a's pull request is merged: follow 'Next session'."
 - **Resume prompt for 5.3b (after 5.3a is merged):** "Read HANDOFF.md in the OzCiv repository, then session 5.3b in docs/PHASES.md and its kickoff. You are the build session for 5.3b. Follow the kickoff."
 
 ## Gotchas found this session
