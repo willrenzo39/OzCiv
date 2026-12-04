@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-04 — 5.3a built: a period and a source wherever a figure is shown
+# HANDOFF — 2026-12-04 — 5.3a built and checked: a period and a source wherever a figure is shown
 
 ## State now
 
-- **5.3a is built** on `p5/5.3a-periods` (from `main` at `065e902`, where 5.3's pull request 48 is merged). It is committed and **not pushed**, and it has no pull request: Renzo's phone check comes first (below).
+- **5.3a is built** on `p5/5.3a-periods` (from `main` at `065e902`, where 5.3's pull request 48 is merged). It is committed and **not pushed**, and it has no pull request: Renzo's phone check comes first (below). **Fable's check of the build passed** and asked no change (its section below; ticket 5.3a, ruling 12).
 - **What changed:**
   - `src/lib/panel.ts`: a `SourceNote` gains `figures`; a yield's note has its figure line; the badge has its note; "On this map" and "Nearest wonders" have source lines.
   - `src/lib/sentence.ts` (`sentenceMetricIds`, the same pattern `fillSentence` uses), `compare.ts` (a yield's `source`), `table.ts` (a yield's column note).
@@ -57,6 +57,16 @@ Tests were written first and run red before the code was written:
   - The badge and the compare names show no "open" state. Ruling 4 says the badge "looks as it does now".
   - Some unit expectations rebuild ruling 4 the way the model does. The literal cases for 11703, 10103, 11504 and Gold back them up.
 
+## Fable's check of the build (the planning session, on `628ce2d`)
+
+Its script is outside the repository, in `p5-check-scripts/fable-5.3a/` (`measure.mjs`, with a `README.md`). It works out what each note should say from `public/data/*.json`, not from the ticket's quotes or the build's model.
+
+- **The diff was read** against rulings 1 to 11. The model and the interface match, and every public sentence matches letter for letter.
+- **Ten checks pass on the built site:** the six yields' notes on four regions; the metric rows unchanged; the badge's note on **all 340 regions**; both lines of small print; the compare view; All regions; the phone at half and at the peek; **all 340 built region pages** (the badge a closed button, no note in the HTML, both source lines); no console error and no request to another host.
+- **Four planted faults were each caught**, and the files put back: a period changed in the built data; the Columns sentence changed; one built badge marked open; one built source line changed.
+- **Seen on screen** (1,440 × 900 and a 390 × 844 phone): the badge's note for 11703 and for Tumut, the badge's focus ring by keyboard (whole, inside the badge), Gold's note, the compare view's note, the Columns list.
+- **The finish line was run again.** Every step exit 0 but `test:e2e`: 282 passed, 208 skipped, 2 failed. Both failures are earlier tests that this ticket's code does not touch, and both are unsteady on a busy PC on `main` too (ruling 12 has the counts). `npm run shots` wrote one scrolled "money" picture one pixel off, as it also does on `main`; it was put back, and the working tree is clean.
+
 ## How to open this build on your phone
 
 On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173`. It listens on every interface; Windows may ask to allow Node through the firewall. On the phone, on the same home network, open the PC's address with `:4173` (it was `http://192.168.0.56:4173` on 2026-12-02; `ipconfig` shows the PC's IPv4 address). Stop it with Ctrl+C. Then do the ticket's check:
@@ -70,19 +80,19 @@ On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173
 
 - A real phone, iOS Safari and Firefox.
 - A screen reader.
-- The badge's focus ring on screen (only its computed offset).
 - That the badge's new accessible name (the badge's name and its sentence) reads well.
 
 ## Tier-tagged open items
 
 - **Opus-ready:** **5.3b** once 5.3a is merged, then **5.3c**. They share `Panel.tsx` and `HexMap.tsx`. 5.3b's and 5.3c's "where to look" notes should be re-read against `main` after this merge: `Panel.tsx` now has a `Badge` component, and the badge block is a `<button>` (5.3c touches the badge block's sheet CSS).
 - **Still-needs-Fable:**
-  - The check of 5.3a with Fable's own script.
-  - An observation, not decided here: ruling 2's figure line uses the period as the files give it. Two metrics have the period "Edited to April 2026", so Tumut's badge note reads "Installed generation capacity, Edited to April 2026." That is letter for letter what the rule produces; whether it reads well is Fable's call.
+  - After 5.3a is merged: re-read 5.3b's and 5.3c's "where to look" notes against `main`.
+  - The checks of 5.3b and 5.3c.
   - Phase 6's readiness pass.
 - **Renzo-only:**
   - The phone check above, and a read of the public sentences of rulings 6, 7 and 9.
   - Then say the word to push `p5/5.3a-periods` and open its pull request. Renzo merges it.
+  - Two things Fable left that are yours to overrule (ruling 12): "Edited to April 2026" inside Tumut's badge note; and whether the two unsteady earlier tests and the unsteady scrolled picture go on Phase 6's readiness list.
   - Unchanged from 5.3: the share cards carry no periods (5.3a ruling 10; yours to overrule); the two "left unless" pictures in `reports/fidelity/`; the three things in 5.1f; the older list in `docs/handoff-archive/2026-12-03-after-5.1f.md`.
 - **Tagged for Phase 6's readiness pass, unchanged:**
   - names shaped at load
@@ -110,13 +120,14 @@ On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173
 
 ## Next session
 
-**Fable's check of 5.3a**, then Renzo's phone check, then the pull request on Renzo's word. Then **5.3b** (Opus, effort medium).
+**Renzo's phone check of 5.3a**, then the pull request on Renzo's word, and Renzo merges it. Then Fable re-reads 5.3b's notes against `main`, and **5.3b** is built (Opus, effort medium).
 
-- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3a is built on p5/5.3a-periods: check it against its ticket."
+- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3a is built and checked on p5/5.3a-periods and waits on my phone check: follow 'Next session'."
 - **Resume prompt for 5.3b (after 5.3a is merged):** "Read HANDOFF.md in the OzCiv repository, then session 5.3b in docs/PHASES.md and its kickoff. You are the build session for 5.3b. Follow the kickoff."
 
 ## Gotchas found this session
 
 - A `display: block` `<button>` does not stretch to fill its container the way a block `<div>` does; it shrinks to fit. To make a whole table cell the target, use a layer outside the flow (`after:absolute after:inset-0` on the button, the cell `relative`) instead.
 - `body.textContent` on a built page includes the RSC payload in `<script>` tags, so every sentence appears twice. Read `innerText` to count what a visitor sees.
+- Before blaming a build for a failed earlier e2e test, run that test alone a few times, and on a build of `main` (a throwaway `git worktree`). On a busy PC `e2e/map.spec.ts:249` fails about one run in eight on `main`.
 - Text sent through a Bash heredoc into Python lost a backslash in `\\b`; the Edit tool is safer for a line with escapes.
