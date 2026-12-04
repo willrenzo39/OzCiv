@@ -143,7 +143,7 @@ Added by the planning (Fable) session on 2026-12-05, when the gate was passed (`
 | 5.2c | On a slow link a region page's Close button, `Esc` and Sources links do nothing until the site files are in; `HOME_DESCRIPTION` says "340 regions" as a literal | The first is left by 5.3's ruling 4; the second is left |
 | 5.3a | `e2e/panel.spec.ts:35` has an unscoped `yieldButton` that would match two things on a Science Campus region; the badge and the compare view's yield names show no "open" state; some unit expectations rebuild ruling 4 the way the model does | Left: the first could not be edited under the ticket's ruling 11 |
 | 5.3b | Row 6's `ArrowUp` cannot fail; while the drawer's code loads, the guard stops every key's handlers, not only the map's | Left (5.3b's hand-off) |
-| 5.3c | While a finger drags the sheet up with the legend card open, the card shrinks to its padding until the finger lifts; the card's cap is in px and assumes the chip row's present height, so at a larger text size the card could meet the chips again | Left (5.3c, ruling 8). Whether the second goes on Phase 6's readiness list is Renzo's to say |
+| 5.3c | While a finger drags the sheet up with the legend card open, the card shrinks to its padding until the finger lifts; the card's cap is in px and assumes the chip row's present height, so at a larger text size the card could meet the chips again | Left (5.3c, ruling 8). The second is on Phase 6's readiness list, by Renzo's yes of 2026-12-05 |
 
 **Info, left** (the phase review's findings 7 to 10; 5.2d, ruling 7)
 
@@ -155,7 +155,7 @@ Added by the planning (Fable) session on 2026-12-05, when the gate was passed (`
 **Found by Fable's checks, not by `review`, and left**
 
 - On a phone with JavaScript off, "Why this badge" cannot be opened; until the script runs, a screen reader can call the block expanded while nothing shows (5.3c, ruling 3's cost, and ruling 8).
-- In a wide font, a Hazards button in the legend card is cut at 320 px wide (5.3c, ruling 9). The Badges list was fixed there. Nothing else on the site has been looked at in another system's font: every picture and every check of Phase 5 was made in Bahnschrift, the narrow font this PC draws with.
+- In a wide font, a Hazards button in the legend card is cut at 320 px wide (5.3c, ruling 9). The Badges list was fixed there. Nothing else on the site has been looked at in another system's font: every picture and every check of Phase 5 was made in Bahnschrift, the narrow font this PC draws with. The site in other systems' fonts is on Phase 6's readiness list, by Renzo's yes of 2026-12-05.
 - On a page opened cold, the arrow keys do nothing until the map has the focus (5.3b, ruling 9; left on purpose).
 - At 360 × 640 the pill's note wraps to three lines and the open legend card's foot lies over the pill's top; at the peek under a name of two lines, the badge's sentence is cut at the fold (5.3, ruling 5: left unless Renzo says otherwise).
 
