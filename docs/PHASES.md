@@ -110,10 +110,10 @@ Order is strict, with two exceptions:
 | 5.2b About, All regions, the top bar's links and the menu | AFK, Opus, then Renzo | 5.1f merged | **Done**, merged (PR #45) |
 | 5.2c Region pages, the address and the share image | AFK, Opus | 5.2b merged, and the two font files placed by Renzo | **Built** (`6e5f3b5`, and `2492af1` after Fable's check); checked by Fable on 2026-12-04. **Merged** (PR #46, `40a0792`) |
 | 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Merged** (PR #47, `c1c576f`) |
-| 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | **Done** 2026-12-04 on `p5/5.3-fidelity` (not pushed): Renzo listed nothing from the pictures; every carried item is ruled, `docs/DESIGN.md` is amended, and three fix tickets are cut |
+| 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | **Done** 2026-12-04, merged (pull request 48): Renzo listed nothing from the pictures; every carried item is ruled, `docs/DESIGN.md` is amended, and three fix tickets are cut |
 | 5.3a A period and a source wherever a figure is shown | AFK, Opus, then Renzo's phone | 5.3 merged | Merged (pull request 49) |
 | 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | Merged (pull request 50) |
-| 5.3c A region page's first second on a phone, and the legend card in a short window | AFK, Opus, then Renzo's phone | 5.3b merged | **Built** on `p5/5.3c-first-second`. Fable's check passed on 2026-12-04, after one change (rulings 7 and 8). Renzo's phone check passed on 2026-12-05 (Chrome on his iPhone); pushed on his word as pull request 51. Its CI failed in a wider font; ruling 9's fix is checked and pushed. Waits for CI and his merge |
+| 5.3c A region page's first second on a phone, and the legend card in a short window | AFK, Opus, then Renzo's phone | 5.3b merged | Merged (pull request 51), after Fable's check, Renzo's phone check on 2026-12-05 and one fix for CI's wider font (ruling 9) |
 | Phase 6 | | | Not checked yet. It gets its readiness pass before it starts |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
@@ -3605,6 +3605,8 @@ phone check.
 ```
 
 **HANDOFF gate, Phase 5 → 6:** 5.1a to 5.2d merged; the fidelity pass (5.3) done and its fixes (5.3a to 5.3c) merged or listed with Renzo's name against each; open findings from `review` listed by severity.
+
+**Passed on 2026-12-05.** 5.1a to 5.2d are merged (pull requests 37 to 47). The fidelity pass is done and merged (48), and its three fixes are merged: 5.3a (49), 5.3b (50) and 5.3c (51); `main` is at `5893e05` and its CI is green. None of the three is carried with Renzo's name. The open findings of every review of Phase 5 are listed by severity in `reports/phase-5-gate.md`, under the table of acceptance rows: none high, none medium, the rest low or for information, each left with its reason. What is Renzo's to say, and what is tagged for Phase 6's readiness pass, is in `HANDOFF.md`.
 
 ---
 
