@@ -3,7 +3,7 @@
 ## State now
 
 - **Phase 5 is merged.** `main` is at `5893e05` (5.3c, pull request 51) and its CI is green (Site and Pipeline). Pull requests 37 to 51 hold 5.1a to 5.2d, the fidelity pass (5.3) and its three fixes, 5.3a to 5.3c.
-- **The gate is passed** (2026-12-05; `docs/PHASES.md`, under "HANDOFF gate, Phase 5 → 6"). This session wrote documents only, on `p5/gate-5-to-6`. Not pushed.
+- **The gate is passed** (2026-12-05; `docs/PHASES.md`, under "HANDOFF gate, Phase 5 → 6"). Its record is merged (pull request 52); documents only.
 - **The record of 5.3c** is `docs/handoff-archive/2026-12-05-after-5.3c.md`: its rows, Fable's check, Renzo's phone check, and ruling 9 (a badge name wraps), which CI's wider font forced after the pull request was opened.
 - **The numbers as merged**, from the build's last finish line on 5.3c's code, every step exit 0:
   - 380 unit tests; e2e 317 passed, 241 skipped by project, 0 failed.
@@ -50,7 +50,6 @@
   - The two "left unless" pictures in `reports/fidelity/` (5.3, ruling 5).
   - The three things in 5.1f he did not ask for: a double click zooms about its first tile; the upright sheet is left as it is; a turn keeps the zoom except at the national and region views.
   - The older list in `docs/handoff-archive/2026-12-03-after-5.1f.md`: the frozen sentence that overstates (Tumut – Tumbarumba's "100%"); the retro entries marked `proposed`; the judgment calls of 4.2a to 4.2g; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; salt lakes; ADR-0011; `ruff`.
-  - Pushing `p5/gate-5-to-6` and merging its pull request.
 
 ## Frozen artifacts
 
