@@ -1,0 +1,414 @@
+// Session 5.3c's acceptance rows 1 to 8, on the built site: a region page looks the same before and
+// after its script runs, on a phone as on a desktop (rulings 1 to 4), and the pill's legend card is
+// never taller than its room (ruling 5). Every row sets the window's size, so every row runs on the
+// desktop project only (shared ruling 13). Row 9 is the hand-off.
+import {
+  expect,
+  test,
+  type Browser,
+  type Page,
+  type TestInfo,
+} from "@playwright/test";
+import { isPhone, mapRoot, settle, viewText } from "./map-helpers";
+
+type Edges = { top: number; right: number; bottom: number; left: number };
+type Boxes = Record<string, Edges | null>;
+
+const SYDNEY = "/r/sydney-inner-city";
+const AUGUSTA = "/r/augusta-margaret-river-busselton";
+const PHONE = { width: 390, height: 844 };
+const SIDEWAYS = { width: 888, height: 378 };
+
+const desktopOnly = (info: TestInfo) =>
+  test.skip(isPhone(info), "a row that sets the window's size");
+
+/**
+ * "The boxes" of the rows, read in one evaluate once every animation has finished (the panel's
+ * `rise` and the sheet's `sheet-rise` move what they animate). The pill is not among them (ruling 2).
+ */
+async function boxes(page: Page): Promise<Boxes> {
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map((a) => a.finished)),
+  );
+  return page.evaluate(() => {
+    const edges = (el: Element | null) => {
+      if (!el || el.getClientRects().length === 0) return null;
+      const r = el.getBoundingClientRect();
+      return { top: r.top, right: r.right, bottom: r.bottom, left: r.left };
+    };
+    const panel = document.querySelector("[data-testid=panel]");
+    return {
+      chips: edges(document.querySelector("[data-testid=chips]")),
+      panel: edges(panel),
+      badge: edges(panel?.querySelector("[data-testid=badge]") ?? null),
+      summary: edges(panel?.querySelector("details > summary") ?? null),
+      traits: edges(
+        panel?.querySelector("[data-testid=panel-body] > ul") ?? null,
+      ),
+      yields: edges(panel?.querySelector(".sheet-yields") ?? null),
+    };
+  });
+}
+
+function expectEqual(actual: Boxes, expected: Boxes, label: string) {
+  for (const name of Object.keys(expected)) {
+    const a = actual[name];
+    const e = expected[name];
+    // Absent from both is equal: the chips from 1,280 px wide, the traits of a region with none.
+    // (boxesWithoutScript holds that the rest are shown.)
+    if (a === null && e === null) continue;
+    expect(e, `${label}: ${name} is shown in the first`).not.toBeNull();
+    expect(a, `${label}: ${name} is shown in the second`).not.toBeNull();
+    for (const edge of ["top", "right", "bottom", "left"] as const)
+      expect(
+        Math.abs(a![edge] - e![edge]),
+        `${label}: ${name}'s ${edge} is ${a![edge]}, not ${e![edge]}`,
+      ).toBeLessThanOrEqual(1);
+  }
+}
+
+/** The sign after "Why this badge": "+" for a closed block (ruling 3). */
+const whySign = (page: Page) =>
+  page
+    .getByTestId("panel")
+    .locator("summary")
+    .evaluate((el) => getComputedStyle(el, "::after").content);
+
+/** The boxes of a page as built, in a context with JavaScript off. */
+async function boxesWithoutScript(
+  browser: Browser,
+  path: string,
+  size: { width: number; height: number },
+): Promise<Boxes> {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: size,
+  });
+  const page = await context.newPage();
+  await page.goto(path);
+  await expect(page.getByTestId("panel")).toBeVisible();
+  const b = await boxes(page);
+  await context.close();
+  for (const name of ["chips", "panel", "badge", "summary", "yields"])
+    expect(b[name], `${name} is shown as built`).not.toBeNull();
+  return b;
+}
+
+/** The page with its script, once the map has settled. */
+async function openSettled(page: Page, path: string) {
+  await page.goto(path);
+  await expect(mapRoot(page)).toHaveAttribute("data-ready", "true", {
+    timeout: 15_000,
+  });
+  await settle(page);
+}
+
+test("acceptance row 1: a phone, script off and on", async ({
+  page,
+  browser,
+}, info) => {
+  desktopOnly(info);
+  const off = await boxesWithoutScript(browser, SYDNEY, PHONE);
+  await page.setViewportSize(PHONE);
+  await openSettled(page, SYDNEY);
+  const on = await boxes(page);
+  expectEqual(on, off, "script on against script off");
+  for (const b of [off, on])
+    expect(b.chips!.right - b.chips!.left).toBeGreaterThan(PHONE.width / 2);
+  expect(await whySign(page)).toBe('"+"');
+});
+
+test("acceptance row 2: while the site files are held back", async ({
+  page,
+  browser,
+}, info) => {
+  desktopOnly(info);
+  const off = await boxesWithoutScript(browser, SYDNEY, PHONE);
+  await page.setViewportSize(PHONE);
+  let release!: () => void;
+  const released = new Promise<void>((r) => (release = r));
+  let asked!: () => void;
+  const firstAsk = new Promise<void>((r) => (asked = r));
+  await page.route("**/*.v1.json", async (route) => {
+    asked();
+    await released;
+    await route.continue();
+  });
+  await page.goto(SYDNEY);
+  // The site files are asked for once the page has mounted: its script has run.
+  await firstAsk;
+  await settle(page);
+  expectEqual(await boxes(page), off, "files held against script off");
+  release();
+  await expect(mapRoot(page)).toHaveAttribute("data-ready", "true", {
+    timeout: 15_000,
+  });
+  await settle(page);
+  expectEqual(await boxes(page), off, "files in against script off");
+});
+
+test("acceptance row 3: the panel is kept, on a phone", async ({
+  page,
+}, info) => {
+  desktopOnly(info);
+  await page.setViewportSize(PHONE);
+  await page.addInitScript(() => {
+    const w = window as unknown as {
+      __watch: {
+        removed: number;
+        sheetRise: number;
+        riseAgain: number;
+      };
+    };
+    const watch = { removed: 0, sheetRise: 0, riseAgain: 0 };
+    w.__watch = watch;
+    const ended = new WeakSet<EventTarget>();
+    const isPanel = (n: Node) =>
+      n instanceof Element &&
+      (n.matches("[data-testid=panel]") ||
+        !!n.querySelector("[data-testid=panel]"));
+    new MutationObserver((records) => {
+      for (const r of records)
+        for (const n of r.removedNodes) if (isPanel(n)) watch.removed++;
+    }).observe(document, { childList: true, subtree: true });
+    document.addEventListener(
+      "animationstart",
+      (e) => {
+        if (e.animationName === "sheet-rise") watch.sheetRise++;
+        if (e.animationName === "rise" && e.target && ended.has(e.target))
+          watch.riseAgain++;
+      },
+      true,
+    );
+    document.addEventListener(
+      "animationend",
+      (e) => {
+        if (e.animationName === "rise" && e.target) ended.add(e.target);
+      },
+      true,
+    );
+  });
+  await openSettled(page, SYDNEY);
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map((a) => a.finished)),
+  );
+  const watch = () =>
+    page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            __watch: { removed: number; sheetRise: number; riseAgain: number };
+          }
+        ).__watch,
+    );
+  const before = await watch();
+  expect(before.removed, "a panel element was removed").toBe(0);
+  expect(before.sheetRise, "sheet-rise starts").toBeLessThanOrEqual(1);
+  expect(before.riseAgain, "rise started again on an element").toBe(0);
+
+  // A real change of arrangement still mounts the panel afresh, at the right (5.1c).
+  await page.setViewportSize(SIDEWAYS);
+  const panel = page.getByTestId("panel");
+  await expect(panel).toHaveAttribute("data-sheet", "");
+  await expect.poll(async () => (await watch()).removed).toBeGreaterThan(0);
+  const box = (await panel.boundingBox())!;
+  expect(Math.abs(box.x + box.width - SIDEWAYS.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(box.width - 344)).toBeLessThanOrEqual(1);
+  expect(Math.abs(box.y - 48)).toBeLessThanOrEqual(1);
+});
+
+test.describe("acceptance row 4: Why this badge on a phone before the script", () => {
+  test.use({ javaScriptEnabled: false, viewport: PHONE });
+  test("the summary shows, no condition does, and the yields start inside the window", async ({
+    page,
+  }, info) => {
+    desktopOnly(info);
+    await page.goto(SYDNEY);
+    const panel = page.getByTestId("panel");
+    await expect(panel).toBeVisible();
+    await page.evaluate(() =>
+      Promise.all(document.getAnimations().map((a) => a.finished)),
+    );
+    await expect(panel.locator("summary")).toHaveText("Why this badge");
+    await expect(panel.locator("summary")).toBeVisible();
+    expect(await whySign(page)).toBe('"+"');
+    const checks = panel.getByTestId("check");
+    expect(await checks.count()).toBeGreaterThan(0);
+    for (const c of await checks.all()) await expect(c).toBeHidden();
+    const yields = (await panel.locator(".sheet-yields").boundingBox())!;
+    expect(yields.y).toBeGreaterThanOrEqual(0);
+    expect(yields.y).toBeLessThan(PHONE.height);
+  });
+});
+
+for (const size of [
+  { width: 1440, height: 900 },
+  { width: 1024, height: 768 },
+])
+  test(`acceptance row 5: ${size.width} × ${size.height} is not changed`, async ({
+    page,
+    browser,
+  }, info) => {
+    desktopOnly(info);
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: size,
+    });
+    const offPage = await context.newPage();
+    await offPage.goto(SYDNEY);
+    const offPanel = offPage.getByTestId("panel");
+    await expect(offPanel).toBeVisible();
+    const off = await boxes(offPage);
+    await expect(offPanel.getByTestId("check").first()).toBeVisible();
+    expect(await offPanel.getByTestId("check").count()).toBe(2);
+    for (const c of await offPanel.getByTestId("check").all())
+      await expect(c).toBeVisible();
+    await context.close();
+
+    await page.setViewportSize(size);
+    await openSettled(page, SYDNEY);
+    expectEqual(await boxes(page), off, "script on against script off");
+    const checks = page.getByTestId("panel").getByTestId("check");
+    expect(await checks.count()).toBe(2);
+    for (const c of await checks.all()) await expect(c).toBeVisible();
+  });
+
+test("acceptance row 6: a long name", async ({ page, browser }, info) => {
+  desktopOnly(info);
+  const off = await boxesWithoutScript(browser, AUGUSTA, PHONE);
+  await page.setViewportSize(PHONE);
+  await openSettled(page, AUGUSTA);
+  const on = await boxes(page);
+  expectEqual(on, off, "script on against script off");
+  for (const b of [off, on])
+    expect(b.chips!.right - b.chips!.left).toBeGreaterThan(PHONE.width / 2);
+});
+
+/** The card, and the element inside it (or the card) that scrolls, if any: in one evaluate. */
+async function cardScroll(page: Page) {
+  return page.evaluate(() => {
+    const card = document.getElementById("legend")!;
+    const scrollers = [card, ...card.querySelectorAll("*")].filter((el) => {
+      const y = getComputedStyle(el).overflowY;
+      return (
+        (y === "auto" || y === "scroll") && el.scrollHeight > el.clientHeight
+      );
+    });
+    return {
+      card: {
+        scrollHeight: card.scrollHeight,
+        clientHeight: card.clientHeight,
+      },
+      scrollers: scrollers.length,
+    };
+  });
+}
+
+async function openBadgesCard(page: Page, path: string) {
+  await openSettled(page, path);
+  await page.getByRole("button", { name: "Legend", exact: true }).click();
+  const card = page.getByRole("region", { name: "Legend" });
+  await expect(card).toBeVisible();
+  await expect(card.getByRole("list", { name: "Badges" })).toBeVisible();
+  return card;
+}
+
+test("acceptance row 7: the legend card in a short window", async ({
+  page,
+}, info) => {
+  desktopOnly(info);
+  await page.setViewportSize(SIDEWAYS);
+  const card = await openBadgesCard(page, "/?r=11703&layer=badges");
+  const chips = (await page.getByTestId("chips").boundingBox())!;
+  const box = (await card.boundingBox())!;
+  expect(box.y).toBeGreaterThanOrEqual(chips.y + chips.height - 0.5);
+
+  // The body scrolls, and scrolled to its end the last badge's row is inside the card, while the
+  // heading line and the Close button stay where they were.
+  const heading = card.locator("h3").first();
+  const close = page.getByRole("button", { name: "Close legend", exact: true });
+  const headingAtTop = (await heading.boundingBox())!;
+  const closeAtTop = (await close.boundingBox())!;
+  const end = await page.evaluate(() => {
+    const card = document.getElementById("legend")!;
+    const scroller = [card, ...card.querySelectorAll<HTMLElement>("*")].find(
+      (el) => {
+        const y = getComputedStyle(el).overflowY;
+        return (
+          (y === "auto" || y === "scroll") && el.scrollHeight > el.clientHeight
+        );
+      },
+    );
+    if (!scroller) return null;
+    scroller.scrollTop = scroller.scrollHeight;
+    // The grid fills its columns first: the lowest row, not the last in the list, is the end.
+    const rows = [...card.querySelectorAll("ul[aria-label=Badges] > li")];
+    const last = rows
+      .map((r) => r.getBoundingClientRect())
+      .reduce((a, b) => (b.bottom > a.bottom ? b : a));
+    const c = card.getBoundingClientRect();
+    return {
+      inside: last.top >= c.top - 0.5 && last.bottom <= c.bottom + 0.5,
+    };
+  });
+  expect(end, "something in the card scrolls").not.toBeNull();
+  expect(end!.inside, "the last badge's row is inside the card").toBe(true);
+  for (const [now, then] of [
+    [(await heading.boundingBox())!, headingAtTop],
+    [(await close.boundingBox())!, closeAtTop],
+  ]) {
+    expect(Math.abs(now.y - then.y)).toBeLessThanOrEqual(1);
+    expect(Math.abs(now.x - then.x)).toBeLessThanOrEqual(1);
+  }
+
+  // A wheel turn over the card scrolls the card and not the map.
+  await page.evaluate(() => {
+    const card = document.getElementById("legend")!;
+    for (const el of [card, ...card.querySelectorAll<HTMLElement>("*")])
+      el.scrollTop = 0;
+  });
+  const view = await viewText(page);
+  const scrolledBefore = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>("#legend, #legend *")].reduce(
+      (n, el) => n + el.scrollTop,
+      0,
+    ),
+  );
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.6);
+  await page.mouse.wheel(0, 120);
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [
+          ...document.querySelectorAll<HTMLElement>("#legend, #legend *"),
+        ].reduce((n, el) => n + el.scrollTop, 0),
+      ),
+    )
+    .toBeGreaterThan(scrolledBefore);
+  await settle(page);
+  expect(await viewText(page)).toEqual(view);
+
+  // The Close button is inside the window and closes the card.
+  const c = (await close.boundingBox())!;
+  expect(c.y).toBeGreaterThanOrEqual(0);
+  expect(c.x).toBeGreaterThanOrEqual(0);
+  expect(c.y + c.height).toBeLessThanOrEqual(SIDEWAYS.height);
+  expect(c.x + c.width).toBeLessThanOrEqual(SIDEWAYS.width);
+  // The heading line is inside the window too, and below the chips.
+  const h = (await heading.boundingBox())!;
+  expect(h.y).toBeGreaterThanOrEqual(chips.y + chips.height - 0.5);
+  await close.click();
+  await expect(card).toBeHidden();
+});
+
+for (const size of [PHONE, { width: 1024, height: 768 }])
+  test(`acceptance row 8: the legend card where it fits (${size.width} × ${size.height})`, async ({
+    page,
+  }, info) => {
+    desktopOnly(info);
+    await page.setViewportSize(size);
+    await openBadgesCard(page, "/?layer=badges");
+    const s = await cardScroll(page);
+    expect(s.card.scrollHeight).toBe(s.card.clientHeight);
+    expect(s.scrollers, "nothing in the card scrolls").toBe(0);
+  });

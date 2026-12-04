@@ -180,20 +180,32 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
    * 5.2c, ruling 1: a region page's first render, the same on the server and in the browser's first
    * pass, at every width: the panel as built, with the sheet at half and "Why this badge" open.
    */
-  const built =
-    !useSyncExternalStore(subscribeNothing, hydratedNow, hydratedOnServer) &&
-    initial !== undefined;
+  const hydrated = useSyncExternalStore(
+    subscribeNothing,
+    hydratedNow,
+    hydratedOnServer,
+  );
+  const built = !hydrated && initial !== undefined;
   // 5.2c, ruling 3: Share and Copy link answer in the share notice. Its `Esc` listener is added
   // before the page's others, so it is the first rung while the notice's field shows.
   const shareNotice = useShareNotice(() => rootRef.current?.focus());
   const noticeFieldAtPress = shareNotice.fieldAtPress;
   const closeShareNotice = shareNotice.close;
   // 5.1c, ruling 2: a window that comes to show the sheet shows it at half. (The controller does the
-  // same for the bands.)
-  const [arranged, setArranged] = useState(arrangement);
-  if (arranged !== arrangement) {
-    setArranged(arrangement);
-    if (arrangement === "sheet") setSheet("half");
+  // same for the bands.) 5.3c, ruling 4: the panel is mounted afresh (`panelKey`) on a real change
+  // of arrangement only. The first pass's arrangement is the server's (the panel at the right); the
+  // change from it to the window's own, when the script takes over, keeps the panel of the page.
+  const [arranged, setArranged] = useState({
+    value: arrangement,
+    real: hydrated,
+  });
+  const [panelKey, setPanelKey] = useState(0);
+  if (arranged.value !== arrangement || arranged.real !== hydrated) {
+    if (arranged.value !== arrangement) {
+      if (arranged.real) setPanelKey((k) => k + 1);
+      if (arrangement === "sheet") setSheet("half");
+    }
+    setArranged({ value: arrangement, real: hydrated });
   }
 
   useEffect(() => {
@@ -685,11 +697,17 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
           />
           {/* 5.1b, ruling 2, and 5.1c, ruling 13: what is placed from the map's right edge is placed
             from the panel's left edge while it shows; in a sideways window the chip row ends at it,
-            and the pill and its card end 10 px short of it. The sheet lies over all three. */}
+            and the pill and its card end 10 px short of it. The sheet lies over all three. 5.3c,
+            ruling 2: where the panel is a sheet, globals.css spans the chip row across the window
+            (`sheet-chips`), so a region page's HTML, built for the panel at the right, does too.
+            Ruling 5: in the compact and phone layouts the card's top stays at or below the chip
+            row's foot (90 px down on a phone, 44 px in the compact layout: its top, 56 or 10 px,
+            and its height, a 30 px chip and the row's 4 px of padding); Legend.tsx scrolls what
+            does not fit. */}
           <LayerChips
             layer={layer}
             onChoose={chooseLayer}
-            className={`top-[56px] min-[900px]:top-[10px] min-[1280px]:hidden ${sideShown ? "right-[344px] min-[900px]:right-[404px]" : ""}`}
+            className={`sheet-chips top-[56px] min-[900px]:top-[10px] min-[1280px]:hidden ${sideShown ? "right-[344px] min-[900px]:right-[404px]" : ""}`}
           />
           {data && choice && (
             <>
@@ -700,7 +718,7 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
                 seen={seen}
                 onChange={change}
                 onClose={closeLegend}
-                className={`follows-sheet ${legendOpen ? "flex" : "hidden"} flex-col ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+58px)] left-[10px] z-20 min-[900px]:right-auto min-[900px]:bottom-[62px] min-[900px]:left-[14px] min-[900px]:w-[318px] min-[1280px]:bottom-[14px] min-[1280px]:block`}
+                className={`follows-sheet ${legendOpen ? "flex" : "hidden"} flex-col ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+58px)] left-[10px] z-20 max-h-[calc(100%-var(--sheet-h)-148px)] min-[900px]:right-auto min-[900px]:max-h-[calc(100%-106px)] min-[1280px]:max-h-none min-[900px]:bottom-[62px] min-[900px]:left-[14px] min-[900px]:w-[318px] min-[1280px]:bottom-[14px] min-[1280px]:flex`}
               />
               <Pill
                 data={data}
@@ -720,7 +738,7 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
           />
           {panelShown && (
             <Panel
-              key={arrangement}
+              key={panelKey}
               model={model}
               compare={pair}
               picking={picking}
@@ -728,7 +746,7 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
               onShare={share}
               onCopy={copy}
               sheet={built ? "half" : sheetShown ? sheet : null}
-              whyOpen={built ? true : undefined}
+              built={built}
               onSheet={settleSheet}
               onDrag={dragSheet}
               onClose={closePanel}
