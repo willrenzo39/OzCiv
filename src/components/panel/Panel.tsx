@@ -68,7 +68,7 @@ export function Panel({
   onShare,
   onCopy,
   sheet,
-  whyOpen = sheet === null,
+  built = false,
   onSheet,
   onDrag,
   onClose,
@@ -88,10 +88,11 @@ export function Panel({
   /** The sheet's height while the panel is the sheet; null for the panel at the right. */
   sheet: SheetHeight | null;
   /**
-   * Whether "Why this badge" starts open: in the panel at the right, and in a region page's HTML as
-   * built (5.2c, ruling 1); closed when a region opens in the sheet (5.1c, ruling 5).
+   * Whether this is a region page's panel as built (5.2c, ruling 1), the same at every width: there
+   * "Why this badge" is open, and where the panel is a sheet globals.css shows only its summary line
+   * (5.3c, ruling 3), marked by `data-built`.
    */
-  whyOpen?: boolean;
+  built?: boolean;
   /** The sheet is to go to a height (a tap on the grabber, a key, the end of a drag). */
   onSheet: (height: SheetHeight) => void;
   /** The sheet's top follows a drag on the grabber: its height in px. */
@@ -130,8 +131,11 @@ export function Panel({
   useEffect(() => {
     if (sheet === "peek" && bodyRef.current) bodyRef.current.scrollTop = 0;
   }, [sheet]);
-  // "Why this badge" (whyOpen): the panel is mounted afresh when its arrangement changes, and its
-  // content when its region does.
+  // "Why this badge" is open in the panel at the right and as built; closed when a region opens in
+  // the sheet (5.1c, ruling 5). The panel is mounted afresh when its arrangement really changes, and
+  // its content when its region does. When a region page's script takes over (5.3c, ruling 4) the
+  // panel is kept, and on a phone the block closes then: CSS already showed it closed.
+  const whyOpen = built || sheet === null;
   // The `sheet-*` class names are hooks for globals.css: under the sheet's media query its rules,
   // outside Tailwind's layers, replace the utilities beside them (sizes, padding, the frame).
 
@@ -145,6 +149,7 @@ export function Panel({
       data-sheet={sheet ?? ""}
       data-picking={picking ? "true" : ""}
       data-compare={compareCode}
+      data-built={built ? "" : undefined}
       className="sheet absolute inset-y-0 right-0 z-30 flex w-[404px] flex-col border-l-2 border-ink bg-panel text-ink [--pad:20px] max-[899.98px]:top-[48px] max-[899.98px]:w-[344px] max-[899.98px]:[--pad:16px]"
     >
       {sheet && <Grabber sheet={sheet} onSheet={onSheet} onDrag={onDrag} />}
@@ -274,7 +279,7 @@ export function Panel({
 
           <details
             open={whyOpen}
-            className={`group mx-(--pad) border-b border-rule text-[12.5px] leading-[1.4] ${r80.className}`}
+            className={`sheet-why group mx-(--pad) border-b border-rule text-[12.5px] leading-[1.4] ${r80.className}`}
             style={r80.style}
           >
             <summary className="flex cursor-pointer list-none justify-between py-2 font-bold text-accent-ink after:font-normal after:content-['+'] group-open:after:content-['–'] [&::-webkit-details-marker]:hidden">

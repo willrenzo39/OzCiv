@@ -2,9 +2,16 @@
 // from the map's left and foot. The Hazards choice sits at its top, and the on-map note closes it.
 // One component: in the compact and phone layouts (4.2e) the same card opens above the pill.
 // Its words come from legendModel.ts. In those two layouts it has a close button at its top right
-// (4.2f, ruling 2): the heading comes first on every layer (HexMap makes the card a flex column
-// there), stops short of the button, and whatever follows starts below it. The desktop hides the
-// button and keeps the Hazards buttons first.
+// (4.2f, ruling 2): the heading comes first on every layer, stops short of the button, and whatever
+// follows starts below it. The desktop hides the button and keeps the Hazards buttons first.
+// 5.3c, ruling 5: the card is a flex column with the heading and a body under it. In the compact and
+// phone layouts HexMap caps the card's height, and what does not fit scrolls inside the body, under
+// the heading and the Close button, which stay where they are. Ruling 7: the body is a box that
+// does not clip, holding the one that scrolls, whose negative margins and equal padding put its clip
+// edge at the card's padding edge at the sides and 4 px outside the content above and below, so a
+// focus ring or a long name is not cut and nothing moves; its scroll padding keeps the same 4 px
+// round a button that Tab scrolls into view. On the desktop both boxes are dropped
+// (`contents`), so their children are the card's, and the Hazards buttons are ordered first.
 import { Fragment, useContext, useMemo } from "react";
 import { parseHex, textColourOn } from "../../lib/colour";
 import type { SiteData } from "../../lib/data";
@@ -25,7 +32,7 @@ import {
 } from "./legendModel";
 
 const DISPLAY = "font-[family-name:var(--font-display)]";
-const HEADING = `${DISPLAY} order-first mb-[11px] pr-6 min-[1280px]:mb-[7px] min-[1280px]:pr-0 text-[10.5px] font-normal tracking-[0.09em] text-muted uppercase`;
+const HEADING = `${DISPLAY} mb-[11px] pr-6 min-[1280px]:mb-[7px] min-[1280px]:pr-0 text-[10.5px] font-normal tracking-[0.09em] text-muted uppercase`;
 const FINE = "text-[11px] leading-[1.35] text-muted";
 
 /** A small pointy-top hexagon swatch with a 1 px edge in the text colour. */
@@ -82,9 +89,6 @@ function BadgeSwatch({ row }: { row: BadgeRow }) {
 function Terrain({ model }: { model: TerrainLegend }) {
   return (
     <>
-      <h3 className={HEADING}>
-        <b className="font-bold text-ink">Terrain</b>
-      </h3>
       <div className="grid grid-cols-3 gap-x-2.5 gap-y-[5px]">
         {model.classes.map((c) => (
           <span
@@ -118,10 +122,6 @@ function Terrain({ model }: { model: TerrainLegend }) {
 function Ramp({ model }: { model: RampLegend }) {
   return (
     <>
-      <h3 className={HEADING}>
-        <b className="font-bold text-ink">{model.title}</b> · {model.label} ·{" "}
-        {model.period}
-      </h3>
       <div className="flex gap-2">
         {model.none && (
           <div className="flex flex-none flex-col items-center">
@@ -167,6 +167,9 @@ function Ramp({ model }: { model: RampLegend }) {
   );
 }
 
+// 5.3c, ruling 9: where the names fit, the columns share the card's width as before and each row is
+// 21 px. Where they do not (a wider font), a column is narrowed to what the card allows, a name that
+// does not fit breaks onto a second line, and only its own row grows.
 function Badges({
   model,
   chosen,
@@ -177,34 +180,51 @@ function Badges({
   onChoose: (badge: string | null) => void;
 }) {
   return (
-    <>
-      <h3 className={HEADING}>
-        <b className="font-bold text-ink">Badges</b>
-      </h3>
-      <ul
-        aria-label="Badges"
-        className="grid grid-flow-col grid-rows-10 gap-x-2.5"
-      >
-        {model.rows.map((r) => {
-          const on = r.id === chosen;
-          return (
-            <li key={r.id}>
-              <button
-                type="button"
-                aria-pressed={on}
-                onClick={() => onChoose(on ? null : r.id)}
-                className={`flex h-[21px] w-full items-center gap-1.5 text-left whitespace-nowrap ${
-                  chosen !== null && !on ? "opacity-45" : ""
-                } ${on ? "font-bold" : ""}`}
-              >
-                <BadgeSwatch row={r} />
-                {r.name}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-    </>
+    <ul
+      aria-label="Badges"
+      className="grid auto-cols-[minmax(0,auto)] grid-flow-col grid-rows-[repeat(10,auto)] gap-x-2.5"
+    >
+      {model.rows.map((r) => {
+        const on = r.id === chosen;
+        return (
+          <li key={r.id}>
+            <button
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChoose(on ? null : r.id)}
+              className={`flex min-h-[21px] w-full items-center gap-1.5 text-left ${
+                chosen !== null && !on ? "opacity-45" : ""
+              } ${on ? "font-bold" : ""}`}
+            >
+              <BadgeSwatch row={r} />
+              <span className="min-w-0">{r.name}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** The card's heading line: the layer's name, and for a ramp its measure and period. */
+function Heading({
+  model,
+}: {
+  model: TerrainLegend | RampLegend | BadgesLegend;
+}) {
+  return (
+    <h3 className={HEADING}>
+      {model.kind === "ramp" ? (
+        <>
+          <b className="font-bold text-ink">{model.title}</b> · {model.label} ·{" "}
+          {model.period}
+        </>
+      ) : (
+        <b className="font-bold text-ink">
+          {model.kind === "terrain" ? "Terrain" : "Badges"}
+        </b>
+      )}
+    </h3>
   );
 }
 
@@ -216,7 +236,7 @@ function HazardButtons({
   onChoose: (hz: HazardChoice) => void;
 }) {
   return (
-    <div className="mb-2.5 flex gap-1">
+    <div className="mb-2.5 flex gap-1 min-[1280px]:order-first">
       {HAZARDS.map((h) => {
         const on = h.id === hz;
         return (
@@ -297,53 +317,60 @@ export function Legend({
           </svg>
         </button>
       )}
-      {choice.layer === "hazards" && (
-        <HazardButtons
-          hz={choice.hz}
-          onChoose={(hz) => onChange({ ...choice, hz })}
-        />
-      )}
-      {model.kind === "terrain" && <Terrain model={model} />}
-      {model.kind === "ramp" && <Ramp model={model} />}
-      {model.kind === "badges" && (
-        <Badges
-          model={model}
-          chosen={choice.badge}
-          onChoose={(badge) => onChange({ ...choice, badge })}
-        />
-      )}
-      <div className="mt-2 border-t border-rule pt-2">
-        <p
-          data-testid="note-line"
-          className="flex items-baseline gap-2 leading-[1.35]"
-        >
-          <span
-            className={`${DISPLAY} flex-none rounded-[2px] border-[1.5px] border-current px-1 text-[11px] font-bold`}
-          >
-            {line.chip}
-          </span>
-          <span>
-            {line.text}{" "}
-            <button
-              type="button"
-              onClick={(e) => openReceipts({ tab: "bends" }, e.currentTarget)}
-              className={LINK}
+      <Heading model={model} />
+      <div className="flex min-h-0 flex-col min-[1280px]:contents">
+        <div className="-mx-3 -my-1 flex min-h-0 flex-col overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-1 scroll-py-1 min-[1280px]:contents">
+          {choice.layer === "hazards" && (
+            <HazardButtons
+              hz={choice.hz}
+              onChoose={(hz) => onChange({ ...choice, hz })}
+            />
+          )}
+          {model.kind === "terrain" && <Terrain model={model} />}
+          {model.kind === "ramp" && <Ramp model={model} />}
+          {model.kind === "badges" && (
+            <Badges
+              model={model}
+              chosen={choice.badge}
+              onChoose={(badge) => onChange({ ...choice, badge })}
+            />
+          )}
+          <div className="mt-2 border-t border-rule pt-2">
+            <p
+              data-testid="note-line"
+              className="flex items-baseline gap-2 leading-[1.35]"
             >
-              {line.link}
-            </button>
-          </span>
-        </p>
-        <p data-testid="note-list" className={`${FINE} mt-[5px]`}>
-          {cities.map((c, i) => (
-            <Fragment key={c.shortName}>
-              {i > 0 && " · "}
-              <span data-testid="note-city">
-                {c.shortName} {c.chip}
+              <span
+                className={`${DISPLAY} flex-none rounded-[2px] border-[1.5px] border-current px-1 text-[11px] font-bold`}
+              >
+                {line.chip}
               </span>
-            </Fragment>
-          ))}
-          . {trueSize} is drawn at about true size.
-        </p>
+              <span>
+                {line.text}{" "}
+                <button
+                  type="button"
+                  onClick={(e) =>
+                    openReceipts({ tab: "bends" }, e.currentTarget)
+                  }
+                  className={LINK}
+                >
+                  {line.link}
+                </button>
+              </span>
+            </p>
+            <p data-testid="note-list" className={`${FINE} mt-[5px]`}>
+              {cities.map((c, i) => (
+                <Fragment key={c.shortName}>
+                  {i > 0 && " · "}
+                  <span data-testid="note-city">
+                    {c.shortName} {c.chip}
+                  </span>
+                </Fragment>
+              ))}
+              . {trueSize} is drawn at about true size.
+            </p>
+          </div>
+        </div>
       </div>
     </section>
   );

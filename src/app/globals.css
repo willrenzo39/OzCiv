@@ -193,6 +193,25 @@
   .sheet-yield {
     font-size: 23px;
   }
+
+  /*
+   * 5.3c, ruling 1: a region page's HTML is built for the panel at the right, at every width; what
+   * differs where the panel is a sheet is decided here. Ruling 2: the chip row spans the window.
+   */
+  .sheet-chips {
+    right: 0;
+  }
+
+  /*
+   * Ruling 3: while the panel is the built one, "Why this badge" shows only its summary line, with
+   * the "+" of a closed block. When the script takes over, the block is closed and nothing moves.
+   */
+  .sheet[data-built] .sheet-why > :not(summary) {
+    display: none;
+  }
+  .sheet[data-built] .sheet-why > summary::after {
+    content: "+";
+  }
 }
 
 [data-sheet-dragging] .sheet,
