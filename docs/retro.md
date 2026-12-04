@@ -377,3 +377,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the picture review covered 48 states and the two worst faults were in none of them: a region page on a phone before its script runs, and a legend card taller than a sideways window. Both were known lines in old hand-offs, read as small because nobody had looked at them.
 - **Worked:** opening each carried item in a browser before ruling it (JavaScript off, a short window, a held key) turned two "left for the fidelity pass" notes into tickets and let sixteen others be left with a reason seen, not guessed.
 - **Rule change to propose:** a ticket that builds a page as HTML has one picture of it with JavaScript off at the phone's size, and a picture list names the states it does not show.
+
+## 2026-12-04 — session 5.3a (Opus) — status: proposed
+- **Went wrong:** my first fix for the compare view's small targets (padding that negative margins take back) could not work: a block `<button>` shrinks to its text and the row is taller than it. The probe of the boxes showed it at once; I had reasoned from the CSS instead of measuring first.
+- **Worked:** the three reviews ran while the finish line ran, and Fable's message set the fixes' limits (no box changes, the pictures unchanged) before I touched them, so the second run proved both fixes left every panel and compare picture byte-identical.
+- **Rule change to propose:** a ticket that adds a pressable element to an existing look names its target (the whole cell, the whole block), so the builder does not find the size question in review.

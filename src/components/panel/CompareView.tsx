@@ -169,8 +169,15 @@ function Row({ row }: { row: CompareRow }) {
   );
 }
 
-/** The compare view's body: the six yields as a table, then the seven groups. */
+/**
+ * The compare view's body: the six yields as a table, then the seven groups. A yield's name is a
+ * button that shows its note under the table, one at a time; the same name again closes it (5.3a,
+ * ruling 8).
+ */
 export function CompareBody({ model }: { model: CompareModel }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const noteId = useId();
+  const shown = model.yields.find((y) => y.id === open) ?? null;
   return (
     <>
       <table className="mx-(--pad) mt-3.5 w-[calc(100%-2*var(--pad))] border-collapse rounded-[3px] border-2 border-ink text-center">
@@ -192,13 +199,23 @@ export function CompareBody({ model }: { model: CompareModel }) {
             <tr key={y.id} className="border-t border-rule">
               <th
                 scope="row"
-                className={`${DISPLAY} py-1.5 pl-2 text-left text-[10px] font-normal tracking-[0.02em] text-muted uppercase [font-stretch:82%]`}
+                className={`${DISPLAY} relative py-1.5 pl-2 text-left text-[10px] font-normal tracking-[0.02em] text-muted uppercase [font-stretch:82%]`}
               >
-                <Icon
-                  name={y.icon}
-                  className="mr-1.5 inline-block size-[15px] align-[-3px] text-ink"
-                />
-                {y.name}
+                <button
+                  type="button"
+                  aria-expanded={open === y.id}
+                  aria-controls={open === y.id ? noteId : undefined}
+                  onClick={() => setOpen((o) => (o === y.id ? null : y.id))}
+                  // The whole cell is the target: a layer over it, out of the flow, so no box of
+                  // the table changes (ruling 8).
+                  className="cursor-pointer text-left uppercase after:absolute after:inset-0 after:content-['']"
+                >
+                  <Icon
+                    name={y.icon}
+                    className="mr-1.5 inline-block size-[15px] align-[-3px] text-ink"
+                  />
+                  {y.name}
+                </button>
               </th>
               {[y.a, y.b].map((v, i) => {
                 const none = !Number.isFinite(Number(v.number));
@@ -222,6 +239,14 @@ export function CompareBody({ model }: { model: CompareModel }) {
           ))}
         </tbody>
       </table>
+      {shown && (
+        <SourceNote
+          id={noteId}
+          testId="compare-yield-note"
+          note={shown.source}
+          className="mx-(--pad) mt-1.5"
+        />
+      )}
       {model.groups.map((g) => (
         <section key={g.name} className="mx-(--pad) mt-4">
           <h3 className={H3}>{g.name}</h3>

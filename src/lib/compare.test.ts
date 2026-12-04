@@ -1,6 +1,7 @@
 // Session 5.1e, acceptance rows 1 and 2: the compare view's model, on the committed site files.
 import { describe, expect, it } from "vitest";
 import { compareModel, type CompareModel, type CompareRow } from "./compare";
+import { panelModel } from "./panel";
 import { siteData } from "../test/site-files";
 
 const data = siteData();
@@ -136,5 +137,20 @@ describe("acceptance row 2: what is left out", () => {
     expect(r.a.value).toMatch(/^Professional, scientific and technical/);
     expect(r.a.position).toBeNull();
     expect(r.median).toBeNull();
+  });
+});
+
+// Session 5.3a, ruling 8: a yield's name in the compare view's table opens ruling 3's note.
+describe("5.3a: each yield carries its note", () => {
+  it("is A's panel's own note for that yield, figure line first", () => {
+    const panelA = panelModel(data, at("11703"));
+    sydMel.yields.forEach((y, i) => {
+      expect(y.source).toEqual(panelA.yields.strip[i].source);
+    });
+    expect(
+      sydMel.yields.find((y) => y.id === "science")!.source.figures,
+    ).toEqual([
+      "Average rank, out of 100, on three knowledge measures, August 2021.",
+    ]);
   });
 });

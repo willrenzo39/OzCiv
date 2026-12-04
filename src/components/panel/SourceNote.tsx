@@ -22,6 +22,12 @@ export function SourceNote({
       data-testid={testId}
       className={`border-l-[3px] border-accent bg-track px-2 py-1.5 text-[11px] leading-[1.35] ${className}`}
     >
+      {/* 5.3a, ruling 2: each figure's name and period first, in bold. */}
+      {note.figures.map((f) => (
+        <p key={f} className="font-bold">
+          {f}
+        </p>
+      ))}
       {note.sources.map((s) => (
         <p key={s}>{s}</p>
       ))}

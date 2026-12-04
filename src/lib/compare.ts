@@ -50,6 +50,8 @@ export type CompareYield = {
   caption: string;
   a: CompareYieldValue;
   b: CompareYieldValue;
+  /** The yield's note, A's panel's own (5.3a, ruling 8): its figure line, then its sources. */
+  source: SourceNote;
 };
 
 export type CompareModel = {
@@ -95,6 +97,7 @@ export function compareModel(
         caption: ya.caption,
         a: { number: ya.number, value: ya.value },
         b: { number: yb.number, value: yb.value },
+        source: ya.source,
       };
     }),
     groups: ma.groups.map((g, gi) => ({

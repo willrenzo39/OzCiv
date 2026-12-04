@@ -9,7 +9,9 @@ import {
   Fragment,
   useContext,
   useEffect,
+  useId,
   useRef,
+  useState,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
@@ -31,6 +33,7 @@ import {
 import { ReceiptsContext, TALL_LINK } from "../sources/context";
 import { CompareBody, CompareHead } from "./CompareView";
 import { MetricRow } from "./MetricRow";
+import { SourceNote } from "./SourceNote";
 import { Yields } from "./Yields";
 
 const DISPLAY = "font-[family-name:var(--font-display)]";
@@ -258,30 +261,7 @@ export function Panel({
           data-testid="panel-body"
           className="sheet-body pointer-events-auto min-h-0 flex-1 touch-pan-y overflow-y-auto overscroll-contain pb-5"
         >
-          <div
-            className={`sheet-badge mx-(--pad) grid grid-cols-[52px_1fr] items-center gap-3 border-t-2 border-b border-t-ink border-b-rule py-3 ${r40.className}`}
-            style={r40.style}
-          >
-            <span
-              aria-hidden="true"
-              className="sheet-seal grid h-[58px] w-[52px] place-items-center bg-seal text-seal-ink [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]"
-            >
-              <Icon
-                name={model.badge.icon as IconName}
-                className="size-[26px]"
-              />
-            </span>
-            <div>
-              <p
-                className={`sheet-badge-name ${DISPLAY} text-[20px] leading-[1.1] font-bold tracking-[0.04em] uppercase [font-stretch:84%]`}
-              >
-                {model.badge.name}
-              </p>
-              <p className="mt-0.5 text-[13px] leading-[1.4]">
-                {model.badge.sentence}
-              </p>
-            </div>
-          </div>
+          <Badge badge={model.badge} rise={r40} />
 
           <details
             open={whyOpen}
@@ -357,6 +337,12 @@ export function Panel({
                   {model.onThisMap.link}
                 </button>
               </p>
+              <p
+                data-testid="on-this-map-source"
+                className="mt-[5px] text-[11px] leading-[1.35] text-muted"
+              >
+                {model.onThisMap.source}
+              </p>
             </section>
 
             <section className="mx-(--pad) mt-4">
@@ -380,6 +366,12 @@ export function Panel({
               </ul>
               <p className="mt-[5px] text-[11px] leading-[1.35] text-muted">
                 {model.wonders.note}
+              </p>
+              <p
+                data-testid="wonders-source"
+                className="mt-[5px] text-[11px] leading-[1.35] text-muted"
+              >
+                {model.wonders.source}
               </p>
             </section>
           </div>
@@ -413,6 +405,63 @@ export function Panel({
         </button>
       </div>
     </aside>
+  );
+}
+
+/**
+ * 5.3a, ruling 4: the badge block (the seal, the badge's name and its sentence) is one button that
+ * opens the badge's note directly under it, above "Why this badge"; a second press closes it. It
+ * looks as the block did: the `sheet-*` classes stay on the same elements, so the phone's sizes
+ * hold, and a button's centred text is reset. The body is keyed by the region, so the note starts
+ * closed for each region.
+ * Its focus ring is drawn inside it: the body scrolls and would clip a ring drawn outside its top.
+ */
+function Badge({
+  badge,
+  rise,
+}: {
+  badge: PanelModel["badge"];
+  rise: { className: string; style: { animationDelay: string } };
+}) {
+  const [open, setOpen] = useState(false);
+  const noteId = useId();
+  return (
+    <>
+      <button
+        type="button"
+        data-testid="badge"
+        aria-expanded={open}
+        aria-controls={open ? noteId : undefined}
+        onClick={() => setOpen((o) => !o)}
+        className={`sheet-badge mx-(--pad) grid w-[calc(100%-2*var(--pad))] cursor-pointer grid-cols-[52px_1fr] items-center gap-3 border-t-2 border-b border-t-ink border-b-rule py-3 text-left focus-visible:-outline-offset-2 ${rise.className}`}
+        style={rise.style}
+      >
+        <span
+          aria-hidden="true"
+          className="sheet-seal grid h-[58px] w-[52px] place-items-center bg-seal text-seal-ink [clip-path:polygon(50%_0,100%_25%,100%_75%,50%_100%,0_75%,0_25%)]"
+        >
+          <Icon name={badge.icon as IconName} className="size-[26px]" />
+        </span>
+        <span className="block">
+          <span
+            className={`sheet-badge-name ${DISPLAY} block text-[20px] leading-[1.1] font-bold tracking-[0.04em] uppercase [font-stretch:84%]`}
+          >
+            {badge.name}
+          </span>
+          <span className="mt-0.5 block text-[13px] leading-[1.4]">
+            {badge.sentence}
+          </span>
+        </span>
+      </button>
+      {open && (
+        <SourceNote
+          id={noteId}
+          testId="badge-note"
+          note={badge.source}
+          className="mx-(--pad) mt-1.5"
+        />
+      )}
+    </>
   );
 }
 
