@@ -398,10 +398,10 @@ In this order:
 
 1. **Where**: state or territory, then the city if the region is in one. Eyebrow capitals.
 2. **Name**, then the **places inside it** (`aka`, up to three).
-3. **Badge**: the seal, the badge's name, and one sentence giving the figure that earned it, built from the badge's first condition. "Finance is 21% of the jobs here: 5.8 times the national share."
+3. **Badge**: the seal, the badge's name, and one sentence giving the figure that earned it, built from the badge's first condition. "Finance is 21% of the jobs here: 5.8 times the national share." A press on the badge opens its source note: the name and period of each figure in the sentence and under "Why this badge", and their sources (added 2026-12-04; PHASES 5.3a).
 4. **Why this badge**: every condition with its threshold, the region's value and a tick or cross, then the runner-up. Open on desktop; one tap away on a phone. It sits directly under the badge because it is the first thing a sceptic checks.
 5. **Traits**, up to three, as outlined chips.
-6. **The six yields**, in one strip: Gold, Food, Production, Science, Housing, Hazard. Each cell has its icon, name, the number from 1 to 10, ten pips, and the real figure with its unit underneath. One line of small print says what a yield is and that for Housing and Hazard 10 means the most pressure.
+6. **The six yields**, in one strip: Gold, Food, Production, Science, Housing, Hazard. Each cell has its icon, name, the number from 1 to 10, ten pips, and the real figure with its unit underneath. One line of small print says what a yield is and that for Housing and Hazard 10 means the most pressure. A press on a yield opens its source note, which begins with the figure's name and period (the period: added 2026-12-04; PHASES 5.3a).
 
 ### 5.3 Second: by scrolling
 
@@ -411,13 +411,13 @@ In this order:
    - Tapping a row opens its **source note** under it: publisher and dataset, table, where the count is taken (where people live, or where the jobs are), licence, and a link into Receipts.
    - Top industries is one row of text: three industries, each with its share of local jobs and its location quotient written as "2.9× national".
    - Which 28 metrics the groups hold, and each one's number format, are PHASES 5.1a, rulings 3 and 4.
-8. **On this map**: the region's own distortion (§6).
-9. **Nearest wonders**, three, with distances, and "in this region" where the wonder is inside it.
+8. **On this map**: the region's own distortion (§6), and a last line of small print naming the source of its true area.
+9. **Nearest wonders**, three, with distances, and "in this region" where the wonder is inside it; then small print saying how the distance is measured and whose the list and the coordinates are.
 10. **Close**, **Compare** and **Share**: three icon buttons of 36 × 36 px beside the name on every screen. Close is there because a tablet and a phone have no `Esc`. The desktop and compact layouts also have a fixed footer with Compare and Copy link as full buttons.
 
 ### 5.4 Never
 
-- A number without its period, or without its source one tap away. A yield without the real figure beside it ([ADR-0007](decisions/0007-explainable-scoring.md)).
+- A number without its period, or without its source one tap away. The period is beside the number, or in the source note that one press opens; that note names the publisher and the dataset. (Amended 2026-12-04, PHASES 5.3: this line first read as if every period had to be beside its number, which six yields and a badge's sentence have no room for; and as built, their notes named no period at all. The share cards are pictures of the page and carry no periods: PHASES 5.3a, ruling 10.) A yield without the real figure beside it ([ADR-0007](decisions/0007-explainable-scoring.md)).
 - Zero, a dash alone or a blank for a missing value. Write "no data" and why (table below).
 - An overall score, a ranking of regions, or "best" and "worst". Each metric is compared with its own national median and nothing else.
 - The Indigenous population share as a layer, a ranking, a percentile, a badge or a trait. It is one row in People: the share, its period and its source, with no track and no comparison ([ADR-0009](decisions/0009-tone-guardrails.md)).
@@ -453,14 +453,14 @@ The panel is a bottom sheet with three heights. Dragging the grabber, or tapping
 | Height | Size | Shows |
 |---|---|---|
 | Peek | 184 px | Where, name, places inside it, and the badge with its sentence |
-| Half | 52% of the screen | All of §5.2, with "Why this badge" closed |
+| Half | 52% of the screen | All of §5.2, with "Why this badge" closed. On a short phone the line of small print under the yields may be under the fold; the yields and their figures are not (amended 2026-12-04, PHASES 5.3) |
 | Full | 92% of the screen | Everything, scrolling |
 
 Tapping a tile opens the sheet at half. The peek has no yields: a yield must have its real figure beside it, and six of those do not fit in a peek. (PLAN §11.1 had asked for four yields there.) When the sheet settles at a height, the tile the visitor tapped is brought to the middle of the map that is left, if the sheet would cover it. (Amended 2026-12-01: this section first re-centred the tile on every change of height.)
 
 The pill sits above the sheet at the peek and at half. One thing is open over a phone's map at a time: opening the pill's legend card puts the sheet at the peek, and raising the sheet closes the card.
 
-A phone held sideways gets no sheet (ruled 2026-12-02; PHASES 5.1c, ruling 13). Its window is wide and very short (888 × 378 px on a large iPhone), and a sheet would hide the map. In a sideways window the panel is at the right, as in §5.5, 344 px wide, under the phone's top bar; the chips and the pill end at its left edge.
+A phone held sideways gets no sheet (ruled 2026-12-02; PHASES 5.1c, ruling 13). Its window is wide and very short (888 × 378 px on a large iPhone), and a sheet would hide the map. In a sideways window the panel is at the right, as in §5.5, 344 px wide, under the phone's top bar; the chips and the pill end at its left edge. The pill's legend card is never taller than the room under the layer chips: where its content is taller, the heading and the Close button stay and the rest scrolls inside the card (added 2026-12-04; PHASES 5.3c).
 
 ### 5.7 Compare
 
@@ -469,7 +469,7 @@ As PLAN §11.1: each metric becomes one percentile track with three marks. The n
 Written out on 2026-12-01 (PHASES 5.1e):
 
 - **Picking.** Compare (the `c` key, the head's button, the footer's button) asks for a second tile. The panel shows "Pick a second tile on the map, or search for one." and a Cancel button; on a phone the sheet drops to the peek so the map is free. The next tile clicked, tapped or found by search is B.
-- **The compare view** takes the panel's place. Its head names A and B, each with its letter, its diamond, its where-line and its badge's name: the letters and the order carry the meaning, so it never rests on colour. Both names are `ink`; only the diamonds take the two colours. Then the six yields as a small table, a column for each region. Then the seven groups: each row is the metric's name and period, the track with its tick and two diamonds, "national median X", and the two values at the right, A's over B's. No standing sentences. A region with no value has no diamond and reads "no data".
+- **The compare view** takes the panel's place. Its head names A and B, each with its letter, its diamond, its where-line and its badge's name: the letters and the order carry the meaning, so it never rests on colour. Both names are `ink`; only the diamonds take the two colours. Then the six yields as a small table, a column for each region; a yield's name there opens its source note under the table (added 2026-12-04; PHASES 5.3a). Then the seven groups: each row is the metric's name and period, the track with its tick and two diamonds, "national median X", and the two values at the right, A's over B's. No standing sentences. A region with no value has no diamond and reads "no data".
 - **Left out of it:** the Indigenous population share, which is never compared (§5.4); "On this map"; nearest wonders.
 - **On the map** B's territory has the selection outline in `pip` over the same `selectCase`.
 - **It closes** by its own Close compare button, by `c`, by `Esc` or by a click on the sea, back to A's panel. Clicking another tile makes it the new B.
@@ -506,7 +506,7 @@ The four inset hexes stay on the lattice cells that `scripts/ozciv/grid/insets.j
 
 ### 6.2 Place names
 
-**Gazetted names only** (Renzo, 2026-11-28; [ADR-0013](decisions/0013-visual-direction-and-place-names.md)). The map and the panel show a traditional name where it has official standing: it is the gazetted name, or one of the two names in a gazetted dual name. K'gari, truwana / Cape Barren Island, Uluru, Kati Thanda–Lake Eyre and Purnululu all qualify. Landmass names are written as gazetted, dual names in full. The wonders keep the names PLAN §10 gives them; session 3.1b checks each against the gazetteer when it builds the list. Where a wonder's gazetted name is a dual name, the map uses the PLAN §10 form and the panel gives the gazetted name in full. (Not built: the site files hold one name for a wonder, so the panel shows that one. Carried to the fidelity pass, PHASES 5.3.) Traditional names that are not gazetted, such as Zenadth Kes for the Torres Strait, are not shown in version 1. None of the four inset islands has a gazetted traditional name, so their labels are the ABS names.
+**Gazetted names only** (Renzo, 2026-11-28; [ADR-0013](decisions/0013-visual-direction-and-place-names.md)). The map and the panel show a traditional name where it has official standing: it is the gazetted name, or one of the two names in a gazetted dual name. K'gari, truwana / Cape Barren Island, Uluru, Kati Thanda–Lake Eyre and Purnululu all qualify. Landmass names are written as gazetted, dual names in full. The wonders keep the names PLAN §10 gives them; session 3.1b checks each against the gazetteer when it builds the list. Where a wonder's gazetted name is a dual name, the map and the panel both use the PLAN §10 form, which is one of its two names. (Amended 2026-12-04, PHASES 5.3: this section first promised the gazetted name in full in the panel. The site files hold one name for a wonder; that name has official standing, which is what ADR-0013 asks.) Traditional names that are not gazetted, such as Zenadth Kes for the Torres Strait, are not shown in version 1. None of the four inset islands has a gazetted traditional name, so their labels are the ABS names.
 
 ## 7. The share card
 
@@ -524,7 +524,7 @@ Added on 2026-12-01 ([ADR-0015](decisions/0015-region-addresses-and-share-images
 - **The name's size** follows its length: 78 px up to 22 characters, 64 px up to 30, 52 px beyond.
 - **The map** is centred on the middle of the box round the territory's hex centres (for a district, its seat hex), and a large territory is zoomed out until that box fits 55% of the map's width as well as of its height. An inset hex keeps its dashed ring.
 - **The foot strip's right side** reads "Every number sourced" over "Sources on the region's page": the publishers' names do not fit. Each yield's figure has a short caption under it ("a week", "of jobs", "of 100", "to income", "disasters").
-- **The home page's picture** has the same two halves. Left: the wordmark, "AUSTRALIA IN 11,329 HEXES" at 78 px and "340 regions. Every number sourced." Right: the whole map on the terrain view with state borders and coastline, and no locator. Foot strip: "Eleven cities are drawn larger than life." and "Every number sourced" over "Sources on every region's page". It was designed in words only; the fidelity pass looks at it.
+- **The home page's picture** has the same two halves. Left: the wordmark, "AUSTRALIA IN 11,329 HEXES" at 78 px and "340 regions. Every number sourced." Right: the whole map on the terrain view with state borders and coastline, and no locator. Foot strip: "Eleven cities are drawn larger than life." and "Every number sourced" over "Sources on every region's page". It was designed in words only; the fidelity pass looked at it on 2026-12-04, among the six cards Renzo reviewed, and it stands.
 
 ## 8. Layout
 
@@ -540,7 +540,7 @@ Compact exists because neither of the other two works between those widths. At 1
 
 Keys are as PLAN §11.1. Every control is a real button with a text name; the layer rail and the chips are radio groups.
 
-Ruled on 2026-12-01 (PHASES §7): `+` and `−` zoom about the middle of the map area, as the zoom buttons do. The arrow keys move to the nearest region to the east, west, north or south, while the focus is on the map; inside a control they are the control's own. `/` goes to search. `c` starts and ends a comparison. `Esc` closes one thing at a time: the pill's legend card, the search list, the menu, the Receipts drawer, picking, the compare view, then the selection.
+Ruled on 2026-12-01 (PHASES §7): `+` and `−` zoom about the middle of the map area, as the zoom buttons do. The arrow keys move to the nearest region to the east, west, north or south, while the focus is on the map; inside a control they are the control's own, and with the focus anywhere else they are the browser's, so they scroll the panel a reader has clicked in (the last clause: 2026-12-04, PHASES 5.3b). `/` goes to search. `c` starts and ends a comparison. `Esc` closes one thing at a time: the pill's legend card, the search list, the menu, the Receipts drawer, picking, the compare view, then the selection.
 
 Anything that opens over the map can be closed by touch alone, through a target of at least 36 × 36 px or a tap outside it: the legend card, the panel and the sheet, the search list, the menu, the compare view and the Receipts drawer.
 

@@ -345,7 +345,10 @@ _Avoid_: pin, token
 The bar under a metric that is filled to the region's standing, with a fixed tick at the national median.
 
 **Source note**:
-The line that opens under a metric when it is tapped: dataset, table, licence and a link into Receipts.
+The lines that open under a metric row, a yield or the badge when it is pressed: dataset, table, licence and a link into Receipts. A yield's and the badge's begin with a figure line.
+
+**Figure line**:
+A line at the head of a source note opened from a yield or from the badge: a figure's name, a comma, its period and a full stop. One for each figure the note is about.
 
 **On-map note**:
 The note that closes the legend. It names the enlarged city in view, lists all eleven with their enlargement factors, and links to "Where the map bends the truth".

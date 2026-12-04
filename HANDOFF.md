@@ -1,100 +1,62 @@
-# HANDOFF — 2026-12-04 — 5.2d built and checked; pull request #47 is open
+# HANDOFF — 2026-12-04 — 5.3 done: every item ruled, tickets 5.3a to 5.3c cut
 
 ## State now
 
-- **5.2d is built and committed** on `p5/5.2d-journeys` (`21db03e`, on top of the re-checked ticket `91f8259`). **Fable's check is done** (its section is below): no fault found, the review's findings ruled (ticket ruling 7). Pushed on Renzo's word ("Push and open PR", 2026-12-04): the pull request is **#47**. Next: Renzo merges it, then 5.3.
-- 5.2c's record (merged as #46) is now `docs/handoff-archive/2026-12-04-after-5.2c.md`.
-- What 5.2d added: `e2e/journeys.spec.ts` (rows 1 to 7), `reports/phase-5-gate.md` (the gate's 112 rows), this file and three lines of `docs/retro.md`. No source file, picture, earlier test, package file or anything under `data/` changed.
+- **5.3, the fidelity pass, is done** on `p5/5.3-fidelity` (from `main` at `c1c576f`), committed and **not pushed**. It wrote no code. Renzo's list from the pictures was empty ("nothing from the pictures"), so the pass ruled the ticket's carried list.
+- **What changed:** `docs/PHASES.md` (the rulings of the pass under session 5.3; tickets 5.3a, 5.3b and 5.3c; the phase map and the status table), `docs/DESIGN.md` (§5.2 to §5.4, §5.6, §5.7, §6.2, §7, §8), `docs/GLOSSARY.md` (figure line; source note widened), `docs/retro.md`, this file. 5.2d's record is `docs/handoff-archive/2026-12-04-after-5.2d.md`: the review's ten findings, the final numbers, the gate's counts and Fable's check of 5.2d are there.
+- **Nothing under `src/`, `e2e/`, `data/`, `public/`, `scripts/` or `reports/` (committed part) changed.** No test was run in this session: there is no code to test.
 
-## Session 5.2d: the acceptance rows
+## The rulings, in short (in full: `docs/PHASES.md`, session 5.3, "Rulings of the pass")
 
-The rows test code that was already built, so there was no red run. To show the new checks can fail, two faults were planted in a throwaway copy of the spec (deleted after): an image from `http://127.0.0.1:9` in journey 1 failed row 6 ("requests to another host"), and dropping the Australian Bureau of Statistics from the publishers failed row 7 on the first row's note. My own first run failed row 7 on the test's mistake (the drawer names cities by `shortName`, "Sydney", not "Greater Sydney"); fixed in the test.
+| Ruling | Items |
+| --- | --- |
+| Fixed by **5.3a** | A period and a source wherever a figure is shown (review finding 1): the yields' notes, the badge's sentence and "Why this badge", "On this map", "Nearest wonders", the compare view's yields, All regions' yield columns |
+| Fixed by **5.3b** | The arrow keys after a click on the panel's text (finding 2); the address during a search's fly, a failed load of the drawer's code, the keys while it loads, the search field's length (findings 3 to 6); the grabber's height for a screen reader; Share's name in the compare view |
+| Fixed by **5.3c** | A region page on a phone before its script runs (squeezed chips; "Why this badge" closing and moving the yields 116 px; the panel mounted again, so the sheet rises twice); the sideways Badges legend card taller than its room |
+| The design changes | The half sheet may cut the yields' line of small print (§5.6); a wonder shows the list's one name in the panel (§6.2); a period may be in the note one press opens (§5.4); the home card stands (§7) |
+| Left: Renzo saw it and listed nothing | The dropped city names, Norfolk's label, names over glyphs, the compact Gold picture, the sliver at full, the cards' type and the two card croppings, the compare view's look, the search list's look, the drawer's look, All regions' held column and tall heading row |
+| Left, with a reason each | Sixteen small items (focus after a touch tap, legend headings, the rail's number key, the drag under the chips, no swipe on the sheet's body, windows under 640 px sideways, no `Home`/`End`, three focus-ring items, the focus at 1,280 px, `HexMap.tsx`'s length, compare's missing values, the double click under the panel, the built panel on a slow link, findings 7 to 10) |
+| Left unless Renzo says otherwise | The 360 px pill and legend overlap; the peek under a two-line name (pictures below) |
 
-| # | Check | Result |
-| --- | --- | --- |
-| 1 | Journey 1, "Byron" typed and chosen: 11201 and "Richmond Valley - Coastal" (sheet at half on the phone) | Pass, three sizes |
-| 2 | Journey 2: search, Close, `/?v=…`, tap hex 11169, the income row (reached by finger swipes on the phone), "Open in Data & Sources": `a4-census-gcp` in view and focused, "CC BY 4.0"; the title's `href` and `rel` read, not followed | Pass, three sizes |
-| 3 | Journey 3: two conditions, "at least 2.5" with "5.76" and "at least 1.5" with "4.10", each ✓ (tapped open on the phone) | Pass, three sizes |
-| 4 | Journey 4: Compare, "melbourne city": both named, "$2,222" (A) over "$1,677" (B), two diamonds | Pass, three sizes |
-| 5 | Journey 5: `/r/sydney-inner-city` cold gives the region view and the same `data-s/cx/cy` as `/?r=11703`; the card is a PNG of 1,200 × 630 | Pass, three sizes |
-| 6 | Every request (and any web socket) in each journey went to `localhost:4173`; `data:` and `blob:` left out | Pass, in all 15 journey runs |
-| 7 | Honesty at 1,440 × 900 on 11703 and 90101: 29 rows, each a period and a note naming one of `sources.v1.json`'s publishers; six yields, each a figure or "no data"; the badge's conditions (2 and 1) with threshold and value; the eleven cities on the second tab. 90101: four rows and Housing "no data"; both: one row "not applicable" | Pass |
-| 8 | This hand-off and `reports/phase-5-gate.md` | Pass |
+## What was checked before ruling, and how
 
-**Finish line** (5.1b's), in order, on the final code but for the one test fix below, nothing else running: `npm ci` 29 s, `format:check`, `lint`, `typecheck`, `test`, `build` 20 s, `test:e2e` 118 s, `size`, `perf` 139 s, `shots` 45 s. **Every step exited 0, the first time.**
-- **Unit tests: 371** passed (34 files). **E2e: 274 passed, 198 skipped** (257 and 181 before; the new file is 34 tests, 17 run).
-- After the finish line, the review's one fix (`e2e/journeys.spec.ts`'s swipe helper now detaches its CDP session) was re-run alone: 17 passed; `eslint`, `tsc` and `prettier` clean on it.
+- **Read from the site files** (`public/data/*.json`), by script: all 97 metrics have a `label`, a `period` and at least one source; the six yields' figure lines; every badge's sentence metrics and conditions; the notes 5.3a quotes for 11703, 10103, 11504 and 90101; the four inset regions; the sources `a2-sa3-allocation`, `a7-regional-population` and `b5-wonders`.
+- **Seen in Chromium on the built site** (`out/` of 5.2d, served by `e2e/serve-out.mjs`):
+  - `/r/sydney-inner-city` at 390 × 844 with JavaScript off: the chip row is 46 px wide and "Why this badge" is open; with it on, the row spans the window and the block is closed, 116 px shorter.
+  - At 888 × 378 with the panel open, the Badges legend card is 359 px tall in 272 px of room.
+  - With the map's handler held off, three `ArrowDown` presses after a click on the yields' small print scroll the panel body 120 px; today the same key changes 11703 to 11802.
+  - A click on the map gives the map element the focus, and the arrows then work.
+  - A search for "byron" after a drag: the address is `/r/richmond-valley-coastal?v=17.49,114.52,5.93` at once and `/r/richmond-valley-coastal` when settled (finding 3, as the review said).
+- **Read in the code:** every earlier test that presses an arrow key on the map calls `focus()` on it first (`e2e/search.spec.ts`), so 5.3b's ruling 1 edits no test; 5.1b's row 7 reads the Gold note line by line, so 5.3a's new first line breaks nothing.
+- **An independent read of the three tickets as the builder** (one Opus agent, read-only, against the code) found five gaps, each confirmed in the code and closed in the tickets: `panel.test.ts` compares a whole badge (5.3a, ruling 11); the site's loader retries a failed script by itself (5.3b, row 5); the pill is not in the built HTML, the panel is keyed by the arrangement and so mounted again at hydration, and `layout.test.ts` allows one sheet media query (5.3c, rulings 2 and 4, row 3, notes).
+- **Not verified:** that the sheet is seen to rise twice on a real phone (it is read from the code: `key={arrangement}`), which 5.3c's row 3 and Renzo's phone check will show; that 5.3c's CSS approach (ruling 3) works on iOS Safari; that Chromium's arrow-key scrolling of a clicked panel is the same in Safari and Firefox (5.3b's row 1 runs in Chromium). Any real phone; a screen reader.
 
-## Final numbers (ruling 4)
+## Pictures for Renzo (not committed; `reports/fidelity/`)
 
-- **First load: 176.8 KB** gzipped for `/` and for `/r/sydney-inner-city` (limit 200; 216.3 KB with the `nomodule` polyfills).
-- **Build: 20 s** (`npm run build`, warm `.next`, this PC). **`out/`: 111.4 MB in 2,087 files.**
-- **Frame time** (`npm run perf`, all twelve runs; two skipped by project as before):
+- `p360-badges.png`: 360 × 640, the legend card's foot 11 px over a three-line pill. Left unless you say otherwise.
+- `peek-long.png`: the peek under "Augusta - Margaret River - Busselton"; the badge sentence's second line is cut. Left unless you say otherwise.
+- `side-badges.png`: the sideways Badges legend card, before 5.3c.
+- `phone-nojs.png` and `phone-js.png`: a region page on a phone before and after its script, before 5.3c.
 
-| Run | p95 | Longest frame | Target |
-| --- | --- | --- | --- |
-| Desktop gestures ×5 (terrain, gold, population, badges, r=40602) | 0.2 ms | 3.5 to 5.3 ms | p95 ≤ 16.7 ms |
-| Phone ÷4 gestures ×5 (the same, the last with the sheet at the peek) | 0.3 to 0.6 ms | 17.1 to 20.8 ms | p95 ≤ 22 ms, none over 50 ms |
-| Desktop fly to 11703 (38 frames) | 4.7 ms, 0.2 ms without redraws | 7.0 ms | p95 ≤ 16.7 ms |
-| Phone ÷4 fly to 11703 (14 frames) | 1.7 ms without redraws | 34.5 ms (the bands' redraw) | none over 50 ms |
+## Where the review's finding was narrowed (Renzo may overrule)
 
-## Pictures (ruling 5)
-
-`npm run shots` left every picture under `reports/renderer/` and `reports/panel/` byte-identical (`git status` clean there), so all are committed as they are. **Changed since its own ticket** (by `git log`; each re-take is described in that ticket's archived hand-off):
-- `reports/renderer/` (all from 4.2e): all sixteen changed in 5.1d (the field in the bar), 5.2a (the rail's button) and 5.2b (the bar's links); the 390 × 844 four in 4.2f too; `1024x768-sydney`, `1440x900-sydney`, `390x844-sydney` also in 5.1b or 5.1c, 5.1e and 5.2c; the 1,280 and 1,440 national, gold and insets in 5.2c (the bar's Share).
-- `reports/panel/`: every picture from 5.1b to 5.1e changed in 5.2a, 5.2b and 5.2c (but `1024x768-search-syd` and `390x844-search-syd`, not in 5.2c, and `390x844-sydney-full-money`, not in 5.2a); 5.1b's and 5.1c's in 5.1d and 5.1e too, and `1440x900-search-syd` in 5.1e. `1440x900-bends` and `-sources` changed in 5.2b; `390x844-menu` in 5.2c.
-- **Unchanged since their ticket:** `1440x900-about`, `-regions`, `390x844-about`, `-regions`, `-bends`, `-sources`, and the six cards.
-
-## Phase 5 → 6 gate
-
-`reports/phase-5-gate.md` lists every acceptance row of 5.1a to 5.2d with its test or evidence: **111 pass, 0 fail, 1 not run.** Not a pass: **5.1b row 13** ("Under 900 px nothing changes"), removed by 5.1c under its ruling 9 when the sheet replaced it; 5.1c's rows test what replaced it.
-
-## The review of Phase 5 (ruling 6)
-
-Three parallel read-only reads of `git diff ed88fd3 HEAD` (quality, security with `renzo-security`'s OWASP list, spec against PLAN, DESIGN.md and the tickets); verification discipline applied inline, and each finding below checked against the code by me. **No high findings.** Fixed: one (the test's own leak). Everything else is listed, not fixed: the ticket keeps fixes to a line or two, and a product change would void the finish line.
-
-**Medium**
-1. **Figures with no period, some with no source** (spec): PLAN §13.5 says no number lacks a source and a period, but the tickets give none for the yields (a source note, no period; Food, Production and Science are not rows, so their period is nowhere), the badge sentence and "Why this badge" values (neither), "On this map" areas and wonder distances (no source), the compare yields table, `/regions`' yield columns and the cards. The code follows the tickets; the spec disagrees with itself. **Still-needs-Fable.**
-2. **Arrow keys after a click on panel text** (quality, `controller.ts:1232`): a click on plain text in the panel leaves the focus on `body`, so `ArrowDown` moves the selection to a neighbour instead of scrolling the panel. This is 5.1d ruling 6 as written ("on the map element or on nothing"). **Still-needs-Fable.**
-
-**Low**
-3. **The address during a search's fly** (`controller.ts:376` → `select(…, false)` → `writeUrl`, line 674): for the ~600 ms fly the address holds the new region with the old `v`; Copy link, Share or a reload in that time opens the region at the old view. One line (skip `writeUrl` when `keep` is false; settle writes it).
-4. **A failed Receipts chunk fails for the visit** (`HexMap.tsx:56`, `Guard.tsx`): `React.lazy` caches the rejected `import()`, so after an offline failure the drawer closes at once on every try until a reload.
-5. **`Esc` before the Receipts chunk arrives** (`HexMap.tsx:703`): pressed while the drawer is loading, `Esc` reaches the map and clears the selection.
-6. **No length limit on the search field** (`search.ts`): no ReDoS (the patterns are linear); a long paste only costs a scan per keystroke. `maxLength` would do.
-
-**Info**
-7. The address's `#hash` is kept by `replaceState` and copied by Share and Copy link (never read; React escapes the field).
-8. `window.__ozcivPerf` with `?perf=1` (from 4.2b, before Phase 5; shared ruling 5 says nothing is added to `window`).
-9. Maintainability: `DISPLAY`, `CAPS`, `H3` and `MISSING` repeated across the panel, compare and drawer files; the close icon's SVG four times; `Panel.tsx:244–260` repeats a wrapper; `onThisMapSentences` scans every hex per region (build time only).
-10. In the new spec: journey 3 on the desktop sizes opens nothing ("Why this badge" starts open, by design); `page.request` for the card is not a page request, so row 6 does not see it (same host either way).
-
-**Security, nothing else:** `r`, `vs` (five digits, known codes), `sources` (`1` or `bends`), `layer`, `v` (clamped) and the slug (`^/r/[a-z0-9-]{1,80}$`, known slugs, `dynamicParams = false`) are all checked; no `dangerouslySetInnerHTML`, `innerHTML` or `eval`; every link out has `rel="noopener noreferrer"`; no request to another host (fonts from `src/assets/fonts`); clipboard and share write only the page's own address, from a press, with every rejection handled. Spec: 85 quoted sentences grepped, no mismatch; shared ruling 8's `Esc` order holds; the test hooks are as ruling 5 gives.
-
-**Known, named once and not counted:** 5.2b ruling 7, 5.2c ruling 12 and session 5.3's carried list (fidelity pass); the "Left" lists of the archived hand-offs (`HexMap.tsx` at 713 lines, the built panel before the site files load, a zoom step during a resize, Shift with an arrow, the page behind the drawer not `inert`, and the rest); `OZCIV_SITE_URL` at deploy (6.3); `out/` at 112 MB (6.1).
-
-## Fable's check of 5.2d, `21db03e` (2026-12-04)
-
-Done in the planning session with its own script, written from the ticket before the build handed off; not the build's tests.
-
-- **The finish line re-ran green**, every step exit 0: 371 unit tests; e2e 274 passed, 198 skipped; first load 176.8 KB for both pages; twelve perf runs, the phone fly's longest frame 35.1 ms; `shots` left every picture byte-identical, and none differs from `main`.
-- **The five journeys at three sizes**, walked by Fable's script as ruling 1 gives them, and every value rows 1 to 5 expect read from the page: all hold.
-- **Nothing leaves the site:** 1,078 requests over the journeys, About, All regions, a compare address, the 404 page, a layer and the drawer's two tabs, all to the test server. Read from `out/`: none of 5,443 script, style, picture or frame tags in 344 pages names another host.
-- **Honesty** on 11703 and 90101 as the ticket has it, and on 24 more regions: the eight with the most missing figures (Illawarra Catchment Reserve has 18) and sixteen spread over the list. Every one of their 29 rows shows a period and opens a note naming a publisher; every yield has a figure or "no data"; every badge shows its conditions, or the fallback's sentence.
-- **The gate's table:** 112 rows in the ten tickets' counts; every e2e test it names ran and passed in Fable's own finish line, with the run counts it gives; every unit test it names is in its file.
-- **The files:** `e2e/journeys.spec.ts` is new, no earlier test is edited, and no file under `src/`, `data/`, `public/` or `scripts/` changed. Journeys 1 to 4 open `/` and nothing else.
-- **Do the checks bite?** Three of 14 failed on the first run, all three the script's own (a yes-or-no condition has no number; a fallback badge has no conditions; the table quotes names in curly quotes). Three faults planted in the built site (a picture from another host, a publisher's name changed, Sydney's card taken away) were each caught, and the files put back.
-- **The review's findings, seen in the browser and ruled** (ticket ruling 7): 1 and 2 are real and are fixed by tickets cut in 5.3; 3 to 6 are one small ticket there; 7 to 10 are left, with reasons. 5.1b's row 13 is superseded, not a miss.
-
-## Not checked
-
-Any browser but Chromium; a real phone (5.2d has no phone check); a screen reader.
+Finding 1 named the share cards. **5.3a leaves them** (its ruling 10): a card is a picture of the page, its strip says where the sources are, and periods would be six more lines of small type on 340 pictures fitted to the pixel. If you want periods on the cards, say so before 5.3a is built and Fable adds a ruling.
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** nothing for 5.2d: the check is done and the findings are ruled (ticket ruling 7). Then 5.3, which is Fable's, with Renzo.
-- **Opus-ready:** nothing until 5.3 cuts its tickets.
-- **Renzo-only:** review and merge pull request #47. Then 5.3 needs you with the pictures open beside the mock. Carried items: see the archived hand-offs.
+- **Opus-ready:** **5.3a** now. Then **5.3b**, then **5.3c**, each after the one before is merged (they share `Panel.tsx` and `HexMap.tsx`). About US$4 a session, US$12 for the three. A build session starts only in a turn that begins with Renzo's own message.
+- **Still-needs-Fable:** the check of each build with Fable's own script, written from the ticket before the build hands off; a re-read of 5.3b's and of 5.3c's "where to look" notes against `main` once the ticket before is merged; Phase 6's readiness pass, which has not been done.
+- **Renzo-only:**
+  - Push `p5/5.3-fidelity` and open its pull request (say the word and Fable does both), then merge it: 5.3a is blocked by it.
+  - The cards (above). The two "left unless" pictures.
+  - 5.3a: a phone check before its pull request, and a read of its new public sentences (rulings 6, 7 and 9). 5.3c: a phone check before its pull request.
+  - The three things in 5.1f you did not ask for and may overrule: a double click zooms about its first tile; the upright sheet is left as it is; a turn keeps the zoom except at the national and region views.
+  - Older, unchanged (details in `docs/handoff-archive/2026-12-03-after-5.1f.md`): the Tumut – Tumbarumba sentence; the retro entries marked `proposed`; EarthCiv; `DATA_AUDIT.md` for the first post; `legend-mapping.csv`; the salt lakes; ADR-0011; `ruff`.
+- **Tagged for Phase 6's readiness pass before this session, unchanged:** names shaped at load; Chromium's lost tap after a fast drag; `roundHalfUp` on a negative half; the frame gap not gated; the flaky first frame; `fetch` retries; the empty Grid table in `DATA_AUDIT.md`; the ship-loop retro entries; `OZCIV_SITE_URL` at deploy (6.3); `out/` at 112 MB (6.1). The two items 5.2a's ruling 10 left for Phase 6 are review findings 4 and 5 and are now fixed by 5.3b.
+
+## Phase 5 → 6 gate
+
+5.1a to 5.2d are merged: 111 rows pass, 0 fail, 1 not run (5.1b's row 13, superseded), in `reports/phase-5-gate.md`. The pass is done. **Still open for the gate:** 5.3a, 5.3b and 5.3c merged, or listed with Renzo's name against each.
 
 ## Frozen artifacts
 
@@ -104,17 +66,18 @@ Any browser but Chromium; a real phone (5.2d has no phone check); a screen reade
 | `data/frozen/badges.config.json` | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` |
 | `data/frozen/yields.config.json` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` |
 
-None was touched.
+None was touched; re-hashed at the end of this session.
 
 ## Next session
 
-Renzo merges pull request #47 (never re-trigger the Codex review bot on it; a red CI check is traced before anything is changed). Then **5.3, the fidelity pass** (Fable, effort high, with Renzo; its kickoff is in the ticket). It takes Renzo's list from the pictures, its carried list, and from this check: the fixes for review findings 1 and 2, and one small ticket for findings 3 to 6.
+**5.3a** (Opus, effort medium), once this branch's pull request is merged. Its kickoff is under the ticket in `docs/PHASES.md`. It ends before its pull request, for Renzo's phone check.
 
-- **For the planning (Fable) session:** how a build is checked, the decisions not to reopen and the open threads are in `docs/handoff-archive/2026-12-03-after-5.1f.md` ("For the planning (Fable) session"); Fable's scripts' location is in `2026-12-03-after-5.2b.md` (`fable-5.2d` is this check's, with a `README.md`). 5.3 starts in a fresh session.
-- **Resume prompt:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part. You are the planning session. Follow 'Next session'."
+- **For the planning (Fable) session:** how a build is checked, the decisions not to reopen and the open threads are in `docs/handoff-archive/2026-12-03-after-5.1f.md` ("For the planning (Fable) session"); Fable's scripts' location is in `2026-12-03-after-5.2b.md`. Write `fable-5.3a`'s check from the ticket's eleven rows before the build hands off; read the notes it expects from the site files, not from the ticket's quotes.
+- **Resume prompt for the build:** "Read HANDOFF.md in the OzCiv repository, then session 5.3a in docs/PHASES.md and its kickoff. You are the build session for 5.3a. Follow the kickoff."
+- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part. You are the planning session. 5.3a is built on p5/5.3a-periods: check it against its ticket."
 
 ## Gotchas found this session
 
-- The drawer's second tab names cities by `map.v1.json`'s `shortName`; `name` is the long form.
-- Playwright's list reporter marks a pass `ok` in a non-TTY log, not ✓; a script that reads the log must match both.
-- `page.request.get` does not fire the context's `request` event, so a host check built on that event does not see it.
+- A region page's HTML is one markup for every window: anything the script's `arrangement` decides is wrong on a phone until the script runs. Decide it in CSS, under the sheet's media query.
+- A capture listener on `window` that stops a key is a quick way to see what the browser itself would do with it.
+- An ESM script outside the repository imports Playwright by a `file:///C:/…` address, not a Windows path.
