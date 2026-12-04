@@ -112,7 +112,7 @@ Order is strict, with two exceptions:
 | 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Merged** (PR #47, `c1c576f`) |
 | 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | **Done** 2026-12-04 on `p5/5.3-fidelity` (not pushed): Renzo listed nothing from the pictures; every carried item is ruled, `docs/DESIGN.md` is amended, and three fix tickets are cut |
 | 5.3a A period and a source wherever a figure is shown | AFK, Opus, then Renzo's phone | 5.3 merged | Merged (pull request 49) |
-| 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | Ready; its "where to look" was re-read against `main` at `baf409e` on 2026-12-04 |
+| 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | **Built** on `p5/5.3b-keys` (2026-12-04); waits for Fable's check |
 | 5.3c A region page's first second on a phone, and the legend card in a short window | AFK, Opus, then Renzo's phone | 5.3b merged | Ready; its "where to look" is re-read by Fable when 5.3b is merged |
 | Phase 6 | | | Not checked yet. It gets its readiness pass before it starts |
 

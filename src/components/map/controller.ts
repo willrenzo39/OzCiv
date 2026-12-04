@@ -382,6 +382,7 @@ export class MapController {
     const target = regionView(vp, this.regionBox(index));
     if (reducedMotion()) {
       this.setView(target);
+      this.writeUrl();
       return;
     }
     this.animation = {
@@ -399,6 +400,8 @@ export class MapController {
     };
     this.gestureMoved();
     this.requestFrame();
+    // 5.3b, ruling 2: from the moment a result is chosen, the address is the one the fly ends at.
+    this.writeUrl();
   }
 
   /** Whether the visitor is picking a second tile or comparing (5.1e). */
@@ -639,7 +642,7 @@ export class MapController {
 
   /**
    * Selects a region, or none with −1, anchored at `anchor` (§7, shared ruling 4). `keep` false
-   * leaves the view to the caller (a search result's fly).
+   * leaves the view and the address to the caller (a search result's fly).
    */
   private select(index: number, anchor: number, keep = true) {
     if (index === this.selected) {
@@ -671,7 +674,8 @@ export class MapController {
     if (keep) this.keepInView();
     this.overlayDirty = true;
     this.requestFrame();
-    this.writeUrl();
+    // A fly (keep false) writes the address once its end is known (5.3b, ruling 2).
+    if (keep) this.writeUrl();
   }
 
   /**
@@ -901,12 +905,14 @@ export class MapController {
       this.selected >= 0
         ? regionView(vp, this.regionBox(this.selected))
         : nationalView(vp);
+    // 5.3b, ruling 2: during a search's fly the address is the one the page has when it has ended.
+    const view = this.animation?.fly?.end ?? this.view;
     const state: UrlState = {
       ...this.url,
       r,
       // 5.1e, ruling 6: B is `vs`.
       vs: this.compare >= 0 ? regions[this.compare].code : null,
-      v: sameView(this.view, fallback) ? null : this.view,
+      v: sameView(view, fallback) ? null : view,
     };
     // 5.2c, ruling 2: the whole address, `/r/<slug>` or `/`, then the query.
     let address = writeAddress(state, regions);
@@ -1227,15 +1233,10 @@ export class MapController {
     } else if (ARROW_KEYS.includes(e.key)) {
       // 5.1e, rulings 2 and 3: the arrow keys do nothing while picking or comparing.
       if (this.pairing) return;
-      // 5.1d, ruling 6: the arrow keys move the selection only while the focus is on the map
-      // element or on nothing; inside a control they are the control's own.
-      if (
-        target &&
-        target !== this.root &&
-        target !== document.body &&
-        target !== document.documentElement
-      )
-        return;
+      // 5.3b, ruling 1 (replacing 5.1d's "or on nothing"): the arrow keys move the selection only
+      // while the focus is on the map element itself. Anywhere else, the page's body included, they
+      // are the browser's: after a click on the panel's text they scroll the panel.
+      if (target !== this.root) return;
       this.arrowKey(e.key as ArrowKey);
     } else {
       // Ruling 2: the keys 1 to 9 choose the nine layers.

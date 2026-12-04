@@ -1,98 +1,90 @@
-# HANDOFF — 2026-12-04 — 5.3a merged; 5.3b is next
+# HANDOFF — 2026-12-04 — 5.3b built; Fable's check is next
 
 ## State now
 
-- **5.3b is next**, on `p5/5.3b-keys` from `main` at `baf409e`. Fable re-read its "where to look" notes against `main` on 2026-12-04: all hold, and the ticket's notes say what 5.3a changed nearby. Everything below this bullet is the record of 5.3a.
-- **5.3a is built** on `p5/5.3a-periods` (from `main` at `065e902`, where 5.3's pull request 48 is merged). **Renzo's phone check passed** (2026-12-04, his iPhone, in Chrome: the badge's note opened and closed, the sheet scrolled from the badge, a yield's note opened, the badge at the peek, and both lines of small print were seen; the two sentences of All regions were read as quoted to him). It is merged: pull request 49, `main` at `baf409e`. **Fable's check of the build passed** and asked no change (its section below; ticket 5.3a, ruling 12).
+- **5.3b is built** on `p5/5.3b-keys` (from `main` at `baf409e`, after the documents-only commit `e8af2af`). It is not pushed and has no pull request: Fable checks it first, then Renzo says when to push.
+- **The record of 5.3a** (merged as pull request 49) is `docs/handoff-archive/2026-12-04-after-5.3a.md`.
 - **What changed:**
-  - `src/lib/panel.ts`: a `SourceNote` gains `figures`; a yield's note has its figure line; the badge has its note; "On this map" and "Nearest wonders" have source lines.
-  - `src/lib/sentence.ts` (`sentenceMetricIds`, the same pattern `fillSentence` uses), `compare.ts` (a yield's `source`), `table.ts` (a yield's column note).
-  - `src/components/panel/SourceNote.tsx`, `Panel.tsx` (the badge as a button, `Badge`), `CompareView.tsx`, `src/app/regions/page.tsx`.
-  - Tests: `e2e/periods.spec.ts` (new: rows 2 to 10) and new blocks in `panel.test.ts`, `compare.test.ts` and `table.test.ts`.
-- **The record of 5.3 (the fidelity pass)** is `docs/handoff-archive/2026-12-04-after-5.3.md`: its rulings in short, what was checked before ruling, and the pictures in `reports/fidelity/`.
+  - `src/components/map/controller.ts`:
+    - Ruling 1: an arrow key moves the selection only when the event's target is the map element (`target !== this.root` returns before `preventDefault`).
+    - Ruling 2: `select(…, keep=false)` (only a search's fly calls it) no longer writes the address. `flyTo` writes it once its end is known, in both the animated path and the reduced-motion path. `writeUrl` uses `animation.fly.end` while a fly runs.
+  - `src/components/map/HexMap.tsx`:
+    - Ruling 3: `lazy()` and `Suspense` are gone. `loadReceipts()` keeps the `import()` promise and forgets it on failure. An effect asks for the code while the drawer is wanted (`receipts`) and has not come. A failure calls `closeReceipts` (the focus goes back to the opener).
+    - Ruling 4: while it loads (`receiptsLoading`: wanted, and the code or the site files not in), a `keydown` listener on `window` in the capture phase stops every key with `stopImmediatePropagation`. It prevents only `Esc`, which cancels the opening (`closeReceipts`). React removes the guard and adds the drawer's own handlers in the same effect pass, so no key gets through between them.
+  - `src/components/sources/Guard.tsx`: only its comment changed (a failed load no longer reaches it).
+  - `Search.tsx`: `maxLength={80}` (ruling 5). `Panel.tsx`: the head's Share is named "Share this comparison" in the compare view (ruling 6). The grabber has `aria-describedby` pointing to an `sr-only` span holding "Panel at the peek", "Panel at half height" or "Panel at full height" (ruling 7).
+  - Tests: `e2e/keys.spec.ts` (new): rows 1 to 10, and one `review:` test for ruling 2 under reduced motion.
+  - Documents: `docs/PHASES.md` §2's 5.3b row; `docs/retro.md`.
 - Nothing under `data/frozen/` changed (hashes below, re-hashed at the end of the session). No dependency was added.
 
-## Acceptance rows of 5.3a
+## Acceptance rows of 5.3b
 
-Tests were written first and run red before the code was written:
-- Unit tests: rows 1, 8 and 9's model failed to type-check, then failed.
-- e2e, against the build of `main`: rows 2, 3, 4, 6, 7, 8, 9 and 10 failed. Row 5 passed, as it is a guard that nothing moves.
+All rows were written first and run against a build of the old code (`main` plus the documents commit). Rows 1, 2 and 4 to 10 failed, each for the reason its row names. Row 3 passed: it guards today's behaviour (a click on the map gives it the focus).
 
 | # | Result | Where |
 | --- | --- | --- |
-| 1 | Pass. All 340 regions: one figure line per yield, empty `figures` per row, the badge's figures in ruling 4's order, at least one source each; 11703 and 10103 line for line; 11504's two lines | `src/lib/panel.test.ts`, "5.3a acceptance row 1" |
-| 2 | Pass. Gold's figure line is first and bold, above its source line; Food replaces it | `e2e/periods.spec.ts` |
-| 3 | Pass. The badge is closed, then opened by a press and by `Enter`, sitting between the badge and "Why this badge", with six lines; its link opens the drawer at `a5-census-wpp`; a second press closes it; after `ArrowRight` on the map the note is closed | same |
-| 4 | Pass. 10103's four lines; 11504's two figure lines | same |
-| 5 | Pass. 5.1b's row 10 passes unedited; the two checks are plain text, with no button | same, and `e2e/panel.spec.ts` |
-| 6 | Pass. Both source lines for 11703; the inset line for 90101 | same |
-| 7 | Pass. Science shows its note, Housing replaces it, a second Housing press closes it; a press anywhere in a name's cell is a press on its button | same |
-| 8 | Pass. 33 entries, the six yields first; Gold's figure and source lines; each of the two sentences once and in its place; no period in a yield's heading. This last check could not fail before the change: yields never had one | same |
-| 9 | Pass, on the phone project: at half the note opens under the badge and the sheet stays at half; Gold shows its figure line; at the peek the note opens (under the fold) and the sheet stays at the peek | same |
-| 10 | Pass. 11703 and 90101: each of the six yields' notes and the badge's note has a figure line and a publisher from `sources.v1.json`; both lines of row 6 are in view when scrolled to | same |
-| 11 | Pass: details under "Finish line" | — |
+| 1 | Pass. A click on `yields-line`, then `ArrowDown` three times: still 11703, and the panel body's `scrollTop` > 0 | `e2e/keys.spec.ts` |
+| 2 | Pass. Focus on the body: `ArrowLeft` leaves 11703, and the test's listener on `window` sees `defaultPrevented` false. After `map.focus()`, `ArrowLeft` gives 11702 | same |
+| 3 | Pass, before and after (a guard). A click on hex 11169 leaves the map element with the focus; `ArrowLeft` gives 11702 | same |
+| 4 | Pass. After a drag (the address has `v`), "byron" and `Enter`: the address right after the key press, and the address once settled, are both `/r/richmond-valley-coastal`. Red before: `?v=30.03,119.10,4.61` mid-fly | same |
+| 5 | Pass. Every script asked for after the map is ready is aborted (the loader's own retry included). After 2 s there is no drawer, the focus is on the rail's Data & Sources, and `ArrowLeft` on the map gives 11702. With requests let through, a second press shows the drawer. The drawer's file is not named: the route catches every `.js` asked for after load | same |
+| 6 | Pass. Requests held. A press, then `c 2 + / ArrowUp`: `data-selected`, `data-compare`, `data-layer` and `data-s` are unchanged, the search field does not have the focus and no drawer shows. Released: the drawer shows | same |
+| 7 | Pass. Held, a press, `Esc`, released: after 1 s there is no drawer, `data-compare` is 20604 and the focus is on the rail's button | same |
+| 8 | Pass. `maxLength` is 80; typing 100 characters leaves 80 | same |
+| 9 | Pass. "Share this region" on `/?r=11703`. On `/?r=11703&vs=20604`: "Share this comparison", and no "Share this region" button anywhere on the page | same |
+| 10 | Pass, on the phone project. "Panel at half height" at load. After each of three taps on the grabber, the description matches `data-sheet`, and all three heights are seen | same |
+| 11 | Pass: details under "Finish line" and "Review gate" | — |
 
-**Earlier tests edited (ruling 11):** only the two whole-badge `toEqual`s in `panel.test.ts`'s "the badge, its icon and its sentence", which gain `source` (11703's is ruling 4's; Tumut's has two figure lines and Geoscience Australia's source line). `compare.test.ts` and `table.test.ts` only have additions. No earlier e2e test was edited.
+**Planted faults** (each run once on a build, then the files were put back and checked with `grep`):
+- Leaving out `receiptsCode = null` in the failure branch: row 5's second press shows no drawer. This also shows that Turbopack's loader asks again on a second `import()`, so the retry comes from our code.
+- Leaving out the reduced-motion branch's `writeUrl()`: the `review:` test fails.
+
+**Earlier tests edited:** none (ruling 8).
+
+**`e2e/map.spec.ts:249`** (4.2a's row 6, it counts rewrites of the address), run alone four times on each project: 4 out of 4 passed before the change and 4 out of 4 after. That test never does a search's fly, so ruling 2's change does not reach it. In both full runs, `e2e/panel.spec.ts:244` passed too.
 
 ## Finish line (5.1b's), run twice, the second after the review fixes
 
-- **Every step exit 0:** `npm ci`, `format:check`, `lint`, `typecheck`, `test` (380 unit tests), `build`, `test:e2e` (284 passed, 208 skipped by project), `size`, `perf` (12 passed), `shots` (48 passed).
-- **Pictures that changed:** `reports/panel/1440x900-regions.png` and `reports/panel/390x844-regions.png`. Both are All regions, as ruling 11 expects. Every panel and compare picture is byte-identical to `main`.
-- **First load:** 177.4 KB gzipped for `/` and `/r/sydney-inner-city` (was 176.8; limit 200; 216.9 KB with the `nomodule` polyfills).
-- **Sizes:** `out/` is 114 MB (was 112). `out/regions.html` is 723 KB; I did not measure it on `main`.
-- **Perf:** the desktop fly to 11703 has p95 4.7 ms and a longest frame of 7.6 ms.
+- **Every step exit 0, both runs:** `npm ci`, `format:check`, `lint`, `typecheck`, `test` (380 unit tests), `build`, `test:e2e` (second run: 295 passed, 219 skipped by project, 0 failed; first run: 294 and 218, before the `review:` test), `size`, `perf` (12 passed), `shots` (48 passed).
+- **Pictures that changed:** none. After `shots`, `git status` shows no change under `reports/` in either run. The usual one-pixel "money" picture did not appear.
+- **First load:** 177.6 KB gzipped for `/` and `/r/sydney-inner-city` (was 177.4; limit 200; 217.1 KB with the `nomodule` polyfills).
+- **Size:** `out/` is 114 MB (unchanged).
+- **Perf:** desktop fly to 11703: p95 7.0 ms, longest frame 7.9 ms (first run: 4.9 and 8.4). Phone fly (CPU ÷4): p95 37.8 ms in the first run. All within the gates.
 
-## Review gate (task 3): three parallel reads (quality, security, spec), each against the code
+## Review gate (task 4)
 
-- **Security:** no findings. All text renders as React children, comes from the committed files, and there is no new dependency or network call.
-- **Spec:** no mismatch with rulings 1 to 10; every quoted sentence matches letter for letter.
-  - Drift, all small: `data-testid="columns"` on the Columns list, for row 8.
-  - `aria-controls` is set only while a note is open (the panel's existing pattern, and row 3 wants no note in the page while closed).
-  - The compare view's note is A's panel's (the two sides' notes are the same).
-- **Quality, fixed:**
-  1. **Medium.** The compare view's yield-name buttons were about one line high. A layer over the whole cell (`after:absolute after:inset-0`, with the `th` made `relative`) makes the whole cell the target without changing any box. Row 7 checks the corners and the middle, and the compare pictures are unchanged. This follows Fable's message: "the table's cells and sizes do not change".
-  2. **Medium.** The badge's focus ring would be cut at the top by the scrolling body. It is now drawn inside the badge (`focus-visible:-outline-offset-2`) and nothing moves. Row 3 checks the computed offset; I did not look at the ring on screen.
-  3. **Low.** `periods.spec.ts`'s yield locator could match the badge, because "Science Campus" begins with "Science". It is now scoped to the strip.
-- **Quality, left (low):**
-  - `e2e/panel.spec.ts:35` has the same unscoped `yieldButton`. It passes today (11703 is Finance District), but would hit strict mode on a Science Campus region. It is not edited, because ruling 11 does not allow it.
-  - The badge and the compare names show no "open" state. Ruling 4 says the badge "looks as it does now".
-  - Some unit expectations rebuild ruling 4 the way the model does. The literal cases for 11703, 10103, 11504 and Gold back them up.
+One independent read of the diff against rulings 1 to 8 and the rows (spec, quality, security), plus `tsc` and `eslint`. It found nothing high.
 
-## Fable's check of the build (the planning session, on `628ce2d`)
-
-Its script is outside the repository, in `p5-check-scripts/fable-5.3a/` (`measure.mjs`, with a `README.md`). It works out what each note should say from `public/data/*.json`, not from the ticket's quotes or the build's model.
-
-- **The diff was read** against rulings 1 to 11. The model and the interface match, and every public sentence matches letter for letter.
-- **Ten checks pass on the built site:** the six yields' notes on four regions; the metric rows unchanged; the badge's note on **all 340 regions**; both lines of small print; the compare view; All regions; the phone at half and at the peek; **all 340 built region pages** (the badge a closed button, no note in the HTML, both source lines); no console error and no request to another host.
-- **Four planted faults were each caught**, and the files put back: a period changed in the built data; the Columns sentence changed; one built badge marked open; one built source line changed.
-- **Seen on screen** (1,440 × 900 and a 390 × 844 phone): the badge's note for 11703 and for Tumut, the badge's focus ring by keyboard (whole, inside the badge), Gold's note, the compare view's note, the Columns list.
-- **The finish line was run again.** Every step exit 0 but `test:e2e`: 282 passed, 208 skipped, 2 failed. Both failures are earlier tests that this ticket's code does not touch, and both are unsteady on a busy PC on `main` too (ruling 12 has the counts). `npm run shots` wrote one scrolled "money" picture one pixel off, as it also does on `main`; it was put back, and the working tree is clean.
-
-## How to open a build on your phone
-
-On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173`. It listens on every interface; Windows may ask to allow Node through the firewall. On the phone, on the same home network, open the PC's address with `:4173` (it was `http://192.168.0.56:4173` on 2026-12-02; `ipconfig` shows the PC's IPv4 address). Stop it with Ctrl+C. Then do the ticket's check:
-1. Open a region; tap the badge and read the note; tap it again.
-2. Scroll the sheet with a finger starting on the badge.
-3. Tap a yield.
-4. Put the sheet at the peek and tap the badge. The note opens under the fold, so nothing visible changes, as ruling 4 says.
-5. Read the new sentences of rulings 6, 7 and 9.
+- **Medium, settled:** "the retry depends on the bundler". Row 5 passes, and the planted fault above shows the second `import()` reaches the network.
+- **Low, fixed:**
+  1. The key guard could come off before the drawer existed, if the code arrived before the site files. `receiptsLoading` now also waits for `data`.
+  2. Ruling 2 under reduced motion had no test. The `review:` test was added and its fault planted.
+  3. `SHEET_DESCRIPTIONS` sat between two related grabber constants. It now sits after them.
+- **Low, left:**
+  - Row 6's `ArrowUp` cannot fail. With the focus on the rail's button (ruling 1) and a comparison open (5.1e), the arrow is ignored even without the guard. The row follows the ticket word for word. `c`, `2`, `+` and `/` each fail without the guard. A retro rule is proposed.
+  - While the code loads, the guard stops every key, not only the map's keys: a focused control's own `onKeyDown` handlers are stopped too. Nothing but `Esc` is prevented, so typing and the browser's keys still work, and `openReceipts` has already closed the search list, the menu and the legend card. Ruling 4 says the map's keys must not reach the map; it does not say other handlers must still get them.
+- **Security:** no new dependency and no new network request (the drawer's chunk is the one it was). No new HTML injection. The address is still written only through `writeAddress`.
 
 ## Not verified
 
-- Safari itself, Firefox and an Android phone (the phone check was Chrome on an iPhone).
-- A screen reader.
-- That the badge's new accessible name (the badge's name and its sentence) reads well.
+- A screen reader reading the new names and the grabber's description: only Playwright's accessibility tree was checked.
+- Safari, Firefox, and a real phone. Ruling 4's guard was checked only in Chromium.
+- A key arriving between the click on Data & Sources and React's first effect pass. This relies on React running a click's effects synchronously.
 
 ## Tier-tagged open items
 
-- **Opus-ready:** **5.3b** now, then **5.3c** once 5.3b is merged. They share `Panel.tsx` and `HexMap.tsx`.
+- **Opus-ready:** **5.3c**, once 5.3b is merged (it shares `Panel.tsx` and `HexMap.tsx`).
 - **Still-needs-Fable:**
-  - After 5.3b is merged: re-read 5.3c's "where to look" notes against `main` (the badge block is a `<button>` now, and 5.3c touches its sheet CSS).
-  - The checks of 5.3b and 5.3c.
-  - Phase 6's readiness pass.
-- **Renzo-only:**
-  - Two things Fable left that are yours to overrule (ruling 12): "Edited to April 2026" inside Tumut's badge note; and whether the two unsteady earlier tests and the unsteady scrolled picture go on Phase 6's readiness list.
-  - Unchanged from 5.3: the share cards carry no periods (5.3a ruling 10; yours to overrule); the two "left unless" pictures in `reports/fidelity/`; the three things in 5.1f; the older list in `docs/handoff-archive/2026-12-03-after-5.1f.md`.
+  - Check 5.3b's build against its ticket.
+  - After 5.3b is merged, re-read 5.3c's "where to look" notes against `main`. `HexMap.tsx` no longer has `lazy`/`Suspense`; the drawer renders only once its code (`Receipts` state) is in. `Panel.tsx`'s grabber has a hidden `<span>` inside it.
+  - 5.3c's check, then Phase 6's readiness pass.
+- **Renzo-only, unchanged from 5.3a:**
+  - "Edited to April 2026" inside Tumut's badge note.
+  - Whether the unsteady earlier tests, and the unsteady scrolled picture, go on Phase 6's readiness list.
+  - The share cards carry no periods.
+  - The two "left unless" pictures in `reports/fidelity/`.
+  - The three things in 5.1f.
+  - The older list in `docs/handoff-archive/2026-12-03-after-5.1f.md`.
 - **Tagged for Phase 6's readiness pass, unchanged:**
   - names shaped at load
   - Chromium's lost tap after a fast drag
@@ -103,11 +95,12 @@ On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173
   - the empty Grid table in `DATA_AUDIT.md`
   - the ship-loop retro entries
   - `OZCIV_SITE_URL` at deploy (6.3)
-  - `out/`, now 114 MB (6.1)
+  - `out/` at 114 MB (6.1)
+- **Removed from Phase 6:** 5.2a's ruling 10 left two things for Phase 6 (5.2d's findings 4 and 5). They are fixed here.
 
 ## Phase 5 → 6 gate
 
-5.1a to 5.2d are merged (111 rows pass, `reports/phase-5-gate.md`). The pass is done. 5.3a is merged. **Still open:** 5.3b and 5.3c, merged or listed with Renzo's name against each.
+5.1a to 5.2d and 5.3a are merged. **Still open:** 5.3b (built, waiting for Fable's check and Renzo's push) and 5.3c.
 
 ## Frozen artifacts
 
@@ -119,14 +112,13 @@ On the PC, in the repository: `npm run build`, then `node e2e/serve-out.mjs 4173
 
 ## Next session
 
-**5.3b** (Opus, effort medium), then Fable's check of it, then its pull request on Renzo's word. It changes no touch behaviour, so it has no phone check.
+Fable's check of 5.3b, then its pull request on Renzo's word, then 5.3c. 5.3b changes no touch behaviour, so it needs no phone check.
 
 - **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3b is built on p5/5.3b-keys: check it against its ticket."
-- **Resume prompt for 5.3b:** "Read HANDOFF.md in the OzCiv repository, then session 5.3b in docs/PHASES.md and its kickoff. You are the build session for 5.3b. Follow the kickoff."
+- **Resume prompt for 5.3c** (after 5.3b is merged and Fable has re-read its notes): "Read HANDOFF.md in the OzCiv repository, then session 5.3c in docs/PHASES.md and its kickoff. You are the build session for 5.3c. Follow the kickoff."
 
 ## Gotchas found this session
 
-- A `display: block` `<button>` does not stretch to fill its container the way a block `<div>` does; it shrinks to fit. To make a whole table cell the target, use a layer outside the flow (`after:absolute after:inset-0` on the button, the cell `relative`) instead.
-- `body.textContent` on a built page includes the RSC payload in `<script>` tags, so every sentence appears twice. Read `innerText` to count what a visitor sees.
-- Before blaming a build for a failed earlier e2e test, run that test alone a few times, and on a build of `main` (a throwaway `git worktree`). On a busy PC `e2e/map.spec.ts:249` fails about one run in eight on `main`.
-- Text sent through a Bash heredoc into Python lost a backslash in `\\b`; the Edit tool is safer for a line with escapes.
+- Python's text-mode `open(p, "w")` on Windows writes CRLF, and `format:check` then fails. Use the Edit tool, or `newline="\n"`.
+- To fail or hold "the drawer's code" in Playwright without naming the file, route `**/*.js` after `data-ready`: every script of the first load has arrived by then. `receipts.spec.ts`'s `review:` test does the same.
+- Turbopack's chunk loader does not remember a failed chunk: a second `import()` asks the network again. Only our own cached promise had to be forgotten.

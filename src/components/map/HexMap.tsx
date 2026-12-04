@@ -13,8 +13,6 @@
 // uses the props alone, on the server and in the browser: the panel shows the region's model as
 // built, with the sheet at half, until the site files are in and the browser's own model takes over.
 import {
-  lazy,
-  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -52,8 +50,25 @@ import { ZoomButtons } from "./ZoomButtons";
 
 const LEGEND_ID = "legend";
 
-/** PHASES 5.2a, ruling 1: the Receipts drawer's code comes when it is first opened. */
-const Receipts = lazy(() => import("../sources/Receipts"));
+type ReceiptsComponent = typeof import("../sources/Receipts").default;
+
+/** The drawer's code while it is asked for or once it has come; null after a failed load. */
+let receiptsCode: Promise<ReceiptsComponent> | null = null;
+
+/**
+ * PHASES 5.2a, ruling 1: the Receipts drawer's code comes when it is first opened. 5.3b, ruling 3:
+ * a failed load is not remembered, so the next press asks for it again.
+ */
+function loadReceipts(): Promise<ReceiptsComponent> {
+  receiptsCode ??= import("../sources/Receipts").then(
+    (m) => m.default,
+    (error: unknown) => {
+      receiptsCode = null;
+      throw error;
+    },
+  );
+  return receiptsCode;
+}
 
 /**
  * 5.1c, ruling 13: whether the panel is a sheet, from the one media query the CSS also uses (and
@@ -141,6 +156,8 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
   const focusInPanelAtPair = useRef(false);
   /** 5.2a: the Receipts drawer's tab while it is open, else null, and the control that opened it. */
   const [receipts, setReceipts] = useState<ReceiptsTarget | null>(null);
+  /** The drawer's code once it has come (5.3b, ruling 3). */
+  const [Receipts, setReceiptsCode] = useState<ReceiptsComponent | null>(null);
   const receiptsOpener = useRef<HTMLElement | null>(null);
   /** 5.2b, ruling 4: whether the menu is open, and whether it was when the last pointer went down. */
   const [menuOpen, setMenuOpen] = useState(false);
@@ -444,6 +461,44 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
       opener.focus();
     else rootRef.current?.focus();
   }, []);
+  // 5.3b, ruling 3: the drawer's code is asked for when the drawer is to open and has not come.
+  // A failed load leaves the page as it was, with the focus on the control that was pressed.
+  // Until the drawer shows: its code, and the site files it needs (review: else the key guard below
+  // would come off with no drawer yet to take the keys).
+  const receiptsLoading =
+    receipts !== null && (Receipts === null || data === null);
+  useEffect(() => {
+    if (!receiptsLoading) return;
+    let live = true;
+    loadReceipts().then(
+      (code) => {
+        if (live) setReceiptsCode(() => code);
+      },
+      (error: unknown) => {
+        if (!live) return;
+        console.error(error);
+        closeReceipts();
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [receiptsLoading, closeReceipts]);
+  // 5.3b, ruling 4: from the press until the drawer is open (its own key handlers take over in the
+  // same commit that removes this one) or its load has failed, no key reaches the map or the page's
+  // other handlers. Esc cancels the opening. Nothing is prevented but Esc: the browser's own keys
+  // stay the browser's.
+  useEffect(() => {
+    if (!receiptsLoading) return;
+    const onKey = (e: KeyboardEvent) => {
+      e.stopImmediatePropagation();
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      closeReceipts();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [receiptsLoading, closeReceipts]);
   const toggleMenu = useCallback(() => setMenuOpen((o) => !o), []);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   // 5.2b, ruling 4: the menu's "Data & Sources" opens the drawer on its first tab; closing the drawer
@@ -700,11 +755,9 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
           onClose={() => closeNotice(true)}
         />
         {/* 5.2a: the Receipts drawer, over everything (the top bar is z-40). */}
-        {receipts && data && (
+        {receipts && data && Receipts && (
           <ReceiptsGuard onError={closeReceipts}>
-            <Suspense fallback={null}>
-              <Receipts data={data} target={receipts} onClose={closeReceipts} />
-            </Suspense>
+            <Receipts data={data} target={receipts} onClose={closeReceipts} />
           </ReceiptsGuard>
         )}
       </div>
