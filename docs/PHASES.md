@@ -65,7 +65,7 @@ PLAN.md and the frozen artifacts are the spec. If the spec is wrong or silent, s
 | 2 | The hex grid: Australia that looks like Australia, every region seated | 2.1, 2.2 | **2.2** grid sign-off |
 | 3 | Metrics, yields and badges from real data | 3.1a to 3.1f, 3.2, 3.3a to 3.3e | **3.2** scoring calibration |
 | 4 | Visual direction and the map renderer | 4.1, 4.2a to 4.2g | **4.1** visual direction |
-| 5 | Inspect, compare, receipts, share pages | 5.1a to 5.1f, 5.2a to 5.2d, 5.3 | **5.3** fidelity pass |
+| 5 | Inspect, compare, receipts, share pages | 5.1a to 5.1f, 5.2a to 5.2d, 5.3, 5.3a to 5.3c | **5.3** fidelity pass |
 | 6 | Audit, performance, deploy, launch kit | 6.1, 6.2, 6.3, 6.4 | **6.2** end-to-end audit |
 
 Order is strict, with two exceptions:
@@ -110,7 +110,10 @@ Order is strict, with two exceptions:
 | 5.2b About, All regions, the top bar's links and the menu | AFK, Opus, then Renzo | 5.1f merged | **Done**, merged (PR #45) |
 | 5.2c Region pages, the address and the share image | AFK, Opus | 5.2b merged, and the two font files placed by Renzo | **Built** (`6e5f3b5`, and `2492af1` after Fable's check); checked by Fable on 2026-12-04. **Merged** (PR #46, `40a0792`) |
 | 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Merged** (PR #47, `c1c576f`) |
-| 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | **Under way** on `p5/5.3-fidelity` since 2026-12-04: waits for Renzo's list (task 1). Not a build ticket: Renzo lays the pictures beside the mock, Fable rules and cuts the fix tickets |
+| 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | **Done** 2026-12-04 on `p5/5.3-fidelity` (not pushed): Renzo listed nothing from the pictures; every carried item is ruled, `docs/DESIGN.md` is amended, and three fix tickets are cut |
+| 5.3a A period and a source wherever a figure is shown | AFK, Opus, then Renzo's phone | 5.3 merged | Ready |
+| 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | Ready; its "where to look" is re-read by Fable when 5.3a is merged |
+| 5.3c A region page's first second on a phone, and the legend card in a short window | AFK, Opus, then Renzo's phone | 5.3b merged | Ready; its "where to look" is re-read by Fable when 5.3b is merged |
 | Phase 6 | | | Not checked yet. It gets its readiness pass before it starts |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
@@ -3261,7 +3264,297 @@ the mock. Take his list and the carried items, rule each one, amend docs/DESIGN.
 changes, and cut Opus-ready tickets. End with the tier-tagged hand-off list.
 ```
 
-**HANDOFF gate, Phase 5 → 6:** 5.1a to 5.2d merged; the fidelity pass (5.3) done and its fixes merged or listed with Renzo's name against each; open findings from `review` listed by severity.
+**Rulings of the pass** (Fable, 2026-12-04, on `p5/5.3-fidelity`)
+
+Renzo looked at the 48 pictures and the six cards and listed nothing: "nothing from the pictures". So every ruling below is on the carried list. Before ruling, Fable read the code each item touches and looked at the built site in a browser where a picture did not show the state: a region page on a phone before its script runs, the Badges legend card at 360 × 640 and in a sideways window, and the peek under a long name. Three of those pictures are in `reports/fidelity/` for Renzo (ruling 5).
+
+1. **Fixed by a ticket.**
+   - A period and a source wherever a figure is shown (finding 1): **5.3a**. The share cards are left out of it (5.3a, ruling 10); that narrows the review's finding and is Renzo's to overrule.
+   - The arrow keys after a click on the panel's text (finding 2); the address during a search's fly, a failed load of the drawer's code, the keys while it loads, and the search field's length (findings 3 to 6): **5.3b**. The two things 5.2a's ruling 10 left for Phase 6 are findings 4 and 5, so they are fixed here and no longer go to Phase 6.
+   - The grabber does not tell a screen reader the sheet's height; the head's Share is named "Share this region" in the compare view: **5.3b**.
+   - On a phone, until a region page's script runs, the layer chips are squeezed, and "Why this badge" closes when it runs and moves what is under it: **5.3c**. Seen at 390 × 844: the chip row is 46 px wide, and the yields move up 116 px. A region page is where a visitor from a post lands, so this is the first second most phone visitors get.
+   - In a sideways window the Badges legend card is taller than the room: **5.3c**. Seen at 888 × 378 with the panel open: its heading, its Close button and its first two rows are above the top bar.
+2. **The design changes** (`docs/DESIGN.md` amended in this session; nothing is built for these).
+   - **The half sheet at 390 × 844 cuts off the line of small print under the yields.** §5.6's Half row now says so: the six yields and their figures are in view, the line under them may be under the fold, and the body scrolls. Making it fit means a shorter badge block or a taller sheet, and both cost more than the line is worth.
+   - **A wonder's fuller gazetted name in the panel.** §6.2's promise is withdrawn: the panel shows the list's one name, as the map does. ADR-0013 asks for a name with official standing, and one of the two names of a gazetted dual name has it; each name was checked against its naming authority in 3.1b. Nothing a visitor reads is wrong today.
+   - **A figure's period** may be in the note one press opens, not only beside it (§5.4, §5.2, §5.3 and §5.7; 5.3a builds it).
+   - **The home page's share image** was looked at, by Renzo among the six cards, and stands (§7).
+3. **Left as it is: Renzo saw it in the pictures and listed nothing.** Newcastle, Wollongong and the Sunshine Coast dropped at the national view; Norfolk Island's label against Lord Howe's ring; a name over a terrain glyph; the compact Gold picture's inset hexes without names; the sliver of the chip row above the sheet at full; the share cards' type, weights and the name's three sizes; the home card's empty left side; Wollongong's card cutting an inset hex's ring; the compare view's head, its yields table and its rows (5.1e's judgment calls 1 to 3), the name on two lines and the where-lines wrapping in a sideways window, and the letter level with the where-line; the search list's look; the drawer's type and spacing, and that it opens with no transition; All regions' held Region column and its tall heading row (Renzo also said "All fine" on his phone, 5.2b).
+4. **Left as it is, with its reason.**
+   - *After a touch tap on the map closes the legend card, the focus is on the page.* A touch visitor has no focus to lose; a keyboard visitor closes the card with `Esc` or its button, and those return the focus.
+   - *Three legend headings repeat their period; the "none" swatch is the desert colour.* A period twice is not a fault. The swatch sits beside the word "none", and the map never shows the two side by side without it.
+   - *A number key pressed in the rail leaves the focus on a row no longer checked.* The next arrow key moves from the checked row, which is what a radio group does.
+   - *A drag that starts 1 to 4 px under the chip row does nothing in Chromium.* Renzo dragged the map just under the row on his own phone (4.2g) and reported nothing.
+   - *No swipe on the sheet's body raises the sheet.* At half the body scrolls, and one gesture cannot do both; the grabber is a 44 px target that drags and taps.
+   - *A window under 640 px wide and held sideways (600 × 378, 568 × 320) keeps the sheet, which leaves the map 33 to 40 px.* 5.1c's ruling 13 drew the line at 640 px because a 344 px panel beside the map is worse there. The peek and Close give the map back.
+   - *No `Home` and `End` in the search list.* It holds eight results.
+   - *No focus ring on the search field or on the region's name.* A text field's caret is its focus indicator (WCAG 2.4.7's own example). The name is not a control: it takes the focus so a screen reader reads it.
+   - *With the focus on that name the arrow keys do nothing.* That is now the rule everywhere but on the map (5.3b, ruling 1).
+   - *The drawer's focused entry has no ring.* Its `accent` edge is its indicator, and the entry is scrolled into view.
+   - *The focus falls to `<body>` when the window crosses 1,280 px with the focus in the menu.* It takes resizing a window mid-keystroke; `Tab` recovers.
+   - *`HexMap.tsx`'s length; the menu's state as a hook.* No refactor before launch without a fault to fix.
+   - *The compare view does not say why a value is missing.* §5.7 as written; the reason is in the region's own panel, one `Esc` away.
+   - *A double click on a tile that lies under where the panel opens zooms nothing.* The first click selects, which is what a visitor meant; `+` and the zoom buttons zoom.
+   - *On a slow link a region page's Close button and `Esc` do nothing until the site files are in.* There is no map to close onto yet, and the panel can be read meanwhile.
+   - *Findings 7 to 10 of the review* are left by 5.2d's ruling 7, for the reasons there.
+5. **Left unless Renzo says otherwise** (he has not seen these states; the pictures are in `reports/fidelity/`, which is not committed).
+   - `p360-badges.png`: at 360 × 640 the pill's note wraps to three lines and the open legend card's foot lies 11 px over the pill's top. Everything is readable, and it is the narrowest phone in use.
+   - `peek-long.png`: at the peek under a name of two lines, the second line of the badge's sentence is cut at the fold. The sheet at half shows it, and a tap on the grabber gets there.
+   - `side-badges.png`: the sideways Badges legend card. This one is fixed (5.3c); the picture is the "before".
+6. **Renzo-only, restated so none is lost.** The three things in 5.1f he did not ask for and may overrule (a double click zooms about its first tile; the upright sheet is left as it is; a turn keeps the zoom except at the national and region views). His review of the public wording 5.3a adds. His phone checks of 5.3a and 5.3c. The older list in `HANDOFF.md`.
+7. **Phase 6.** Nothing in this pass is sent to Phase 6. What was tagged for 6.1's readiness pass before this session stays as tagged in `HANDOFF.md`; it was never this pass's.
+
+The three tickets were checked against the ship-loop pre-build checklist on 2026-12-04. The terms are in the glossary (figure line was added; source note was widened). The locked decisions are in the rulings here and in `docs/DESIGN.md` as amended. Stories and acceptance are behaviour; out of scope is explicit; the finish line is 5.1b's commands; each names what blocks it. Every sentence a visitor will read is written in the ticket, by Fable, and copied letter for letter. No ticket needs a prototype: each changes behaviour or adds text inside a look that is built. "A fresh agent could build it without asking" was tested by an independent read as the builder, against the code: it found two gaps in 5.3c and one small one in each of the others, and all five are closed in the tickets. All three are AFK, 5.3a and 5.3c with a Renzo-only phone check before the pull request. They run in order, because all three touch `Panel.tsx` or `HexMap.tsx`; 5.3b's and 5.3c's "where to look" notes are re-read by Fable against `main` once the ticket before is merged.
+
+### Session 5.3a — A period and a source wherever a figure is shown · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | Figure lines in the yields' notes; the badge's note; a source line under "On this map" and "Nearest wonders" | Opus | A pure model first, then its rendering | `tdd`, `renzo-testing` | `src/lib/panel.ts`, `src/components/panel/*` |
+| 2 | The same notes in the compare view and under All regions' table | Opus | The same model, two more readers | `tdd`, `renzo-testing` | `src/lib/compare.ts`, `src/lib/table.ts`, `src/app/regions/page.tsx` |
+| 3 | Review before hand-off | Opus | Required gate | `review`, `renzo-security` | findings fixed or listed by severity |
+
+- **Type:** AFK, then a Renzo-only check on his phone before the pull request.
+- **Blocked by:** 5.3 merged (this ticket is in its pull request).
+- **Branch:** `p5/5.3a-periods`, from `main`.
+- **Readiness:** checked against the ship-loop checklist on 2026-12-04. Every label, period and source line below was read from the site files in that session. An independent read as the builder found the one unit test that compares a whole badge (ruling 11).
+
+**Why.** PLAN §13.5: "No number in the interface lacks a source and a period." The 27 metric rows meet it. The six yields' figures, the figures in the badge's sentence and under "Why this badge", the true area under "On this map" and the distances under "Nearest wonders" do not: Food, Production and Science are not rows at all, so their period is nowhere in the panel (5.2d, ruling 7).
+
+**User stories**
+
+- As a sceptic reading a region's panel, I can find out when any figure in it is from and who published it without leaving that figure: it is beside it, or one press shows it.
+- As a reader of All regions, I can see under the table what each yield's column measures, its period and its source.
+
+**Out of scope**
+
+- The share cards (ruling 10). The map's legend, the search list and the Receipts drawer.
+- Any figure, label, period or sentence the site files hold; the frozen artifacts.
+- How the panel looks with no note open, apart from rulings 6 and 7's two lines.
+
+**Rulings**
+
+1. **The rule** (`docs/DESIGN.md` §5.4, as amended in 5.3). A figure has its period beside it, or in the note that one press opens; that note names the figure's publisher and dataset. This ticket brings the panel, the compare view and All regions up to it and changes nothing else: a metric row and its note are letter for letter as they are.
+2. **A figure line** is `<label>, <period>.`, with the metric's `label` and `period` from `national.v1.json`: "Median weekly household income, August 2021." The model's `SourceNote` (`src/lib/panel.ts`) gains `figures: string[]`. The note shows each figure line first, in bold, one paragraph each, before the sources' lines. A metric row's `figures` is empty, since its period is beside its name.
+3. **A yield's note** has one figure line, its quantity's. The six, as the files give them today:
+
+   | Yield | Figure line |
+   |---|---|
+   | Gold | Median weekly household income, August 2021. |
+   | Food | Agriculture, forestry and fishing share of local jobs, August 2021. |
+   | Production | Mining, manufacturing and utilities share of local jobs, August 2021. |
+   | Science | Average rank, out of 100, on three knowledge measures, August 2021. |
+   | Housing | Median house price divided by median annual employee income, 2023–24. |
+   | Hazard | Declared disasters, September 2017 to June 2026. |
+
+4. **The badge's note.** The badge block (the seal, the badge's name and its sentence) becomes one button, `data-testid="badge"`, with `aria-expanded` and `aria-controls`. It looks as it does now; its text stays left-aligned, and it shows the focus ring the panel's other buttons show. A press opens the badge's note directly under the block and above "Why this badge" (`data-testid="badge-note"`); a second press closes it. In the model the note is `badge.source`, as a yield's and a row's is `source`. It is a source note like any other:
+   - `figures`: one line for each metric in the sentence the model fills for this region (the `{id|format}` slots of its template, the variant's where the badge has one), in the template's order; then one for each of the region's `badge.checks`, in their order; none twice.
+   - `sources`: for those metrics in that order, each one's source lines as `sourceNote` writes them today; none twice.
+   - `table` and `counted`: null. They differ from figure to figure, and each is in the figure's own row or in Receipts.
+   - `sourceId`: the first metric's first source. `link`: "Open in Data & Sources", as every note.
+   - For Sydney Inner City (11703) the note reads, in order: "Financial and insurance services share of local jobs, August 2021." / "Financial and insurance services jobs, as a multiple of the national share, August 2021." / "Local jobs for each employed resident, August 2021." / "Australian Bureau of Statistics: Census of Population and Housing 2021, Working Population Profile. Terms: CC BY 4.0." / "Australian Bureau of Statistics: Census of Population and Housing 2021, General Community Profile. Terms: CC BY 4.0." / "Open in Data & Sources", which opens the drawer at `a5-census-wpp`.
+   - A fallback badge with no checks has its sentence's figures only. Snowy Mountains (10103, Country Shire): "Estimated resident population, 30 June 2025." / "People per square kilometre, 30 June 2025." / "Australian Bureau of Statistics: Regional Population, 2024–25. Terms: CC BY 4.0." / "Australian Bureau of Statistics: Statistical Area Level 3 allocation file, 2021. Terms: CC BY 4.0."
+   - The note is the region's: it is closed whenever a region's panel opens.
+   - **On a phone** the button works the same at every height of the sheet. At the peek the note opens under the fold, where everything under the badge is; the sheet's height does not change.
+5. **"Why this badge" is not changed.** Its values are figures of the badge's note, which opens directly above it. Its lines stay plain text: three buttons 18 px high would be poor targets for a thumb, and taller ones push the yields under the fold at 1,440 × 900.
+6. **"On this map"** ends with one more line, in the small print the yields' line uses (`muted`), `data-testid="on-this-map-source"`. For a region that is not an inset: `True area: <publisher>, <title>.` from the source `a2-sa3-allocation`, which today reads "True area: Australian Bureau of Statistics, Statistical Area Level 3 allocation file, 2021." For an inset region: "The distance is OzCiv's own estimate."
+7. **"Nearest wonders"** ends with one more line of the same small print under its note, `data-testid="wonders-source"`: `The list of wonders is OzCiv's, <period of b5-wonders>, with coordinates from Wikidata. Where people live: <publisher of a7-regional-population>, <its title>.` Today: "The list of wonders is OzCiv's, November 2026, with coordinates from Wikidata. Where people live: Australian Bureau of Statistics, Regional Population, 2024–25."
+8. **The compare view.** In its yields table each yield's name is a button with `aria-expanded`. A press shows that yield's note (ruling 3's) under the table, `data-testid="compare-yield-note"`; a press on another name shows that one in its place; a second press on the same name closes it. The table's cells and sizes do not change. Its metric rows already show a period and open a note.
+9. **All regions.**
+   - A yield's column has no period under its heading (the heading row keeps its height), and its `note` is the yield's figure line, then its sources' lines, then its table and "counted" lines where it has them.
+   - The "Columns" list under the table holds every column that has a note, in the table's order: the six yields, then the 27 figures, 33 entries. A yield's entry is headed by its heading in the table ("Gold"), then its note's lines; a figure's entry is as it is.
+   - Directly under the "Columns" heading, a new paragraph: "A yield runs from 1 to 10: which tenth of the regions a region falls in, on the figure named under it here. For Housing and Hazard, 10 means the most pressure."
+   - The page's first paragraph ends with one more sentence: "Each column's period and source are listed under the table."
+10. **The share cards are left as they are.** A card is a picture of its region's page and states nothing the page does not (§7); its foot strip already says where the sources are, and it is not pressable. Each figure's period on a card would be six more lines of 9 px type on 340 pictures that 5.2c fitted to the pixel. The page a card links to carries every period once this ticket is built.
+11. **Earlier tests this ticket may change:** unit tests that compare a whole object of the model, by adding the new fields and changing nothing else in them. Known: `src/lib/panel.test.ts`'s "the badge, its icon and its sentence" compares the whole `badge` of 11703 and of Tumut – Tumbarumba, and gains `source`. Any other in `panel.test.ts`, `compare.test.ts` or `table.test.ts` that compares a whole `SourceNote`, `CompareYield` or `TableColumn` is edited the same way. Nothing else. Every earlier Playwright test passes unedited: 5.1b's row 7 reads the Gold note's lines one by one, and they are all still there. **Pictures:** `npm run shots` is run; `HANDOFF.md` lists which pictures changed. Only pictures of All regions should.
+
+**Finish line**
+
+As 5.1b's.
+
+**Acceptance.** Row 1 is a unit test. The others run in Playwright on the built site, on the desktop project at 1,440 × 900 unless a row says otherwise, written and run red before the code.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The model, for all 340 regions | Every yield's note has exactly one figure line, equal to its quantity's `label`, a comma, its `period` and a full stop. Every metric row's `figures` is empty. Every badge's note follows ruling 4: its figure lines are the sentence's metrics then the checks' metrics, none twice, and it has at least one source line. The notes of 11703 and 10103 are ruling 4's, line for line | A yield's note has no period; a fallback badge's note is empty |
+| 2 | A yield's note on the page | On `/?r=11703` a press on Gold shows a note whose first line is "Median weekly household income, August 2021." in bold, above "Australian Bureau of Statistics: Census of Population and Housing 2021, General Community Profile. Terms: CC BY 4.0." A press on Food changes the first line to "Agriculture, forestry and fishing share of local jobs, August 2021." | The note names a source and no period |
+| 3 | The badge's note | On `/?r=11703` the button `badge` has `aria-expanded` "false" and no `badge-note` is in the page. A press, and `Enter` with the focus on it, each show `badge-note` between the badge block and "Why this badge", holding ruling 4's six lines in order; its link opens the drawer at the entry `a5-census-wpp`. A second press removes it. After `ArrowRight` on the map selects another region, no note is open | The badge's sentence gives a share and no year |
+| 4 | A badge with no checks, and one whose periods differ | `/?r=10103`: the note holds ruling 4's four lines. `/?r=11504` (Boomtown): its figure lines are "Population growth over five years, June 2020 to June 2025." and "Estimated resident population, 30 June 2025." | A condition's figure is left out because the sentence does not name it |
+| 5 | Nothing moves while the notes are closed | 5.1b's row 10 passes unedited. On `/?r=11703` the "Why this badge" block shows its two conditions as plain text, with no button among them | The yields' line is pushed under the fold |
+| 6 | "On this map" and "Nearest wonders" | `/?r=11703`: `on-this-map-source` reads "True area: Australian Bureau of Statistics, Statistical Area Level 3 allocation file, 2021." and `wonders-source` reads ruling 7's sentence. `/?r=90101`: `on-this-map-source` reads "The distance is OzCiv's own estimate." | The true area has no source |
+| 7 | The compare view | `/?r=11703&vs=20604`: a press on the name "Science" in the yields table shows `compare-yield-note` under the table with the first line "Average rank, out of 100, on three knowledge measures, August 2021."; a press on "Housing" replaces it with "Median house price divided by median annual employee income, 2023–24."; a second press on "Housing" removes it | Two yields are compared and nothing says what they measure |
+| 8 | All regions | `/regions`: the "Columns" list has 33 entries, the first six headed Gold, Food, Production, Science, Housing and Hazard; Gold's entry holds "Median weekly household income, August 2021." and its source line; ruling 9's two sentences are on the page, each once; no yield's column heading holds a period | A yield's column cannot be traced to a dataset |
+| 9 | On the phone project | `/?r=11703`, the sheet at half: a tap on the badge shows `badge-note` under it and the sheet stays at half; a second tap removes it. With the sheet at the peek, a tap on the badge leaves the sheet at the peek. A tap on Gold shows its note with its figure line | A tap on the badge moves the sheet |
+| 10 | Every figure, on two regions | On `/?r=11703` and `/?r=90101`: each of the six yields' notes and the badge's note holds at least one figure line and one of the `publisher` names of `sources.v1.json`, read from the file; both source lines of row 6 are shown | One of the six is missed |
+| 11 | Hand-off | The finish line passes; every earlier test passes, edited only as ruling 11 allows; `HANDOFF.md` lists the pictures that changed, the first-load size and `out/`'s size; the review's findings are fixed or listed by severity | A changed picture is not listed |
+
+- **Renzo-only check, before the pull request is opened** (shared ruling 6): on your own phone, open a region; tap the badge and read the note; tap it again; scroll the sheet with a finger starting on the badge; tap a yield; put the sheet at the peek and tap the badge. Then read the new sentences in rulings 6, 7 and 9: they are public wording, written by Fable.
+
+**Notes for the builder**
+
+- Where to look: `src/lib/panel.ts` has `sourceNote()` (a metric's note), `metaOf()`, the badge, the yields (`source: sourceNote(index, metaOf(index, y.quantity))`), `onThisMap` and `wonders`. `src/lib/sentence.ts` has `fillSentence()`, which reads the `{id|format}` slots: take the metric ids from the same parsing, by a small exported helper beside it, not a second pattern elsewhere. The region's checks are `region.badge.checks` in `regions.v1.json`.
+- `src/components/panel/SourceNote.tsx` renders a note; `Yields.tsx` opens one under the strip (`yield-note`); `Panel.tsx` holds the badge block (`.sheet-badge`) and "Why this badge"; `CompareView.tsx` holds the yields table; `src/lib/compare.ts` has `CompareYield`; `src/lib/table.ts` builds the columns and `src/app/regions/page.tsx` the "Columns" list, which today shows the columns with a period.
+- The badge block has classes the sheet's CSS uses (`sheet-badge`, `sheet-seal`, `sheet-badge-name` in `src/app/globals.css`): keep them on the same elements, so the phone's sizes hold. A `<button>` centres its text by default and has its own padding and font: reset them.
+- The panel's body is keyed by the region's code, so state inside it starts closed for each region. A region page's built HTML carries the panel: the button is in it, closed.
+- `/regions` taught that a megabyte of HTML is easy to add. The six notes are in the "Columns" list once, not in each row.
+- Do not assert a text's size in px. Read a model's value before writing an expectation for it.
+- `HANDOFF.md`: bring the state up to date, do not start again, and keep it under 150 lines.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+```
+Kickoff: Read HANDOFF.md, then session 5.3a in docs/PHASES.md (and the rulings of the pass above
+it), docs/DESIGN.md §5.2 to §5.4 and §5.7, and PLAN §13.5. Build 5.3a on p5/5.3a-periods, tests
+first. Copy every quoted sentence letter for letter. Stop before the pull request for Renzo's phone
+check.
+```
+
+### Session 5.3b — The keys, the address during a fly and the drawer's loading · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The arrow keys only while the focus is on the map; the address during a search's fly | Opus | Two rules in the controller | `tdd`, `renzo-testing` | `src/components/map/controller.ts` |
+| 2 | The drawer's code: a failed load tried again, and the keys while it loads | Opus | One loading path | `tdd`, `renzo-testing` | `src/components/map/HexMap.tsx`, `src/components/sources/*` |
+| 3 | The search field's length; two names for a screen reader | Opus | Small and exact | `renzo-testing` | `Search.tsx`, `Panel.tsx` |
+| 4 | Review before hand-off | Opus | Required gate | `review`, `renzo-security` | findings fixed or listed by severity |
+
+- **Type:** AFK.
+- **Blocked by:** 5.3a merged.
+- **Branch:** `p5/5.3b-keys`, from `main`.
+- **Readiness:** checked against the ship-loop checklist on 2026-12-04. Every earlier test that presses an arrow key on the map gives the map the focus first, so ruling 1 edits none of them. An independent read as the builder found the loader's own retry (row 5).
+
+**Why.** The review of Phase 5 found five small real faults (5.2d, ruling 7, findings 2 to 6), and 5.3 added two names a screen reader gets wrong. None is a question of taste.
+
+**User stories**
+
+- As a reader who clicks in the panel and presses the down arrow, I scroll the panel; I do not lose the region I was reading.
+- As a visitor on a poor connection, a press on Data & Sources that fails can be tried again, and while it loads my keys do nothing behind my back.
+- As a screen-reader user, I am told the sheet's height, and that Share in a comparison shares the comparison.
+
+**Out of scope**
+
+- Any other key: `+`, `−`, `/`, `c`, `Esc` and the number keys work from wherever they work today.
+- The drawer's content and look. The search list. Touch: nothing here changes a tap, a drag or a scroll.
+
+**Rulings**
+
+1. **The arrow keys** (this replaces "or on nothing" in 5.1d's ruling 6; `docs/DESIGN.md` §8 already says it). An arrow key moves the selection only while the focus is on the map element itself. Anywhere else, the page's body included, the map neither acts on the key nor prevents the browser's own handling of it: after a click on the panel's text, the arrows scroll the panel, as `PageDown` does today. A press on the map gives the map element the focus, as it does today; this ticket's test holds it there. 5.1e's rule stays: while picking or comparing, the arrow keys do nothing wherever the focus is.
+2. **The address during a search's fly** (finding 3). From the moment a result is chosen, the address is the one the page has when the fly has ended. Today it holds the new region with the old view's `v` for under a second (seen on 2026-12-04: `/r/richmond-valley-coastal?v=17.49,114.52,5.93`, then `/r/richmond-valley-coastal`), and a link copied then opens the wrong view.
+3. **A failed load of the drawer's code** (finding 4) is not remembered. The press that failed leaves the page as it was, with the focus on the control that was pressed; the next press on any control that opens the drawer asks for the code again, and opens the drawer if it arrives.
+4. **The keys while the drawer's code loads** (finding 5). From the press that opens the drawer until the drawer is open or its load has failed, the map's keys do not reach the map: the arrows, `+`, `−`, `c`, `/` and the number keys change nothing. `Esc` in that time cancels the opening: the drawer does not appear when the code arrives, the selection and the compare view stay as they were, and the focus is on the control that was pressed. The browser's own keys (`Ctrl+R`, `Ctrl+F`, `Alt+ArrowLeft`) are never prevented, as 5.2a's ruling 10 has it for the open drawer.
+5. **The search field** takes at most 80 characters (`maxLength`). The longest region name has 35.
+6. **The head's Share button** is named "Share this comparison" while the compare view shows, and "Share this region" otherwise. What it shares does not change.
+7. **The grabber** keeps its name, "Resize panel", and gains a description (`aria-describedby`, text that is not shown) that follows the sheet's height: "Panel at the peek", "Panel at half height" or "Panel at full height".
+8. **Earlier tests this ticket may change:** none. If one fails, the fault is in the build or in this ticket; stop and say which.
+
+**Finish line**
+
+As 5.1b's.
+
+**Acceptance.** Every row runs in Playwright on the built site, on the desktop project at 1,440 × 900 unless it says otherwise, written and run red before the code.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | An arrow key after a click in the panel | On `/?r=11703`, a click on the line of small print under the yields, then `ArrowDown` three times: `data-selected` is still 11703 and the panel body's `scrollTop` is greater than 0 | The region changes under the reader |
+| 2 | An arrow key with the focus on nothing | On `/?r=11703` opened cold, with `document.activeElement` the body: `ArrowLeft` leaves `data-selected` 11703, and the event's default is not prevented. With the focus then given to the map element, `ArrowLeft` gives 11702 | The page still acts on a key nobody aimed at the map |
+| 3 | A click on the map aims the keys at it | On `/`, a click on hex 11169: the map element has the focus, and `ArrowLeft` then gives `data-selected` 11702 | A mouse user has to press `Tab` before the arrows work |
+| 4 | The address during a fly | On `/`, after a drag of the map (so the address holds a `v`), the search "byron" and `Enter`: the address read as soon as the key press returns equals the address read when the map has settled: `/r/richmond-valley-coastal`, with no `v` | A link copied during the fly opens the old view |
+| 5 | A failed load is tried again | With every request for the drawer's code made to fail (the site's loader asks a second time by itself, a moment after the first): a press on the rail's Data & Sources shows no drawer after two seconds, the focus is on that button, and `ArrowLeft` on the map still works. A second press, with the requests let through, shows the drawer | The button is dead until the page is loaded again |
+| 6 | The keys while it loads | On `/?r=11703&vs=20604`, with the request for the drawer's code held back: a press on Data & Sources, then `c`, `2`, `+`, `/` and `ArrowUp`: the map's state (`data-selected`, `data-compare`, `data-layer`, `data-s`) is unchanged and the search field does not have the focus. With the request released, the drawer shows | A key changes the map under a drawer that is about to open |
+| 7 | `Esc` while it loads | The same held request: a press on Data & Sources, then `Esc`, then the request is released: no drawer shows after a second, `data-compare` is still 20604 and the focus is on the Data & Sources button | The drawer opens after the visitor cancelled it; `Esc` closes the comparison instead |
+| 8 | The search field's length | The field's `maxLength` is 80; typing 100 characters leaves 80 in it | A megabyte can be pasted into the field |
+| 9 | Share's name | On `/?r=11703` the head's button is named "Share this region"; on `/?r=11703&vs=20604` it is named "Share this comparison", and no button there is named "Share this region" | A screen reader hears the wrong thing shared |
+| 10 | The grabber's description, on the phone project | On `/?r=11703` the button named "Resize panel" has the accessible description "Panel at half height"; after a tap on it, and after each tap that changes the height, the description is the one of ruling 7 that matches `data-sheet` | The sheet's height is only visible |
+| 11 | Hand-off | The finish line passes; every earlier test passes unedited; the review's findings are fixed or listed by severity; `HANDOFF.md` is up to date | An earlier test was edited |
+
+**Notes for the builder**
+
+- Where to look, as 5.2d left it (Fable re-reads these against `main` when 5.3a is merged):
+  - `src/components/map/controller.ts`, `onKeyDown`: the arrow keys' branch lets the key through when the target is the map's root, the body or the document's root. `flyTo()` calls `select()`, which calls `writeUrl()` before the fly's animation exists; `writeUrl()` writes `v` unless the view is the default one.
+  - `src/components/map/HexMap.tsx`: `const Receipts = lazy(() => import("../sources/Receipts"))` keeps a rejected import for good. `ReceiptsGuard` (`src/components/sources/Guard.tsx`) catches the failure and calls `onError`. The drawer's key handlers (`onKey`, `onOutsideKey` in `Receipts.tsx`) are inside the lazy code, which is why keys reach the map until it arrives.
+  - `src/components/map/Search.tsx` holds the field. `src/components/panel/Panel.tsx` holds the head's Share button (`aria-label="Share this region"`, in both views) and the grabber (`aria-label="Resize panel"`).
+- Rows 5 to 7 hold or fail requests with Playwright's `page.route`. The built site's loader retries a failed script once by itself after a fraction of a second, so row 5 fails every request until the test lets them through, not one. Find the drawer's file by what the page asks for after the press, not by a name written into the test: its name changes with each build.
+- Row 2 reads `defaultPrevented` from a listener the test adds on `window`.
+- Every `review:` test that guards behaviour is run once against a planted fault before it counts, and the hand-off says which fault.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+```
+Kickoff: Read HANDOFF.md, then session 5.3b in docs/PHASES.md, 5.1d's ruling 6, 5.2a's ruling 10
+and docs/DESIGN.md §8. Build 5.3b on p5/5.3b-keys, tests first. No earlier test is edited.
+```
+
+### Session 5.3c — A region page's first second on a phone, and the legend card in a short window · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | A region page looks the same before and after its script runs, on a phone as on a desktop | Opus | Layout by CSS where the script decided it | `tdd`, `renzo-testing` | `src/components/map/HexMap.tsx`, `src/components/panel/Panel.tsx`, `src/app/globals.css` |
+| 2 | The pill's legend card is never taller than its room | Opus | One box that scrolls | `tdd`, `renzo-testing` | `src/components/map/Legend.tsx`, `HexMap.tsx` |
+| 3 | Review before hand-off | Opus | Required gate | `review`, `renzo-security` | findings fixed or listed by severity |
+
+- **Type:** AFK, then a Renzo-only check on his phone before the pull request.
+- **Blocked by:** 5.3b merged.
+- **Branch:** `p5/5.3c-first-second`, from `main`.
+- **Readiness:** checked against the ship-loop checklist on 2026-12-04. Both faults were seen on the built site in that session, with JavaScript off and on. An independent read as the builder found that the pill is not in the built HTML and that the panel is mounted again when the script takes over; rulings 2 and 4 and row 3 are the answer.
+
+**Why.** A region page is the address a post links to, so its first second on a phone is most visitors' first sight of OzCiv. Its HTML is built once for every window and is laid out for the panel at the right: on a phone, until the script runs, the layer chips are squeezed into 46 px, and "Why this badge" is open and then closes, which moves the yields up by 116 px under the visitor's thumb. And in a sideways window the Badges legend card is taller than the map, so its heading and its Close button are off the screen.
+
+**User stories**
+
+- As a visitor who opens a region's link on a phone, what I see first is what I keep: nothing jumps when the page finishes loading.
+- As a visitor holding a phone sideways, I can read the whole Badges legend and close it by its own button.
+
+**Out of scope**
+
+- What a region page shows once it is loaded, at any size. The desktop legend card. The panel's and the sheet's sizes.
+- The pill's own height on a narrow phone (5.3, ruling 5).
+
+**Rulings**
+
+1. **One HTML, laid out by CSS.** A region page's HTML cannot know the window. Whatever differs between the sheet and the panel at the right before the script runs is decided by CSS under the sheet's own media query (`src/app/globals.css`, kept equal to `SHEET_QUERY` by a test), not by the script's arrangement. The measure: with JavaScript off, and with it on once the page has settled, the same things are in the same places.
+2. **The chip row** ends at the panel's left edge only where the panel is at the right. Where the panel is a sheet it spans the window, before the script as after. The pill and its legend card are not in the built HTML: they are drawn from the site files, appear when those are in, and are placed as they are today. That stays; a pill appearing at the map's foot moves nothing a visitor is reading.
+3. **"Why this badge" on a phone.** The built HTML keeps the block open, as 5.2c's ruling 1 has it, so a desktop without its script shows the conditions. Where the panel is a sheet, CSS shows only the block's summary line for as long as the panel is the built one, with the "+" sign of a closed block. When the script takes over, the block is closed as it is today, and nothing moves. The summary line keeps its place and its sign. Known cost, accepted: on a phone with JavaScript off the block cannot be opened; everything else in the panel is there.
+4. **The panel in the page is kept when the script takes over.** Today the panel is mounted again on a phone at that moment (it is keyed by the arrangement, which the built HTML has as the panel at the right), so the sheet rises from the foot a second time and every section's `rise` plays again. On a region page the panel element of the built HTML stays in the page through the script's first pass, and neither animation starts a second time. A real change of arrangement later (a phone turned, a window resized across the sheet's query) still mounts the panel afresh, as 5.1c built it.
+5. **The pill's legend card is never taller than its room.** In the compact and phone layouts its top never rises above the foot of the layer chips. When its content is taller than that, its heading line and its Close button stay where they are and the rest scrolls inside the card: a finger or a wheel on the card scrolls the card, never the map or the page. When the content fits, the card is exactly as it is today.
+6. **Earlier tests this ticket may change:** in `e2e/region-pages.spec.ts`, only an assertion that the conditions under "Why this badge" are shown on the phone project before the script runs, if there is one. Nothing else. **Pictures:** `npm run shots` is run; `HANDOFF.md` lists which changed. Only the sideways pictures that show a legend card may.
+
+**Finish line**
+
+As 5.1b's.
+
+**Acceptance.** Every row runs in Playwright on the built site, written and run red before the code. "The boxes" are those of the chip row, the panel or sheet, the badge block, the summary line of "Why this badge", the traits and the yields' strip. The pill is not among them (ruling 2). "Equal" is within 1 px on each edge.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | A phone, script off and on | `/r/sydney-inner-city` at 390 × 844, in a context with JavaScript off, and again with it on once the map has settled: the boxes are equal. The chip row is wider than half the window in both | The chips are one cut-off chip until the script runs |
+| 2 | While the site files are held back | The same page at 390 × 844 with JavaScript on and the requests for the site files held: the boxes equal row 1's. When the files are released and the map has settled, they still do | The yields jump when the files arrive |
+| 3 | The panel is kept, on a phone | `/r/sydney-inner-city` at 390 × 844 with JavaScript on, watched from before the page's own scripts run (an init script with a `MutationObserver` and an `animationstart` listener): until the map has settled, no panel element is removed from the page, the `sheet-rise` animation starts once at most, and no `rise` animation starts on an element after it has ended on that element. Then, with the window resized to 888 × 378, the panel is mounted afresh at the right, as 5.1c's tests have it | The sheet slides up twice |
+| 4 | "Why this badge" on a phone before the script | In row 1's context with JavaScript off: the summary "Why this badge" is shown, no condition under it is shown, and the top of the yields' strip is inside the window | The yields start under the fold and move up |
+| 5 | A desktop and the compact layout are not changed | `/r/sydney-inner-city` at 1,440 × 900 and at 1,024 × 768, JavaScript off and on: the boxes are equal, and both show the two conditions under "Why this badge" | The fix for a phone closes the block on a desktop |
+| 6 | A long name | `/r/augusta-margaret-river-busselton` at 390 × 844: row 1's equality holds | The fix works for a name of one line only |
+| 7 | The legend card in a short window | At 888 × 378 on `/?r=11703` with the Badges layer and the card open: the card's top is at or below the chip row's foot; the button "Close legend" is inside the window, and a press on it closes the card. The card's body is scrollable, and scrolled to its end the last badge's row is inside the card. A wheel turn over the card changes the card's scroll position and leaves `data-s`, `data-cx` and `data-cy` as they were | The heading and the Close button are above the top bar |
+| 8 | The legend card where it fits | At 390 × 844 and at 1,024 × 768 with the Badges layer and the card open: the card does not scroll (its scroll height equals its client height), and every earlier test of the legend card passes unedited | Every card gains a scrollbar |
+| 9 | Hand-off | The finish line passes; every earlier test passes, edited only as ruling 6 allows; `HANDOFF.md` lists the pictures that changed; the review's findings are fixed or listed by severity | A changed picture is not listed |
+
+- **Renzo-only check, before the pull request is opened** (shared ruling 6): on your own phone, open a region's address cold (`/r/sydney-inner-city`) and watch the first second: the sheet should rise once, and the chips and the yields should not move. Then hold the phone sideways with a region selected, choose the Badges layer, open the legend card, scroll it with a finger to its end, and close it with its own button.
+
+**Notes for the builder**
+
+- Where to look, as 5.2d left it (Fable re-reads these against `main` when 5.3b is merged):
+  - `src/components/map/HexMap.tsx`: `sheetOnServer = () => false`, so the built HTML is arranged for the side panel; `sideShown` then gives the chip row `right-[344px] min-[900px]:right-[404px]` and the pill and its card `right-[354px]`. `built` is true for a region page's first render and gives `sheet="half"` and `whyOpen={true}`. The panel is rendered with `key={arrangement}`, which is what mounts it again when the script's first pass changes the arrangement from the server's to the phone's. The pill and the legend are rendered only once the site files are in (`data && choice`).
+  - `src/app/globals.css`: the sheet's media query and the `.sheet-*` rules, which sit outside Tailwind's layers and so win over utility classes. That is the place for a rule that undoes the side panel's offsets where the panel is a sheet. Put new rules inside that one `@media` block: `src/components/map/layout.test.ts` holds that the file has exactly one media query with `max-aspect-ratio`, and it is not edited.
+  - `src/components/panel/Panel.tsx`: the `<details>` of "Why this badge" and its `open={whyOpen}`.
+  - `src/components/map/Legend.tsx`: the card is one absolutely placed `<section>` with its Close button at the top right; it has no largest height.
+- Do not assert a card's or a text's size in px: assert one box against another, as the rows do.
+- A test that asks whether something is shown and then asks for its box can straddle its leaving the page: read both in one `evaluate`.
+- Every `review:` test that guards behaviour is run once against a planted fault before it counts.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+```
+Kickoff: Read HANDOFF.md, then session 5.3c in docs/PHASES.md, 5.2c's rulings 1 and 12 and 5.1c's
+ruling 13. Build 5.3c on p5/5.3c-first-second, tests first. Stop before the pull request for Renzo's
+phone check.
+```
+
+**HANDOFF gate, Phase 5 → 6:** 5.1a to 5.2d merged; the fidelity pass (5.3) done and its fixes (5.3a to 5.3c) merged or listed with Renzo's name against each; open findings from `review` listed by severity.
 
 ---
 
