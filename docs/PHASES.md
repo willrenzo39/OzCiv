@@ -111,8 +111,8 @@ Order is strict, with two exceptions:
 | 5.2c Region pages, the address and the share image | AFK, Opus | 5.2b merged, and the two font files placed by Renzo | **Built** (`6e5f3b5`, and `2492af1` after Fable's check); checked by Fable on 2026-12-04. **Merged** (PR #46, `40a0792`) |
 | 5.2d The five journeys at three sizes, the pictures and the review | AFK, Opus | 5.2c merged | **Merged** (PR #47, `c1c576f`) |
 | 5.3 The fidelity pass | Fable gate, with Renzo | 5.2d merged | **Done** 2026-12-04 on `p5/5.3-fidelity` (not pushed): Renzo listed nothing from the pictures; every carried item is ruled, `docs/DESIGN.md` is amended, and three fix tickets are cut |
-| 5.3a A period and a source wherever a figure is shown | AFK, Opus, then Renzo's phone | 5.3 merged | Built, checked by Fable (`628ce2d`) and seen on Renzo's phone; pull request open |
-| 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | Ready; its "where to look" is re-read by Fable when 5.3a is merged |
+| 5.3a A period and a source wherever a figure is shown | AFK, Opus, then Renzo's phone | 5.3 merged | Merged (pull request 49) |
+| 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | Built and checked by Fable (`cd7b2a6`); pull request open |
 | 5.3c A region page's first second on a phone, and the legend card in a short window | AFK, Opus, then Renzo's phone | 5.3b merged | Ready; its "where to look" is re-read by Fable when 5.3b is merged |
 | Phase 6 | | | Not checked yet. It gets its readiness pass before it starts |
 
@@ -3455,6 +3455,12 @@ check.
 6. **The head's Share button** is named "Share this comparison" while the compare view shows, and "Share this region" otherwise. What it shares does not change.
 7. **The grabber** keeps its name, "Resize panel", and gains a description (`aria-describedby`, text that is not shown) that follows the sheet's height: "Panel at the peek", "Panel at half height" or "Panel at full height".
 8. **Earlier tests this ticket may change:** none. If one fails, the fault is in the build or in this ticket; stop and say which.
+9. **Settled in Fable's check of the build** (2026-12-04, commit `cd7b2a6`). No change was asked of the build. What it decided where this ticket was silent, and what the check found:
+   - **As built:** the drawer's code is loaded by the map page's own loader in place of `lazy` and `Suspense`, and a failed load is written to the console. While the code loads, every key is kept from every handler of the page, not only the map's, and nothing but `Esc` is prevented, so `Tab` and the browser's keys still work. That is wider than ruling 4's words and is what they are for.
+   - **Row 6's `ArrowUp` cannot fail:** with the focus on the rail's button and a comparison open, rulings 1 and 5.1e already stop it. The row is Fable's and stays as written; `c`, `2`, `+` and `/` each fail without the guard, and the check added `9` and `−`.
+   - **The address when a fly is not left alone.** Seen in the check: a fly stopped by a wheel turn, a drag, a press, the `+` key, or with a layer chosen during it, each ends on an address that opens the same view in a new page. Under reduced motion the address is the final one at once.
+   - **Ruling 1's cost, seen in the check and left.** On a page opened cold the focus is on nothing, so the arrow keys do nothing until the map has the focus: a click on the map, or seven presses of `Tab`. Before this ticket they moved the selection at once. The rule is the one a reader can predict, and it stops the arrows taking the region away from someone reading the panel. Renzo was told on 2026-12-04, asked whether Fable would leave it, and went on to the pull request: left. If the old ease is wanted back, giving the map the focus when a page opens cold is the thing to test, as its own ticket.
+   - **The drawer from other doors:** opened by the address (`?sources=1`), by the badge note's link, pressed twice while loading, and pressed offline and again online: each behaves as rulings 3 and 4 say.
 
 **Finish line**
 
@@ -3478,7 +3484,11 @@ As 5.1b's.
 
 **Notes for the builder**
 
-- Where to look, as 5.2d left it (Fable re-reads these against `main` when 5.3a is merged):
+- Where to look. Fable re-read these against `main` at `baf409e` (5.3a merged) on 2026-12-04, and all three hold. What 5.3a changed nearby:
+  - `Panel.tsx` has a `Badge` component, and the badge block is a `<button>`. With the focus on it an arrow key is the browser's, as ruling 1 has it for any control. The head's Share button and the grabber are as they were.
+  - `e2e/periods.spec.ts` is new and is an earlier test now (ruling 8). Its one arrow press gives the map the focus first.
+  - The badge's note and the compare view's note each hold an "Open in Data & Sources" link. They are controls that open the drawer, so rulings 3 and 4 cover them.
+- The three places:
   - `src/components/map/controller.ts`, `onKeyDown`: the arrow keys' branch lets the key through when the target is the map's root, the body or the document's root. `flyTo()` calls `select()`, which calls `writeUrl()` before the fly's animation exists; `writeUrl()` writes `v` unless the view is the default one.
   - `src/components/map/HexMap.tsx`: `const Receipts = lazy(() => import("../sources/Receipts"))` keeps a rejected import for good. `ReceiptsGuard` (`src/components/sources/Guard.tsx`) catches the failure and calls `onError`. The drawer's key handlers (`onKey`, `onOutsideKey` in `Receipts.tsx`) are inside the lazy code, which is why keys reach the map until it arrives.
   - `src/components/map/Search.tsx` holds the field. `src/components/panel/Panel.tsx` holds the head's Share button (`aria-label="Share this region"`, in both views) and the grabber (`aria-label="Resize panel"`).

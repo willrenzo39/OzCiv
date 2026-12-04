@@ -137,6 +137,8 @@ export function Search({
         type="text"
         role="combobox"
         aria-label="Search regions and places"
+        // 5.3b, ruling 5: the longest region name has 35 characters.
+        maxLength={80}
         aria-autocomplete="list"
         aria-expanded={listShown}
         aria-controls={listShown ? listId : undefined}

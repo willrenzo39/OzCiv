@@ -1,6 +1,7 @@
-// Holds an error in the Receipts drawer to the drawer (review of 5.2a): its code failing to load
-// (offline, or an old page after a redeploy) or a check on the site files failing while it opens
-// closes it and leaves the map as it was, instead of taking the whole page down.
+// Holds an error in the Receipts drawer to the drawer (review of 5.2a): a check on the site files
+// failing while it opens closes it and leaves the map as it was, instead of taking the whole page
+// down. Its code failing to load (offline, or an old page after a redeploy) is the map page's to
+// handle, so the next press asks again (5.3b, ruling 3).
 import { Component, type ReactNode } from "react";
 
 export class ReceiptsGuard extends Component<

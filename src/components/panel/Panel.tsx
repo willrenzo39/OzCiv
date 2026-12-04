@@ -50,6 +50,12 @@ const rise = (ms: number) => ({
 const TAP_SLOP = 6;
 /** A click this soon after a drag on the grabber ends is the browser's click of that drag. */
 const DRAG_CLICK_MS = 500;
+/** The grabber's description for each height of the sheet (5.3b, ruling 7). */
+const SHEET_DESCRIPTIONS: Record<SheetHeight, string> = {
+  peek: "Panel at the peek",
+  half: "Panel at half height",
+  full: "Panel at full height",
+};
 
 /** 5.1e, ruling 2: the notice while picking. */
 export const NOTICE = "Pick a second tile on the map, or search for one.";
@@ -187,7 +193,10 @@ export function Panel({
         <div className="sheet-close absolute top-2.5 right-3 flex gap-1">
           <button
             type="button"
-            aria-label="Share this region"
+            aria-label={
+              // 5.3b, ruling 6: what it shares does not change, only its name.
+              compare ? "Share this comparison" : "Share this region"
+            }
             onClick={(e) => onShare(e.currentTarget)}
             className="flex size-9 cursor-pointer items-center justify-center text-ink"
           >
@@ -494,6 +503,8 @@ function Grabber({
    */
   const dragEnded = useRef(-Infinity);
 
+  const descriptionId = useId();
+
   const step = (by: number) => {
     const i = SHEET_HEIGHTS.indexOf(sheet) + by;
     if (i >= 0 && i < SHEET_HEIGHTS.length) onSheet(SHEET_HEIGHTS[i]);
@@ -511,6 +522,7 @@ function Grabber({
     <button
       type="button"
       aria-label="Resize panel"
+      aria-describedby={descriptionId}
       onPointerDown={(e) => {
         if (e.pointerType === "mouse" && e.button !== 0) return;
         // The grabber keeps the pointer it took: a second finger does nothing.
@@ -568,6 +580,10 @@ function Grabber({
         aria-hidden="true"
         className="mt-[7px] block h-1 w-[38px] rounded-[2px] bg-muted opacity-60"
       />
+      {/* 5.3b, ruling 7: the name stays; the description follows the sheet's height, unseen. */}
+      <span id={descriptionId} className="sr-only">
+        {SHEET_DESCRIPTIONS[sheet]}
+      </span>
     </button>
   );
 }

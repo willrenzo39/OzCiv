@@ -382,3 +382,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** my first fix for the compare view's small targets (padding that negative margins take back) could not work: a block `<button>` shrinks to its text and the row is taller than it. The probe of the boxes showed it at once; I had reasoned from the CSS instead of measuring first.
 - **Worked:** the three reviews ran while the finish line ran, and Fable's message set the fixes' limits (no box changes, the pictures unchanged) before I touched them, so the second run proved both fixes left every panel and compare picture byte-identical.
 - **Rule change to propose:** a ticket that adds a pressable element to an existing look names its target (the whole cell, the whole block), so the builder does not find the size question in review.
+
+## 2026-12-04 — session 5.3b (Opus) — status: proposed
+- **Went wrong:** Python's text-mode write on Windows turned five LF files into CRLF, and `format:check` failed on files whose content was right. The Edit tool, or `newline="\n"`, would have kept them.
+- **Worked:** replacing `lazy()` with a loader driven by the drawer's own state made rulings 3 and 4 one piece of code (load, cancel, retry, key guard), and the guard's hand-over to the drawer's handlers falls out of React's effect order.
+- **Rule change to propose:** a ticket row that names a key list for a guard says which of the keys the row's own setup already stops elsewhere (here `ArrowUp`, stopped by ruling 1 and by comparing), so a row does not carry a check that cannot fail.
