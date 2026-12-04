@@ -167,6 +167,9 @@ function Ramp({ model }: { model: RampLegend }) {
   );
 }
 
+// 5.3c, ruling 9: where the names fit, the columns share the card's width as before and each row is
+// 21 px. Where they do not (a wider font), a column is narrowed to what the card allows, a name that
+// does not fit breaks onto a second line, and only its own row grows.
 function Badges({
   model,
   chosen,
@@ -179,7 +182,7 @@ function Badges({
   return (
     <ul
       aria-label="Badges"
-      className="grid grid-flow-col grid-rows-10 gap-x-2.5"
+      className="grid auto-cols-[minmax(0,auto)] grid-flow-col grid-rows-[repeat(10,auto)] gap-x-2.5"
     >
       {model.rows.map((r) => {
         const on = r.id === chosen;
@@ -189,12 +192,12 @@ function Badges({
               type="button"
               aria-pressed={on}
               onClick={() => onChoose(on ? null : r.id)}
-              className={`flex h-[21px] w-full items-center gap-1.5 text-left whitespace-nowrap ${
+              className={`flex min-h-[21px] w-full items-center gap-1.5 text-left ${
                 chosen !== null && !on ? "opacity-45" : ""
               } ${on ? "font-bold" : ""}`}
             >
               <BadgeSwatch row={r} />
-              {r.name}
+              <span className="min-w-0">{r.name}</span>
             </button>
           </li>
         );

@@ -554,3 +554,86 @@ test("acceptance row 10: a focus ring is whole as Tab walks the scrolled card", 
   expect(seen[0]).toBe("FIFO Outpost");
   expect(seen[seen.length - 1]).toBe(linkName);
 });
+
+// Ruling 9: in any font the Badges list stays inside the card, and a name too long for its column
+// breaks onto a second line. A wider font is made by letter spacing the test adds, so nothing here
+// depends on the font this machine draws with.
+async function badgesFit(page: Page) {
+  return page.evaluate(() => {
+    const card = document.getElementById("legend")!;
+    const s = getComputedStyle(card);
+    const c = card.getBoundingClientRect();
+    const right =
+      c.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight);
+    const left =
+      c.left + parseFloat(s.borderLeftWidth) + parseFloat(s.paddingLeft);
+    const scroller = [...card.querySelectorAll<HTMLElement>("*")].find((e) =>
+      /^(auto|scroll)$/.test(getComputedStyle(e).overflowY),
+    );
+    const buttons = [
+      ...card.querySelectorAll<HTMLElement>("ul[aria-label=Badges] button"),
+    ].map((b) => {
+      const r = b.getBoundingClientRect();
+      return {
+        name: (b.textContent ?? "").trim(),
+        left: r.left,
+        right: r.right,
+        top: r.top,
+        bottom: r.bottom,
+        height: r.height,
+      };
+    });
+    return {
+      left,
+      right,
+      scroll: scroller
+        ? { width: scroller.scrollWidth, client: scroller.clientWidth }
+        : null,
+      buttons,
+    };
+  });
+}
+
+for (const size of [
+  { width: 1024, height: 768 },
+  PHONE,
+  { width: 320, height: 568 },
+])
+  for (const wide of [false, true])
+    test(`acceptance row 12: a badge name wraps (${size.width} × ${size.height}${wide ? ", wider text" : ""})`, async ({
+      page,
+    }, info) => {
+      desktopOnly(info);
+      await page.setViewportSize(size);
+      await openBadgesCard(page, "/?layer=badges");
+      if (wide)
+        await page.addStyleTag({
+          content: "#legend { letter-spacing: 1.5px; }",
+        });
+      const f = await badgesFit(page);
+      expect(f.buttons.length).toBeGreaterThan(1);
+      for (const b of f.buttons) {
+        expect(b.left, `${b.name}: left`).toBeGreaterThanOrEqual(f.left - 0.5);
+        expect(b.right, `${b.name}: right`).toBeLessThanOrEqual(f.right + 0.5);
+      }
+      expect(f.scroll, "something in the card scrolls").not.toBeNull();
+      expect(f.scroll!.width, "no sideways scroll").toBe(f.scroll!.client);
+      if (wide && size.width === 320) {
+        const heights = f.buttons.map((b) => b.height);
+        expect(Math.max(...heights)).toBeGreaterThan(Math.min(...heights) + 1);
+        // A column is the buttons that share a left edge, top to bottom.
+        const columns = new Map<number, typeof f.buttons>();
+        for (const b of f.buttons) {
+          const key = Math.round(b.left);
+          columns.set(key, [...(columns.get(key) ?? []), b]);
+        }
+        for (const col of columns.values()) {
+          col.sort((a, b) => a.top - b.top);
+          for (let i = 1; i < col.length; i++)
+            expect(
+              col[i - 1].bottom,
+              `${col[i - 1].name} over ${col[i].name}`,
+            ).toBeLessThanOrEqual(col[i].top + 0.5);
+        }
+      }
+    });

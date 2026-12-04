@@ -1,4 +1,4 @@
-# HANDOFF — 2026-12-05 — 5.3c built, checked and passed on Renzo's phone; its pull request waits for his merge
+# HANDOFF — 2026-12-05 — 5.3c: ruling 9 fixed after CI went red; not pushed yet
 
 ## State now
 
@@ -6,6 +6,7 @@
   - Fable's check at `a38cc4e` asked one change: ruling 7 and rows 10 and 11 (`f1c021e`, `b83cae0`, documents only). The fix is `7c5c502`.
   - **Fable's check passed** on `98765b4` (its section below; ticket 5.3c, ruling 8).
   - **Renzo's phone check passed** on 2026-12-05 (Chrome on his iPhone, the steps below).
+  - **CI went red** on the pull request (51), on rows 10 and 11: Linux has no Bahnschrift, and in its wider font the badge names were cut. Ruling 9 and row 12 (`b6f220b`, documents only) followed. The fix is committed with this file, **not pushed**.
 - **The record of 5.3b** (merged as pull request 50) is `docs/handoff-archive/2026-12-04-after-5.3b.md`.
 - **What changed:**
   - `src/components/map/HexMap.tsx`:
@@ -22,10 +23,10 @@
     - `.sheet[data-built] .sheet-why > :not(summary) { display: none }` and `… > summary::after { content: "+" }` (ruling 3).
   - `src/components/map/Legend.tsx` (rulings 5 and 7):
     - The heading is drawn by a new `Heading` and is a direct child of the card again. The rest sits in a body that scrolls in the compact and phone layouts: `min-h-0`, `overflow-y-auto`, `overscroll-contain`.
-    - From 1,280 px the body is `contents` and the card a flex column, with the Hazards buttons `order-first`, so the desktop card is laid out as before.
-    - The heading lost `order-first`. It is first in the DOM now.
+    - From 1,280 px the body is `contents` and the card a flex column, with the Hazards buttons `order-first`. The heading is first in the DOM.
     - Ruling 7: the body is a box that does not clip (`min-h-0`, a flex column). The box that scrolls sits inside it with `-mx-3 -my-1` and `px-3 py-1`, so its clip edge is the card's padding edge at the sides and 4 px outside the content above and below, and nothing moves. `scroll-py-1` keeps the same 4 px round a button that `Tab` scrolls into view. From 1,280 px both boxes are `contents`.
-  - Tests: `e2e/first-second.spec.ts` (new), rows 1 to 8, 10 and 11. Every row sets the window's size, so every row runs on the desktop project only.
+    - Ruling 9, in `Badges` only: columns `auto-cols-[minmax(0,auto)]` (they still stretch to the card, but can narrow below their names), rows `repeat(10,auto)`, buttons `min-h-[21px]` with no `whitespace-nowrap`, and the name in a `min-w-0` span.
+  - Tests: `e2e/first-second.spec.ts` (new), rows 1 to 8, 10, 11 and 12. Every row sets the window's size, so every row runs on the desktop project only.
   - Documents: `docs/PHASES.md` §2's 5.3c row; `docs/retro.md`.
 - Nothing under `data/frozen/` changed (hashes below, re-hashed at the end of the session). No dependency was added.
 
@@ -46,40 +47,38 @@ Each row was written first and run against a build of the old code (`main` plus 
 | 9 | Pass: details under "Finish line", "Pictures" and "Review gate" | — |
 | 10 | Pass. At 1,024 × 768 and 390 × 844, on Badges and on Hazards, card open: every button but "Close legend", grown by 3 px, lies inside the scrolling box's padding box. At 888 × 378 on `/?r=11703&layer=badges`, `Tab` from the Close button walks from "FIFO Outpost" to the link under the list, and each one, grown by 3 px, lies inside it. Red on `a38cc4e`: "FIFO Outpost" and "Cyclones" 3 px past the left clip edge. Red after the box fix but before `scroll-py-1`: "Renewable Powerhouse" scrolled flush to the bottom clip edge | `e2e/first-second.spec.ts` |
 | 11 | Pass. 320 × 568, `/?layer=badges`, card open: the scrolling box's left and right clip edges are the card's padding edges within 0.5 px, and "Retirement Coast" ends inside it. Red on `a38cc4e`: the clip edges 12 px inside | same |
+| 12 | Pass. 1,024 × 768, 390 × 844 and 320 × 568, as is and with `letter-spacing: 1.5px` added to the card: no badge button passes the card's content edge (0.5 px), and the box that scrolls has no sideways scroll. At 320 × 568 widened, the buttons differ in height and none overlaps the next in its column. Red on `b6f220b`: three cases (1,024 widened; 320 as is, since this PC's font does not fit there either; 320 widened) | same |
 
-**Planted fault:** the "+" check (added after the review) was run once without the rule `summary::after { content: "+" }`. Row 4 failed with "–" as it should. Row 1 still passed, which is right: after the script runs the block really is closed. The file was put back and checked with `grep`.
+**Ruling 9's two checks, by a scratch script (not committed):** at 390 × 844, 1,024 × 768, 888 × 378 and 1,440 × 900 the card's box and every badge button's box equal those under the old rules put back by a style, and every row is 21 px. With `--font-text` set to DejaVu Sans: at 1,024 × 768 and 320 × 568 the furthest button ends at the content edge, with no sideways scroll (it was 21.7 and 39.7 px past, scrolling 10 and 28 px), and rows 10, 11 and 12 pass on a throwaway build with that font.
+
+**Planted fault:** without `summary::after { content: "+" }` row 4 failed with "–", as it should; the file was put back.
 
 **Earlier tests edited:** none. Ruling 6's one allowance was not needed: `e2e/region-pages.spec.ts` has no assertion on the conditions on the phone project before the script.
 
-**First full run's failure, fixed:** my first legend body held the heading. Three cases of 4.2f's row 5 (`e2e/legend-close.spec.ts:274`, at 1,024 × 768, 390 × 844 and 360 × 740) then failed: they hold that every child of the card except the heading starts below the Close button. The heading was moved out of the body (above), and the second run passed. Neither of the two unsteady earlier tests (`map.spec.ts:249`, `panel.spec.ts:244`) failed in either run.
+**First full run's failure, fixed:** my first legend body held the heading, and three cases of `legend-close.spec.ts:274` failed. The unsteady `map.spec.ts:249` and `panel.spec.ts:244` never failed.
 
-## Finish line (5.1b's), run four times; the last on the code of `7c5c502`
+## Finish line (5.1b's), run five times; the last on ruling 9's code
 
-- **Fourth run (ruling 7 and the scroll padding), every step exit 0:** `npm ci`, `format:check`, `lint`, `typecheck`, `test` (380 unit tests), `build`, `test:e2e` (311 passed, 235 skipped by project, 0 failed), `size`, `perf` (12 passed, 2 skipped), `shots` (48 passed).
-- **Earlier runs:** the third (before the scroll padding) and the second (`a38cc4e`) had every step exit 0. The first failed only in `test:e2e`, with the three cases above.
+- **Fifth run (ruling 9), nothing else using a browser, every step exit 0:** `npm ci`, `format:check`, `lint`, `typecheck`, `test` (380 unit tests), `build`, `test:e2e` (317 passed, 241 skipped by project, 0 failed), `size`, `perf` (12 passed, 2 skipped), `shots` (48 passed).
+- **Earlier runs:** the fourth (`7c5c502`: 311 passed), third and second had every step exit 0. The first failed only in `test:e2e`, with the three cases above.
 - **First load:** 177.8 KB gzipped for `/` and `/r/sydney-inner-city` (was 177.6; limit 200; 217.3 KB with the `nomodule` polyfills).
 - **Size:** `out/` is 114 MB (unchanged).
-- **Perf:** the phone's fly to 11703 (CPU ÷4) had a p95 of 30.3 ms. Every gate passed, and no "Target crashed" appeared.
+- **Perf:** every gate passed in each run; no "Target crashed".
 
 ## Pictures
 
-**None changed.** After `shots`, `git status` shows nothing under `reports/` in any of the four runs, and the one-pixel "money" picture did not appear. No picture `shots` takes shows the sideways legend card.
+**None changed.** After `shots`, `git status` shows nothing under `reports/` in any of the five runs, and the one-pixel "money" picture did not appear. No picture `shots` takes shows the sideways legend card.
 
 ## Review gate (task 3)
 
 One independent read of the diff against rulings 1 to 6 and the rows (spec, quality, security). It found nothing high.
 
-- **Medium, fixed:**
-  1. Nothing tested ruling 3's "+" sign. It is now checked in rows 1 and 4, and its fault was planted.
-  2. Row 7 did not hold that the heading stays put while the card scrolls. It now compares the heading's and the Close button's boxes before and after a scroll to the end. Since the restructure the heading is outside the scrolling body anyway.
-  3. Row 7's "last badge" was the last in the list. The grid fills its columns first, so the test now takes the lowest row.
-  4. Row 9 (this file) was not written yet. It is now.
-- **Low, fixed:** the 148 and 106 px are now explained in the comment: the chip row's top plus its 30 px chip and 4 px of padding. `data-testid="legend-body"` was dropped. The sticky heading and its covered focus went with the restructure.
+- **Medium and low, fixed:** the "+" sign is tested (rows 1 and 4, fault planted); row 7 holds the heading still and takes the lowest badge row; the 148/106 px are explained in a comment; `legend-body` testid dropped.
 - **Low, left:**
   - With the card open on a phone, a drag of the sheet up to full makes the cap negative, and the card shrinks to its padding. This was already broken before (the card ran off the top), and 5.1c's ruling 8 closes the card once the sheet settles above the peek. So it lasts only while the finger is down.
   - The px offsets assume the chip row's present height. A larger text size in the browser would let the card overlap the chips again.
   - A finger scrolling the card is not tested, only the wheel. The card is a sibling of the map element, not inside it, and it has `overscroll-contain`. Renzo's phone check covered it, and it passed.
-- **Security:** no new dependency, no new request, no HTML injection. The new attributes are static.
+- **Security:** no new dependency, request or HTML injection.
 
 ## Fable's check of the build
 
@@ -87,9 +86,7 @@ Fable's own scripts, written from the ticket (`p5-check-scripts/fable-5.3c/`, ou
 
 - **Thirteen checks, all pass** on a fresh build of `98765b4`. Seven of the first eleven fail on the site before 5.3c. The two added for ruling 7 fail on `a38cc4e`.
 - **One change asked:** ruling 7. At `a38cc4e` the box that scrolls cut the focus ring of the card's buttons, and two badge names at 320 px wide.
-- **Every legend card against the site before** (132 cards): where a card fitted, the same box and insides; the pictures differ only in the smoothing of edges. Nineteen cards that ran above the chips now start under them and scroll.
-- **"Why this badge" tapped before the script takes over:** nothing shows and nothing moves; afterwards a tap opens it.
-- **A finger on the card** (the browser's touch events, 888 × 378 and 750 × 340): the card scrolls to its end; the map's view stays.
+- **Every legend card against the site before** (132), "Why this badge" tapped early, and a finger on the card: as ruling 8 records.
 - **The finish line, re-run alone:** every step exit 0; e2e 311 passed, 0 failed; first load 177.8 KB; perf 12 passed; shots 48 passed, no picture changed.
 
 ## Not verified
@@ -112,7 +109,7 @@ Fable walked these steps first on an iPhone-size screen (390 × 664 upright, 750
 
 - **Still-needs-Fable:** Phase 6's readiness pass.
 - **Renzo-only:**
-  - Merging 5.3c's pull request.
+  - Pushing ruling 9's fix, and merging 5.3c's pull request.
   - "Edited to April 2026" inside Tumut's badge note.
   - Whether the unsteady earlier tests, and the unsteady scrolled picture, go on Phase 6's readiness list.
   - The share cards carry no periods.
@@ -124,7 +121,7 @@ Fable walked these steps first on an iPhone-size screen (390 × 664 upright, 750
 
 ## Phase 5 → 6 gate
 
-5.1a to 5.2d, 5.3a and 5.3b are merged. **Still open:** 5.3c, built, checked and passed on Renzo's phone, waiting on his merge.
+5.1a to 5.2d, 5.3a and 5.3b are merged. **Still open:** 5.3c: ruling 9's fix waits for Fable's check, a push on Renzo's word, CI, then his merge.
 
 ## Frozen artifacts
 
@@ -136,9 +133,10 @@ Fable walked these steps first on an iPhone-size screen (390 × 664 upright, 750
 
 ## Next session
 
-- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3c passed Fable's check and Renzo's phone check; its pull request is open from p5/5.3c-first-second and waits for Renzo's merge. After the merge: the Phase 5 → 6 gate, then Phase 6's readiness pass."
+- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 5.3c passed Fable's check and Renzo's phone check, then CI went red; ruling 9's fix is committed on p5/5.3c-first-second, not pushed. Check it, then the push, CI and Renzo's merge. After the merge: the Phase 5 → 6 gate, then Phase 6's readiness pass."
 
 ## Gotchas found this session
 
-- `page.evaluate` works in a context with `javaScriptEnabled: false`. That is how rows 1, 4 and 5 read the boxes of the built HTML. Wait for `document.getAnimations()` to finish first, because `rise` and `sheet-rise` move what they animate.
+- `page.evaluate` works with `javaScriptEnabled: false` (rows 1, 4, 5). Wait for `document.getAnimations()` to finish first.
+- Grid `auto` columns stretch to the container; `max-content` ones do not. Keep `auto` as the maximum to leave the layout unchanged.
 - `legend-close.spec.ts` holds that the card's direct children, other than the Close button and the heading, start below the button. A wrapper inside the card must leave the heading out.
