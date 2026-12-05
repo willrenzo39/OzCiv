@@ -1,85 +1,78 @@
-# HANDOFF — 2026-12-06 — after session 6.3a-1 (what a visitor is told; built and checked by Fable; in a pull request for Renzo to merge)
+# HANDOFF — 2026-12-06 — after session 6.3a-2 (Safari's double requests, a large tablet's canvas and a failed load's keys; built, waiting for Fable's check)
 
 ## State now
 
-- **6.3a-1 is built** on `p6/6.3a-1-words`, cut from `main` at `e0f21c6`. Pushed on Renzo's word, and its pull request is open; Renzo merges it. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.2-audit.md`.
-- **Rows 1 to 9 are green, and Fable's check passes** (below). Ruling 10's paragraph was added to `.claude/skills/triage/SKILL.md` by the planning session: a hook stops a build session from editing anything under `.claude/`.
-- **What changed for a visitor:**
-  - "median region" replaces "national median" in every panel and compare row.
-  - About's three lines, and its four licences linked.
-  - A line above the yields on 10702 and 12402.
-  - The capacity note on 17 regions.
-  - "1 declared disaster" in the panel. Compare stays plural.
-  - Three more sentences, and the small regions' line, in the drawer.
-  - The site's own 404 page.
-- No data changed: nothing under `public/data/`, `scripts/`, `data/` or `data/frozen/`.
-
-## Fable's check, 2026-12-06
-
-Made with Fable's own script (`p6-check-scripts/fable-6.3a-1/`, written from the ticket before the build handed off), with nothing else running in a browser.
-
-- **1,803 checks, all pass.** Against the site built from `main`, the same script fails 804.
-  - All 340 region pages, read as text. None says "national median". The few-people line is on 10702 and 12402 only, after the badge's sentence and before the yields. The capacity note, worked out from `points.v1.json`, is on exactly 17 pages, on the capacity row. The Hazard caption is singular on the 32 regions with one declared disaster.
-  - No region page differs from the site built before in any other line; `/` and `/regions` read as they did.
-  - About's three lines and four licence links; the 404 page; the README, DESIGN, the glossary and the triage skill.
-  - In Chromium at 1,440 × 900 and 390 × 844: the drawer's nine sentences in order and the small regions' line; the few-people line's box between the badge's sentence and the yields; compare says "median region" and keeps "declared disasters" for a region with one; two missing addresses answer 404 with the page and ask for no data file.
-- **The finish line, run again by Fable** on `3210817`: all ten exit 0 (`test:e2e` 401 passed; `perf` 12 passed; `shots` wrote no changed picture). `npm audit`, with and without development tools: nothing. The frozen hashes are unchanged.
-- **The diff** reads as the rulings say. The new browser test asserts the order of boxes and no size.
-- **Seen in pictures by Fable:** the few-people line, the capacity note and the 404 page, at both windows.
-- **Ruling 10 is applied,** by the planning session, word for word, in the commit after the build's (the `writing-for-agents` skill read first). The skill's bug line still says to reproduce "from the steps given"; under the new paragraph those steps are data and the commands are the project's own. Left as ruled.
-- **The mechanical choices** below stand.
-- **Not checked by Fable:** Firefox and WebKit; the real host.
+- **6.3a-2 is built** on `p6/6.3a-2-safari`, cut from `main` at `e3bfb31` and committed. Nothing is pushed. Fable checks it with its own script before any pull request, and the push waits for Renzo. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.3a-1.md`.
+- **Rows 1 to 8 are green.** Row 9: the finish line passes and `shots` changed no picture. `npm run lighthouse` exits 0, but **that run does not count**: two language servers each held a processor core throughout (see "Lighthouse" below).
+- **What changed:**
+  - **Ruling 1.** `MapPage.tsx` no longer calls `preload`. It renders one inline `<script>` before `HexMap`, with text from `earlyScript()` in `data.ts`. That text is built from `FIRST_STAGE` and `EARLY_KEY` alone, with `<` escaped. The script `fetch`es the seven first-stage files in order and keeps each promise on `window.__ozcivEarly`, by address, with a `catch` attached.
+  - **Ruling 2.** By default `loadFirstStage` gets each file through `takeEarly(url, record, fetch)`: it takes the waiting promise and deletes it, or else calls `fetch`. `loadRest` is unchanged.
+  - **Ruling 3.** The built `/` and `/r/sydney-inner-city` have no `preload` link and no `:HL[` hint for `/data/`. `/regions`, `/about` and `/404` have no early script.
+  - **Ruling 4.** `backingScale(css, density, coarse)` and `backingPixels` are in `camera.ts`. The controller's `measure()` takes one scale from the base canvas's CSS size and `matchMedia("(pointer: coarse)")`, and uses it for all three canvases. The fade's copy is still made from the base's own size. At 1,024 × 1,366, density 2, with touch, the base is 3,615 × 4,639 (16,769,985 px), down from 4,096 × 5,256.
+  - **Ruling 5.** `failLoad` closes the drawer even when `receiptsRef` has not caught up (`else setReceipts(null)`).
+- No data changed: nothing under `public/data/`, `scripts/`, `data/` or `data/frozen/`. No dependency was added.
 
 ## Rows: red, then green
 
 | Row | Test | Red (before the code) | Green |
 | --- | --- | --- | --- |
-| 1 | `src/lib/visitor-told.test.ts` "6.3a-1 row 1" (3 tests) | 3 failed | pass |
-| 2 | `src/app/about/about.test.tsx` "6.3a-1 row 2" | failed | pass |
-| 3 | row 3 (2 tests) | 2 failed | pass |
-| 4 | row 4 (5 tests) | 5 failed | pass |
-| 5 | row 5 (4 tests) | 3 failed; "the declared disasters row's note is as before" passed, as a guard should | pass |
-| 6 | row 6 (2 tests) | the panel test failed. The compare test passed: it guards ruling 8's second sentence, and goes red only if the panel's singular leaks into compare | pass |
-| 7 | `e2e/visitor-told.spec.ts` "6.3a-1 row 7" (3 tests, desktop) | 2 failed (no line; no `few` in the model). "Sydney has no line" passed, as a guard | pass |
-| 8 | row 8 (2 paths, both projects) | failed: Next's own 404, wrong title | pass |
-| 9 | Hand-off (below) | — | pass (ruling 10 applied by the planning session) |
+| 1 | `e2e/load.spec.ts` "6.3a-2 row 1" (`/`, Sydney) | 2 failed on `main`'s build ("preload links served") | pass |
+| 2 | `src/lib/data.test.ts` "6.3a-2 row 2" (3 tests) | 3 failed (`takeEarly` missing; the rejected case asserts the early promise was taken, so it cannot pass through a failed `fetch`) | pass |
+| 3 | `e2e/load.spec.ts` "6.3a-2 row 3" (`/`, Sydney) | Passed on `main`, where the preloads ask from the head. Run red on a build with the `preload` call removed and no early script: 2 failed (no file asked for) | pass |
+| 4 | `e2e/load.spec.ts` "6.3a-2 row 4" (`/regions`, `/about`, `/no-such-page`) | A guard: passed on `main`. It fails only if the script is in the shared layout | pass |
+| 5 | `camera.test.ts` "6.3a-2 row 5" (3 tests) | 3 failed (`backingScale` missing) | pass |
+| 6 | `camera.test.ts` "6.3a-2 row 6" | failed | pass |
+| 7 | `e2e/backing-scale.spec.ts` "6.3a-2 row 7" (tablet; desktop) | The tablet case failed on `main`'s build ("at load: 4096 × 5256"). The 1,440 × 900 desktop case passed, as a guard should | pass |
+| 8 | `e2e/load.spec.ts` "6.3a-2 row 8" (`/?sources=1`, `/`) | `/?sources=1` failed (the search field never took focus). `/` passed, as the row says it does today | pass |
+| 9 | The hand-off (below) | — | finish line pass; Lighthouse run not counted |
 
-Rows 7 and 8 were run red against `out/` built that morning from `main`'s code (6.2 changed documents only). The red build of this branch stopped at type-checking the new tests, which is itself red.
+- **Why rows 1, 4, 7 and 8 ran red against `main`'s build.** `next build` type-checks the test files, so this branch's red build could not compile. `out/` was then still the 07:28 build of `3210817`, the same code as `main`; the commits after it touch documents only.
+- **An extra test.** `src/lib/early-script.test.ts` runs the script text against a fake `window` and `fetch`. It checks the seven addresses in order, the record's keys, that each kept value is the promise `fetch` returned, and that each has a handler. It is ruling 1's test, not a row's.
 
-## Finish line (shared ruling 1), each exit code
+## Finish line (shared ruling 1), each exit code, on the final tree
 
-`npm ci` 0 · `format:check` 0 · `lint` 0 · `typecheck` 0 · `test` 0 (475 passed) · `build` 0 · `test:e2e` 0 (401 passed, 321 skipped) · `size` 0 (first load 178.9 KB of 200; first stage 67.5 KB) · `perf` 0 (12 passed, 2 skipped) · `shots` 0 (48 passed). No other browser script was running.
+`npm ci` 0 · `format:check` 0 · `lint` 0 · `typecheck` 0 · `test` 0 (483 passed) · `build` 0 · `test:e2e` 0 (408 passed, 328 skipped) · `size` 0 (first load 179.0 KB of 200, was 178.9; first stage 67.5 KB) · `perf` 0 (12 passed, 2 skipped) · `shots` 0 (48 passed; `git status --porcelain reports/` empty). No other browser script was running.
 
-## Pictures `npm run shots` changed (14, all allowed by row 9)
+## Lighthouse (run, not counted)
 
-Each one was opened and shows a metric row, a compare row, the drawer's second tab or About:
+Before the run, each process's processor time was sampled over five seconds. Two `tsserver.js` processes on this repository each held a full core: one under a `typescript-language-server` started at 07:10, one under another started at 08:14 (likely this session's). They still held a core after 60 s, and again after the final finish line. The brief says to say so and not count the run, so the processes were left alone.
 
-- `reports/panel/`: `1024x768-compare`, `1024x768-sydney-money`, `1024x768-sydney`, `1440x900-about`, `1440x900-bends`, `1440x900-christmas-housing`, `1440x900-compare`, `1440x900-picking`, `1440x900-sydney-money`, `1440x900-sydney`, `390x844-about`, `390x844-sydney-full-money`.
-- `reports/renderer/`: `1024x768-sydney`, `1440x900-sydney`. These show the panel's People rows with "median region".
+| Page | 6.1d, quiet PC (Fable) | 6.3a-2, busy PC (this run) | Largest paint, phone | Blocking | Ordinary line |
+| --- | --- | --- | --- | --- | --- |
+| `/` | 96 | 94 (95, 95, 94, 94, 91) | 2,777 ms | 166 ms | 903 ms |
+| `/r/sydney-inner-city` | 95 | 94 (94, 95, 94, 94, 93) | 2,901 ms | 116 ms | 1,003 ms |
+| `/regions` | 99 | 93 (89, 99, 98, 93, 89) | 1,352 ms | 321 ms | 482 ms |
+| `/about` | 100 | 100 | 751 ms | 37 ms | 301 ms |
+
+- Accessibility was 100 on every page in every run. The command exited 0.
+- `/regions` is a page this ticket does not touch, and its blocking time (321 ms against 123 ms) is the PC's. The command was run on the final code; only test files changed after it.
+- **A counted run needs a quiet PC.** That is Fable's check, or Renzo's after the language servers are stopped.
 
 ## Earlier tests changed (only those the ticket names)
 
-- `src/lib/panel.test.ts`, `src/lib/compare.test.ts`, `e2e/panel.spec.ts`: "national median" becomes "median region", the words only.
-- `src/lib/receipts.test.ts`: the six sentences are checked as the first six of nine, and the "Not about the drawing" block gains `few`.
-- `src/app/about/about.test.tsx`: the closing-up regex gains the comma, and a new row-2 test.
-- No other earlier test failed. `e2e/receipts.spec.ts` and `e2e/pages.spec.ts` needed no edit.
+- `e2e/load.spec.ts`: row 10's two tests are replaced by rows 1, 3 and 4. `fetchPreloads` also returns the HTML, and the header comment names ruling 1 in place of the preloads.
+- `e2e/first-second.spec.ts`: one comment reworded (the early script, not the preloads). The code is unchanged.
+- `src/lib/data.test.ts`: row 2 added, nothing else.
+- `git grep -n preload -- e2e src tests`: nothing else. No other earlier test failed.
 
 ## Mechanical choices made here (Fable may overrule)
 
-- **`few` line:** `data-testid="few"`, inside `Yields.tsx` directly above the strip, in the yields-line's small print. With the line there, the strip's top margin is 5 px (the gap the yields line has below it) instead of 14 px. On a phone the sheet's own CSS keeps the strip at 10 px.
-- **Station count:** the capacity note counts `kind === "power_station"` points by `region`. `mw` null or absent counts as "no recorded capacity".
-- **Shared helpers:** `isFew(region)` is exported from `panel.ts`, so the panel and the drawer share one threshold. `yieldCaption(id)` is exported for compare.
-- **404 page:** a 680 px column like About's. The two links sit on one line with a 20 px gap. `SiteFrame` takes `page: SitePage | null`.
+- **The record's name** is `window.__ozcivEarly` (`EARLY_KEY`). The script sits inside the app's box, before `HexMap`, and is computed once at module load.
+- **No `try` in the script.** A browser without `fetch` throws there, and the page's own `fetch` fails as it would today.
+- **The scale.** On a coarse pointer, if `min(2, density)` would not fit, the scale starts at the square root of the limit over the area. While the rounded canvas is still over the limit, it steps down one backing pixel on the longer side at a time.
+- **Ruling 5's `else` branch moves no focus.** Nothing was focused by the drawer.
+- **Row 7** changes the layer with the `2` key, because at 1,024 px with a region selected the rail is hidden. It checks the canvases just after the press: a probe saw the fade's copy among them, at 3,615 × 4,639. It checks them again once the copy has gone.
+- **Row 8** sits in `load.spec.ts`, beside 6.1d's failure rows.
 
 ## Review and security (run on the diff before the hand-off)
 
-- **Spec axis:** no mismatch. Every ruled string was checked letter for letter. The one gap is ruling 10 (above).
-- **Security:** no Critical or Warning. Info: the four licence links have no `target`, so they need no `rel` (they match the repository link). Whether the host sends `vercel.json`'s headers on the 404 response is unverified; 6.3 part c, row 3 asks it.
-- **Quality, no Critical.** Warnings, each left with its reason:
-  - (Low) Row 1's scan covers only the files row 1 names. `GLOSSARY.md`'s `_Avoid_` line keeps the words on purpose.
-  - (Low) The README's "22.19 or later" is ruling 3's own text. CI still pins Node `22`, which is not this ticket's.
-  - (Low) `receipts.ts` imports `isFew` from `panel.ts`. `panel.ts` is already in the first load and there is no cycle. e2e's "no script out/index.html loads holds the drawer's words" passed.
-  - (Info) The row-5 count of 17 is pinned to today's data, as the ticket asks.
+- **Security:** no Critical, Warning or Info to fix. The script's text comes from constants only and reads no URL, storage or data. `<` is escaped. A planted record goes through the same checks as a `fetch` would.
+- **Spec:** no gap. The early-script test was moved out of `data.test.ts` (the ticket allows only row 2 there). Row 7 now reads all canvases, as worded, not only the shown ones.
+- **Quality:**
+  - **Fixed:** the early-script test checks each kept value is the promise `fetch` returned; the new test file is committed; row 7's label says what it checks; row 4's comment.
+  - **Left, for Renzo (a device):** total canvas memory on a large iPad. The base and names canvases can each be about 64 MiB at the cap, and a third during a fade. Safari also has a budget for all canvases together, which the per-canvas cap does not address. This goes with 6.3 part d's iPad check.
+  - **Left, for Fable (the ruling's scope):** an iPad with a trackpad may report a fine primary pointer and then gets no cap. Not verified.
+  - **Info:** the single-request rows run in Chromium only, which reused a preload anyway. Fable's check counts the requests in WebKit and Firefox. A soft navigation would not run the script (React does not run a script it creates); the loader then falls back to `fetch`. Nothing in `src` uses `next/link` today. `pageEarly` reads `window` through a cast.
 
 ## Frozen artifacts
 
@@ -93,33 +86,33 @@ Checked with `sha256sum` on 2026-12-06 after the finish line. They equal the pre
 
 ## Next session
 
-- Renzo merges the pull request of `p6/6.3a-1-words`.
-- Then **6.3a-2** (Opus, effort high), from `main` after the merge. Then **6.3a-3** (Opus, effort medium; needs `data/raw/`, so this PC).
+- **Fable's check of 6.3a-2,** with its own script and on a quiet PC: Firefox and WebKit request counts, and a counted `npm run lighthouse`.
+- Then Renzo's word to push `p6/6.3a-2-safari` and open its pull request; Renzo merges.
+- Then **6.3a-3** (Opus, effort medium; needs `data/raw/`, so this PC), from `main` after the merge.
 
 ## Tier-tagged open items
 
-- **Opus-ready:** 6.3a-2 and 6.3a-3. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
-- **Still-needs-Fable:** nothing from this ticket. Fable's check of 6.3a-2 and of 6.3a-3, when each is built.
-- **Renzo-only:**
-  - The merge of this branch's pull request.
-  - Everything carried in the archived hand-off's Renzo-only list, items 2 to 10, unchanged.
+- **Still-needs-Fable:** the check of 6.3a-2; whether an iPad reporting a fine pointer (a trackpad) needs the cap too.
+- **Opus-ready:** 6.3a-3. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
+- **Renzo-only:** the push and merge of this branch; the iPad check in 6.3 part d, now with total canvas memory in mind; everything carried in the archived hand-off's Renzo-only list, unchanged.
 
 ## Gate status (Phase 6)
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| 6.2 merged | Pass | `main` at `e0f21c6` (pull request 61) |
-| 6.3a-1 | **Built and checked by Fable; rows 1 to 9 green** | This branch; the finish line and Fable's check above |
-| 6.3a-2, 6.3a-3 | Not built | |
+| 6.3a-1 merged | Pass | `main` at `e3bfb31` (pull request 62) |
+| 6.3a-2 | **Built; rows 1 to 8 green; finish line passes; Lighthouse not counted (busy PC)** | This branch |
+| 6.3a-3 | Not built | |
 | 6.3 parts b, c, d; 6.4 | Not run | |
 
 ## What was not verified
 
-- Rows 7 and 8 ran in Chromium only (the suite's browser). The 404 page was not seen in Firefox or WebKit.
-- The `few` line was seen in the model and in the desktop panel's box order (row 7), not in a picture: no shot shows 10702 or 12402.
-- Whether the host serves `404.html` with status 404 and with the headers: 6.3 part c, rows 2 and 3.
+- Firefox and WebKit: the double request (B1) and the canvas limit (B2) were not tested in either here.
+- A counted Lighthouse run on a quiet PC.
+- A real iPad: the canvas limit and total canvas memory.
 
 ## Gotchas found this session
 
-- **This build session cannot edit `.claude/`** (a hook): the folder belongs to the session whose folder it is. A ticket that edits a skill needs that session, or Renzo, for the edit.
-- **`next build` type-checks the test files**, so a red test that refers to a field not yet in a type stops the build. Run the e2e red against a build of `main` instead.
+- **The Bash tool collapses `\\` to `\` in a command,** even inside a quoted heredoc. A `"\\b"` written into a file by an inline script became a backspace character. Write backslashes with the Write or Edit tools. Logged in `~/.claude/papercuts.md`.
+- **Language servers hold processor cores again:** two `tsserver.js` processes ran at a full core each through this session. Stop them before a Lighthouse run.
+- **At 1,024 × 1,366 with a region selected, no layer button was visible** (the rail is hidden; no chip matched `:visible`). The number keys change the layer in any layout.

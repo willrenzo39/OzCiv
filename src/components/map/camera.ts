@@ -101,6 +101,37 @@ export function wheelFactor(
   return Math.exp(-px * (ctrlKey ? PINCH_ZOOM_PER_PX : WHEEL_ZOOM_PER_PX));
 }
 
+/** Safari on iOS and iPadOS up to 17 refuses a canvas of more pixels than this (AUDIT B2). */
+export const CANVAS_MAX_PIXELS = 16_777_216;
+
+/** A canvas side's backing length for a CSS length at `scale`, as the controller sizes it. */
+export function backingPixels(css: number, scale: number): number {
+  return Math.max(1, Math.round(css * scale));
+}
+
+/**
+ * The canvases' backing scale (6.3a-2, ruling 4), from the largest canvas's CSS size, the screen's
+ * density and whether the primary pointer is coarse: `min(2, density)`, and on a coarse pointer no
+ * more than keeps that canvas, its sides rounded as the controller rounds them, within
+ * CANVAS_MAX_PIXELS. The square root of the limit over the area can round over by a row; the scale
+ * then comes down a backing pixel at a time on the longer side until it fits.
+ */
+export function backingScale(
+  css: Size,
+  density: number,
+  coarse: boolean,
+): number {
+  let scale = Math.min(2, density);
+  const fits = (s: number) =>
+    backingPixels(css.width, s) * backingPixels(css.height, s) <=
+    CANVAS_MAX_PIXELS;
+  if (!coarse || fits(scale)) return scale;
+  scale = Math.sqrt(CANVAS_MAX_PIXELS / (css.width * css.height));
+  const longer = Math.max(css.width, css.height);
+  while (!fits(scale)) scale = (backingPixels(longer, scale) - 1) / longer;
+  return scale;
+}
+
 /**
  * The base canvas's margin round the map element, in CSS px: half the map element on each side,
  * so the bitmap covers the element until a drag passes half its size, or until s falls to half the

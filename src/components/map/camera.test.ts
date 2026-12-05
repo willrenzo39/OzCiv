@@ -6,7 +6,10 @@ import {
   type Viewport,
 } from "../../lib/view";
 import {
+  backingPixels,
+  backingScale,
   baseCovers,
+  CANVAS_MAX_PIXELS,
   baseTransform,
   CLICK_SLOP,
   easeOut,
@@ -154,5 +157,53 @@ describe("the easing of DESIGN.md §2.7", () => {
       last = e;
     }
     expect(easeOut(0.5)).toBeGreaterThan(0.85);
+  });
+});
+
+// PHASES 6.3a-2, ruling 4: the canvases' backing scale. A fine pointer keeps min(2, density); a
+// coarse one is held under Safari's 16,777,216-pixel canvas, rounded as the controller rounds it.
+const pixels = (css: { width: number; height: number }, scale: number) =>
+  backingPixels(css.width, scale) * backingPixels(css.height, scale);
+
+describe("6.3a-2 row 5: the scale, as numbers", () => {
+  it("a fine pointer keeps min(2, density) at every size", () => {
+    for (const css of [
+      { width: 780, height: 1688 },
+      { width: 2048, height: 2628 },
+      { width: 2880, height: 1800 },
+      { width: 5000, height: 3000 },
+    ])
+      for (const density of [1, 1.5, 2, 3])
+        expect(backingScale(css, density, false)).toBe(Math.min(2, density));
+  });
+
+  it("a phone's base canvas at density 3 keeps 2", () => {
+    expect(backingScale({ width: 780, height: 1688 }, 3, true)).toBe(2);
+  });
+
+  it("a large tablet's base canvas fits, and not by much", () => {
+    const css = { width: 2048, height: 2628 };
+    // The plain square root is over once rounded: 3,616 × 4,640.
+    expect(pixels(css, Math.sqrt(CANVAS_MAX_PIXELS / (2048 * 2628)))).toBe(
+      16_778_240,
+    );
+    const scale = backingScale(css, 2, true);
+    expect(pixels(css, scale)).toBeLessThanOrEqual(CANVAS_MAX_PIXELS);
+    expect(pixels(css, scale)).toBeGreaterThan(16_000_000);
+  });
+});
+
+describe("6.3a-2 row 6: the scale, never over", () => {
+  it("a coarse pointer's canvas is at most 16,777,216 pixels, rounded", () => {
+    expect(CANVAS_MAX_PIXELS).toBe(16_777_216);
+    for (let width = 600; width <= 4000; width += 85)
+      for (let height = 600; height <= 4000; height += 85)
+        for (const density of [1, 2, 3]) {
+          const css = { width, height };
+          expect(
+            pixels(css, backingScale(css, density, true)),
+            `${width} × ${height} at ${density}`,
+          ).toBeLessThanOrEqual(CANVAS_MAX_PIXELS);
+        }
   });
 });

@@ -5,6 +5,7 @@ import {
   loadFirstStage,
   loadRest,
   SITE_FILES,
+  takeEarly,
   type SiteFileName,
 } from "./data";
 import { readSiteFile } from "../test/site-files";
@@ -140,5 +141,62 @@ describe("acceptance row 2: the loader's checks", () => {
       );
     };
     await expect(loadFirstStage(fakeFetch)).rejects.toThrow("points.v1.json");
+  });
+});
+
+// PHASES 6.3a-2, ruling 2: the first stage takes up the early requests the page's inline script
+// started (ruling 1), each once, and falls back to `fetch`.
+describe("6.3a-2 row 2: taking up the early requests", () => {
+  const URL_FIRST = "/data/first.v1.json";
+
+  it("returns the waiting promise and removes it; asked again, it calls fetch", async () => {
+    const early = new Response("early");
+    const waiting = Promise.resolve(early);
+    const record: Record<string, Promise<Response>> = { [URL_FIRST]: waiting };
+    const fetched: string[] = [];
+    const fakeFetch = async (url: string) => {
+      fetched.push(url);
+      return new Response("fetched");
+    };
+    const taken = takeEarly(URL_FIRST, record, fakeFetch);
+    expect(taken).toBe(waiting);
+    expect(URL_FIRST in record).toBe(false);
+    expect(fetched).toEqual([]);
+    const again = await takeEarly(URL_FIRST, record, fakeFetch);
+    expect(await again.text()).toBe("fetched");
+    expect(fetched).toEqual([URL_FIRST]);
+  });
+
+  it("calls fetch with no record", async () => {
+    const fetched: string[] = [];
+    const fakeFetch = async (url: string) => {
+      fetched.push(url);
+      return new Response("fetched");
+    };
+    await takeEarly(URL_FIRST, undefined, fakeFetch);
+    expect(fetched).toEqual([URL_FIRST]);
+  });
+
+  it("a rejected early promise is a DataError that could not be fetched", async () => {
+    const rejected = Promise.reject(new TypeError("Failed to fetch"));
+    rejected.catch(() => {});
+    const record: Record<string, Promise<Response>> = { [URL_FIRST]: rejected };
+    // A fetch of its own would succeed: the failure is the early request's.
+    const fakeFetch = async (url: string) => {
+      const name = url.replace("/data/", "").replace(".v1.json", "");
+      return new Response(
+        JSON.stringify(
+          name === "first"
+            ? { version: 1, count: 0, regions: [] }
+            : readSiteFile(name as SiteFileName),
+        ),
+      );
+    };
+    const failure = loadFirstStage((url) => takeEarly(url, record, fakeFetch));
+    await expect(failure).rejects.toBeInstanceOf(DataError);
+    await expect(failure).rejects.toThrow(
+      "first.v1.json: could not be fetched",
+    );
+    expect(URL_FIRST in record).toBe(false);
   });
 });
