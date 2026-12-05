@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-06 — after session 6.3a-2 (Safari's double requests, a large tablet's canvas and a failed load's keys; built and checked by Fable; the push waits for Renzo's word)
+# HANDOFF — 2026-12-06 — after session 6.3a-2 (Safari's double requests, a large tablet's canvas and a failed load's keys; built and checked by Fable; in a pull request for Renzo to merge)
 
 ## State now
 
-- **6.3a-2 is built** on `p6/6.3a-2-safari`, cut from `main` at `e3bfb31` and committed. Nothing is pushed. Fable has checked it with its own script (below), and the push waits for Renzo. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.3a-1.md`.
+- **6.3a-2 is built** on `p6/6.3a-2-safari`, cut from `main` at `e3bfb31` and committed. Fable has checked it with its own script (below). Pushed on Renzo's word, and its pull request is open; Renzo merges it. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.3a-1.md`.
 - **Rows 1 to 9 are green, and Fable's check passes** (below). The build's own Lighthouse run was on a busy PC and is not counted; Fable's, on a quiet PC, is.
 - **What changed:**
   - **Ruling 1.** `MapPage.tsx` no longer calls `preload`. It renders one inline `<script>` before `HexMap`, with text from `earlyScript()` in `data.ts`. That text is built from `FIRST_STAGE` and `EARLY_KEY` alone, with `<` escaped. The script `fetch`es the seven first-stage files in order and keeps each promise on `window.__ozcivEarly`, by address, with a `catch` attached.
@@ -98,14 +98,15 @@ Checked with `sha256sum` on 2026-12-06 after the finish line. They equal the pre
 
 ## Next session
 
-- Renzo's word to push `p6/6.3a-2-safari` and open its pull request; Renzo merges.
-- Then **6.3a-3** (Opus, effort medium; needs `data/raw/`, so this PC), from `main` after the merge.
+- Renzo merges the pull request of `p6/6.3a-2-safari`.
+- Then **6.3a-4** (Opus, effort low), from `main` after the merge: the yields strip, lined up. Renzo saw Gold and Science sitting 6 px lower than the other four yields; Fable measured the cause and cut the ticket in this branch (`docs/PHASES.md`).
+- Then **6.3a-3** (Opus, effort medium; needs `data/raw/`, so this PC), from `main` after 6.3a-4 is merged.
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** nothing from this ticket. Fable's check of 6.3a-3, when it is built.
-- **Opus-ready:** 6.3a-3. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
-- **Renzo-only:** the push and merge of this branch; the iPad check in 6.3 part d, now with total canvas memory in mind; everything carried in the archived hand-off's Renzo-only list, unchanged.
+- **Still-needs-Fable:** nothing from this ticket. Fable's check of 6.3a-4 and of 6.3a-3, when each is built.
+- **Opus-ready:** 6.3a-4, then 6.3a-3. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
+- **Renzo-only:** the merge of this branch's pull request; the iPad check in 6.3 part d, now with total canvas memory in mind; everything carried in the archived hand-off's Renzo-only list, unchanged.
 
 ## Gate status (Phase 6)
 
@@ -113,6 +114,7 @@ Checked with `sha256sum` on 2026-12-06 after the finish line. They equal the pre
 | --- | --- | --- |
 | 6.3a-1 merged | Pass | `main` at `e3bfb31` (pull request 62) |
 | 6.3a-2 | **Built and checked by Fable; rows 1 to 9 green** | This branch; the finish line and Fable's check above |
+| 6.3a-4 | Cut, not built | `docs/PHASES.md` |
 | 6.3a-3 | Not built | |
 | 6.3 parts b, c, d; 6.4 | Not run | |
 

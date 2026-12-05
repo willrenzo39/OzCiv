@@ -122,8 +122,9 @@ Order is strict, with two exceptions:
 | 6.2 End-to-end audit | Fable gate, with Renzo | 6.1a to 6.1d merged, or 6.1d carried with Renzo's name | **Done** 2026-12-06: `docs/AUDIT.md`; every finding ruled; three fix tickets cut. Renzo's own checks were not done and are carried to 6.3 part d |
 | 6.3 Fixes and deploy | Opus, Renzo and Fable | 6.2 done | Part c's rows are cut; part a is the three tickets below |
 | 6.3a-1 What a visitor is told | AFK, Opus | 6.2's pull request merged | Merged 2026-12-06 (pull request 62) |
-| 6.3a-2 Safari's double requests, a large tablet's canvas and a failed load's keys | AFK, Opus | 6.3a-1 merged | Built, and checked by Fable 2026-12-06; the pull request waits for Renzo's word |
-| 6.3a-3 The Other Territories' disasters and the cyclone source's period | AFK, Opus | 6.3a-2 merged | Cut 2026-12-06 |
+| 6.3a-2 Safari's double requests, a large tablet's canvas and a failed load's keys | AFK, Opus | 6.3a-1 merged | Built, and checked by Fable 2026-12-06; in a pull request for Renzo to merge |
+| 6.3a-4 The yields strip, lined up | AFK, Opus | 6.3a-2 merged | Cut 2026-12-06 |
+| 6.3a-3 The Other Territories' disasters and the cyclone source's period | AFK, Opus | 6.3a-4 merged | Cut 2026-12-06 |
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name | Tightened 2026-12-05 |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
@@ -4174,7 +4175,7 @@ subagents. End by cutting 6.3a.
 
 | # | Part | Who | What | Output |
 |---|---|---|---|---|
-| a | Fixes | Opus, AFK | The three tickets below, 6.3a-1 to 6.3a-3: every finding `docs/AUDIT.md` gives to them. Its "Opus-ready, later" list is not part of this session | green finish line, merged |
+| a | Fixes | Opus, AFK | The three tickets below, 6.3a-1 to 6.3a-3: every finding `docs/AUDIT.md` gives to them. Its "Opus-ready, later" list is not part of this session. And 6.3a-4, cut afterwards from Renzo's own look at the panel | green finish line, merged |
 | b | The host | **Renzo** | Say whether the site keeps the free `*.vercel.app` address or takes a custom domain (PLAN §14). Create the Vercel project from the GitHub repository, framework Next.js, no variable set. From then on every merge to `main` is a production deploy | the site's address |
 | c | The deployed site, checked | Opus, AFK, after b | The rows below, against the address | a table in `HANDOFF.md` |
 | d | The previews, the phone and the carried checks | **Renzo** | LinkedIn's Post Inspector and a draft post on X for `/` and three region pages; the site on his own phone; and the checks 6.2 carried (below) | his yes, before any post |
@@ -4213,7 +4214,7 @@ subagents. End by cutting 6.3a.
 
 - **Why they exist:** `docs/AUDIT.md`. The audit is the reason; the ticket is the spec. Where they differ, the ticket wins.
 - **Phase 6's shared rulings 1 to 7 hold** (section 8's opening): the finish line, nothing a visitor sees changes unless a ruling here says so, no row that depends on the font, earlier tests not edited except those a ticket names, one-way doors, Fable's own check before each pull request.
-- **Order:** 6.3a-1, 6.3a-2, 6.3a-3, one at a time, each from `main` after the one before is merged. Each rewrites `HANDOFF.md`.
+- **Order:** 6.3a-1, 6.3a-2, 6.3a-4, 6.3a-3, one at a time, each from `main` after the one before is merged. Each rewrites `HANDOFF.md`. 6.3a-4 was cut after the three and these shared lines hold for it too; it goes before 6.3a-3 because both re-take pictures of the panel and it is the smaller.
 - **Every row is written and run red before the code.**
 - **The words are Fable's.** Each sentence a ruling gives is copied letter for letter.
 - **The decision space left is mechanical.** If something needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
@@ -4399,7 +4400,7 @@ inline scripts first. Build 6.3a-2 on p6/6.3a-2-safari, tests first, red before 
 | 4 | Review before hand-off | Opus | Required gate | `review` | findings fixed or listed by severity |
 
 - **Type:** AFK. It needs `data/raw/`, which is on Renzo's PC and not in the repository.
-- **Blocked by:** 6.3a-2 merged.
+- **Blocked by:** 6.3a-4 merged.
 - **Branch:** `p6/6.3a-3-territories`, from `main`.
 
 **Why.** AUDIT A2 and A8. The disaster file's `STATE` column holds the six states, the ACT and the NT. Christmas Island, the Cocos (Keeling) Islands, Jervis Bay and Norfolk Island (90101 to 90104) have no rows in it, and were given 0 declared disasters and a Hazard yield of 1 for that. PLAN §2.3: a missing value is shown as missing, with its reason.
@@ -4468,6 +4469,64 @@ p6/6.3a-3-territories, tests first, red before the code.
 ```
 
 **Readiness of the three.** Checked against the ship-loop checklist on 2026-12-06. An independent read as the builder then checked each ticket against the code and the data and found 29 points: 11 in 6.3a-1, 6 in 6.3a-2 and 12 in 6.3a-3. Among them: a row that could not fail (the failed load's key: Tab already works, and the `/` for search is what the guard keeps away); a finish line that failed every time (a `git diff` before anything was staged); four earlier tests and three pictures the tickets had not named; a second line of the drawer that moves with the 336; a caption that would read "0 declared disaster" in the compare view; and three places where the builder would have had to write Fable's words. Fable checked the main ones against the code before acting on them. All 29 are closed in the tickets as they stand; the read was not repeated after the edits. Every box holds: the terms are in the glossary (median region, early request and backing scale were added); the locked decisions are the rulings; stories and rows are behaviour; out of scope is named; each finish line is a command list; blocked-by is named; the type is AFK. The one new mechanism, 6.3a-2's early requests, has its prototype recorded: counted in Chromium, Firefox and WebKit and timed in Chromium. The backing scale has no prototype: its arithmetic was worked twice (rows 5 and 6) and it was not seen on a device. Next 16.4.6's own docs were read that day on `Script` and on `not-found`, by the reader.
+
+### Session 6.3a-4 — The yields strip, lined up · Opus · effort low
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | Each cell's content starts at the top of its cell | Opus | One ruled change to a component | `tdd` | `src/components/panel/Yields.tsx`, `docs/DESIGN.md` |
+| 2 | Review before hand-off | Opus | Required gate | `review` | findings fixed or listed by severity |
+
+- **Type:** AFK.
+- **Blocked by:** 6.3a-2 merged.
+- **Branch:** `p6/6.3a-4-yields`, from `main`.
+
+**Why.** Renzo's own look at a region's panel, 2026-12-06: in the yields strip, Gold and Science sit lower than the other four. It is not from the audit. Each cell is a button, and a button centres what is in it. The six cells are stretched to the tallest, and Gold and Science carry a caption of two lines where the others carry three, so their content starts 6 px lower. It is so on every region, at every width, and has been since 5.1b.
+
+**User stories**
+
+- As a visitor reading the six yields, I see their icons, names, numbers, pips and figures each in one line across the strip.
+
+**Out of scope**
+
+- The compare view, the share card and `/regions`: none of them draws this strip.
+- The strip's size, the cells' widths, and anything a cell says.
+- Anything under `public/data/`, `scripts/` or `data/`.
+
+**Rulings**
+
+1. **From the top.** In the yields strip, each cell's content starts at the top of the cell, under the cell's own padding. A cell whose content is shorter than the tallest cell's keeps its spare room underneath its caption. So in cells that share a row, the icons start at one height, and so do the names, the numbers, the pips and the figures' first lines.
+2. **Nothing else moves.** The strip's box and each cell's box are where they were and the size they were, at every width. Inside a cell, each part keeps its place from side to side. Pressing a cell opens its source note as before.
+3. **DESIGN.** `docs/DESIGN.md` §5.2 gains one paragraph of its own, after the numbered list and before the paragraph on a region of under 100 people: "In the strip, each cell's content starts at the top of its cell, so the six icons, names, numbers, pips and figures line up across it; a shorter caption leaves its spare room underneath. (Added 2026-12-06; PHASES 6.3a-4.)"
+
+**Finish line.** Shared ruling 1.
+
+**Acceptance.** Row 1 runs in Playwright on the built site, on both projects, and is named `6.3a-4 row 1`.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | Lined up | On `/r/sydney-inner-city` and `/r/christmas-island`, once the map is ready: take the cells whose boxes start at the same height as the first cell's. Among them the icons' boxes start at one height, to within half a pixel, and so do the names', the numbers', the pips' and the figures' first lines'. There are at least two such cells | Gold and Science start 6 px lower, as today |
+| 2 | Hand-off | The finish line passes. `npm run shots` changes only pictures that show the yields strip, each listed in the hand-off; any other changed picture fails the row. `docs/DESIGN.md` holds ruling 3's line. The review's findings are fixed or listed by severity | A picture without the strip changed |
+
+**Earlier tests that may change, and why**
+
+- None is expected to. Any earlier test that fails is a finding, not an edit.
+
+**Notes for the builder**
+
+- Row 1 compares starts with starts and asserts no size, so it holds in any font (shared ruling 3). It reads the cells of the first row only, because in a wider font the six may take two rows (6.1a, ruling 3).
+- The mechanism is the builder's. Fable tried one in the browser, on the built site, without changing the code: `display: flex; flex-direction: column` on each cell's button. In Chromium, Firefox and WebKit, at 1,440 × 900 and 390 × 844, on both regions, the parts of Gold and Science moved up 6 px and nothing else moved: the strip, the six cells and every other part kept their boxes.
+- The icon is centred by its own side margins and the pips by their own row; both still hold in a column.
+- 6.1a's rows on the strip in a wider font (`e2e/fonts.spec.ts`) must stay green: a cell is never narrower than what is in it.
+- The boxes can be read wherever the sheet rests, on either project: 6.3a-1's row 7 (`e2e/visitor-told.spec.ts`) reads the strip's box in the same way.
+- Fable's check will compare every box in the strip with the site built from `main`, in three engines. The builder need not.
+
+```
+Kickoff: Read HANDOFF.md, then "Shared by the three 6.3a tickets" and session 6.3a-4 in
+docs/PHASES.md. Build 6.3a-4 on p6/6.3a-4-yields, tests first, red before the code.
+```
+
+**Readiness of 6.3a-4.** Checked against the ship-loop checklist on 2026-12-06 by Fable. The fault and the mechanism were measured in three engines before the ticket was written; no independent read as the builder was made. The words a visitor sees do not change.
 
 ### Session 6.4 — Launch kit · Opus · effort low
 
