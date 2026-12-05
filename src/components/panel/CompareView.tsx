@@ -3,7 +3,7 @@
 // A, `pip` for B), its name, its where-line and its badge's name; the letters and the order carry
 // the meaning, so it does not rest on colour, and both names are `ink`. Its body is the six yields
 // as a table, a column for each region, then the seven groups: each row's track has the fixed tick
-// at the middle and the two diamonds, "national median" and its value, and the two values at the
+// at the middle and the two diamonds, "median region" and its value, and the two values at the
 // right, A's over B's, each after its letter. A row opens its source note.
 import { useId, useState } from "react";
 import type {

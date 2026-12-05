@@ -54,13 +54,16 @@ export type PanelRow = {
   /** Why the value is missing, or null. */
   reason: string | null;
   standing: string | null;
-  /** "national median " and the median in the row's format, or null. */
+  /** "median region " and the median in the row's format, or null (6.3a-1, ruling 1). */
   median: string | null;
   /** On the percentile track, 0 to 100, or null. */
   position: number | null;
   /** The parts above zero, largest first, joined by " · ", or null. */
   parts: string | null;
-  /** The sentence after `declared_disasters`'s parts, or null. */
+  /**
+   * The sentence after `declared_disasters`'s parts; on `generation_mw`, how many power stations
+   * have no recorded capacity (6.3a-1, ruling 7); or null.
+   */
   partsNote: string | null;
   /** The Indigenous share's Census line, or null. */
   line: string | null;
@@ -96,6 +99,8 @@ export type PanelModel = {
   badge: { name: string; icon: string; sentence: string; source: SourceNote };
   why: { checks: CheckLine[]; closing: string; note: string };
   traits: string[];
+  /** 6.3a-1, ruling 4: the line above the yields for a region of under 100 people, else null. */
+  few: string | null;
   yields: { strip: PanelYield[]; note: string };
   groups: PanelGroup[];
   /** `source`: the last line of small print, naming the true area's source (5.3a, ruling 6). */
@@ -205,6 +210,20 @@ const CHIPS: Partial<Record<string, string>> = {
 const TWO_HAZARDS =
   "A declaration that names two hazards is counted under both.";
 const CENSUS_LINE = "Of the people counted here at the 2021 Census.";
+/** 6.3a-1, rulings 4 and 5: a region of under 100 people says so, in its panel and in the drawer. */
+export function isFew(region: Region): boolean {
+  const people = region.metrics.population;
+  return typeof people === "number" && people < 100;
+}
+const FEW_LINE =
+  "So few people live here that each figure below describes a handful of them.";
+
+/** 6.3a-1, ruling 7: the capacity row's note where `none` of the `all` stations has a capacity. */
+function capacityNote(none: number, all: number): string {
+  return none === 1
+    ? `${none} of the ${all} power stations here has no recorded capacity, so it adds no megawatts.`
+    : `${none} of the ${all} power stations here have no recorded capacity, so they add no megawatts.`;
+}
 
 /** The yields' short names, icons and captions, by id (ruling 10). */
 const YIELD_TEXT: Record<
@@ -222,6 +241,21 @@ const YIELD_TEXT: Record<
   housing: { name: "Housing", icon: "housing", caption: "price to income" },
   hazard: { name: "Hazard", icon: "hazard", caption: "declared disasters" },
 };
+
+/**
+ * A yield's caption as the compare view draws it, under both regions' values: never singular
+ * (6.3a-1, ruling 8).
+ */
+export function yieldCaption(id: YieldId): string {
+  return YIELD_TEXT[id].caption;
+}
+
+/** The panel's caption: "declared disaster" where the count is 1 (6.3a-1, ruling 8). */
+function panelCaption(id: YieldId, value: unknown): string {
+  return id === "hazard" && value === 1
+    ? "declared disaster"
+    : YIELD_TEXT[id].caption;
+}
 const YIELDS_NOTE =
   "Each yield runs from 1 to 10: which tenth of regions this one falls in, on the figure underneath. For Housing and Hazard, 10 means the most pressure.";
 const WONDERS_NOTE =
@@ -240,6 +274,8 @@ type Index = {
   traits: Map<string, string>;
   /** Part ids of a prefix, in national.v1.json's order. */
   partsByPrefix: Map<string, string[]>;
+  /** Power stations by region code: how many, and how many with no recorded capacity. */
+  stations: Map<string, { all: number; none: number }>;
 };
 const indexCache = new WeakMap<SiteData, Index>();
 
@@ -264,7 +300,16 @@ function indexOf(data: SiteData): Index {
       }
     }
   }
+  const stations = new Map<string, { all: number; none: number }>();
+  for (const p of data.points.points) {
+    if (p.kind !== "power_station") continue;
+    const s = stations.get(p.region) ?? { all: 0, none: 0 };
+    s.all += 1;
+    if (p.mw === null || p.mw === undefined) s.none += 1;
+    stations.set(p.region, s);
+  }
   index = {
+    stations,
     metrics,
     sources: new Map(data.sources.sources.map((s) => [s.id, s])),
     badges,
@@ -447,11 +492,22 @@ function metricRow(
     median:
       meta.median === null
         ? null
-        : `national median ${formatAs(meta.median, spec.format)}`,
+        : `median region ${formatAs(meta.median, spec.format)}`,
     position: s?.position ?? null,
     parts,
-    partsNote: parts && spec.id === "declared_disasters" ? TWO_HAZARDS : null,
+    partsNote:
+      spec.id === "generation_mw"
+        ? stationsNote(index, region.code)
+        : parts && spec.id === "declared_disasters"
+          ? TWO_HAZARDS
+          : null,
   };
+}
+
+/** 6.3a-1, ruling 7: the capacity note where a station here has no recorded capacity, else null. */
+function stationsNote(index: Index, code: string): string | null {
+  const s = index.stations.get(code);
+  return s && s.none > 0 ? capacityNote(s.none, s.all) : null;
 }
 
 /** A region's where-line (ruling 6): its state, then its capital city where that differs. */
@@ -549,7 +605,7 @@ function yields(
       name: text.name,
       number: typeof n === "number" ? String(n) : "–",
       value: typeof v === "number" ? formatValue(v, y.format) : NO_DATA,
-      caption: text.caption,
+      caption: panelCaption(y.id, v),
       source: sourceNote(index, metaOf(index, y.quantity), true),
     };
   });
@@ -611,6 +667,7 @@ export function panelModel(data: SiteData, regionIndex: number): PanelModel {
       if (!name) throw new Error(`${region.code}: no trait ${id}`);
       return name;
     }),
+    few: isFew(region) ? FEW_LINE : null,
     yields: yields(data, index, region),
     groups: GROUPS.map((g) => ({
       name: g.name,

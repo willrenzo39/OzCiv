@@ -4,6 +4,7 @@
 // out here, never typed. Loaded with the drawer, on first use (ruling 1).
 import type { SiteData, Source } from "./data";
 import { formatAs, roundHalfUp } from "./format";
+import { isFew } from "./panel";
 import { REPO_URL } from "./site";
 
 export type SourceFileLine = {
@@ -137,6 +138,8 @@ export type BendsModel = {
   notAbout: {
     heading: string;
     census: string;
+    /** 6.3a-1, ruling 5: the regions of under 100 people, or null where there is none. */
+    few: string | null;
     pointer: string;
     audit: { text: string; url: string };
   };
@@ -163,6 +166,25 @@ function regionByCode(data: SiteData, code: string) {
   const region = data.regions.regions.find((r) => r.code === code);
   if (!region) throw new Error(`regions.v1.json has no region ${code}`);
   return region;
+}
+
+/**
+ * 6.3a-1, ruling 5: the regions of under 100 people, least first, each with its count; one
+ * sentence for one region, another for more; null for none.
+ */
+function fewLine(data: SiteData): string | null {
+  const few = data.regions.regions
+    .filter(isFew)
+    .map((r, order) => ({ r, order, people: r.metrics.population as number }))
+    .sort((a, b) => a.people - b.people || a.order - b.order)
+    .map(
+      ({ r, people }) => `${r.name} (${plural(people, "person", "people")})`,
+    );
+  if (few.length === 0) return null;
+  if (few.length === 1)
+    return `${few[0]} has fewer than 100 residents. Its figures are the publishers' own, and describe a handful of people.`;
+  const names = `${few.slice(0, -1).join(", ")} and ${few[few.length - 1]}`;
+  return `${names} each have fewer than 100 residents. Their figures are the publishers' own, and describe a handful of people.`;
 }
 
 /** Ruling 4: the second tab. */
@@ -214,10 +236,15 @@ export function bendsModel(data: SiteData): BendsModel {
       `A hex is the smallest thing the map can draw. ${jervis.name} is drawn at ${whole(jervisFactor)} times its true area.`,
       "Nine islands of 200 km² or more are too small for a hex and are not drawn. Their people still count in their regions.",
       `${WORDS[insets] ?? whole(insets)} far-offshore regions sit in open sea near the mainland, each inside a dashed ring. They are not in their true positions.`,
+      // 6.3a-1, ruling 6.
+      "A marker is drawn on the hex of its own region nearest the place's true position. In a city drawn larger than life, that can be some way from where the place stands.",
+      "A hex drawn outside its region's true boundary shows that region's terrain, cyclones and fire, not those of the ground it is drawn on.",
+      "On the Population layer, each hex's colour is OzCiv's estimate: the region's people shared among its hexes by the ABS's one-kilometre population grid.",
     ],
     notAbout: {
       heading: "Not about the drawing",
       census,
+      few: fewLine(data),
       pointer:
         "Every other gap and rule is listed with its source, under Sources.",
       audit: {

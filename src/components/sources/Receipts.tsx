@@ -396,6 +396,7 @@ function Bends({ model }: { model: BendsModel }) {
         {model.notAbout.heading}
       </h4>
       <p className="mt-1.5">{model.notAbout.census}</p>
+      {model.notAbout.few && <p className="mt-1">{model.notAbout.few}</p>}
       <p className="mt-1">{model.notAbout.pointer}</p>
       <p className="mt-1">
         <a href={model.notAbout.audit.url} {...OUT} className={LINK}>

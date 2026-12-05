@@ -63,7 +63,7 @@ describe("acceptance row 4", () => {
     const r = row(sydney, "median_household_income_weekly");
     expect(r.name).toBe("Median weekly household income");
     expect(r.period).toBe("August 2021");
-    expect(r.median).toBe("national median $1,682");
+    expect(r.median).toBe("median region $1,682");
     for (const m of data.national.metrics) {
       const found = rowsOf(sydney).find((x) => x.id === m.id);
       if (found) {
@@ -79,13 +79,13 @@ describe("acceptance row 5", () => {
     const pop = row(sydney, "population");
     expect(pop.value).toBe("248,588");
     expect(pop.standing).toBe("higher than 99% of 340 regions");
-    expect(pop.median).toBe("national median 66,169");
+    expect(pop.median).toBe("median region 66,169");
     const jobs = row(sydney, "local_jobs");
     expect(jobs.value).toBe("537,341");
     expect(jobs.standing).toBe("the highest of 340 regions");
     const pti = row(sydney, "price_to_income");
     expect(pti.value).toBe("30.4×");
-    expect(pti.median).toBe("national median 12.2×");
+    expect(pti.median).toBe("median region 12.2×");
     const top = row(sydney, "top_industries");
     expect(top.kind).toBe("text");
     expect(top.name).toBe("Top industries by local jobs");

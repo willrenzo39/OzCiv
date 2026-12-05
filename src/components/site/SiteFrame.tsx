@@ -13,11 +13,12 @@ const PAGES: { id: SitePage | "map"; href: string; name: string }[] = [
   { id: "regions", href: "/regions", name: "All regions" },
 ];
 
+/** `page` marks the current link; null marks none (6.3a-1, ruling 9: the missing page). */
 export function SiteFrame({
   page,
   children,
 }: {
-  page: SitePage;
+  page: SitePage | null;
   children: ReactNode;
 }) {
   return (
