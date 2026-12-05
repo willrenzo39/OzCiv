@@ -1,9 +1,16 @@
-# HANDOFF — 2026-12-05 — after session 6.1c (built, not yet checked by Fable)
+# HANDOFF — 2026-12-05 — after session 6.1c (built, and checked by Fable)
 
 ## State now
 
 - **6.1c is built** on `p6/6.1c-headers-and-address`: code in `cdc80df`, this hand-off in the commit after it. Not pushed; no pull request.
-- **Fable's check is next.** It runs on its own scripts before the pull request (shared ruling 7). Then Renzo pushes and merges on his word.
+- **Fable's check, 2026-12-05: nothing to fix.** Made with Fable's own script on `34b9689` (`p6-check-scripts\fable-6.1c\`, with a README and the logs). The push and the pull request wait for Renzo's word.
+  - The finish line: all ten exit 0 (418 unit tests, 375 e2e passed, 177.9 KB of 200, `shots` wrote no changed picture).
+  - `vercel.json` is ruling 1 letter for letter, and holds nothing else. `e2e/serve-out.mjs` sends the five headers on every path tried (a 404 and the data files too) and the cache header under `/_next/static/` only.
+  - Under the policy, on Fable's own server: ten journeys at 1,440 × 900 and 390 × 844 (row 4's, and the share control, the search, a layer and a missing page) gave no violation and no request to another origin. The same check fails under a policy without `'unsafe-inline'`.
+  - Three builds: plain, with `VERCEL_PROJECT_PRODUCTION_URL` set, and with `OZCIV_SITE_URL` set as well. In each, all 343 sitemap addresses, `robots.txt` and the twelve share tags of `/r/sydney-inner-city` carry the right address, the override wins, and no built file names the losing address.
+  - Against the site built before the ticket: all 345 pages have the same visible text and the same head tags, the 351 data, image and card files are the same bytes, and the only new files are `sitemap.xml` and `robots.txt`.
+  - `npm audit` and `npm audit --omit=dev` find nothing; `package.json` is unchanged; ruling 8's searches find nothing.
+  - **Not verified here:** anything the real host does (that it sends these headers, gives the build its address, and serves `/r/<slug>`). That is 6.3's first deploy.
 - **What is built:**
   - **`vercel.json`:** the five headers of ruling 1 on `/(.*)`, and `Cache-Control: public, max-age=31536000, immutable` on `/_next/static/(.*)`. Nothing else is set.
   - **`e2e/serve-out.mjs`:**
@@ -105,15 +112,14 @@ Checked on 2026-12-05 with `sha256sum` after the finish line; unchanged.
 
 ## Next session
 
-- **Fable checks 6.1c** with its own scripts. Then, on Renzo's word, he pushes `p6/6.1c-headers-and-address` and opens its pull request.
+- **Renzo's word on the push and the pull request for 6.1c.** Fable's check is done.
 - Then **6.1d** from `main` after 6.1c is merged.
-- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1c is built on `p6/6.1c-headers-and-address` (`cdc80df`); check it with your own scripts, then on Renzo's word push it and open its pull request."
+- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1c is built on `p6/6.1c-headers-and-address` and checked; on Renzo's word push it and open its pull request, then 6.1d."
 
 ## Tier-tagged open items
 
 - **Opus-ready:** **6.1d** The load on a slow phone (effort high), after 6.1c is merged.
 - **Still-needs-Fable:**
-  - Fable's check of 6.1c.
   - Under `OZCIV_E2E_URL`, what the tests that read `out/` should do (`site-files.spec.ts`, `region-pages.spec.ts`): skip, or read the deployed files. 6.3 runs the suite that way.
   - Carried from 6.1b: ruling 8 (three pictures re-taken), ruling 6 as amended, and the reading of ruling 2 for the URL test's bound. Renzo can overrule each.
   - **6.2, the end-to-end audit**, after 6.1.
