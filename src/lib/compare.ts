@@ -7,6 +7,7 @@ import type { SiteData } from "./data";
 import type { IconName } from "./icons";
 import {
   panelModel,
+  yieldCaption,
   type PanelModel,
   type PanelRow,
   type SourceNote,
@@ -36,7 +37,7 @@ export type CompareRow = {
   period: string;
   a: CompareValue;
   b: CompareValue;
-  /** "national median " and the median, or null. */
+  /** "median region " and the median, or null. */
   median: string | null;
   source: SourceNote;
 };
@@ -94,7 +95,8 @@ export function compareModel(
         id: ya.id,
         icon: ya.icon,
         name: ya.name,
-        caption: ya.caption,
+        // One caption under two values: never A's singular (6.3a-1, ruling 8).
+        caption: yieldCaption(ya.id),
         a: { number: ya.number, value: ya.value },
         b: { number: yb.number, value: yb.value },
         source: ya.source,

@@ -7,7 +7,7 @@ A hex-grid strategy-board map of Australia, built from public data. Each of the 
 ## What it will do
 
 - **Explore.** Pan and zoom a map that looks like a strategy game, and switch between data layers (income, population, production, hazards, housing and more).
-- **Compare.** Open any region, see how it sits against the national median, and put a second region beside it.
+- **Compare.** Open any region, see how it sits against the median region, and put a second region beside it.
 - **Trust.** See where every number came from, how every badge was decided, and where the map bends the truth. Cities are enlarged so that small regions stay clickable, and the map says by how much.
 
 Nothing is invented. A missing value is shown as missing, with the reason.
@@ -25,7 +25,7 @@ The full design is in [`docs/PLAN.md`](docs/PLAN.md), and the agreed vocabulary 
 
 ## Run it locally
 
-You need Node.js 22 and [uv](https://docs.astral.sh/uv/).
+You need Node.js 22.19 or later and [uv](https://docs.astral.sh/uv/).
 
 ```bash
 npm ci
@@ -45,7 +45,7 @@ Corrections are very welcome, especially data corrections backed by a source. Re
 - **Code**: [MIT](LICENSE).
 - **Data**: every dataset keeps its publisher's licence, mostly Creative Commons Attribution 4.0. Each source, its licence and its retrieval date are listed in `data/raw/manifest.json` and in the site's Data & Sources drawer. The credit each publisher asks for is in `public/data/sources.v1.json`.
 
-OzCiv's figures are based on those datasets. OzCiv has aggregated, re-allocated and summarised them, so they are not the publishers' own figures, and no publisher endorses OzCiv. Each dataset remains the copyright of its publisher and is used under the licence shown for it, subject to that licence's disclaimer of warranties: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [CC BY 3.0 AU](https://creativecommons.org/licenses/by/3.0/au/) or [CC BY 2.5 AU](https://creativecommons.org/licenses/by/2.5/au/). The cyclone tracks carry no Creative Commons licence; their publisher asks for the citation shown with them.
+OzCiv's figures are based on those datasets. OzCiv has aggregated, re-allocated and summarised them, so they are not the publishers' own figures, and no publisher endorses OzCiv. Each dataset remains the copyright of its publisher and is used under the licence shown for it, subject to that licence's disclaimer of warranties: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [CC BY 3.0 AU](https://creativecommons.org/licenses/by/3.0/au/), [CC BY 2.5 AU](https://creativecommons.org/licenses/by/2.5/au/) or [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The cyclone tracks carry no Creative Commons licence; their publisher asks for the citation shown with them.
 
 ## Credits
 

@@ -177,7 +177,7 @@ One of the five badges a region gets when no badge rule passes: Inner City, Subu
 How far a passing badge rule is past its threshold, measured in spread units. The rule with the largest margin gives the badge.
 
 **Median region**:
-The middle value of a metric across the regions that have one: `median` in `national.v1.json`. It is not Australia's own figure, which the ABS works out across people or households, not across regions. The interface says "median region" from session 6.3a-1; until then it says "national median".
+The middle value of a metric across the regions that have one: `median` in `national.v1.json`. It is not Australia's own figure, which the ABS works out across people or households, not across regions. The interface says "median region".
 _Avoid_: national median, Australia's median
 
 **Spread unit**:

@@ -21,9 +21,9 @@ Nothing on it is invented. Where a figure is missing, the map says so, and why.
 ## How to read it
 
 - Tap a tile to open its region. Every figure has its period beside it and its source one tap away.
-- A yield is a score from 1 to 10: which tenth of regions this one falls in on one real figure. That figure is always shown underneath.
+- A yield is a score from 1 to 10: which tenth of regions this one falls in on one stated quantity, which is always shown underneath. The quantity is a published figure or is worked out from published figures: a median income, a share of local jobs, a count of declared disasters, a house price divided by an income and, for Science, the average of three ranks.
 - A badge is a playful label for a local economy, decided by a written rule. "Why this badge" shows the rule, its thresholds and the region's own numbers.
-- Each figure is set beside the same figure for the other regions: where this region stands among them, and the national median. There is no overall score, and no place is called best or worst.
+- Each figure is set beside the same figure for the other regions: where this region stands among them, and the median region's figure, the one in the middle of the 340. That is not the figure for Australia as a whole, which the ABS works out across every person or household, not across regions. There is no overall score, and no place is called best or worst.
 
 ## Where the map bends the truth
 
@@ -45,7 +45,7 @@ Every region gets a tile, even when it is smaller than one 28 km hex. So eleven 
 
 The Aboriginal and Torres Strait Islander share of a region's population is shown as a plain statistic. It is never ranked, and no badge or trait uses it. A badge is a label for a local economy, not for who lives there.
 
-Places are shown by their gazetted names, traditional and dual names among them: Uluru, K'gari, Kati Thanda–Lake Eyre.
+Places are shown by their gazetted names, traditional and dual names among them: Uluru, K'gari, Kati Thanda–Lake Eyre, Purnululu.
 
 ## Credit
 
@@ -54,6 +54,6 @@ OzCiv was inspired by Andrej Karpathy's usaciv, a hex map of the United States b
 ## Licences and privacy
 
 - **Code:** MIT.
-- **Data:** every dataset keeps its publisher's licence, mostly Creative Commons Attribution 4.0. OzCiv's figures are based on those datasets. OzCiv has aggregated, re-allocated and summarised them, so they are not the publishers' own figures, and no publisher endorses OzCiv.
+- **Data:** every dataset keeps its publisher's licence: [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) for most; [Attribution 3.0 Australia](https://creativecommons.org/licenses/by/3.0/au/), [Attribution 2.5 Australia](https://creativecommons.org/licenses/by/2.5/au/) or [CC0](https://creativecommons.org/publicdomain/zero/1.0/) for the others; and a requested citation for the cyclone tracks. OzCiv's figures are based on those datasets. OzCiv has aggregated, re-allocated and summarised them, so they are not the publishers' own figures, and no publisher endorses OzCiv.
 - **Privacy:** no accounts, no cookies and no analytics.
 - **Share images** are set in Roboto Condensed, used under its open licence.

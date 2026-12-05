@@ -27,7 +27,7 @@ describe("acceptance row 1: the model", () => {
     expect(r.b.value).toBe("$1,677");
     expect(r.a.position).toBeCloseTo(84.71, 2);
     expect(r.b.position).toBeCloseTo(49.71, 2);
-    expect(r.median).toBe("national median $1,682");
+    expect(r.median).toBe("median region $1,682");
   });
 
   it("mines, declared disasters and median age", () => {
@@ -128,7 +128,7 @@ describe("acceptance row 2: what is left out", () => {
     const r = row(m, "price_to_income");
     expect(r.a.value).toBe("no data");
     expect(r.b.position).toBeCloseTo(93.64, 2);
-    expect(r.median).toBe("national median 12.2×");
+    expect(r.median).toBe("median region 12.2×");
   });
 
   it("top industries is text for each side", () => {

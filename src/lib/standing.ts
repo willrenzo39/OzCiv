@@ -13,7 +13,7 @@ export type Standing = {
   /** Regions that have a number for the metric. */
   total: number;
   sentence: string;
-  /** 0 to 100: 50 where the value equals the national median, else 100 × lower ÷ total. */
+  /** 0 to 100: 50 where the value equals the median region's, else 100 × lower ÷ total. */
   position: number;
 };
 

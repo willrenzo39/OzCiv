@@ -13,13 +13,30 @@ import { SourceNote } from "./SourceNote";
 
 const DISPLAY = "font-[family-name:var(--font-display)]";
 
-export function Yields({ yields }: { yields: PanelModel["yields"] }) {
+export function Yields({
+  yields,
+  few,
+}: {
+  yields: PanelModel["yields"];
+  few: PanelModel["few"];
+}) {
   const [open, setOpen] = useState<string | null>(null);
   const noteId = useId();
   const shown = yields.strip.find((y) => y.id === open) ?? null;
   return (
     <>
-      <div className="sheet-yields mx-(--pad) mt-3.5 flex flex-wrap rounded-[3px] border-2 border-ink">
+      {/* 6.3a-1, ruling 4: one line above the strip, set as the yields' own small print is. */}
+      {few && (
+        <p
+          data-testid="few"
+          className="mx-(--pad) mt-3.5 text-[11px] leading-[1.35] text-muted"
+        >
+          {few}
+        </p>
+      )}
+      <div
+        className={`sheet-yields mx-(--pad) ${few ? "mt-[5px]" : "mt-3.5"} flex flex-wrap rounded-[3px] border-2 border-ink`}
+      >
         {yields.strip.map((y, i) => {
           const n = Number(y.number);
           const none = !Number.isFinite(n);

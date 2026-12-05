@@ -413,7 +413,7 @@ test.describe("desktop and compact", () => {
     const income = row(page, "median_household_income_weekly");
     await expect(income).toContainText("$2,222");
     await expect(income).toContainText("higher than 85% of 340 regions");
-    await expect(income).toContainText("national median $1,682");
+    await expect(income).toContainText("median region $1,682");
     const track = (await income.getByTestId("track").boundingBox())!;
     const fill = (await income.getByTestId("track-fill").boundingBox())!;
     expect(Math.abs(fill.width - 0.8471 * track.width)).toBeLessThanOrEqual(1);

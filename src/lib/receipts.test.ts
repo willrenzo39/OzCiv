@@ -156,7 +156,8 @@ describe("acceptance row 2: where the map bends", () => {
   });
 
   it("the six sentences, worked out from the data", () => {
-    expect(bends.sentences).toEqual([
+    // 6.3a-1, ruling 6 adds three after these six (its row 4).
+    expect(bends.sentences.slice(0, 6)).toEqual([
       "Darwin is drawn at about its true size (0.9×): 4 regions on 4 hexes.",
       "A tile can sit outside its true boundary: 187 of the 340 regions do, and each says so in its panel.",
       "Regions beside an enlarged city are drawn smaller than life. Ipswich Hinterland is 9 hexes of land and 1 hex on the map.",
@@ -171,6 +172,7 @@ describe("acceptance row 2: where the map bends", () => {
       heading: "Not about the drawing",
       census:
         "The Census was taken during lockdowns in Sydney, Melbourne and Canberra.",
+      few: "Illawarra Catchment Reserve (5 people) and Blue Mountains - South (7 people) each have fewer than 100 residents. Their figures are the publishers' own, and describe a handful of people.",
       pointer:
         "Every other gap and rule is listed with its source, under Sources.",
       audit: {

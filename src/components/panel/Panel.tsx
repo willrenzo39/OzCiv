@@ -324,7 +324,7 @@ export function Panel({
           )}
 
           <div className={r120.className} style={r120.style}>
-            <Yields yields={model.yields} />
+            <Yields yields={model.yields} few={model.few} />
 
             {model.groups.map((g) => (
               <section key={g.name} className="mx-(--pad) mt-4">
