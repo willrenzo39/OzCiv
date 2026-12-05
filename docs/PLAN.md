@@ -552,7 +552,7 @@ Expected outcomes, used to catch a miscalibrated rule. If one fails, session 3.2
 
 ## 10. Wonders
 
-A curated list of 40, held in `data/curated/wonders.csv`. Each row has a name, a kind, a longitude and latitude, a Wikidata id as the source of the coordinates, and a one-line description. A wonder is attached to the region that truly contains it and drawn on that region's hex nearest its true position. Reefs are drawn on sea hexes and attached to the nearest coastal region.
+A curated list of 40, held in `data/curated/wonders.csv`. Each row has a name, a kind, a longitude and latitude, and a Wikidata id as the source of the coordinates. (Amended 2026-12-06, session 6.2's audit, F1: this first also asked for a one-line description. None was written and no surface shows one; the line is dropped, not owed.) A wonder is attached to the region that truly contains it and drawn on that region's hex nearest its true position. Reefs are drawn on sea hexes and attached to the nearest coastal region.
 
 | Natural (26) | Built and cultural (14) |
 |---|---|

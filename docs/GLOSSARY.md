@@ -176,6 +176,10 @@ One of the five badges a region gets when no badge rule passes: Inner City, Subu
 **Margin**:
 How far a passing badge rule is past its threshold, measured in spread units. The rule with the largest margin gives the badge.
 
+**Median region**:
+The middle value of a metric across the regions that have one: `median` in `national.v1.json`. It is not Australia's own figure, which the ABS works out across people or households, not across regions. The interface says "median region" from session 6.3a-1; until then it says "national median".
+_Avoid_: national median, Australia's median
+
 **Spread unit**:
 The distance from a metric's median to its 90th percentile across regions, or to its 10th percentile for a "≤" condition. The frozen units are in `data/frozen/badges.config.json`.
 
@@ -271,6 +275,10 @@ _Avoid_: lite regions, regions core
 The seven files a map page draws its map and its pill from: the first file, and the site files hexes, terrain, map, points, badges and yields. **The rest** is the three other site files (regions, national, sources), asked for once the first frame is on screen (session 6.1d, rulings 4 to 6).
 _Avoid_: critical data, phase one, above the fold
 
+**Early request**:
+A request for a first-stage file started by a small inline script in a map page's HTML, before the site's script has loaded. The first stage takes it up once. From session 6.3a-2 it replaces the `preload` links, which Safari does not hand to a later `fetch`.
+_Avoid_: preload, prefetch
+
 **Slowed phone**:
 The test browser made to behave like a modest phone: a phone-sized window with its processor slowed four times. `npm run perf` gates frame times on it; session 6.1d measures the load on it with a slow line as well.
 
@@ -324,6 +332,10 @@ The sheet's lowest height, 184 px: where, name, places inside and the badge.
 **Sideways window**:
 A window under 900 px wide that is at least 640 px wide and wider than it is tall: a phone held sideways. It has the phone layout, but the panel is at the right, not a sheet.
 
+**Backing scale**:
+How many canvas pixels the map draws for each CSS pixel: the lesser of 2 and the screen's density, and from session 6.3a-2, on a coarse pointer, no more than keeps the largest canvas within 16,777,216 pixels.
+_Avoid_: dpr, resolution
+
 **Standing**:
 Where a region's value sits among the regions that have a value for a metric: how many are lower and how many the same. The panel's sentence ("higher than 85% of 340 regions") and the fill of the percentile track both come from it.
 _Avoid_: rank, ranking (the panel never ranks regions), percentile rank (that is the Science yield's own term)
@@ -364,7 +376,7 @@ The round icon that shows a facility or a wonder on a hex.
 _Avoid_: pin, token
 
 **Percentile track**:
-The bar under a metric that is filled to the region's standing, with a fixed tick at the national median.
+The bar under a metric that is filled to the region's standing, with a fixed tick at the median region.
 
 **Source note**:
 The lines that open under a metric row, a yield or the badge when it is pressed: dataset, table, licence and a link into Receipts. A yield's and the badge's begin with a figure line.

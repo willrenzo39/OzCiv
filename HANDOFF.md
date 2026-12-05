@@ -1,63 +1,46 @@
-# HANDOFF — 2026-12-05 — after session 6.1d (built and checked by Fable; the push waits for Renzo's word)
+# HANDOFF — 2026-12-06 — after session 6.2 (the end-to-end audit; documents only; the push waits for Renzo's word)
 
 ## State now
 
-- **6.1d is built and checked** on `p6/6.1d-load`: code in `b01797a`, ruling 12 in `0dc97b7`, the picture fix in `fbe4f63`, this hand-off after it. Pushed on Renzo's word, and pull request 60 is open; Renzo merges it.
-- **Every finish-line command exits 0.** `npm run lighthouse` passes on a quiet PC: 96, 95, 99 and 100 against a bar of 90. Fable's two earlier runs read `/regions` at 86 and 88 while three stuck processes held processor cores ("Lighthouse", below).
-- **Row 12 is green.** The cause of the changed pictures is found and ruled (ruling 12, below).
-- **Next:** Renzo merges pull request 60; then **6.2**.
-- **The build session's own hand-off** (what is built, each row's red and green, the review, what it ruled out on the pictures) is `docs/handoff-archive/2026-12-05-6.1d-built.md`.
+- **6.2 is done** on `p6/6.2-audit`, cut from `main` at `91f53a4` (pull request 60 merged, 2026-12-05). It changed documents only: no code, no data, nothing under `data/frozen/`. Not pushed.
+- **`docs/AUDIT.md` is the audit:** 47 findings, each with a severity and a tier. The site reads as Australia, a stranger can use it, and 149 of 150 figures checked against the ABS match exactly. Nothing found is a security hole.
+- **Five things told a visitor something that is not so, and two things are worse in Safari.** Each is ruled and is a row of a ticket; none is fixed yet (this session fixes no code).
+- **Three tickets are cut** in `docs/PHASES.md` §8: 6.3a-1, 6.3a-2 and 6.3a-3. 6.3's parts c and d are amended.
+- **Renzo's own checks were not done** (he answered "none now"). Each is carried to 6.3 part d.
+- **The finish line was not run:** nothing it measures changed. `git diff --stat main` shows documents only.
 
-## What is built (short)
+## What the audit found (short; the detail and the evidence are in `docs/AUDIT.md`)
 
-- **The first file:** `/data/first.v1.json`, written by the build from `regions.v1.json`: each region without `flags`, `aka`, `topIndustries` and `wonders`, with `population` alone of its metrics. 20.6 KB gzipped.
-- **Two stages:** `loadFirstStage()` (the first file, hexes, terrain, map, points, badges, yields) and `loadRest()` (regions, national, sources). Each of the ten files is asked for once.
-- **The page:** the map and the pill are drawn from the first stage (`data-first`); the rest is asked for two frames and a zero timeout later; then the map answers (`data-ready`). A failure at either stage is the failed page.
-- **Preloads** for the seven first-stage files on `/` and every region page.
-- **`npm run size`** also gates the first stage's data (67.5 KB of 500). **`npm run lighthouse`** is new (`lighthouse` 13.7.0, a development tool PLAN §4.4 lists).
+| Finding | Ticket |
+| --- | --- |
+| A1. "National median" is the median of the 340 regions, not Australia's figure (ABS: age 38, income $1,746; the site: 39, $1,682) | 6.3a-1 |
+| A3. Two regions of 5 and 7 people are scored like any other | 6.3a-1 |
+| A4. 17 regions' generation is understated: 21 stations have no recorded capacity | 6.3a-1 |
+| A5. The drawer's list of what the map bends was three short | 6.3a-1 |
+| A6, A7, A9, B3, C1, F4, F5: About's words, "1 declared disasters", licence links, the missing page, the triage skill, the README's Node line, Purnululu | 6.3a-1 |
+| B1. Safari downloads each first-stage file twice (WebKit does not hand a `preload` to `fetch`) | 6.3a-2 |
+| B2. On a large iPad the base canvas (21.5 million pixels) is over Safari's limit of 16,777,216 | 6.3a-2 |
+| B4. A failed load on `?sources=` leaves the drawer's key guard on | 6.3a-2 |
+| A2. Four Other Territories regions show 0 disasters and Hazard 1 where the file has no rows for them | 6.3a-3 |
+| A8. The cyclone source's period reads "1980 to the newest fix in the files" | 6.3a-3 |
 
-## Fable's check, 2026-12-05
+## Rulings made here (do not reopen without Renzo)
 
-Made with Fable's own scripts (`p6-check-scripts/fable-6.1d/`, with a README), nothing else running in a browser.
+- **"Median region"**, not "national median"; About says what it is. `docs/GLOSSARY.md` has the term.
+- **A region under 100 people** keeps its figures and says so in one line. Growth is not added to the `low_count` rule: that would move a frozen spread unit (0.0935 to 0.0918).
+- **Other Territories:** declared disasters and its parts are `not_published`, no Hazard yield. No other region's yield, decile or median moves (computed). Every other region's standing on that row is then among 336.
+- **Early requests replace 6.1d's preloads.** Fable tried ten forms of the link in three engines; none is reused by all three. The prototype asks once in each engine and draws the map about 55 ms sooner in Chromium on the ordinary line.
+- **The backing scale is lowered on a coarse pointer only.** A desktop keeps it (148 to 455 MB of canvas is left, with its reason).
+- **The tests that read `out/` stay as they are** under `OZCIV_E2E_URL` (the question carried from 6.1c): 6.3 part c builds the deployed commit locally with the host's address and compares the host's sitemap and `robots.txt` byte for byte.
+- **PLAN §10's one-line wonder description is dropped** (amended in PLAN). "Every number without the map" (PLAN §11.1) means every number the site prints.
+- **Firefox and WebKit are not added to CI** (the ticket's own ruling). Fable's check of 6.3a-2 runs them.
 
-- **The finish line** on `a9b92a5`: ten of eleven exit 0. 458 unit tests; `test:e2e` 394 passed, 318 skipped; first load 178.3 KB of 200; `perf` 12 passed. `shots` changed five pictures (row 12, since fixed). `lighthouse` exit 1 on `/regions` (below).
-- **After the picture fix** (`fbe4f63`): `shots` writes no changed picture; `format:check`, `lint` and `typecheck` exit 0.
-- **On a quiet PC** (the stuck processes stopped by Renzo, no process above a fifth of a core over five seconds): `build` and `lighthouse` exit 0.
-- **Fable's own measures: 165 checks, all pass.**
-  - On five addresses at 390 × 844 and 1,440 × 900, with the rest held and after it: the three canvases, the pill's words and the address are what the site built before the ticket shows.
-  - Held: a click, the wheel, a drag, the rail, a zoom button, a chip and a key change nothing; the map follows the window; the pill's note pressed opens the drawer once released.
-  - Each of the ten files is asked for once, the rest after `data-first`. A file failing at either stage gives the failed page.
-  - Seven preload links on the map pages, none elsewhere, a quiet console.
-  - Against the site built before: `/`, `/regions` and `/about` have the same body. The 340 region pages differ only in two generated ids (`_R_…_`), which React numbers by position.
-- **6.1c's policy and header checks** pass on the new build (21 checks).
-- **The diff** reads as the ticket rules. Earlier test files edited: `src/lib/data.test.ts` and one wait in `e2e/first-second.spec.ts`, as ruled, and `tests/shots/shots.spec.ts` under ruling 12. Nothing under `data/`, `public/`, `scripts/`, `.github/` or `vercel.json` changed. `npm audit`, with and without development tools: nothing. No control character in a changed file.
-- **Not read by Fable:** the second half of `e2e/load.spec.ts` line by line (Fable's own script measures the same rows).
-- **Not verified:** anything on the real host. That is 6.3.
+## Documents changed here, beside the audit and the tickets
 
-## Row 12 and ruling 12: the pictures
-
-- **What the build found:** `npm run shots` rewrote four pictures the same way every run and two more in two runs of five.
-- **The page is the same.** Once the browser is made to draw the finished page again, `main`'s build and this one give the same pictures, every one, pixel for pixel: three quiet runs, two under 16 busy loops, one on `main`'s build.
-- **The cause:** a browser keeps what it drew earlier in a load, and how it drew an edge between two pixels depends on the order of the load. 6.1d changes that order on purpose. The four steady differences go when the panel's `rise` is switched off. Which step inside Chromium keeps the earlier drawing was not established.
-- **Ruling 12:** `tests/shots/shots.spec.ts` has a function, `drawnAfresh(page)`, awaited before each of its eight screenshots. It asks the browser for its layers (`LayerTree.enable`, two frames, `LayerTree.disable`, 300 ms), which makes it draw the page again and changes nothing in the page.
-- **Eight pictures were re-taken once.** Seven differ at the top bar's edges or the grabber's by 39 to 70 pixels; in `panel/390x844-sydney-full-money` the scrolled sheet's content sits one pixel higher. The build session's eight are pixel for pixel Fable's.
-- **Ruled out as the remedy:** a change of the device's scale and back. It redraws too, but the map fits itself again and fifteen pictures change.
-- **Renzo can overrule it.** The other course is to leave the picture test as it was, and it will flag any change to the order of a load.
-
-## Lighthouse
-
-| Page | Build session, run 2 | Fable, run 1 (busy PC) | Fable, run 2 (busy PC) | Fable, quiet PC |
-| --- | --- | --- | --- | --- |
-| `/` | 96 | 92 (89, 92, 90, 93, 92) | 92 (92, 93, 93, 91, 92) | 96 (94, 96, 96, 96, 95) |
-| `/r/sydney-inner-city` | 95 | 93 (88, 91, 93, 93, 93) | 93 (93, 93, 93, 92, 93) | 95 (96, 95, 95, 96, 95) |
-| `/regions` | 99 | **86** (93, 89, 86, 86, 86) | **88** (88, 90, 93, 86, 88) | 99 (99, 99, 99, 94, 98) |
-| `/about` | 100 | 100 | 100 | 100 |
-
-- Accessibility 100 on every page in every run. The ordinary line's largest paint: 895 to 1,011 ms on the map pages, 481 or 482 and 301 or 302 ms on the others (bar 2,500).
-- **The quiet run is the one that counts** (ruling 11, as read below). On it `/regions` had a blocking time of 130 ms and the phone run's largest paint was 2,728 and 2,873 ms on the two map pages.
-- **The low readings were the PC's, not the build's.** Read with Fable's own script straight after them, `/regions` on `main`'s build gave 86 (89, 88, 93, 89, 86) and on this build 88. Its blocking time was 426 to 541 ms where the build session read 123 ms.
-- **Why:** three `tsserver.js` processes on this repository (the language servers Claude Code sessions start) had each held a full processor core for hours. Fable could not stop them: the app refuses. With them gone the same build reads 99.
-- **Ruling 11, read 2026-12-05:** a run made while something else holds the PC's processors is not one of the three.
+- `docs/GLOSSARY.md`: **Median region**, **Early request**, **Backing scale**; the percentile track's entry.
+- `docs/PLAN.md` §10 (above). `docs/DATA_AUDIT.md`: one stale sentence of its preamble removed.
+- Eight archived hand-offs: the PC's home-network address and a path with the account name are taken out (AUDIT C3). Two old commits still hold them.
+- `docs/retro.md`: one entry, proposed.
 
 ## Frozen artifacts
 
@@ -67,28 +50,57 @@ Made with Fable's own scripts (`p6-check-scripts/fable-6.1d/`, with a README), n
 | `data/frozen/badges.config.json` | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` |
 | `data/frozen/yields.config.json` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` |
 
-Checked with `sha256sum` after the picture fix; unchanged.
+Checked with `sha256sum` on 2026-12-06; unchanged.
 
 ## Next session
 
-- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1d is built and checked, every finish-line command green, and is pull request 60. If Renzo has merged it, start 6.2; if not, that merge is his."
+- **6.3a-1**, Opus, effort medium: kickoff in `docs/PHASES.md` §8, under "Session 6.3a-1". Blocked by this branch's pull request being merged.
+- Then **6.3a-2** (Opus, effort high) and **6.3a-3** (Opus, effort medium; it needs `data/raw/`, so this PC). One at a time, each from `main`.
+- **Each is checked by Fable with its own script before its pull request.** 6.2's probes are in the session's notes folder, `6.2-logs/scripts/`, with a README. 6.3a-2's check must run `/` in Firefox and WebKit.
+- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.2 is done on `p6/6.2-audit`, documents only, not pushed. If Renzo has merged it, start the build of 6.3a-1; if not, the push and the merge are his."
 
 ## Tier-tagged open items
 
-- **Opus-ready** (low, from the build's review, if Fable wants any):
-  - `loadRest` does not check the rest against the first file (count, codes); both come from one build.
-  - The rest's timers are not cancelled on unmount (`liveRef` keeps it correct); no SIGTERM handler in `npm run lighthouse`.
-- **Still-needs-Fable:**
-  - Carried from 6.1c: under `OZCIV_E2E_URL`, what the tests that read `out/` should do (`site-files.spec.ts`, `region-pages.spec.ts`). 6.3 runs the suite that way.
-  - **6.2**, the end-to-end audit.
+- **Opus-ready:**
+  - 6.3a-1, 6.3a-2, 6.3a-3.
+  - Later, not in 6.3a (`docs/AUDIT.md` §10): C5, C6, D1, D2, D3, D5, E1, E2, E5 and three low items from 6.1d's review. D1 (a failed audit does not stop the build) before the next data refresh.
+- **Still-needs-Fable:** nothing open from the audit. Fable's check of each 6.3a build; 6.3 part c's row 8 if the host refuses the deploy.
 - **Renzo-only:**
-  - Delete `C:\RENZOW~1` at the root of the drive: two one-character files Fable wrote to a mistyped path. The app would not let Fable remove them.
-  - Merge pull request 60.
-  - Unchanged: `docs/handoff-archive/2026-12-05-after-6.1a-merge.md`, "Renzo-only", items 2 to 6; and at 6.3's first deploy, confirm the share tags carry the production address.
+  1. **This branch:** say when to push it and open its pull request; then merge it.
+  2. **His checks, carried to 6.3 part d:** his minute as a stranger on his phone; a real trackpad; the frame gap on his phone; a share card where Housing is 10 (A10); the screen reader if he wants it; an iPad (B2) and Safari on a Mac (B7) if he has them.
+  3. **The five architecture proposals** (`docs/AUDIT.md` §8): approve each or none. Fable's advice: none before the launch; then 3 and 2.
+  4. **Dependabot alerts are off** on the repository (C2). Fable's advice: turn them on.
+  5. **The two old commits** that hold the home-network address and the account path (C3): rewriting them is a force-push. Fable's advice: leave them; the address is a private one and says little.
+  6. **`docs/decisions/0011-data-licence-rule.md`** is still "proposed", and its one check of the cyclone data's terms is not made (C4).
+  7. **`numpy`, `shapely` and `pyproj`** are imported and not declared; PLAN §4.4 does not list `numpy` (D4).
+  8. **`DATA_AUDIT.md`'s empty Grid table** (F3): before a post links there.
+  9. **`task-progress.md`** and two prompt files under `docs/` (F6): keep or delete.
+  10. **Unchanged from earlier hand-offs:** at 6.3, the domain, the Vercel project and the share previews; before 6.4, the name; the two things Fable ruled in 6.1d that he can overrule, and 6.1d's ruling 12; the retro entries marked `proposed`; the older list in `docs/handoff-archive/2026-12-05-after-6.0-lighthouse.md`, item 6.
+- **Left, each with its reason** (`docs/AUDIT.md`, "Ruled: left"): canvas memory on a desktop (B5); Firefox's extra Tab stop (B6); the small things of the walk (B8); a window under 342 px tall (B9); Perth City's degree share, 0.1 of a point from QuickStats (A11); `/regions` without the "summed" chip (F7).
+
+## Gate status (Phase 6)
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| 6.1a to 6.1d merged | Pass | Pull requests 56 to 60; `main` at `91f53a4` |
+| 6.2: `docs/AUDIT.md` with severity and tier on every finding | Pass | 47 rows, each tagged |
+| 6.2: no finding of the "misleading" kind left open | Ruled and cut, **not yet fixed** | A1 to A5 are rows of 6.3a-1 and 6.3a-3 |
+| 6.2: every still-needs-Fable item resolved here | Pass | Each is "Ruled" in its row, with the ruling |
+| 6.2: Renzo's own checks | **Not done**, carried | `docs/AUDIT.md` §9; 6.3 part d |
+| 6.3a-1 to 6.3a-3 | Not built | |
+| 6.3 parts b, c, d; 6.4 | Not run | |
+
+## What was not verified
+
+- Anything on the real host, and B1 and B2 on a real iPhone, iPad or Mac: both rest on Playwright's WebKit on Windows and on WebKit's own bug reports. B4 was traced, not reproduced.
+- The tickets were not built. An independent read as the builder found 29 points in them (a row that could not fail, a finish line that always failed, earlier tests and pictures not named); all are closed in the tickets, and the read was not repeated after the edits.
+- The backing scale (6.3a-2, ruling 4) has no prototype: its arithmetic was worked twice and it was not seen on a device.
 
 ## Gotchas found this session
 
-- **A Lighthouse reading depends on what else the PC is doing.** Before a run, sample each process's processor time over five seconds and look for a `node.exe` holding a core.
-- **`npm run shots` now draws each page afresh.** If it writes changed pictures at the top bar's edges or the panel's dotted rules, Chromium has stopped redrawing when asked for its layers (ruling 12).
-- **`next build` type-checks the test files:** for a red build of `main`'s code, move the new tests aside first.
-- **Write a patch script with the Write tool, and do not chain a run onto an edit that can fail.** A heredoc edit failed its own check and the next command ran the old script.
+- **React puts a removed preload link back** from a hint in its payload (`:HL[…]` in the page's inline scripts). Removing the `preload()` call removes both; patching built HTML does not.
+- **WebKit does not hand `<link rel="preload" as="fetch">` to a later `fetch()`** (WebKit bug 268370). No form of the link works in all three engines.
+- **The plain square root overshoots:** at 2,048 × 2,628 CSS px, a scale of 1.7656 rounds to 3,616 × 4,640 = 16,778,240 pixels, over the limit by 1,024.
+- **In Playwright's Chromium, `hasTouch` makes `(pointer: coarse)` true.** In WebKit the suite's touch tests cannot run at all: they send touch through a Chromium-only channel.
+- **A reader's count is a claim:** one report said 21 sources; the file holds 20.
+- **`blob-report/test-results/`** (ignored by git, 340 KB) is left from the other-browsers run; it can be deleted.
