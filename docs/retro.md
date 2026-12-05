@@ -427,3 +427,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** my first fix to the URL test timed the stillness from the last pointer move and still failed under load, because Next.js echoes every `replaceState` about 50 ms later; I had reasoned about the race instead of logging it, and a timeline in a throwaway copy of the test settled it in one run. My first picture check also compared the shift in the wrong direction.
 - **Worked:** an artificial load (16 busy CPU loops) reproduced the picture fault 3 of 3 where five quiet runs showed nothing, and the planted faults showed each rewritten test still fails for the fault it is there for.
 - **Rule change to propose:** before fixing an unsteady test, log a timeline of the events it counts from one failing run, and write that into the hand-off as the race.
+
+## 2026-12-05 — session 6.1c (Opus) — status: proposed
+- **Went wrong:** Git Bash's `grep -P` refused to run without a UTF-8 locale and printed no count, so the first secrets log read like nothing was found when nothing had been searched. And a Python edit turned `\b` into a backspace in a test's pattern.
+- **Worked:** writing each row's test red before its code, and planting a policy without `'unsafe-inline'`, showed the rows fail for the fault they are there for. A self-test of the search patterns on made-up samples made "0 lines" mean something.
+- **Rule change to propose:** a search whose pass is "no lines found" ships with a self-test that each pattern matches one sample, run in the same shell.
