@@ -1,7 +1,11 @@
 // The six yields in one strip (5.1b, ruling 4; DESIGN.md §5.2): each cell has its icon, name, the
 // number from 1 to 10, ten pips, and the real figure with its caption underneath. A cell is a button
 // that shows its quantity's source note under the strip, one at a time; pressing the same cell
-// again closes it.
+// again closes it. 6.1a, ruling 3: a cell is never narrower than what is in it, so in a wider font a
+// long name takes the room it needs and the other cells share the rest; and where the six cannot
+// fit the strip at all, the last of them take a second row. Each cell grows from a base of 1 px,
+// not 0: five of the six have a 1 px rule on the left, and a base of 0 would leave the first cell
+// that much narrower than the others.
 import { useId, useState } from "react";
 import type { PanelModel } from "../../lib/panel";
 import { Icon } from "../map/Icon";
@@ -15,7 +19,7 @@ export function Yields({ yields }: { yields: PanelModel["yields"] }) {
   const shown = yields.strip.find((y) => y.id === open) ?? null;
   return (
     <>
-      <div className="sheet-yields mx-(--pad) mt-3.5 grid grid-cols-6 rounded-[3px] border-2 border-ink">
+      <div className="sheet-yields mx-(--pad) mt-3.5 flex flex-wrap rounded-[3px] border-2 border-ink">
         {yields.strip.map((y, i) => {
           const n = Number(y.number);
           const none = !Number.isFinite(n);
@@ -26,7 +30,7 @@ export function Yields({ yields }: { yields: PanelModel["yields"] }) {
               aria-expanded={open === y.id}
               aria-controls={open === y.id ? noteId : undefined}
               onClick={() => setOpen((o) => (o === y.id ? null : y.id))}
-              className={`min-w-0 cursor-pointer py-[7px] text-center ${i > 0 ? "border-l border-rule" : ""} ${open === y.id ? "bg-track" : ""}`}
+              className={`min-w-min flex-[1_1_1px] cursor-pointer py-[7px] text-center ${i > 0 ? "border-l border-rule" : ""} ${open === y.id ? "bg-track" : ""}`}
             >
               <Icon name={y.icon} className="mx-auto mb-px block size-[15px]" />
               <span

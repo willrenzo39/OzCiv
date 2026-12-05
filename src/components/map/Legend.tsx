@@ -86,32 +86,28 @@ function BadgeSwatch({ row }: { row: BadgeRow }) {
   );
 }
 
+// 6.1a, ruling 4: a Terrain row's name wraps inside its own row, which grows; in a narrow font it
+// stays on one line as before.
 function Terrain({ model }: { model: TerrainLegend }) {
   return (
     <>
       <div className="grid grid-cols-3 gap-x-2.5 gap-y-[5px]">
         {model.classes.map((c) => (
-          <span
-            key={c.name}
-            className="flex items-center gap-1.5 whitespace-nowrap"
-          >
+          <span key={c.name} className="flex items-center gap-1.5">
             <Swatch fill={c.fill} />
-            {c.name}
+            <span className="min-w-0">{c.name}</span>
           </span>
         ))}
       </div>
       <div className="mt-[7px] grid grid-cols-2 gap-x-2.5 gap-y-1 border-t border-rule pt-[7px] text-muted">
         {model.features.map((f) => (
-          <span
-            key={f.name}
-            className="flex items-center gap-1.5 whitespace-nowrap"
-          >
+          <span key={f.name} className="flex items-center gap-1.5">
             {f.fill ? (
               <Swatch fill={f.fill} />
             ) : (
               <Icon name="terrain" className="size-[15px] flex-none text-ink" />
             )}
-            {f.name}
+            <span className="min-w-0">{f.name}</span>
           </span>
         ))}
       </div>
@@ -236,7 +232,9 @@ function HazardButtons({
   onChoose: (hz: HazardChoice) => void;
 }) {
   return (
-    <div className="mb-2.5 flex gap-1 min-[1280px]:order-first">
+    // 6.1a, ruling 4 as amended: a label stays on one line; the row wraps, and a button that does
+    // not fit beside the others takes a row of its own.
+    <div className="mb-2.5 flex flex-wrap gap-1 min-[1280px]:order-first">
       {HAZARDS.map((h) => {
         const on = h.id === hz;
         return (

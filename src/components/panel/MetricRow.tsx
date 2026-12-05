@@ -28,7 +28,7 @@ export function MetricRow({ row }: { row: PanelRow }) {
         aria-expanded={open}
         aria-controls={open ? noteId : undefined}
         onClick={() => setOpen((o) => !o)}
-        className="grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto] gap-x-2.5 py-[7px] text-left"
+        className="grid w-full cursor-pointer grid-cols-[minmax(min-content,1fr)_auto] gap-x-2.5 py-[7px] text-left"
       >
         <span className="text-[13px] leading-[1.3]">
           {row.name}{" "}
