@@ -1,7 +1,8 @@
 // The six yields in one strip (5.1b, ruling 4; DESIGN.md §5.2): each cell has its icon, name, the
 // number from 1 to 10, ten pips, and the real figure with its caption underneath. A cell is a button
 // that shows its quantity's source note under the strip, one at a time; pressing the same cell
-// again closes it.
+// again closes it. 6.1a, ruling 3: a cell is never narrower than what is in it, so in a wider font a
+// long name takes the room it needs and the other cells share the rest.
 import { useId, useState } from "react";
 import type { PanelModel } from "../../lib/panel";
 import { Icon } from "../map/Icon";
@@ -15,7 +16,7 @@ export function Yields({ yields }: { yields: PanelModel["yields"] }) {
   const shown = yields.strip.find((y) => y.id === open) ?? null;
   return (
     <>
-      <div className="sheet-yields mx-(--pad) mt-3.5 grid grid-cols-6 rounded-[3px] border-2 border-ink">
+      <div className="sheet-yields mx-(--pad) mt-3.5 grid grid-cols-[repeat(6,minmax(min-content,1fr))] rounded-[3px] border-2 border-ink">
         {yields.strip.map((y, i) => {
           const n = Number(y.number);
           const none = !Number.isFinite(n);

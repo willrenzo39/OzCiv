@@ -86,32 +86,28 @@ function BadgeSwatch({ row }: { row: BadgeRow }) {
   );
 }
 
+// 6.1a, ruling 4: a Terrain row's name and a Hazards button's label wrap inside their own row or
+// button, which grows; in a narrow font they stay on one line as before.
 function Terrain({ model }: { model: TerrainLegend }) {
   return (
     <>
       <div className="grid grid-cols-3 gap-x-2.5 gap-y-[5px]">
         {model.classes.map((c) => (
-          <span
-            key={c.name}
-            className="flex items-center gap-1.5 whitespace-nowrap"
-          >
+          <span key={c.name} className="flex items-center gap-1.5">
             <Swatch fill={c.fill} />
-            {c.name}
+            <span className="min-w-0">{c.name}</span>
           </span>
         ))}
       </div>
       <div className="mt-[7px] grid grid-cols-2 gap-x-2.5 gap-y-1 border-t border-rule pt-[7px] text-muted">
         {model.features.map((f) => (
-          <span
-            key={f.name}
-            className="flex items-center gap-1.5 whitespace-nowrap"
-          >
+          <span key={f.name} className="flex items-center gap-1.5">
             {f.fill ? (
               <Swatch fill={f.fill} />
             ) : (
               <Icon name="terrain" className="size-[15px] flex-none text-ink" />
             )}
-            {f.name}
+            <span className="min-w-0">{f.name}</span>
           </span>
         ))}
       </div>
@@ -245,7 +241,7 @@ function HazardButtons({
             type="button"
             aria-pressed={on}
             onClick={() => onChoose(h.id)}
-            className={`h-7 flex-1 rounded-[3px] border-[1.5px] border-ink px-1 text-[12px] whitespace-nowrap ${
+            className={`min-h-7 flex-1 rounded-[3px] border-[1.5px] border-ink px-1 text-[12px] ${
               on ? "bg-ink font-bold text-panel" : "bg-panel text-ink"
             }`}
           >
