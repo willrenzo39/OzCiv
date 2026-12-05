@@ -115,8 +115,8 @@ Order is strict, with two exceptions:
 | 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | Merged (pull request 50) |
 | 5.3c A region page's first second on a phone, and the legend card in a short window | AFK, Opus, then Renzo's phone | 5.3b merged | Merged (pull request 51), after Fable's check, Renzo's phone check on 2026-12-05 and one fix for CI's wider font (ruling 9) |
 | 6.0 Phase 6's readiness pass | Fable | The Phase 5 → 6 gate passed | **Done** 2026-12-05: the built site measured against PLAN §13.4, every tagged item ruled, 6.1 cut into four tickets |
-| 6.1a The layout in other systems' fonts | AFK, Opus | Nothing | Ready, checked 2026-12-05 |
-| 6.1b Steady tests and two loose ends | AFK, Opus | 6.1a merged | Ready, checked 2026-12-05 |
+| 6.1a The layout in other systems' fonts | AFK, Opus | Nothing | Merged (pull request 56), after Fable's check and one fix for CI's wider font (ruling 3 as amended) |
+| 6.1b Steady tests and two loose ends | AFK, Opus | 6.1a merged | Built, and checked by Fable 2026-12-05; the pull request waits for Renzo's word |
 | 6.1c Response headers, the sitemap and the site's address | AFK, Opus | 6.1b merged | Ready, checked 2026-12-05 |
 | 6.1d The load on a slow phone | AFK, Opus | 6.1c merged | Ready 2026-12-05: written after Lighthouse was read and a prototype measured; Renzo's yes to both points; an independent read's thirteen points closed |
 | 6.2 End-to-end audit | Fable gate, with Renzo | 6.1a to 6.1d merged, or 6.1d carried with Renzo's name | Tightened 2026-12-05; a Fable session, not a build ticket |
@@ -3851,6 +3851,11 @@ ruling 9. Build 6.1a on p6/6.1a-other-fonts, tests first, red before the code.
    - `e2e/panel.spec.ts`, "acceptance row 2: the map's focus ring is painted": timed out once in a full run, passed 4 of 4 alone.
    - `npm run shots`: a scrolled "money" picture now and then comes out one pixel off.
 2. **The fix is in the test, and what the test asserts stays.** Find why each fails under load, and wait on a state the page shows (an attribute, the settle the helpers already use, a scroll position) in place of time. No new `waitForTimeout`, and no longer one. If the cause is in the site's own code, stop: write what the race is and how to see it into `HANDOFF.md` as still-needs-Fable, and leave that test as it is.
+   - **Read 2026-12-05, at Fable's check of the build.** The URL test's count changed its form, and this ruling allows it (Fable's reading; Renzo can overrule it).
+     - The test used to count every call of `history.replaceState` and ask for 1 or 2. Next.js repeats each of the site's calls with the same address, so 2 was one rewrite.
+     - On a busy PC a drag's moves come more than the settle apart. The map settles between them, as it does for a visitor who pauses a drag (4.2a: 120 ms after the last movement), and rewrites the address. That is the site as ruled, not a race, so the stop above did not apply.
+     - The test now counts the rewrites that change the address. It asks for at least one, each when the pointer has been still for the settle (less 1 ms), and no more than one plus the drag's pauses of the settle or longer. On a quiet PC that is exactly one.
+     - What the test is there to catch stays, and is held more closely: a rewrite on every move now fails on its timing as well as its count, and a rewrite that never comes fails the wait for the address.
 3. **Steady means proven under load.**
    - For each of the two tests, `npx playwright test <file> -g "<its name>" --repeat-each=40 --workers=6` passes every time, on each project the test runs in (the focus ring's runs in the desktop project only).
    - Run the same command before the fix and write down how many failed. If none failed, try `--workers=12`, then `--workers=16`, and use the first number that shows a failure after the fix too. If none fails at 16, make no change to that test and list it in the hand-off as not reproduced, with the three counts.

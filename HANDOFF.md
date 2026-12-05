@@ -1,8 +1,16 @@
-# HANDOFF — 2026-12-05 — after session 6.1b (build, not yet checked by Fable)
+# HANDOFF — 2026-12-05 — after session 6.1b (built, and checked by Fable)
 
 ## State now
 
-- **6.1b is built on `p6/6.1b-steady-tests`**, committed, not pushed, with no pull request. Cut from `main` at `191cf84`. Fable checks it next (shared ruling 7), then Renzo says whether to push.
+- **6.1b is built on `p6/6.1b-steady-tests`**, committed, not pushed, with no pull request. Cut from `main` at `191cf84`. Fable has checked it (below); the push and the pull request wait for Renzo's word.
+- **Fable's check, 2026-12-05: nothing to fix.** Made with Fable's own scripts on commit `41fe66a`, one at a time (`p6-check-scripts\fable-6.1b\`, with a README and the logs).
+  - The finish line: all ten exit 0 (368 e2e passed, 177.9 KB of 200, `shots` wrote no changed picture).
+  - Ruling 3: both tests 40 of 40 on each project, at 6 workers and again at 16.
+  - The pictures: 0 of 5 quiet runs and 0 of 3 under 16 busy loops changed one. The same load on `main`'s picture test and pictures changed one or two in 2 of 2 runs, so the load is a real one.
+  - Ruling 8: in each re-taken picture every changed pixel is in the panel's columns, and the old row r equals the new row r + 8 over every row of the changed box (`shift.mjs`, no browser).
+  - Rulings 5 and 6: all of Fable's probes pass, written before the build; 17 failed on the code before.
+  - Row 7: all 345 pages read the same as on the site built before the ticket, the 351 data, image and card files are the same byte for byte, and 32 pages opened in a browser read the same word for word. The only numbers below zero in the site's data are the 19 five-year growths, and none rounds differently where the site rounds it.
+  - **Not verified here:** the rewritten URL test on CI's machine. Its timing clause (each rewrite at least the settle after the last move) has only run on this PC; CI's run on the pull request is the check.
 - **Logs:** `side-session-notes/local_8e27c7c5-…/6.1b-logs/` (outside the repository). The scripts used to measure are in the same folder: `measure8.py` (ruling 8) and `burn.js` (the load).
 - **Ruling 3's counts.** "Before" is on the test as it was, on the site as it is. Each run is 40 repeats on each project.
 
@@ -25,7 +33,7 @@
       - each comes when the pointer has been still for the settle (`MOTION.settle`, less 1 ms);
       - there are no more than 1 plus the drag's pauses of the settle or longer, timed in the page.
     - On a quiet PC that last bound is 1, as six runs showed.
-    - **For Fable's check:** the fixed cap of 2 is now a bound that grows with pauses measured in the page. The "not once a frame" intent is carried by the stillness check (planted fault B below shows it). Ruling 2 says "what the test asserts stays"; this is my reading of it.
+    - The fixed cap of 2 is now a bound that grows with pauses measured in the page; the stillness check carries "not once a frame" (planted fault B). **Fable read ruling 2 as allowing this** and wrote the reading into the ticket; Renzo can overrule it.
   - **The focus ring.**
     - The test ran past its 30 s. `seaInArea` asked the page four questions for each point it tried, and at `?v=4.00,106.09,14.00` it tries hundreds.
     - It now reads the view once and tries the points with `screenToMap` and `hexAtPoint`, which is what `hexUnder` does.
@@ -84,19 +92,18 @@ Checked on 2026-12-05 with `sha256sum`; unchanged.
 
 ## Next session
 
-- **Fable's check of this build** (shared ruling 7), then Renzo's word on the push and the pull request.
+- **Renzo's word on the push and the pull request for 6.1b.** Fable's check is done.
 - Then **6.1c**, then **6.1d**, each from `main` after the one before is merged and on Renzo's word.
-- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1b is built on `p6/6.1b-steady-tests`; check it with your own script, then on Renzo's word have it pushed and its pull request opened."
+- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1b is built on `p6/6.1b-steady-tests` and checked; on Renzo's word push it and open its pull request, then 6.1c."
 
 ## Tier-tagged open items
 
 - **Opus-ready:** **6.1c** Response headers, the sitemap and the site's address; **6.1d** The load on a slow phone (effort high).
 - **Still-needs-Fable:**
-  - The check of this build, including the reading of ruling 2 for the URL test's bound (above).
-  - Ruling 8 is Fable's own, made during the build, and Renzo can overrule it.
+  - Fable's own, and Renzo can overrule each: ruling 8 (three pictures re-taken), ruling 6 as amended ("−$1,682"), and the reading of ruling 2 for the URL test's bound.
   - **6.2, the end-to-end audit**, after 6.1.
 - **Renzo-only:**
-  - The push and pull request for 6.1b, after Fable's check.
+  - The push and pull request for 6.1b.
   - Everything listed in the archived hand-off, `docs/handoff-archive/2026-12-05-after-6.1a-merge.md`, "Renzo-only", items 2 to 6, is unchanged.
 - **Left, low** (from the review, below).
 
