@@ -40,6 +40,8 @@ import {
   type Viewport,
 } from "../../lib/view";
 import {
+  backingPixels,
+  backingScale,
   baseTransform,
   CLICK_SLOP,
   easeOut,
@@ -579,27 +581,29 @@ export class MapController {
     return territoryBox(this.data, this.topo, index);
   }
 
-  /** Reads the map element's size and sizes both canvases (ruling 5: backing = CSS × min(2, dpr)). */
+  /**
+   * Reads the map element's size and sizes the three canvases at one backing scale (ruling 5:
+   * CSS × min(2, dpr); 6.3a-2, ruling 4: on a coarse pointer, no more than keeps the largest canvas,
+   * the base, within Safari's limit). The layer change's copy is made from the base as sized here.
+   */
   private measure() {
     const rect = this.root.getBoundingClientRect();
     this.size = { width: rect.width, height: rect.height };
     this.windowWidth = window.innerWidth;
     this.margin = marginFor(this.size);
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
-    sizeCanvas(
-      this.base,
-      this.size.width + 2 * this.margin.x,
-      this.size.height + 2 * this.margin.y,
-      this.dpr,
+    const outer = {
+      width: this.size.width + 2 * this.margin.x,
+      height: this.size.height + 2 * this.margin.y,
+    };
+    this.dpr = backingScale(
+      outer,
+      window.devicePixelRatio || 1,
+      window.matchMedia("(pointer: coarse)").matches,
     );
+    sizeCanvas(this.base, outer.width, outer.height, this.dpr);
     sizeCanvas(this.overlay, this.size.width, this.size.height, this.dpr);
     if (this.names)
-      sizeCanvas(
-        this.namesCanvas,
-        this.size.width + 2 * this.margin.x,
-        this.size.height + 2 * this.margin.y,
-        this.dpr,
-      );
+      sizeCanvas(this.namesCanvas, outer.width, outer.height, this.dpr);
   }
 
   /** The land or inset hex under a point of the map element, or −1. */
@@ -1344,8 +1348,8 @@ function sizeCanvas(
   height: number,
   dpr: number,
 ) {
-  const w = Math.max(1, Math.round(width * dpr));
-  const h = Math.max(1, Math.round(height * dpr));
+  const w = backingPixels(width, dpr);
+  const h = backingPixels(height, dpr);
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
   if (canvas.width !== w) canvas.width = w;

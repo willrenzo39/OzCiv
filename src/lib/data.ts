@@ -420,18 +420,65 @@ const FIRST_SITE_FILES = [
   "yields",
 ] as const;
 
-/** The first stage's seven files by name (6.1d, ruling 4): MapPage.tsx preloads them (ruling 7). */
+/** The first stage's seven files by name (6.1d, ruling 4): the early script asks for them (6.3a-2). */
 export const FIRST_STAGE = ["first", ...FIRST_SITE_FILES] as const;
+
+/** The name on `window` of the early requests' record (6.3a-2, ruling 1). */
+export const EARLY_KEY = "__ozcivEarly";
+
+/** The early requests the page's inline script started, by address; each is taken up once. */
+export type EarlyRequests = Record<string, Promise<Response>>;
+
+/**
+ * The text of a map page's inline script (6.3a-2, ruling 1): for each first-stage file, in
+ * FIRST_STAGE's order, `fetch` on its address, the promise kept on `window[EARLY_KEY]` by address
+ * with a handler attached, so that a failure is not reported as unhandled (the first stage reports
+ * it when it takes the promise up). Built from the constants alone; `<` is escaped regardless.
+ */
+export function earlyScript(): string {
+  const addresses = JSON.stringify(
+    FIRST_STAGE.map((name) => `/data/${fileName(name)}`),
+  ).replace(/</g, "\\u003c");
+  return (
+    `(function(){var e=window[${JSON.stringify(EARLY_KEY)}]={};` +
+    `${addresses}.forEach(function(u){var p=fetch(u);p.catch(function(){});e[u]=p})})()`
+  );
+}
+
+/**
+ * How the first stage gets a file (6.3a-2, ruling 2): the early request for that address if one is
+ * waiting, which is then removed so it is used once; else `fetchFn`.
+ */
+export function takeEarly(
+  url: string,
+  early: EarlyRequests | undefined,
+  fetchFn: FetchLike,
+): Promise<Response> {
+  const waiting = early?.[url];
+  if (!waiting) return fetchFn(url);
+  delete early[url];
+  return waiting;
+}
+
+/** The page's record of early requests, if its inline script ran. */
+function pageEarly(): EarlyRequests | undefined {
+  return typeof window === "undefined"
+    ? undefined
+    : (window as unknown as Record<string, EarlyRequests | undefined>)[
+        EARLY_KEY
+      ];
+}
 
 /** The rest's three site files (6.1d, ruling 4). */
 const REST_FILES = ["regions", "national", "sources"] as const;
 
 /**
  * The first stage (6.1d, ruling 4): fetches the first file and six site files from `/data/`, each
- * checked as it arrives. Rejects with a DataError naming the file that failed.
+ * checked as it arrives, taking up the page's early requests where they wait (6.3a-2, ruling 2).
+ * Rejects with a DataError naming the file that failed.
  */
 export async function loadFirstStage(
-  fetchFn: FetchLike = (url) => fetch(url),
+  fetchFn: FetchLike = (url) => takeEarly(url, pageEarly(), (u) => fetch(u)),
   base = "/data/",
 ): Promise<FirstStage> {
   const [first, ...six] = await Promise.all([

@@ -247,7 +247,8 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
   }, [receipts]);
   // 6.1d, ruling 8: if any of the ten files fails, at either stage, the page is the failed page: the
   // map's controller goes first, and a drawer waiting to open is cancelled as Esc cancels it, so its
-  // key guard comes off.
+  // key guard comes off. 6.3a-2, ruling 5: the drawer is closed whether or not the ref has caught up;
+  // when the map's start throws in the callback that opened it for `sources`, the ref is still null.
   const failLoad = useCallback(
     (error: unknown) => {
       console.error(error);
@@ -255,6 +256,7 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
       madeRef.current = null;
       controllerRef.current = null;
       if (receiptsRef.current) closeReceipts();
+      else setReceipts(null);
       setFailed(true);
     },
     [closeReceipts],

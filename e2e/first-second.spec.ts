@@ -135,8 +135,9 @@ test("acceptance row 2: while the site files are held back", async ({
     await route.continue();
   });
   await page.goto(SYDNEY);
-  // 6.1d, ruling 5: the preloads ask for the first stage from the head, before any script runs, so
-  // the sign that the script has run is the map element's `data-mounted`, set as the page mounts.
+  // 6.1d, ruling 5: the page's early script (6.3a-2, ruling 1) asks for the first stage before the
+  // site's script runs, so the sign that the script has run is the map element's `data-mounted`, set
+  // as the page mounts.
   await Promise.all([
     firstAsk,
     expect(mapRoot(page)).toHaveAttribute("data-mounted", "true"),

@@ -1,6 +1,7 @@
 // Session 6.1d's acceptance rows 3 to 11, on the built site: the map and the pill are drawn from the
 // first stage (rulings 3 to 5), the rest is asked for after the first frame (ruling 6), the first
-// stage is preloaded (ruling 7) and a failure at either stage is today's failed page (ruling 8).
+// stage is asked for early (6.3a-2's ruling 1 in place of 6.1d's ruling 7) and a failure at either
+// stage is today's failed page (ruling 8).
 // "Held" means the rest's three files are kept back by the test and the test has waited for
 // `data-first="true"`; "released" means they are let through. Every row runs on the desktop project
 // only, and every row that opens a page sets the window's size.
@@ -11,7 +12,7 @@ import {
   type Page,
   type TestInfo,
 } from "@playwright/test";
-import { firstFile } from "../src/lib/data";
+import { EARLY_KEY, firstFile } from "../src/lib/data";
 import { data, isPhone, mapRoot, settle } from "./map-helpers";
 
 const SYDNEY = "/r/sydney-inner-city";
@@ -305,42 +306,99 @@ async function fetchPreloads(page: Page, path: string) {
       crossOrigin: l.crossOrigin,
     })),
   );
-  return { served, live };
+  return { html, served, live };
 }
 
+/** Every request for a file under `/data/`, by path, from now on. */
+function dataRequests(page: Page) {
+  const asked: string[] = [];
+  page.on("request", (r) => {
+    const p = new URL(r.url()).pathname;
+    if (p.startsWith("/data/")) asked.push(p);
+  });
+  return asked;
+}
+
+// 6.3a-2 (rulings 1 and 3) replaces 6.1d's row 10: the first stage's requests start from an inline
+// script in the page, and no page holds a preload of a data file, in its head or in React's payload.
 for (const path of ["/", SYDNEY])
-  test(`acceptance row 10: the seven preloads (${path})`, async ({
-    page,
-  }, info) => {
+  test(`6.3a-2 row 1: no preload (${path})`, async ({ page }, info) => {
     desktopOnly(info);
     await page.setViewportSize(PHONE);
     const messages: ConsoleMessage[] = [];
     page.on("console", (m) => {
       if (m.type() === "warning" || m.type() === "error") messages.push(m);
     });
+    const asked = dataRequests(page);
     await page.goto(path, { waitUntil: "load" });
+    await waitReady(page);
     await page.waitForTimeout(4000);
-    const { served, live } = await fetchPreloads(page, path);
-    expect([...served].sort()).toEqual([...FIRST_STAGE].sort());
-    expect(live.map((l) => l.href).sort()).toEqual([...FIRST_STAGE].sort());
-    for (const l of live)
-      expect(l.crossOrigin, `${l.href}'s crossOrigin`).toBe("anonymous");
+    const { html, served, live } = await fetchPreloads(page, path);
+    expect(served, "preload links served").toEqual([]);
+    expect(live, "preload links in the page").toEqual([]);
+    // A hint row in the payload, `:HL["/data/…","fetch",…]`, from which React puts the link back.
+    expect(
+      html.match(/:HL\[[^\]]*\/data\//g) ?? [],
+      "hints that name a data file",
+    ).toEqual([]);
+    expect([...asked].sort(), "each data file asked for once").toEqual(
+      [...FIRST_STAGE, ...REST].sort(),
+    );
     expect(
       messages.map((m) => `${m.type()}: ${m.text()}`),
       "the console",
     ).toEqual([]);
   });
 
-for (const path of ["/regions", "/about"])
-  test(`acceptance row 10: no preload of the site files on ${path}`, async ({
-    page,
-  }, info) => {
+for (const path of ["/", SYDNEY])
+  test(`6.3a-2 row 3: early (${path})`, async ({ page }, info) => {
     desktopOnly(info);
     await page.setViewportSize(PHONE);
-    await page.goto(path);
-    const { served, live } = await fetchPreloads(page, path);
+    // The site's script is held back for the whole test, so only the page itself can ask.
+    let release!: () => void;
+    const released = new Promise<void>((r) => (release = r));
+    await page.route(/\/_next\/static\/.*\.js(\?.*)?$/, async (route) => {
+      await released;
+      await route.abort().catch(() => {});
+    });
+    const asked = dataRequests(page);
+    try {
+      await page.goto(path, { waitUntil: "commit" });
+      await expect
+        .poll(() => [...new Set(asked)].sort(), { timeout: 10_000 })
+        .toEqual([...FIRST_STAGE].sort());
+      await page.waitForTimeout(1000);
+      expect([...asked].sort()).toEqual([...FIRST_STAGE].sort());
+      expect(
+        await mapRoot(page).getAttribute("data-mounted"),
+        "the site's script has not run",
+      ).toBeNull();
+    } finally {
+      release();
+    }
+  });
+
+for (const path of ["/regions", "/about", "/no-such-page"])
+  test(`6.3a-2 row 4: other pages (${path})`, async ({ page }, info) => {
+    desktopOnly(info);
+    await page.setViewportSize(PHONE);
+    const asked = dataRequests(page);
+    await page.goto(path, { waitUntil: "load" });
+    await page.waitForTimeout(1000);
+    expect(asked, "files asked for under /data/").toEqual([]);
+    const { html, served, live } = await fetchPreloads(page, path);
     expect(served).toEqual([]);
     expect(live).toEqual([]);
+    // No early script: the page names no first-stage file, and keeps no early record on `window`.
+    for (const file of FIRST_STAGE)
+      expect(html.includes(file), `the page names ${file}`).toBe(false);
+    expect(
+      await page.evaluate(
+        (key) => typeof key === "string" && key in window,
+        EARLY_KEY,
+      ),
+      "the early record on window",
+    ).toBe(false);
   });
 
 /** Console errors whose text holds the DataError's own words for `file`. */
@@ -390,6 +448,24 @@ test("acceptance row 11: national.v1.json fails after the first frame", async ({
   expect(await mapRoot(page).getAttribute("data-ready")).toBeNull();
   await expect.poll(() => errors.length).toBeGreaterThan(0);
 });
+
+// 6.3a-2, ruling 5: a failed load leaves the keys alone, whether or not the address had `sources`.
+// No 2D canvas makes the map's start throw, in the same callback that opens Data & Sources.
+for (const path of ["/?sources=1", "/"])
+  test(`6.3a-2 row 8: a failed load (${path})`, async ({ page }, info) => {
+    desktopOnly(info);
+    await page.setViewportSize(DESKTOP);
+    await page.addInitScript(() => {
+      HTMLCanvasElement.prototype.getContext = () => null;
+    });
+    await page.goto(path);
+    await expect(mapRoot(page)).toContainText(FAILED);
+    await expect(page.getByTestId("receipts")).toHaveCount(0);
+    await page.keyboard.press("/");
+    await expect(
+      page.getByRole("combobox", { name: "Search regions and places" }),
+    ).toBeFocused();
+  });
 
 // Review (6.1d): a sheet height chosen before the rest is in reaches the map once it wakes. On a
 // region page on a phone the pill's strip puts the sheet at the peek; pressed while held, the map's

@@ -452,3 +452,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** ruling 10 edits `.claude/skills/triage/SKILL.md`, and a hook stops a build session from editing `.claude/`, so the ticket could not be finished from the session it was routed to. Separately, `next build` type-checks the test files, so this branch's red build stopped before writing `out/`.
 - **Worked:** writing the rows against the site files first, with the singular and three-region cases built from modified copies of the real data; running the e2e red against `main`'s build; opening every changed picture before listing it.
 - **Rule change to propose:** a ticket that edits anything under `.claude/` names the session that applies that edit (the planning session or Renzo), and the build session leaves that row to it.
+
+## 2026-12-06 — session 6.3a-2, Safari's double requests, a large tablet's canvas and a failed load's keys (Opus) — status: proposed
+- **Went wrong:** two language servers held a processor core each for the whole session, so the Lighthouse run could not count; and an inline script that wrote test edits lost its backslashes to the shell, which cost three rounds of repair.
+- **Worked:** a row that is a guard on `main` (row 3: the preloads already ask early) was made red by building the middle step, the preload removed and no script yet, so each row was seen to fail for the reason it names.
+- **Rule change to propose:** a build session stops the language servers it started (or asks Renzo to) before `npm run lighthouse`, instead of finding them at the end; and file edits that hold backslashes go through the Write or Edit tools, never an inline script.
