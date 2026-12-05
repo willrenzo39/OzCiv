@@ -1,8 +1,9 @@
-# HANDOFF — 2026-12-05 — after session 6.1b (built, and checked by Fable)
+# HANDOFF — 2026-12-05 — after session 6.1b (merged); 6.1c is next
 
 ## State now
 
-- **6.1b is built on `p6/6.1b-steady-tests`**, committed, not pushed, with no pull request. Cut from `main` at `191cf84`. Fable has checked it (below); the push and the pull request wait for Renzo's word.
+- **6.1b is merged** (pull request 58, `f8c3c5e` on `main`). CI passed on it (Site 8 min 12 s), the rewritten URL test included, so the item "not verified here" below is now verified.
+- **6.1c is next**, on `p6/6.1c-headers-and-address`, which Fable cut from `main` with one documents-only commit (ruling 7's count of advisories). Before the build Fable served the built site with ruling 1's headers: on ten journeys at 1,440 × 900 and 390 × 844 the policy refused nothing and no request left the origin (`p6-check-scripts\fable-6.1c\measure.mjs csp`).
 - **Fable's check, 2026-12-05: nothing to fix.** Made with Fable's own scripts on commit `41fe66a`, one at a time (`p6-check-scripts\fable-6.1b\`, with a README and the logs).
   - The finish line: all ten exit 0 (368 e2e passed, 177.9 KB of 200, `shots` wrote no changed picture).
   - Ruling 3: both tests 40 of 40 on each project, at 6 workers and again at 16.
@@ -92,8 +93,7 @@ Checked on 2026-12-05 with `sha256sum`; unchanged.
 
 ## Next session
 
-- **Renzo's word on the push and the pull request for 6.1b.** Fable's check is done.
-- Then **6.1c**, then **6.1d**, each from `main` after the one before is merged and on Renzo's word.
+- **6.1c** (Opus-ready; the build session is started on Renzo's word), then **6.1d**, each from `main` after the one before is merged and on Renzo's word.
 - Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1b is built on `p6/6.1b-steady-tests` and checked; on Renzo's word push it and open its pull request, then 6.1c."
 
 ## Tier-tagged open items
@@ -103,7 +103,6 @@ Checked on 2026-12-05 with `sha256sum`; unchanged.
   - Fable's own, and Renzo can overrule each: ruling 8 (three pictures re-taken), ruling 6 as amended ("−$1,682"), and the reading of ruling 2 for the URL test's bound.
   - **6.2, the end-to-end audit**, after 6.1.
 - **Renzo-only:**
-  - The push and pull request for 6.1b.
   - Everything listed in the archived hand-off, `docs/handoff-archive/2026-12-05-after-6.1a-merge.md`, "Renzo-only", items 2 to 6, is unchanged.
 - **Left, low** (from the review, below).
 
