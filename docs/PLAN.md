@@ -135,7 +135,7 @@ Every route is static. Start with Next.js static export; if a needed feature fig
 
 ### 4.4 Dependencies (approved 2026-11-28, session 1.0; anything else is a new ask)
 
-- **Site:** `next`, `react`, `react-dom`, `typescript`, `tailwindcss`, `zod`, `vitest`, `@playwright/test`, ESLint and Prettier. Added 2026-11-28 (session 1.1, approved by Renzo): `eslint-config-next`, `@tailwindcss/turbopack`, and the type packages `@types/node`, `@types/react`, `@types/react-dom`.
+- **Site:** `next`, `react`, `react-dom`, `typescript`, `tailwindcss`, `zod`, `vitest`, `@playwright/test`, ESLint and Prettier. Added 2026-11-28 (session 1.1, approved by Renzo): `eslint-config-next`, `@tailwindcss/turbopack`, and the type packages `@types/node`, `@types/react`, `@types/react-dom`. Added 2026-12-05 (session 6.1d, approved by Renzo): `lighthouse` 13.7.0, a development dependency that measures §13.4's last two rows; it is not shipped and CI does not run it.
 - **Pipeline:** `geopandas`, `shapely`, `pyproj`, `pandas`, `pyarrow`, `openpyxl`, `httpx`, `ortools`, `rasterio`, `jsonschema`, `matplotlib`, `pytest`; `xarray` and `netCDF4` were listed for the drought layer, which was cut in session 1.2. They are not approved for anything else.
 
 - **Tooling:** `uv` manages the Python environment and lockfile (approved with the list).
@@ -661,8 +661,8 @@ The file is seeded today with the findings from this planning session.
 | Real phone | Renzo pans and pinches for a minute without visible stutter |
 | Data needed for first paint | ≤ 500 KB compressed |
 | JavaScript for first load | ≤ 200 KB compressed, counting what a current browser downloads: the `nomodule` polyfills are left out (Fable's ruling, 2026-12-01; PHASES §7, shared ruling 7) |
-| Largest contentful paint on a throttled 4G profile | ≤ 2.5 s |
-| Lighthouse, phone, median of three | Performance ≥ 90, Accessibility ≥ 95 |
+| Largest contentful paint on a 4G line of 9 Mbit/s and 60 ms, the processor slowed four times (the line named by Renzo on 2026-12-05; before that the row said "a throttled 4G profile" and named none. PHASES §8, session 6.1d) | ≤ 2.5 s |
+| Lighthouse, phone, median of five (of three until 2026-12-05; Fable's ruling, since the runs of `/regions` range from 74 to 99: PHASES §8, session 6.1d, ruling 2) | Performance ≥ 90, Accessibility ≥ 95 |
 
 ### 13.5 Honesty
 

@@ -264,7 +264,7 @@ A session in which Fable makes a judgment call and signs it off: 2.2, 3.2, 4.1 a
 What a browser downloads to show a page for the first time. PLAN §13.4 sets two limits on it: the script files (`npm run size`) and the site files a map page asks for. From session 6.1d the second limit is on the first stage, and `npm run size` gates both.
 
 **First file**:
-`/data/first.v1.json`: the regions of `regions.v1.json` with only what the map and the pill read, built by the site's own build (session 6.1d, ruling 3). It is not a site file: `ozciv build` does not write it and it is not committed.
+`/data/first.v1.json`: the regions of `regions.v1.json` without what only the panel, the legend card and the search list read (every metric but population, and four other fields), built by the site's own build (session 6.1d, ruling 3). It is not a site file: `ozciv build` does not write it and it is not committed.
 _Avoid_: lite regions, regions core
 
 **First stage**:
@@ -273,6 +273,10 @@ _Avoid_: critical data, phase one, above the fold
 
 **Slowed phone**:
 The test browser made to behave like a modest phone: a phone-sized window with its processor slowed four times. `npm run perf` gates frame times on it; session 6.1d measures the load on it with a slow line as well.
+
+**Ordinary line**:
+The line PLAN §13.4's largest-paint row is read on, named by Renzo on 2026-12-05: 4G at 9 Mbit/s and 60 ms, with the processor slowed four times. Lighthouse's own phone run uses a slower line (1.6 Mbit/s, 150 ms), and its scores are read there.
+_Avoid_: fast 4G, good connection
 
 **Wide run**:
 A test's second pass over the same pages with every text set in DejaVu Sans, the wide default font of a Linux desktop and of CI (session 6.1a, ruling 2). It stands for a system that has none of the fonts the site names.
