@@ -33,15 +33,16 @@
 
 ## Next session
 
-- **Fable re-checks the Hazards fix** (every legend card's picture against the site before the ticket), then Renzo pushes the branch and opens the pull request.
+- **Fable re-checked the fixed build (`ec8a2f3`) on 2026-12-05 and it passes:** the finish line again, all ten commands exit 0; ruling 1's rule in five fonts, 240 looks, nothing found; all 165 legend cards; the strip; the cap. Against the site as built before the ticket, 126 pictures in this PC's font differ only in the strip at 320 px with the sheet full, which ruling 6 allows.
+- **Next:** on Renzo's word, push the branch and open the pull request.
 - Then 6.1b, 6.1c, 6.1d, one at a time, each from `main` after the one before is merged.
-- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 6.1a is built on p6/6.1a-other-fonts; check it with your own script (start from `p6-check-scripts/`)."
+- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 6.1a is built and checked on p6/6.1a-other-fonts; on Renzo's word push it and open its pull request, then write CI's Site-job time into the hand-off."
 
 ## Tier-tagged open items
 
 - **Opus-ready**, in this order: **6.1b** Steady tests and two loose ends; **6.1c** Response headers, the sitemap and the site's address; **6.1d** The load on a slow phone (effort high; kickoff at the ticket's end).
 - **Still-needs-Fable:**
-  - Fable's re-check of the Hazards fix, and the check of each later 6.1 build, before its pull request.
+  - Fable's check of each later 6.1 build, before its pull request.
   - **6.2, the end-to-end audit:** a fresh Fable session, after 6.1.
   - The builder's two readings (rule (d)'s 1 px; the ellipsis exemption for (a) only) were confirmed at Fable's check.
 - **Renzo-only:**
@@ -100,4 +101,4 @@ Checked on 2026-12-05 with `sha256sum`; unchanged.
 - **Python's text-mode write on Windows writes CRLF** (as in 5.3b). `prettier --write` puts the files back.
 - **A page's query also holds `layer=`:** a test asking "is a region selected" must read the `r` parameter, not look for `r=`.
 - **The `Lighthouse` gotchas** (how the score is reckoned, `/regions` swinging, `MSYS_NO_PATHCONV=1`) are in `docs/handoff-archive/2026-12-05-after-6.0-lighthouse.md`.
-- Fable's measures are outside the repository, in `p6-check-scripts/readiness/` and `p6-check-scripts/lighthouse/`.
+- Fable's measures are outside the repository, in `p6-check-scripts/readiness/`, `p6-check-scripts/lighthouse/` and `p6-check-scripts/fable-6.1a/`.
