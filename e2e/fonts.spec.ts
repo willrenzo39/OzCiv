@@ -11,6 +11,12 @@ import { mapRoot, settle } from "./map-helpers";
 /** Ruling 2: the wide default font of a Linux desktop, which CI draws with or near. */
 const WIDE = `:root{--font-text:"DejaVu Sans",sans-serif;--font-display:"DejaVu Sans",sans-serif}`;
 
+/**
+ * Row 4's crowded run: every letter in the strip spread by 3 px, on top of the wide run, so that
+ * the six cells cannot fit one row in any font and the second row is tested on every machine.
+ */
+const CROWDED = `.sheet-yields *{letter-spacing:3px !important}`;
+
 const PAGES = [
   "/",
   "/?r=11703",
@@ -51,6 +57,29 @@ async function goWide(page: Page) {
   await laidOut(page);
   // Anything that follows a resize of a box (the card's cap, the bands) has its frame.
   await page.waitForTimeout(300);
+}
+
+/**
+ * The fonts the browser drew an element's text with, by their family names (Chromium only). It is
+ * for a line in the log, so it never throws: a failure to read the font is not the test's finding.
+ */
+async function drawnWith(page: Page, selector: string) {
+  const cdp = await page.context().newCDPSession(page);
+  try {
+    await cdp.send("DOM.enable");
+    await cdp.send("CSS.enable");
+    const { root } = await cdp.send("DOM.getDocument");
+    const { nodeId } = await cdp.send("DOM.querySelector", {
+      nodeId: root.nodeId,
+      selector,
+    });
+    const { fonts } = await cdp.send("CSS.getPlatformFontsForNode", { nodeId });
+    return fonts.map((f) => f.familyName).join(" + ") || "no font";
+  } catch {
+    return "a font the test could not read";
+  } finally {
+    await cdp.detach().catch(() => {});
+  }
 }
 
 /** Loads a page and waits for it to settle: the map's first frame, or the table's hydration. */
@@ -427,24 +456,37 @@ test.describe("the yields' strip keeps its shape (row 4)", () => {
       }
       const strip = page.locator(".sheet-yields");
       const all: string[] = [];
-      for (const run of ["as drawn", "wide run"]) {
+      for (const run of ["as drawn", "wide run", "crowded run"]) {
         if (run === "wide run") await goWide(page);
-        const faults = await strip.evaluate((el) => {
+        if (run === "crowded run") {
+          await page.addStyleTag({ content: CROWDED });
+          await laidOut(page);
+        }
+        const found = await strip.evaluate((el) => {
           const out: string[] = [];
           const px = (n: number) => `${Math.round(n * 10) / 10} px`;
           const inner = el.clientWidth;
           const cells = [...el.children] as HTMLElement[];
           if (cells.length !== 6)
             out.push(`the strip has ${cells.length} cells, not six`);
-          const widths = cells.map((c) => c.getBoundingClientRect().width);
-          const sum = widths.reduce((a, b) => a + b, 0);
-          if (Math.abs(sum - inner) > 1)
-            out.push(
-              `the cells add up to ${px(sum)}, the strip's inner width is ${px(inner)}`,
-            );
+          const rects = cells.map((c) => c.getBoundingClientRect());
+          const widths = rects.map((r) => r.width);
+          // The cells by row: one row wherever the six fit, more where they cannot.
+          const rows: { top: number; sum: number }[] = [];
+          for (const r of rects) {
+            const row = rows.find((x) => Math.abs(x.top - r.top) < 1);
+            if (row) row.sum += r.width;
+            else rows.push({ top: r.top, sum: r.width });
+          }
+          rows.forEach((row, i) => {
+            if (Math.abs(row.sum - inner) > 1)
+              out.push(
+                `the cells of row ${i + 1} add up to ${px(row.sum)}, the strip's inner width is ${px(inner)}`,
+              );
+          });
           const range = document.createRange();
-          for (const cell of cells) {
-            const cr = cell.getBoundingClientRect();
+          cells.forEach((cell, i) => {
+            const cr = rects[i];
             const walker = document.createTreeWalker(
               cell,
               NodeFilter.SHOW_TEXT,
@@ -461,14 +503,27 @@ test.describe("the yields' strip keeps its shape (row 4)", () => {
                   );
               }
             }
-          }
+          });
+          // A cell's least width: what it takes when it shares nothing and is as narrow as its
+          // content allows, whether the strip lays it out as a grid's cell or a flex item.
           const least = cells.map((c) => {
-            const before = c.style.width;
+            const { flex, width } = c.style;
+            c.style.flex = "none";
             c.style.width = "min-content";
             const lw = c.getBoundingClientRect().width;
-            c.style.width = before;
+            c.style.flex = flex;
+            c.style.width = width;
             return lw;
           });
+          const need = least.reduce((a, b) => a + b, 0);
+          if (need <= inner - 1 && rows.length !== 1)
+            out.push(
+              `the six least widths add up to ${px(need)} of ${px(inner)}, yet the strip has ${rows.length} rows`,
+            );
+          if (need > inner + 1 && rows.length === 1)
+            out.push(
+              `the six least widths add up to ${px(need)}, more than the strip's ${px(inner)}, yet the six share one row`,
+            );
           if (least.every((l) => l <= inner / 6)) {
             const spread = Math.max(...widths) - Math.min(...widths);
             if (spread > 0.5)
@@ -476,9 +531,26 @@ test.describe("the yields' strip keeps its shape (row 4)", () => {
                 `every cell fits a sixth, yet the widths differ by ${px(spread)}`,
               );
           }
-          return out;
+          return {
+            out,
+            rows: rows.length,
+            least: least.map((l) => Math.round(l * 10) / 10),
+            need,
+            inner,
+          };
         });
-        for (const f of faults) all.push(`${run}, ${w}x${h}: ${f}`);
+        for (const f of found.out) all.push(`${run}, ${w}x${h}: ${f}`);
+        // The crowded run is the test's own stimulus: at the narrowest window it must crowd.
+        if (run === "crowded run" && w === 320 && found.need <= found.inner + 1)
+          all.push(
+            `${run}, ${w}x${h}: the crowded run did not crowd (the six need ${found.need} px of ${found.inner} px), so the second row was not tested`,
+          );
+        // Row 7 asks what another machine's font found. Where the six do not fit in a font this
+        // machine has (the crowded run is made not to fit), say which font and how wide.
+        if (found.rows > 1 && run !== "crowded run")
+          console.log(
+            `row 4, ${run}, ${w}x${h}: the six cells do not fit one row. Least widths ${found.least.join(", ")} px; the strip has ${found.inner} px. Names drawn in ${await drawnWith(page, ".sheet-yields button > span")}, figures in ${await drawnWith(page, ".sheet-yields button span span")}.`,
+          );
       }
       expect(all).toEqual([]);
     });

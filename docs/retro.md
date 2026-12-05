@@ -417,3 +417,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** my first `withRegion` read "a region is selected" as `r=` anywhere in the query, so `?layer=hazards` waited for a sheet that never came; two red tests failed on the test, not the site, and I had to re-run red to get a clean record.
 - **Worked:** one rule over every text on every page found a fifth text the probe had not (the panel's long figure names, in the narrow font too), and ruling 5's two remedies fixed it without a new decision.
 - **Rule change to propose:** a ticket whose test reads the page's address names the parameter it reads (`r`), so a substring test does not stand in for it.
+
+## 2026-12-05 — session 6.1a, CI's failure on pull request 56 (Fable) — status: proposed
+- **Went wrong:** the ticket's prototype read the strip's own box, which keeps its width while the cells inside run past it, so "holds in four fonts" was recorded for a layout that fails in Verdana at 320 px. And the wide run on this PC draws the names in DejaVu Sans Condensed, narrower than a machine without that face. CI found the fault after the pull request was open.
+- **Worked:** the failing line gave both numbers (299.2 px against 284 px), so the cause was read from the log; a style over the built site settled the second-row answer in eight fonts before any code changed; an independent read found that the new test's crowded run could pass without crowding.
+- **Rule change to propose:** a prototype's measure asserts the same quantities as the acceptance row it stands for, and a stand-in font is named by the face the browser drew (read from the browser), not by the family asked for.
