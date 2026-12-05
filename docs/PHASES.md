@@ -118,7 +118,7 @@ Order is strict, with two exceptions:
 | 6.1a The layout in other systems' fonts | AFK, Opus | Nothing | Merged (pull request 56), after Fable's check and one fix for CI's wider font (ruling 3 as amended) |
 | 6.1b Steady tests and two loose ends | AFK, Opus | 6.1a merged | Merged (pull request 58), after Fable's check; CI passed, the rewritten URL test included |
 | 6.1c Response headers, the sitemap and the site's address | AFK, Opus | 6.1b merged | Merged (pull request 59), after Fable's check; CI passed under the new policy |
-| 6.1d The load on a slow phone | AFK, Opus | 6.1c merged | Built, and checked by Fable 2026-12-05 (ruling 12 settles row 12); `npm run lighthouse` is to be re-read on a quiet PC; the pull request waits for Renzo's word |
+| 6.1d The load on a slow phone | AFK, Opus | 6.1c merged | Built, and checked by Fable 2026-12-05 (ruling 12 settles row 12; `npm run lighthouse` exit 0 on a quiet PC); the pull request waits for Renzo's word |
 | 6.2 End-to-end audit | Fable gate, with Renzo | 6.1a to 6.1d merged, or 6.1d carried with Renzo's name | Tightened 2026-12-05; a Fable session, not a build ticket |
 | 6.3 Fixes and deploy | Opus, Renzo and Fable | 6.2 done | Part c's rows are cut; part a is cut by 6.2 |
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name | Tightened 2026-12-05 |
@@ -4076,7 +4076,7 @@ p6/6.1c-headers-and-address, tests first.
    - If one reads a metric other than `population`, or anything of `national` or `sources`, the ticket stops there.
 10. **Accessibility** reads 100 on all four pages, with nothing to fix. A finding that appears with these changes is fixed if the fix is mechanical (a name, a role, an attribute), and listed for Fable if it needs a colour, a size or a wording.
 11. **The stop rule.** If, with rulings 1 to 9 built, `npm run lighthouse` fails on a page three times running, the ticket ends there: the hand-off gives the three readings. It does not try a lever this ticket does not name.
-    - **Read 2026-12-05, at Fable's check.** A run made while something else holds the PC's processors is not one of the three. Fable's two runs read `/regions` at 86 and 88 while three language-server processes each held a core; `main`'s build, read straight after, gave 86 on the same page, which this ticket does not touch.
+    - **Read 2026-12-05, at Fable's check.** A run made while something else holds the PC's processors is not one of the three. Fable's two runs read `/regions` at 86 and 88 while three language-server processes each held a core; `main`'s build, read straight after, gave 86 on the same page, which this ticket does not touch. Read again the same day with those processes stopped, the four pages gave 96, 95, 99 and 100, and the command exits 0.
 12. **The picture test draws the finished page afresh before each picture** (Fable, 2026-12-05, at the check of the build; it settles row 12).
    - **What the build found.** With this ticket's code `npm run shots` rewrote four pictures the same way every run (one level of grey on the panel's dotted rules; the top edge of the logo) and two more in two runs of five.
    - **The page is not different.** With `main`'s code and with this ticket's, the finished page has the same elements, styles, boxes and canvases. Once the browser is made to draw the finished page again, every picture from the two is the same, pixel for pixel: three quiet runs, two under 16 busy loops, and one on `main`'s build.

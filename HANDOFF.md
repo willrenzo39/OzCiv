@@ -1,11 +1,11 @@
-# HANDOFF — 2026-12-05 — after session 6.1d (built, checked by Fable; Lighthouse to be re-read)
+# HANDOFF — 2026-12-05 — after session 6.1d (built and checked by Fable; the push waits for Renzo's word)
 
 ## State now
 
 - **6.1d is built and checked** on `p6/6.1d-load`: code in `b01797a`, ruling 12 in `0dc97b7`, the picture fix in `fbe4f63`, this hand-off after it. Not pushed, no pull request (Renzo's word starts both).
-- **One thing is open: `npm run lighthouse` on a quiet PC.** In Fable's two runs `/regions` read 86 and 88 against a bar of 90; the other three pages passed. `main`'s build read 86 on `/regions` at the same moment, and 6.1d does not touch that page ("Lighthouse", below).
+- **Every finish-line command exits 0.** `npm run lighthouse` passes on a quiet PC: 96, 95, 99 and 100 against a bar of 90. Fable's two earlier runs read `/regions` at 86 and 88 while three stuck processes held processor cores ("Lighthouse", below).
 - **Row 12 is green.** The cause of the changed pictures is found and ruled (ruling 12, below).
-- **Next:** Renzo stops the three stuck processes; Fable re-runs `npm run lighthouse`; then Renzo's word on the push and the pull request; then **6.2**.
+- **Next:** Renzo's word on the push and the pull request; Renzo merges; then **6.2**.
 - **The build session's own hand-off** (what is built, each row's red and green, the review, what it ruled out on the pictures) is `docs/handoff-archive/2026-12-05-6.1d-built.md`.
 
 ## What is built (short)
@@ -22,6 +22,7 @@ Made with Fable's own scripts (`p6-check-scripts/fable-6.1d/`, with a README), n
 
 - **The finish line** on `a9b92a5`: ten of eleven exit 0. 458 unit tests; `test:e2e` 394 passed, 318 skipped; first load 178.3 KB of 200; `perf` 12 passed. `shots` changed five pictures (row 12, since fixed). `lighthouse` exit 1 on `/regions` (below).
 - **After the picture fix** (`fbe4f63`): `shots` writes no changed picture; `format:check`, `lint` and `typecheck` exit 0.
+- **On a quiet PC** (the stuck processes stopped by Renzo, no process above a fifth of a core over five seconds): `build` and `lighthouse` exit 0.
 - **Fable's own measures: 165 checks, all pass.**
   - On five addresses at 390 × 844 and 1,440 × 900, with the rest held and after it: the three canvases, the pill's words and the address are what the site built before the ticket shows.
   - Held: a click, the wheel, a drag, the rail, a zoom button, a chip and a key change nothing; the map follows the window; the pill's note pressed opens the drawer once released.
@@ -45,16 +46,17 @@ Made with Fable's own scripts (`p6-check-scripts/fable-6.1d/`, with a README), n
 
 ## Lighthouse
 
-| Page | Build session, run 2 | Fable, run 1 | Fable, run 2 |
-| --- | --- | --- | --- |
-| `/` | 96 | 92 (89, 92, 90, 93, 92) | 92 (92, 93, 93, 91, 92) |
-| `/r/sydney-inner-city` | 95 | 93 (88, 91, 93, 93, 93) | 93 (93, 93, 93, 92, 93) |
-| `/regions` | 99 | **86** (93, 89, 86, 86, 86) | **88** (88, 90, 93, 86, 88) |
-| `/about` | 100 | 100 | 100 |
+| Page | Build session, run 2 | Fable, run 1 (busy PC) | Fable, run 2 (busy PC) | Fable, quiet PC |
+| --- | --- | --- | --- | --- |
+| `/` | 96 | 92 (89, 92, 90, 93, 92) | 92 (92, 93, 93, 91, 92) | 96 (94, 96, 96, 96, 95) |
+| `/r/sydney-inner-city` | 95 | 93 (88, 91, 93, 93, 93) | 93 (93, 93, 93, 92, 93) | 95 (96, 95, 95, 96, 95) |
+| `/regions` | 99 | **86** (93, 89, 86, 86, 86) | **88** (88, 90, 93, 86, 88) | 99 (99, 99, 99, 94, 98) |
+| `/about` | 100 | 100 | 100 | 100 |
 
-- Accessibility 100 on every page in every run. The ordinary line's largest paint: 952 to 1,011 ms on the map pages, 482 and 302 ms on the others (bar 2,500).
-- **It is the PC, not the build.** Read with Fable's own script straight after, `/regions` on `main`'s build gave 86 (89, 88, 93, 89, 86) and on this build 88. Its blocking time was 426 to 541 ms where the build session read 123 ms.
-- **Likely why:** three `tsserver.js` processes on this repository (the language servers Claude Code sessions start) had each held a full processor core for hours. Fable could not stop them: the app refuses. Not shown yet: that stopping them brings the figure back.
+- Accessibility 100 on every page in every run. The ordinary line's largest paint: 895 to 1,011 ms on the map pages, 481 or 482 and 301 or 302 ms on the others (bar 2,500).
+- **The quiet run is the one that counts** (ruling 11, as read below). On it `/regions` had a blocking time of 130 ms and the phone run's largest paint was 2,728 and 2,873 ms on the two map pages.
+- **The low readings were the PC's, not the build's.** Read with Fable's own script straight after them, `/regions` on `main`'s build gave 86 (89, 88, 93, 89, 86) and on this build 88. Its blocking time was 426 to 541 ms where the build session read 123 ms.
+- **Why:** three `tsserver.js` processes on this repository (the language servers Claude Code sessions start) had each held a full processor core for hours. Fable could not stop them: the app refuses. With them gone the same build reads 99.
 - **Ruling 11, read 2026-12-05:** a run made while something else holds the PC's processors is not one of the three.
 
 ## Frozen artifacts
@@ -69,7 +71,7 @@ Checked with `sha256sum` after the picture fix; unchanged.
 
 ## Next session
 
-- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1d is built and checked on `p6/6.1d-load` (not pushed); re-run `npm run lighthouse` on a quiet PC, then on Renzo's word push it and open its pull request."
+- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1d is built and checked on `p6/6.1d-load`, every finish-line command green (not pushed); on Renzo's word push it and open its pull request, and after the merge start 6.2."
 
 ## Tier-tagged open items
 
@@ -77,11 +79,9 @@ Checked with `sha256sum` after the picture fix; unchanged.
   - `loadRest` does not check the rest against the first file (count, codes); both come from one build.
   - The rest's timers are not cancelled on unmount (`liveRef` keeps it correct); no SIGTERM handler in `npm run lighthouse`.
 - **Still-needs-Fable:**
-  - `npm run lighthouse` re-run on a quiet PC. If `/regions` still reads under 90 there, the bar and that page's margin are Fable's to rule on before the pull request.
   - Carried from 6.1c: under `OZCIV_E2E_URL`, what the tests that read `out/` should do (`site-files.spec.ts`, `region-pages.spec.ts`). 6.3 runs the suite that way.
   - **6.2**, the end-to-end audit.
 - **Renzo-only:**
-  - Stop the three stuck `tsserver.js` processes (or close the idle Claude Code sessions on this repository), so Lighthouse can be read.
   - Delete `C:\RENZOW~1` at the root of the drive: two one-character files Fable wrote to a mistyped path. The app would not let Fable remove them.
   - Push `p6/6.1d-load`, open the pull request, merge.
   - Unchanged: `docs/handoff-archive/2026-12-05-after-6.1a-merge.md`, "Renzo-only", items 2 to 6; and at 6.3's first deploy, confirm the share tags carry the production address.
