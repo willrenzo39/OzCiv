@@ -407,3 +407,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** PLAN §13.4 set a largest-paint target and a Lighthouse target on 2026-11-28, and no ticket in five phases measured either. The first measure, taken as the deploy comes into view, misses by about a second, and the cheap fix does not close it.
 - **Worked:** measuring the built site before cutting a ticket. A first probe in plain Arial found faults no real phone has (the label font list is condensed on a Mac and a phone), and a one-rule prototype settled the yields' strip in four fonts before the ticket was written.
 - **Rule change to propose:** every target in a plan's verification table names the command that measures it, and a target with no command is listed as unmeasured in every hand-off until it has one.
+
+## 2026-12-05 — session 6.0, Lighthouse's own reading (Fable) — status: proposed
+- **Went wrong:** shared ruling 4 and two of 6.1d's levers were written from a stand-in (a real browser slowed down) before Lighthouse was run. Lighthouse estimates the load from the order of the requests, so one lever bought nothing, the ruling's reasoning was wrong, and 2.5 s on its own line turned out to be out of reach.
+- **Worked:** a prototype in a scratch clone before the ruling. It showed that the faster design for a slow visitor scores 86 and the slower one 96, which no reading of the code would have, and it put the trade-off in front of Renzo as two numbers.
+- **Rule change to propose:** a ruling that rests on a measured number names the tool and the line it was measured on, and a ruling on a tool's score is not written until that tool has been run.
