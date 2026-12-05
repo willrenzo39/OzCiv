@@ -117,7 +117,7 @@ Order is strict, with two exceptions:
 | 6.0 Phase 6's readiness pass | Fable | The Phase 5 → 6 gate passed | **Done** 2026-12-05: the built site measured against PLAN §13.4, every tagged item ruled, 6.1 cut into four tickets |
 | 6.1a The layout in other systems' fonts | AFK, Opus | Nothing | Merged (pull request 56), after Fable's check and one fix for CI's wider font (ruling 3 as amended) |
 | 6.1b Steady tests and two loose ends | AFK, Opus | 6.1a merged | Merged (pull request 58), after Fable's check; CI passed, the rewritten URL test included |
-| 6.1c Response headers, the sitemap and the site's address | AFK, Opus | 6.1b merged | Built, and checked by Fable 2026-12-05; the pull request waits for Renzo's word |
+| 6.1c Response headers, the sitemap and the site's address | AFK, Opus | 6.1b merged | Merged (pull request 59), after Fable's check; CI passed under the new policy |
 | 6.1d The load on a slow phone | AFK, Opus | 6.1c merged | Ready 2026-12-05: written after Lighthouse was read and a prototype measured; Renzo's yes to both points; an independent read's thirteen points closed |
 | 6.2 End-to-end audit | Fable gate, with Renzo | 6.1a to 6.1d merged, or 6.1d carried with Renzo's name | Tightened 2026-12-05; a Fable session, not a build ticket |
 | 6.3 Fixes and deploy | Opus, Renzo and Fable | 6.2 done | Part c's rows are cut; part a is cut by 6.2 |
@@ -4106,6 +4106,7 @@ p6/6.1c-headers-and-address, tests first.
   - The pill's note pressed while the rest was held opened the drawer afterwards (row 9).
   - `next build` wrote `out/data/first.v1.json` from a static route (175,879 bytes; 20,565 gzipped).
   - Lighthouse through Playwright's Chromium read 94 on both map pages, 95 and 98 on `/regions` (two sets of five), 100 on `/about`; on the ordinary line the two map pages' largest paint was 0.9 and 1.0 s.
+- **Under 6.1c's headers the prototype still clears the bar, with less room** (Fable, 2026-12-05, after 6.1c merged; three runs a page through Playwright's Chromium, the prototype's built site served with `vercel.json`'s headers): 92, 92 and 95 on `/`; 93, 92 and 93 on the region page. Accessibility 100. The reading above was taken before the headers existed.
 - The prototype set the page's reference to the controller at the first stage and left the listeners on. This ticket does neither (ruling 5).
 - **`HexMap.tsx` already holds a page with no site data:** the panel's model falls back to the one a region page was built with, and the legend card, the pill, the search list and the drawer wait for the data. The first stage adds one new state to it: a controller that exists while the data does not.
 - `data-ready` is set today by the controller at its first frame (`controller.ts`, where the first frame is drawn). It moves to the moment the rest is in; `data-first` takes its place there. Every earlier test waits for `data-ready`, so none sees the stage between.

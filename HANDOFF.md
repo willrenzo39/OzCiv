@@ -1,9 +1,10 @@
-# HANDOFF — 2026-12-05 — after session 6.1c (built, and checked by Fable)
+# HANDOFF — 2026-12-05 — after session 6.1c (merged); 6.1d is next
 
 ## State now
 
-- **6.1c is built** on `p6/6.1c-headers-and-address`: code in `cdc80df`, this hand-off in the commit after it. Not pushed; no pull request.
-- **Fable's check, 2026-12-05: nothing to fix.** Made with Fable's own script on `34b9689` (`p6-check-scripts\fable-6.1c\`, with a README and the logs). The push and the pull request wait for Renzo's word.
+- **6.1c is merged** (pull request 59, `de51404` on `main`). CI passed on it (Site 7 min 14 s), every browser test under the new policy.
+- **6.1d is next**, on `p6/6.1d-load`, which Fable cut from `main` with one documents-only commit (this state, and one note in the ticket: under 6.1c's headers the prototype reads 92 to 95 on the two map pages).
+- **Fable's check, 2026-12-05: nothing to fix.** Made with Fable's own script on `34b9689` (`p6-check-scripts\fable-6.1c\`, with a README and the logs). 
   - The finish line: all ten exit 0 (418 unit tests, 375 e2e passed, 177.9 KB of 200, `shots` wrote no changed picture).
   - `vercel.json` is ruling 1 letter for letter, and holds nothing else. `e2e/serve-out.mjs` sends the five headers on every path tried (a 404 and the data files too) and the cache header under `/_next/static/` only.
   - Under the policy, on Fable's own server: ten journeys at 1,440 × 900 and 390 × 844 (row 4's, and the share control, the search, a layer and a missing page) gave no violation and no request to another origin. The same check fails under a policy without `'unsafe-inline'`.
@@ -112,19 +113,17 @@ Checked on 2026-12-05 with `sha256sum` after the finish line; unchanged.
 
 ## Next session
 
-- **Renzo's word on the push and the pull request for 6.1c.** Fable's check is done.
-- Then **6.1d** from `main` after 6.1c is merged.
-- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1c is built on `p6/6.1c-headers-and-address` and checked; on Renzo's word push it and open its pull request, then 6.1d."
+- **6.1d** (Opus-ready, effort high; the build session is started on Renzo's word). Then **6.2**, Fable's end-to-end audit.
+- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1c is merged; 6.1d is next, on `p6/6.1d-load`."
 
 ## Tier-tagged open items
 
-- **Opus-ready:** **6.1d** The load on a slow phone (effort high), after 6.1c is merged.
+- **Opus-ready:** **6.1d** The load on a slow phone (effort high).
 - **Still-needs-Fable:**
   - Under `OZCIV_E2E_URL`, what the tests that read `out/` should do (`site-files.spec.ts`, `region-pages.spec.ts`): skip, or read the deployed files. 6.3 runs the suite that way.
   - Carried from 6.1b: ruling 8 (three pictures re-taken), ruling 6 as amended, and the reading of ruling 2 for the URL test's bound. Renzo can overrule each.
   - **6.2, the end-to-end audit**, after 6.1.
 - **Renzo-only:**
-  - Push, pull request and merge of 6.1c.
   - Everything listed in `docs/handoff-archive/2026-12-05-after-6.1a-merge.md`, "Renzo-only", items 2 to 6, is unchanged.
   - At 6.3's first deploy: confirm the share tags carry the production address. That needs the host to give the build `VERCEL_PROJECT_PRODUCTION_URL`.
 
