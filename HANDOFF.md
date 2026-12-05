@@ -4,7 +4,7 @@
 
 - **Phase 6's readiness pass (session 6.0) is merged.** `main` is at `08b80cf` (pull request 54); CI is green.
 - **Renzo approved `lighthouse` 13.7.0 as a development dependency** on 2026-12-05 (PLAN §4.4 lists it). It is not installed in the repository yet: 6.1d's build adds it. Fable ran it from a scratch folder.
-- **This branch, `p6/6.0-lighthouse`,** holds what Lighthouse read and 6.1d's ticket: documents only (`docs/PHASES.md` §8, `docs/PLAN.md` §4.4 and §13.4, `docs/GLOSSARY.md`, this file, `docs/retro.md`). Committed, not pushed.
+- **This branch, `p6/6.0-lighthouse`,** holds what Lighthouse read and 6.1d's ticket: documents only (`docs/PHASES.md` §8, `docs/PLAN.md` §4.4 and §13.4, `docs/GLOSSARY.md`, this file, `docs/retro.md`). Pull request 55; Renzo merges it.
 - **What Lighthouse reads on the built site** (its phone run; the tables are in `docs/PHASES.md` §8, "Lighthouse's own reading"):
   - `/`: Performance 86, largest paint 4.0 s. A region page: 85, 4.2 s. **Both miss** PLAN §13.4 (90, and 2.5 s).
   - `/regions`: 97 at the median, but unsteady (28 runs gave 74 to 99). `/about`: 100.
@@ -37,7 +37,7 @@
   1. **Two things Fable ruled in 6.1d that he can overrule:**
      - PLAN §13.4's Lighthouse row now says "median of five", where it said three. The runs of `/regions` swing too far for three.
      - A tab opened in the background asks for the big files only when it is shown, so its panel and legend come a moment after its map.
-  2. **Pushing this branch** and opening its pull request.
+  2. **Merging pull request 55** (this branch).
   3. **At 6.3:** the domain (PLAN §14); creating the Vercel project, after which every merge to `main` is a production deploy; the share previews on X and LinkedIn; the site on his own phone.
   4. **Before 6.4:** the name (PLAN §14), and the empty Grid table in `DATA_AUDIT.md` ("not now" twice; Fable would fill it before a post links to that file).
   5. **Inside 6.2:** a download of Playwright's Firefox and WebKit; his minute as a stranger; a real trackpad; a screen reader if he wants it.
