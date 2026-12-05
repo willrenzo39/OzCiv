@@ -1,12 +1,12 @@
-# HANDOFF — 2026-12-05 — 6.1a built; Fable's check next
+# HANDOFF — 2026-12-05 — 6.1a built, fixed after Fable's check; pull request next
 
 ## State now
 
-- **6.1a, the layout in other systems' fonts, is built** on `p6/6.1a-other-fonts`, committed, not pushed. `main` is at `08768e8` (pull request 55, merged while 6.1a was built; merged into this branch, no conflict). No pull request yet: Fable checks the build first (shared ruling 7).
+- **6.1a, the layout in other systems' fonts, is built** on `p6/6.1a-other-fonts`, committed, not pushed. `main` is at `08768e8` (pull request 55, merged while 6.1a was built; merged into this branch, no conflict). No pull request yet. Fable checked the build (shared ruling 7) and found one change to make, in the ticket's ruling 4; it is made (below).
 - **What changed:**
   - `e2e/fonts.spec.ts` (new, desktop project, 51 tests): ruling 1's rule on the eight pages at the five windows, as drawn (row 1) and in the wide run (row 2), with the sheet at full height at 390 and 320 px where a region is selected; every layer's legend card (row 3); the yields' strip (row 4); the card's cap in the wide run (row 5).
   - `Yields.tsx`: six columns of `minmax(min-content, 1fr)` (ruling 3).
-  - `Legend.tsx`: Terrain names (both lists) and the Hazards labels wrap; the Hazards buttons are `min-h-7` (ruling 4).
+  - `Legend.tsx`: Terrain names (both lists) wrap. The Hazards buttons are as they were before the ticket (`h-7`, `whitespace-nowrap`), and their row wraps (`flex-wrap`), as ruling 4 is amended.
   - `MetricRow.tsx` and `CompareView.tsx`: the name column is `minmax(min-content, 1fr)` (ruling 5), for a text beyond the ticket's list (below).
 - **Red, then green** (logs in the shared notes folder, `side-session-notes/local_8e27c7c5-…/6.1a-logs/`). Before the code, 25 tests failed:
   - Row 1, as drawn: "Production" past its cell at 888 × 378 (1.2 px) and at 320 × 568 (4.9 px); at 320 also "declared disasters" in the strip (1.4 px).
@@ -16,7 +16,13 @@
   - **Beyond Fable's list (ruling 5):** "Gross value of agricultural production", the panel's name for a figure, ends past its column: as drawn in compare at 320 × 568 (8.9 px), and in the wide run at 888 and 320 (up to 46.5 px in compare). The value column took the room and the name's longest word did not fit.
   - Row 5 passed before the code. The ticket does not ask it to fail first.
   - After the code all 51 pass.
-- **Finish line** (shared ruling 1), no other browser script running: every command exited 0. That is `npm ci`, `format:check`, `lint`, `typecheck`, `test`, `build`, `test:e2e` (368 passed, 292 skipped), `size`, `perf` and `shots`. `shots` wrote no changed picture. Earlier tests are unedited. After the review's three edits to the new spec, `format:check`, `lint`, `typecheck` and `test:e2e` were run again; all exited 0.
+- **Fable's check, and ruling 4 amended (2026-12-05).**
+  - **The finding.** Fable compared a picture of every legend card on the site before the ticket with the same on the build. In this PC's font the Hazards card had changed: with the labels wrapping, the three buttons became equal thirds, and "Declared disasters" took two lines, making the card 10 px taller at 1,440, 1,024, 360 and 320 px. Ruling 6 allows no such picture, and `npm run shots` takes no Hazards card.
+  - **The amended ruling.** Fable rewrote ruling 4, row 3 and a builder's note in `docs/PHASES.md`, committed with this fix. A label stays on one line and its button keeps its height; the row of three wraps instead.
+  - **Row 3's new clause.** On Hazards, as drawn and in the wide run, each label has one rectangle; and where the three buttons at `max-content` plus the two gaps fit the row's width, the three share one row.
+  - **Red on the build as it stood** (`6.1a-logs/red3-hazards-row.log`): as drawn, "Declared disasters" was on 2 lines at 1,440, 1,024 and 320 px, and "Black Summer" at 320. In the wide run both labels were on 2 lines at 1,440, 1,024 and 320 px, and "Declared disasters" at 390.
+  - **Green after the change:** all of `fonts.spec.ts`, and `legend-close.spec.ts` row 5 unedited.
+- **Finish line** (shared ruling 1), no other browser script running: every command exited 0. That is `npm ci`, `format:check`, `lint`, `typecheck`, `test`, `build`, `test:e2e` (368 passed, 292 skipped), `size`, `perf` and `shots`. `shots` wrote no changed picture. Earlier tests are unedited. After the review's three edits to the new spec, `format:check`, `lint`, `typecheck` and `test:e2e` were run again; all exited 0. After the Hazards fix the whole finish line was run again: all ten exit 0, `test:e2e` 368 passed, and `shots` wrote no changed picture.
 - **Not measured:** CI's Site-job time (ruling 8 allows the spec 2 minutes). It needs a push. Locally the spec takes 1.3 minutes with Playwright's default workers, and the whole `test:e2e` took 137 s.
 - **Lighthouse** (unchanged from pull request 55):
   - `/` scores 86 and a region page 85. Both miss PLAN §13.4.
@@ -27,10 +33,7 @@
 
 ## Next session
 
-- **Fable's check of 6.1a** with its own script (start from `p6-check-scripts/`), then Renzo pushes the branch and opens the pull request.
-- Things to look at in the check:
-  - **Ruling 6's picture claim.** It said the strip change touches only two windows in this PC's font. `shots` confirms nothing changed at the windows it takes.
-  - **The name-column change.** It is on every panel, so it reaches further than the strip; the rule found nothing new in either run.
+- **Fable re-checks the Hazards fix** (every legend card's picture against the site before the ticket), then Renzo pushes the branch and opens the pull request.
 - Then 6.1b, 6.1c, 6.1d, one at a time, each from `main` after the one before is merged.
 - **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 6.1a is built on p6/6.1a-other-fonts; check it with your own script (start from `p6-check-scripts/`)."
 
@@ -38,11 +41,9 @@
 
 - **Opus-ready**, in this order: **6.1b** Steady tests and two loose ends; **6.1c** Response headers, the sitemap and the site's address; **6.1d** The load on a slow phone (effort high; kickoff at the ticket's end).
 - **Still-needs-Fable:**
-  - Fable's check of 6.1a, and of each later 6.1 build, before its pull request.
+  - Fable's re-check of the Hazards fix, and the check of each later 6.1 build, before its pull request.
   - **6.2, the end-to-end audit:** a fresh Fable session, after 6.1.
-  - **From 6.1a's build, two readings to confirm:**
-    - Rule (d) is given the 1 px of ruling 1's opening, so the page may be up to 1 px wider than the window. The other clauses already allowed 1 px.
-    - The ellipsis exemption applies to (a) only, as written. The site has no ellipsis or line clamp today, so neither reading changes a result.
+  - The builder's two readings (rule (d)'s 1 px; the ellipsis exemption for (a) only) were confirmed at Fable's check.
 - **Renzo-only:**
   1. **Pushing `p6/6.1a-other-fonts` and opening its pull request**, after Fable's check. CI's Site-job time is then written into the hand-off (ruling 8). If CI's font finds a text the two runs here did not, the pull request names it (row 7).
   2. **Two things Fable ruled in 6.1d that he can overrule:**
@@ -59,7 +60,7 @@
 | Check | Result | Evidence |
 | --- | --- | --- |
 | Phase 5 → 6 gate | pass (2026-12-05) | `docs/PHASES.md`, under "HANDOFF gate, Phase 5 → 6" |
-| 6.1a rows 1 to 6 | pass; rows 1 to 4 red before the code | `e2e/fonts.spec.ts`; the logs named above |
+| 6.1a rows 1 to 6 | pass; rows 1 to 4 red before the code; row 3's Hazards clause red before its fix | `e2e/fonts.spec.ts`; the logs named above |
 | 6.1a row 7 (finish line, pictures, earlier tests, review) | pass on this PC; **CI not run** | this file, "State now" |
 | 6.1a review (`review`, `renzo-security`) | no critical findings; three test edits made | "Review" below |
 | PLAN §13.4, Lighthouse Performance ≥ 90 | **miss** on the two map pages (86, 85) | §8, "Lighthouse's own reading" |

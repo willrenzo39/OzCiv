@@ -258,63 +258,105 @@ test.describe("the rule on the pages at the windows (rows 1 and 2)", () => {
 /** Row 3's look at the card: its texts against its content edge and their buttons, its box that
  * scrolls, and its buttons' columns. */
 function cardFaults(page: Page): Promise<string[]> {
-  return legend(page).evaluate((card) => {
-    const faults: string[] = [];
-    const px = (n: number) => `${Math.round(n * 10) / 10} px`;
-    const s = getComputedStyle(card);
-    const cb = card.getBoundingClientRect();
-    const contentRight =
-      cb.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight);
-    const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
-    const range = document.createRange();
-    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-      const text = (node.textContent ?? "").trim();
-      const el = node.parentElement;
-      if (!text || !el || el.closest("svg")) continue;
-      if (
-        !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
-      )
-        continue;
-      range.selectNodeContents(node);
-      const rects = [...range.getClientRects()].filter((r) => r.width > 0);
-      if (rects.length === 0) continue;
-      const right = Math.max(...rects.map((r) => r.right));
-      const name = `"${text.slice(0, 40)}"`;
-      if (right > contentRight + 0.5)
-        faults.push(
-          `${name} ends ${px(right - contentRight)} past the card's content edge`,
-        );
-      const button = el.closest("button");
-      if (button) {
-        const br = button.getBoundingClientRect().right;
-        if (right > br + 0.5)
-          faults.push(`${name} ends ${px(right - br)} past its button`);
-      }
-    }
-    for (const el of card.querySelectorAll("*")) {
-      const cs = getComputedStyle(el);
-      if (!/auto|scroll/.test(cs.overflowX + cs.overflowY)) continue;
-      if (el.scrollWidth > el.clientWidth + 1)
-        faults.push(
-          `the box that scrolls has a sideways scroll: ${el.scrollWidth} > ${el.clientWidth}`,
-        );
-    }
-    const columns = new Map<number, DOMRect[]>();
-    for (const b of card.querySelectorAll("button[aria-pressed]")) {
-      const r = b.getBoundingClientRect();
-      const key = Math.round(r.left);
-      columns.set(key, [...(columns.get(key) ?? []), r]);
-    }
-    for (const col of columns.values()) {
-      col.sort((a, b) => a.top - b.top);
-      for (let i = 1; i < col.length; i++)
-        if (col[i - 1].bottom > col[i].top + 0.5)
+  return legend(page).evaluate(
+    (card, names: string[]) => {
+      const faults: string[] = [];
+      const px = (n: number) => `${Math.round(n * 10) / 10} px`;
+      const s = getComputedStyle(card);
+      const cb = card.getBoundingClientRect();
+      const contentRight =
+        cb.right - parseFloat(s.borderRightWidth) - parseFloat(s.paddingRight);
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        const text = (node.textContent ?? "").trim();
+        const el = node.parentElement;
+        if (!text || !el || el.closest("svg")) continue;
+        if (
+          !el.checkVisibility({
+            opacityProperty: true,
+            visibilityProperty: true,
+          })
+        )
+          continue;
+        range.selectNodeContents(node);
+        const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+        if (rects.length === 0) continue;
+        const right = Math.max(...rects.map((r) => r.right));
+        const name = `"${text.slice(0, 40)}"`;
+        if (right > contentRight + 0.5)
           faults.push(
-            `a button's foot is ${px(col[i - 1].bottom - col[i].top)} below the top of the next`,
+            `${name} ends ${px(right - contentRight)} past the card's content edge`,
           );
-    }
-    return faults;
-  });
+        const button = el.closest("button");
+        if (button) {
+          const br = button.getBoundingClientRect().right;
+          if (right > br + 0.5)
+            faults.push(`${name} ends ${px(right - br)} past its button`);
+        }
+      }
+      for (const el of card.querySelectorAll("*")) {
+        const cs = getComputedStyle(el);
+        if (!/auto|scroll/.test(cs.overflowX + cs.overflowY)) continue;
+        if (el.scrollWidth > el.clientWidth + 1)
+          faults.push(
+            `the box that scrolls has a sideways scroll: ${el.scrollWidth} > ${el.clientWidth}`,
+          );
+      }
+      const columns = new Map<number, DOMRect[]>();
+      for (const b of card.querySelectorAll("button[aria-pressed]")) {
+        const r = b.getBoundingClientRect();
+        const key = Math.round(r.left);
+        columns.set(key, [...(columns.get(key) ?? []), r]);
+      }
+      for (const col of columns.values()) {
+        col.sort((a, b) => a.top - b.top);
+        for (let i = 1; i < col.length; i++)
+          if (col[i - 1].bottom > col[i].top + 0.5)
+            faults.push(
+              `a button's foot is ${px(col[i - 1].bottom - col[i].top)} below the top of the next`,
+            );
+      }
+      // On Hazards (ruling 4 as amended): each label on one line; and where the three buttons at
+      // their max-content widths and the two gaps fit the row, the three share one row.
+      const hazards = [...card.querySelectorAll("button[aria-pressed]")].filter(
+        (b) => names.includes((b.textContent ?? "").trim()),
+      ) as HTMLElement[];
+      if (hazards.length > 0) {
+        for (const b of hazards) {
+          range.selectNodeContents(b);
+          const lines = [...range.getClientRects()].filter((r) => r.width > 0);
+          if (lines.length !== 1)
+            faults.push(
+              `"${b.textContent?.trim()}" is on ${lines.length} lines, not one`,
+            );
+        }
+        const row = hazards[0].parentElement!;
+        const rs = getComputedStyle(row);
+        const gap = parseFloat(rs.columnGap) || 0;
+        const widths = hazards.map((b) => {
+          const before = b.style.cssText;
+          b.style.flex = "none";
+          b.style.width = "max-content";
+          const w = b.getBoundingClientRect().width;
+          b.style.cssText = before;
+          return w;
+        });
+        const need =
+          widths.reduce((a, w) => a + w, 0) + gap * (hazards.length - 1);
+        const tops = hazards.map((b) => b.getBoundingClientRect().top);
+        if (
+          need <= row.clientWidth &&
+          Math.max(...tops) - Math.min(...tops) > 0.5
+        )
+          faults.push(
+            `the three Hazards buttons fit one row (${px(need)} of ${px(row.clientWidth)}) but do not share it`,
+          );
+      }
+      return faults;
+    },
+    HAZARDS.map((z) => z.name),
+  );
 }
 
 test.describe("the legend card (row 3)", () => {

@@ -86,8 +86,8 @@ function BadgeSwatch({ row }: { row: BadgeRow }) {
   );
 }
 
-// 6.1a, ruling 4: a Terrain row's name and a Hazards button's label wrap inside their own row or
-// button, which grows; in a narrow font they stay on one line as before.
+// 6.1a, ruling 4: a Terrain row's name wraps inside its own row, which grows; in a narrow font it
+// stays on one line as before.
 function Terrain({ model }: { model: TerrainLegend }) {
   return (
     <>
@@ -232,7 +232,9 @@ function HazardButtons({
   onChoose: (hz: HazardChoice) => void;
 }) {
   return (
-    <div className="mb-2.5 flex gap-1 min-[1280px]:order-first">
+    // 6.1a, ruling 4 as amended: a label stays on one line; the row wraps, and a button that does
+    // not fit beside the others takes a row of its own.
+    <div className="mb-2.5 flex flex-wrap gap-1 min-[1280px]:order-first">
       {HAZARDS.map((h) => {
         const on = h.id === hz;
         return (
@@ -241,7 +243,7 @@ function HazardButtons({
             type="button"
             aria-pressed={on}
             onClick={() => onChoose(h.id)}
-            className={`min-h-7 flex-1 rounded-[3px] border-[1.5px] border-ink px-1 text-[12px] ${
+            className={`h-7 flex-1 rounded-[3px] border-[1.5px] border-ink px-1 text-[12px] whitespace-nowrap ${
               on ? "bg-ink font-bold text-panel" : "bg-panel text-ink"
             }`}
           >
