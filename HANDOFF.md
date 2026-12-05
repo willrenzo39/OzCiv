@@ -1,10 +1,11 @@
-# HANDOFF — 2026-12-05 — 6.1a on pull request 56; CI's font found one more case, fixed
+# HANDOFF — 2026-12-05 — 6.1a merged; 6.1b next, on Renzo's word
 
 ## State now
 
-- **6.1a, the layout in other systems' fonts, is on pull request 56** (`p6/6.1a-other-fonts`). `main` is at `08768e8`. Fable checked the build (shared ruling 7) and had ruling 4 changed before the push. CI then failed once, in its own font; the fix is below and is pushed.
+- **6.1a, the layout in other systems' fonts, is merged** (pull request 56; `main` is at `49f2ed7`). Fable checked the build (shared ruling 7) and had ruling 4 changed before the push. CI then failed once, in its own font; the fix is below, and CI passed on it.
 - **CI's failure and the fix (2026-12-05, by Fable under Auto-fix, not by the build session).**
-  - **What CI found (row 7).** Row 4 at 320 × 568, as drawn: the six cells added up to 299.2 px in a strip of 284 px. No one text is at fault: in CI's font the six least widths together are more than the strip, and ruling 3's grid had no answer for that. The same happens on this PC in Verdana (303.8 px). The wide run passed in CI, so CI's own font is wider than its wide run; which font it is will be in the next run's log (row 4 prints it when the six do not fit).
+  - **What CI found (row 7).** Row 4 at 320 × 568, as drawn: the six cells added up to 299.2 px in a strip of 284 px. No one text is at fault: in CI's font the six least widths together are more than the strip, and ruling 3's grid had no answer for that. The same happens on this PC in Verdana (303.8 px). The wide run passed in CI, so CI's own font is wider than its wide run.
+  - **CI's font, from the green run's log.** As drawn, CI sets the names in Liberation Sans (Arial's widths, no condensed face) and the figures in DejaVu Sans. The six least widths at 320 × 568 are 40.8, 40, 70.2, 46.9, 49.1 and 52.3 px, 299.3 px for a strip of 284 px, so the strip takes its second row there and the test passes. "PRODUCTION" alone is 70.2 px; on this PC the wide run draws it condensed, at 63.5 px.
   - **Ruling 3 amended.** Where the six cannot fit, the last cells take a second row. The strip is a wrapping flex row; each cell is `flex: 1 1 1px; min-width: min-content`. Where the six fit, the cells are where the grid put them, to a tenth of a pixel.
   - **Row 4 rewritten** so that it holds in any font: each row of cells adds up to the strip; no text leaves its cell; one row where the six fit, more where they do not; equal sixths where every cell fits a sixth. A third run spreads the strip's letters by 3 px so the second row is tested on every machine.
   - **Ruling 6 amended: five pictures changed, by 33 pixels each.** At the desktop's widths the third cell is 1/64 px from where the grid put it, and the word "jobs" in its caption is smoothed differently. `npm run shots` rewrote `reports/panel/1024x768-sydney.png`, `1440x900-picking.png`, `1440x900-sydney.png` and `reports/renderer/1024x768-sydney.png`, `1440x900-sydney.png`; they are committed. Enlarged 14 times no shape differs. No flex base from 0.5 to 39 px gives the grid's exact edges (tried at eight windows).
@@ -31,7 +32,7 @@
   - **Red on the build as it stood** (`6.1a-logs/red3-hazards-row.log`): as drawn, "Declared disasters" was on 2 lines at 1,440, 1,024 and 320 px, and "Black Summer" at 320. In the wide run both labels were on 2 lines at 1,440, 1,024 and 320 px, and "Declared disasters" at 390.
   - **Green after the change:** all of `fonts.spec.ts`, and `legend-close.spec.ts` row 5 unedited.
 - **Finish line** (shared ruling 1), no other browser script running: every command exited 0. That is `npm ci`, `format:check`, `lint`, `typecheck`, `test`, `build`, `test:e2e` (368 passed, 292 skipped), `size`, `perf` and `shots`. `shots` wrote no changed picture. Earlier tests are unedited. After the review's three edits to the new spec, `format:check`, `lint`, `typecheck` and `test:e2e` were run again; all exited 0. After the Hazards fix the whole finish line was run again: all ten exit 0, `test:e2e` 368 passed, and `shots` wrote no changed picture.
-- **CI's Site-job time (ruling 8 allows the spec 2 minutes).** On `main` at `08768e8` the job took 7 min 21 s and its e2e step 5 min 45 s. On this branch's failed run the job took 7 min 59 s and the e2e step 6 min 27 s, with the failing test run three times. So the spec adds about 40 seconds. **The green run's time is not yet written here.** Locally the spec takes 1.3 minutes.
+- **CI's Site-job time (ruling 8 allows the spec 2 minutes): 14 seconds more.** On `main` at `08768e8` the job took 7 min 21 s and its e2e step 5 min 45 s. On the green run of `7b30dde` the job took 7 min 35 s and the e2e step 6 min 01 s (368 passed), with row 4's third run in it.
 - **Lighthouse** (unchanged from pull request 55):
   - `/` scores 86 and a region page 85. Both miss PLAN §13.4.
   - `/regions` reads 97 but is unsteady; `/about` reads 100.
@@ -42,9 +43,8 @@
 ## Next session
 
 - **Fable's checks:** the build at `ec8a2f3` passed on 2026-12-05 (finish line; ruling 1's rule in five fonts, 240 looks; 165 legend cards; the strip; the cap). After the fix for CI the finish line, the rule in five fonts and the picture comparison were run again: all ten commands exit 0 (`test:e2e` 368 passed); the rule finds nothing in 240 looks; `npm run shots` run twice writes the same five pictures and no other.
-- **Next:** when CI is green, write its Site-job time here; Renzo merges pull request 56.
-- Then 6.1b, 6.1c, 6.1d, one at a time, each from `main` after the one before is merged. Each build session starts only on Renzo's word.
-- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. Pull request 56 (6.1a) is open; check its CI, write the Site job's time into the hand-off, and wait for Renzo's word to start 6.1b."
+- **Next: 6.1b**, then 6.1c, then 6.1d, one at a time, each from `main` after the one before is merged. Each build session starts only on Renzo's word (about US$4 each). Before starting one, copy `out/` to the scratchpad as the baseline and write Fable's check from the ticket.
+- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. 6.1a is merged. On Renzo's word start the build session for 6.1b, and check its build with your own script before its pull request."
 
 ## Tier-tagged open items
 
@@ -54,7 +54,7 @@
   - **6.2, the end-to-end audit:** a fresh Fable session, after 6.1.
   - The builder's two readings (rule (d)'s 1 px; the ellipsis exemption for (a) only) were confirmed at Fable's check.
 - **Renzo-only:**
-  1. **Merging pull request 56.** In it, two of Fable's amendments that he can overrule: the strip's second row (ruling 3), and the five pictures changed by 33 pixels each (ruling 6). The other way is to keep the grid, change no picture, and have row 4 assert nothing where the six cannot fit; the cells then run about 15 px past the strip in CI's font at 320 px.
+  1. **Pull request 56 is merged (2026-12-05)** with Fable's two amendments in it: the strip's second row (ruling 3) and the five pictures changed by 33 pixels each (ruling 6). Nothing is left for him on 6.1a.
   2. **Two things Fable ruled in 6.1d that he can overrule:**
      - "Median of five" in PLAN §13.4's Lighthouse row.
      - A background tab asks for the big files only when it is shown.
@@ -70,7 +70,7 @@
 | --- | --- | --- |
 | Phase 5 → 6 gate | pass (2026-12-05) | `docs/PHASES.md`, under "HANDOFF gate, Phase 5 → 6" |
 | 6.1a rows 1 to 6 | pass; rows 1 to 4 red before the code; row 3's Hazards clause and row 4 as rewritten red before their fixes | `e2e/fonts.spec.ts`; the logs named above |
-| 6.1a row 7 (finish line, pictures, earlier tests, review) | pass on this PC, with five pictures changed (ruling 6 as amended); **CI failed once, fixed; the run after the fix is not yet read** | this file, "State now" |
+| 6.1a row 7 (finish line, pictures, earlier tests, review) | pass, with five pictures changed (ruling 6 as amended); CI failed once, was fixed, and is green; its time and font are written above | this file, "State now" |
 | 6.1a review (`review`, `renzo-security`) | no critical findings; three test edits made | "Review" below |
 | PLAN §13.4, Lighthouse Performance ≥ 90 | **miss** on the two map pages (86, 85) | §8, "Lighthouse's own reading" |
 | PLAN §13.4, largest paint ≤ 2.5 s on the ordinary line | holds as built (1.2 s), by Fable's script; no command until 6.1d | the same |
@@ -106,6 +106,7 @@ Checked on 2026-12-05 with `sha256sum`; unchanged.
 ## Gotchas found this session
 
 - **A prototype must measure what the row asserts.** The ticket's prototype read the strip's own box, which keeps its width while the cells inside run past it; "holds in four fonts" was wrong for Verdana at 320 px.
+- **A stand-in font can be narrower than the font it stands for.** On this PC "Arial" at `font-stretch: 82%` draws Arial Narrow, so an Arial stand-in gave "PRODUCTION" 58.1 px where CI's Liberation Sans gives 70.2 px. Read the face the browser drew, and take Verdana, which has no narrow face.
 - **The wide run on this PC is narrower than on a machine without DejaVu Sans Condensed.** The names are set at `font-stretch: 82%`, so this PC draws them in the condensed face (read from the browser: "DejaVu Sans Condensed").
 - **Flex and grid round a sixth of 358 px differently** (1/64 px on one cell), which is enough to change how one word is smoothed.
 - **"Within 1 px" catches the narrow font too.** The name column in `MetricRow` and `CompareView` overflowed in Bahnschrift in compare at 320 px. No earlier check measured a text against its own box.
