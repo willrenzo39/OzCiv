@@ -66,7 +66,7 @@ PLAN.md and the frozen artifacts are the spec. If the spec is wrong or silent, s
 | 3 | Metrics, yields and badges from real data | 3.1a to 3.1f, 3.2, 3.3a to 3.3e | **3.2** scoring calibration |
 | 4 | Visual direction and the map renderer | 4.1, 4.2a to 4.2g | **4.1** visual direction |
 | 5 | Inspect, compare, receipts, share pages | 5.1a to 5.1f, 5.2a to 5.2d, 5.3, 5.3a to 5.3c | **5.3** fidelity pass |
-| 6 | Audit, performance, deploy, launch kit | 6.1, 6.2, 6.3, 6.4 | **6.2** end-to-end audit |
+| 6 | Audit, performance, deploy, launch kit | 6.0, 6.1a to 6.1d, 6.2, 6.3, 6.4 | **6.0** readiness pass; **6.2** end-to-end audit |
 
 Order is strict, with two exceptions:
 
@@ -114,7 +114,14 @@ Order is strict, with two exceptions:
 | 5.3a A period and a source wherever a figure is shown | AFK, Opus, then Renzo's phone | 5.3 merged | Merged (pull request 49) |
 | 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | Merged (pull request 50) |
 | 5.3c A region page's first second on a phone, and the legend card in a short window | AFK, Opus, then Renzo's phone | 5.3b merged | Merged (pull request 51), after Fable's check, Renzo's phone check on 2026-12-05 and one fix for CI's wider font (ruling 9) |
-| Phase 6 | | | Not checked yet. It gets its readiness pass before it starts |
+| 6.0 Phase 6's readiness pass | Fable | The Phase 5 → 6 gate passed | **Done** 2026-12-05: the built site measured against PLAN §13.4, every tagged item ruled, 6.1 cut into four tickets |
+| 6.1a The layout in other systems' fonts | AFK, Opus | Nothing | Ready, checked 2026-12-05 |
+| 6.1b Steady tests and two loose ends | AFK, Opus | 6.1a merged | Ready, checked 2026-12-05 |
+| 6.1c Response headers, the sitemap and the site's address | AFK, Opus | 6.1b merged | Ready, checked 2026-12-05 |
+| 6.1d The load on a slow phone | AFK, Opus | 6.1c merged; Renzo's yes to `lighthouse`; Fable's reading of its numbers | **Not ready**: two boxes open, named at its head |
+| 6.2 End-to-end audit | Fable gate, with Renzo | 6.1a to 6.1d merged, or 6.1d carried with Renzo's name | Tightened 2026-12-05; a Fable session, not a build ticket |
+| 6.3 Fixes and deploy | Opus, Renzo and Fable | 6.2 done | Part c's rows are cut; part a is cut by 6.2 |
+| 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name | Tightened 2026-12-05 |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
 
@@ -3612,46 +3619,422 @@ phone check.
 
 ## 8. Phase 6 — Audit, performance, deploy, launch kit
 
-### Session 6.1 — Performance and hardening · Opus · effort medium
+### Session 6.0 — Phase 6's readiness pass · **Fable** · effort high · done 2026-12-05
+
+Phase 6 as first written was four sessions of one table each. This pass measured the built site of `main` at `a5f4548`, ruled every item tagged for it, and cut session 6.1 into four tickets. Sessions 6.2 to 6.4 are tightened below; the tickets inside 6.3 are cut when the audit (6.2) hands off, because its findings are their content.
+
+**What was measured** (2026-12-05, Fable's own scripts, kept outside the repository in `p6-check-scripts/readiness/`; Chromium, this PC):
+
+| Measure (PLAN §13.4) | Target | Now | How it was measured |
+|---|---|---|---|
+| Data needed for first paint | ≤ 500 KB compressed | **235.5 KB**: holds | The nine site files a map page asks for, each gzipped at level 9. `regions.v1.json` is 175.6 KB of it, and its `metrics` are 120 KB of that |
+| JavaScript for first load | ≤ 200 KB | **177.8 KB**: holds | `npm run size`, as merged |
+| Frame time, desktop and slowed phone | 16.7 ms; 22 ms and none over 50 | holds | `npm run perf`, as merged: 12 passed, 2 skipped |
+| Largest contentful paint, throttled 4G | ≤ 2.5 s | **about 3.4 s on `/` and on a region page: misses** (stand-in measure) | Playwright with the browser slowed to Lighthouse's phone: 412 × 823, 4× CPU, 1,638.4 kbit/s down, 150 ms a request, the site served gzipped; median of three. `/regions` 1.3 s and `/about` 0.7 s hold |
+| Lighthouse, phone, median of three | Performance ≥ 90, Accessibility ≥ 95 | **not measured** | `lighthouse` is not in PLAN §4.4. Fable's estimate from the stand-in: Performance in the mid 80s on the two map pages. An estimate, not a reading |
+
+What the stand-in showed, which session 6.1d starts from:
+
+- The largest paint on both map pages is **the pill's note** ("Eleven cities are drawn larger than life…"; on a region page, "Sydney is drawn 2.6 times its true area…"). It is drawn when the site files are in (5.3c, ruling 2), and the map's first frame comes at the same moment: 3.3 s on that profile. The first paint itself is at 0.6 to 0.75 s.
+- That 3.3 s is download: 177.8 KB of script, then 235.5 KB of site files asked for only once the script runs, on a line that carries about 205 KB a second.
+- Asking for the site files from the page's head, beside the script, brings it to **about 3.1 s** (tried in the test server, not in the site). It does not reach 2.5 s: the bytes are the limit.
+- On a 4× slowed phone the load has four long tasks (about 125, 230, 230 and 70 ms): roughly 350 to 530 ms of blocking time. Shaping the map's names at load (`NamesLayer.warm()`, 5.1d ruling 9) is 140 to 190 ms inside the third.
+- Nothing moves while the page loads: layout shift 0.000 on all four pages.
+
+**Other facts found:**
+
+- **Fonts.** `font-text` is `Bahnschrift, "Avenir Next", "Segoe UI", Roboto, system-ui, sans-serif`; `font-display` names condensed fonts for a Mac, an iPhone and an Android phone after Bahnschrift. So labels stay condensed there. A Linux desktop, and CI, has none of them and draws labels in its wide default font.
+  - With a condensed label font and a normal reading font (the repository's own Roboto Condensed with Arial or Segoe UI, standing in for an Android phone and a Mac), one fault: at 320 px the yield name "Production" runs 5 px past its cell. This PC's own font does the same.
+  - In a wide default font (DejaVu Sans, as on Linux): "Production" runs past its cell at every size; at 320 px so do "declared disasters" under it and the Terrain row "Hills and mountains" in the legend card (9 px); the Hazards button "Declared disasters" runs past the card at 320 px (20 px) and by 2 px at 1,024 and 1,440 px.
+  - In this PC's own font "Production" is also 1 px past its cell in the sideways window (888 × 378), where the strip is 310 px wide.
+  - Nothing else was found on `/`, a selected region, compare, three layers, a region page, `/regions` and `/about` at four window sizes. The probe did not open the menu, the search list or the drawer.
+- **Text sizes are all in px** (33 uses of 11 px, 21 of 13 px, and so on). A browser's own text-size setting therefore changes nothing, and page zoom is the same as a narrower window.
+- **`out/` is 114 MB in 2,087 files:** 64 MB of region pages with their route files (340 of each) and 46 MB of share images (340 PNGs of about 135 KB).
+- **A built page holds inline scripts** (three on `/`), and they differ from page to page.
+- **Dependencies:** `npm audit --omit=dev` finds nothing. `npm audit` finds one advisory, in `cross-spawn`, a development tool's dependency, with a fix that needs no new package.
+- **No request leaves the site:** 88 requests across `/`, a region page, `/regions`, `/about`, a compare and the open drawer, every one to the site's own origin, and nothing in the console. The built `/` and `/about` name one outside address, the link to the repository.
+- **The pipeline's `fetch` does not retry a read timeout.** A download that times out fails the command; a second run takes up from the raw cache.
+- **Docs read for 6.1c and 6.3** (2026-12-05; Next's own docs for 16.4.6 in `node_modules/next/dist/docs/`, Vercel's and Lighthouse's pages):
+  - A static export supports no `headers()`, redirects, rewrites or proxy; headers go in `vercel.json`. Vercel adds `Strict-Transport-Security` itself, and `x-robots-tag: noindex` on preview deployments.
+  - A nonce needs a server (Next's guide: "you must use dynamic rendering to add nonces").
+  - Vercel gives a build `VERCEL_PROJECT_PRODUCTION_URL` (the shortest production address, no `https://`), `VERCEL_URL` and `VERCEL_ENV`.
+  - `lighthouse` on npm is 13.7.0 and needs Node 22.19 or later (this PC: 22.23.2). Its phone run simulates 150 ms, 1,638.4 kbit/s and 4× CPU. `computeMedianRun` (`lighthouse/core/lib/median-run.js`) picks the median of several runs.
+  - **Not confirmed in any doc read:** that Vercel serves `/r/sydney-inner-city` from `r/sydney-inner-city.html` with no setting; whether its 100 MB limit on uploaded files touches a build's output (it is stated for uploads by its command-line tool); that `app/sitemap.ts` builds under a static export without `force-static`; what X asks of a link preview today.
+
+**What the pass took in, and where each item went:**
+
+| Item | Ruling |
+|---|---|
+| The site in other systems' fonts (Renzo, 2026-12-05) | **6.1a** |
+| The legend card's cap at a larger text size (Renzo, 2026-12-05) | **6.1a**, as one row. No change to the cap: every text size is in px, so the reader's text-size setting does not move it, and zoom is a narrower window, which 5.3c's rows cover. What is left is a wider font, and 6.1a runs the card in one |
+| The two unsteady earlier tests and the unsteady scrolled picture (Renzo, 2026-12-05) | **6.1b** |
+| `e2e/panel.spec.ts:35`, `yieldButton` not scoped to the strip | **6.1b** |
+| `roundHalfUp` on a negative half | **6.1b**. Eighteen regions have a negative five-year growth; none sits on a half today, so no figure on the site changes |
+| `OZCIV_SITE_URL` at deploy; a sitemap and `robots.txt` | **6.1c** |
+| Names shaped at load | **6.1d**, its second lever |
+| `out/` at 114 MB | **Left.** It is the 340 region pages and their share images, and both are the product. Whether the host minds is found out at the first deploy (6.3); if it refuses, that is Fable's |
+| The flaky first frame (headless Chromium now and then holds a page's first frame about 4.9 s) | **Left.** It is the test browser, `openMap` waits 15 s for it, and 6.1d's median of three absorbs it |
+| The frame gap not gated | **Left.** The frame time is gated; the gap's 33 to 50 ms looks like the test's own input reaching a headless browser. 6.2 looks at it once on a real device with Renzo |
+| Chromium's lost tap after a fast drag | **Left.** Seen only in the test browser's touch emulation; Renzo's iPhone does not do it; the touch tests drag slowly. 6.2 tries it once in WebKit |
+| `fetch` retries | **Left**, answered above. `fetch` is run by hand when data is refreshed, and a second run is the retry |
+| The empty Grid table in `DATA_AUDIT.md` | **Renzo-only.** He said "not now" twice. Fable's view is unchanged: fill it before the first post that links to `DATA_AUDIT.md` |
+| The ship-loop retro entries marked `proposed` | **Renzo-only** |
+| Share previews on X and LinkedIn | **6.3**, Renzo-only: both tools need his sign-in |
+| Other browsers; the canvases' memory at double density | **6.2** |
+| A real trackpad; a screen reader | **Renzo-only**, inside 6.2's use of the site |
+| The architecture pass (6.1's second task as first written) | **Moved to 6.2**, proposals only. A proposal about structure is judgment, and the ship-loop does not hand judgment to a build session |
+
+**Shared rulings for Phase 6**
+
+1. **The finish line** is 5.1b's: `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`, `npm run size`, `npm run perf`, `npm run shots`, each exit 0, with no other browser script running. A ticket adds its own commands to it.
+2. **Nothing a visitor sees changes unless a ruling says so.** `npm run shots` writes no changed picture; a ticket that allows one names it.
+3. **No row asserts anything that depends on the font**, or a size in px of a box that holds text (5.3c's lesson). A row compares one box with another.
+4. **"Largest contentful paint on a throttled 4G profile" (PLAN §13.4) is Lighthouse's own figure in its phone run.** PLAN does not name the profile. Lighthouse's is the stricter of the two usual ones, and the row under it asks for Lighthouse's score, a quarter of which is this figure, so no easier reading would survive that row.
+5. **Earlier tests are not edited** except where a ticket says which and why.
+6. **One-way doors wait for Renzo:** a dependency outside PLAN §4.4, a push, a pull request, a merge, a deploy, a public post, a frozen artifact. A build session that needs one stops and says so.
+7. **Each ticket is checked by Fable with its own script before its pull request**, as in Phase 5. A ticket that changes what a finger does ends with Renzo's phone check; none of 6.1a to 6.1d does.
+
+**Order.** 6.1a, 6.1b, 6.1c, 6.1d, one at a time, each from `main` after the one before is merged (each ends by rewriting `HANDOFF.md`, and 6.1c and 6.1d both edit `e2e/serve-out.mjs` and `package.json`). Then 6.2, 6.3, 6.4.
+
+**Readiness.** 6.1a, 6.1b and 6.1c were checked against the ship-loop checklist on 2026-12-05, and an independent read as the builder then checked each against the code. It found nineteen points to fix: three where a ticket was wrong about the code or about itself, the rest where it was silent or a row could not be held. Among them: a wide run that differed from machine to machine, a row no unit test could hold, a journey no window could follow, and a sign written in a shared place. All are closed in the tickets as they stand; the read was not repeated after the edits. Every box holds: the terms are in the glossary (wide run, first load and slowed phone were added); the locked decisions are the rulings here; stories and rows are behaviour; out of scope is named; the finish line is a command list; blocked-by is named; the type is AFK; 6.1a's one piece of interface has its prototype recorded (ruling 3); the versions named were read in their docs that day. **6.1d is not ready:** two boxes are open, named at its head.
+
+---
+
+### Session 6.1a — The layout in other systems' fonts · Opus · effort medium
 
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|
-| 1 | Performance pass to the PLAN §13.4 budgets; Lighthouse as the median of three runs with nothing else driving the browser | Opus | Measurement and fixes | `renzo-performance` | numbers in HANDOFF.md |
-| 2 | Architecture pass: propose first, change only what Renzo approves | Opus | Mechanical once approved | `improve-codebase-architecture` | proposal, then changes |
-| 3 | Security pass: headers, dependencies, no secrets, no third-party calls at runtime | Opus | Checklist | `renzo-security`, `/audit` | findings fixed |
+| 1 | One rule about text and its box, run on the whole site as drawn and in a wide font | Opus | A test written from a rule | `tdd`, `renzo-testing` | `e2e/fonts.spec.ts` |
+| 2 | The yields' strip and two legend texts hold in any font | Opus | Three small layout changes with a prototype | `tdd` | `src/components/panel/Yields.tsx`, `src/components/map/Legend.tsx` |
+| 3 | Review before hand-off | Opus | Required gate | `review`, `renzo-security` | findings fixed or listed by severity |
+
+- **Type:** AFK.
+- **Blocked by:** nothing.
+- **Branch:** `p6/6.1a-other-fonts`, from `main`.
+
+**Why.** Every picture and every check of Phase 5 was made in Bahnschrift, a narrow font only Windows has. CI's wider font found one fault after a pull request was open (5.3c, ruling 9), and nothing has looked at the rest of the site in another font. The probe above found four more texts that leave their box.
+
+**User stories**
+
+- As a visitor on a Mac, an Android phone or a Linux desktop, no label on the site runs out of its box or into its neighbour.
+- As a builder, a text that would leave its box in a wider font fails a test on my own PC, before CI.
+
+**Out of scope**
+
+- Either font list and every text size (DESIGN.md's tokens). The site need not look the same in another font; it must hold.
+- The legend card's cap (see the table above).
+- A font wider than the wide run's. In Verdana the compare view's second name runs past its box at 320 px; that is not a default font anywhere and is left.
+- The menu, the search list and the drawer are in the rule's pages only as closed. Opening them is 6.2's.
+
+**Rulings**
+
+1. **The rule.** On a page, for every text that is shown (each rectangle of a `Range` over each text node that is not empty, outside `canvas`, `svg`, `script` and `style`, whose element passes `checkVisibility` with opacity and CSS visibility checked and is more than 2 px each way), within 1 px:
+   - (a) it does not end past the right edge of its own element, where that element is not `display: inline` and has `overflow-x: visible`, unless the element or a box that clips it has `text-overflow: ellipsis` or a line clamp;
+   - (b) it is not cut at the right or the foot by a box that hides its overflow. Walk up from the element: an absolutely placed element's next box is its nearest placed ancestor, a fixed one ends the walk, and a box that scrolls ends the walk, after (e) is checked on it;
+   - (c) it does not end past the window's right edge, unless a box that scrolls holds it;
+   - (d) the page does not scroll sideways (`scrollWidth` of the root is no more than the window's width);
+   - (e) no box that scrolls has a sideways scroll, but the layer chips' row and the table's box on `/regions`, which scroll sideways by design.
+
+   "A box that scrolls" is an element whose computed `overflow-x` or `overflow-y` is `auto` or `scroll` (the legend card's body is one: it hides its sideways overflow and scrolls down). It "has a sideways scroll" when its `scrollWidth` is more than its `clientWidth` by over 1 px.
+2. **The wide run** is the same pages with a style the test adds after the page is loaded: `:root{--font-text:"DejaVu Sans",sans-serif;--font-display:"DejaVu Sans",sans-serif}`. DejaVu Sans is the wide default font of a Linux desktop; it is installed on this PC (`C:\Windows\Fonts\DejaVuSans*`), and CI draws with it or with something close. So the run on this PC shows what CI will draw, which is the point: 5.3c's fault was one this PC could not show. A machine without the font falls to its own generic one, and the run is then a weaker look, not a wrong one. A test may measure a page as drawn, add the style, wait for the layout and measure again, without loading the page twice.
+3. **The yields' strip: a cell is never narrower than what is in it.** The six columns are `repeat(6, minmax(min-content, 1fr))` in place of six equal ones. **Prototype, recorded 2026-12-05** (the one rule added as a style, at 1,440, 1,024, 390, 360 and 320 px and at 888 × 378, in four fonts, on two regions):
+   - In this PC's font the cells are as they are at 1,440, 1,024, 390 and 360 px (59.7, 59.7, 59 and 54 px each) and the strip is the same size. At 320 px "Production" has 52.2 px and the others 45.8 to 48.8. At 888 × 378, where the strip is 310 px, it has 52.2 px and the others 50.8.
+   - In DejaVu Sans "Production" has 63.5 px at every size and the others share the rest; in Verdana 71.6 px.
+   - In all four fonts at every size taken no text leaves its cell and the strip keeps its width. At 320 px in the two widest fonts the strip is 12 px taller, because a caption takes a third line.
+4. **In the legend card a text wraps; it does not run past the card.** This is 5.3c's ruling 9 for the two texts it did not reach: a Terrain row's name and a Hazards button's label. The text wraps inside its own row or button, which grows (a fixed height becomes a least height: the Hazards buttons' `h-7`, for one); nothing is cut, and no button's foot is below the top of the next.
+5. **Anything else the rule finds**, in either run here or in CI, gets the same two remedies and no other: the text wraps inside its own box, or a grid or flex cell takes its content's least width. If neither fits, or a picture would change, stop and write it into `HANDOFF.md` as still-needs-Fable.
+6. **Pictures** (shared ruling 2). In this PC's font the change touches two windows only: 320 px wide, which `npm run shots` does not take, and the sideways 888 × 378. `reports/panel/888x378-sydney.png` shows no strip today. If `npm run shots` changes it or any other picture, stop and show it in the hand-off; none is allowed.
+7. **Earlier tests are not edited.** None holds the six cells equal today (`e2e/journeys.spec.ts` counts them and reads their text; `e2e/first-second.spec.ts` compares the strip's box with the script off and on).
+8. **Where the tests run, and how long.** `e2e/fonts.spec.ts` runs in the desktop project only and sets each window itself, as earlier specs do. It may change the layer in a page it has loaded rather than load the page again. CI's Site job has a limit of 15 minutes and takes about 7 today: the spec adds no more than 2 minutes to it, measured in CI and written in the hand-off.
+
+**Finish line.** Shared ruling 1.
+
+**Acceptance.** Rows 1 to 5 are Playwright tests on the built site, written and run red before the code. "The pages" are `/`, `/?r=11703`, `/?r=11703&vs=20604`, `/?layer=hazards`, `/?r=11703&layer=housing`, `/r/sydney-inner-city`, `/regions` and `/about`. "The windows" are 1,440 × 900, 1,024 × 768, 888 × 378, 390 × 844 and 320 × 568; at the last two, a page with a region selected is also taken with the sheet at full height.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The rule, as drawn | On the pages at the windows, once the map has settled: the rule (ruling 1) finds nothing | At 320 px "Production" ends 5 px past its cell |
+| 2 | The rule, in the wide run | The same with ruling 2's style added: the rule finds nothing | "Production" runs into "Science" at every size |
+| 3 | The legend card, both runs | On each of the nine layers and each of the three Hazards choices, with the legend card shown (the pill's card opened at 1,024 × 768, 390 × 844 and 320 × 568; the desktop's card at 1,440 × 900), as drawn and in the wide run: no text in the card ends past the card's content edge (0.5 px) or past its own button; the box that scrolls has no sideways scroll; no button's foot is below the top of the next button in its column | "Declared disasters" ends 20 px past the card |
+| 4 | The strip keeps its shape | On `/?r=11703` at 1,440 × 900, 888 × 378, 390 × 844, 360 × 640 and 320 × 568 (the sheet at full height on the last three), as drawn and in the wide run: the six cells' widths add up to the strip's inner width (1 px); no text leaves its cell; and where every cell's least width (its width when the test sets `width: min-content` on it) is no more than a sixth of the strip's inner width, the six widths are equal (0.5 px) | The strip grows wider than the panel |
+| 5 | The legend card's cap, in the wide run | At 888 × 378 and at 1,024 × 400 on `/?r=11703&layer=badges` with the card open and ruling 2's style added: the card's top is at or below the chip row's foot, and the button "Close legend" is inside the window | A taller chip row meets the card |
+| 6 | Red first | Before the code, rows 1 to 3 fail, and the hand-off quotes what they found. Fable's probe found (logs in `p6-check-scripts/readiness/`): as drawn, "Production" at 320 × 568 and at 888 × 378. In the wide run: "Production" wherever a region is selected, at every window; "declared disasters" in the strip at 320 × 568; "Hills and mountains" on Terrain and on Culture at 320 × 568; "Declared disasters" on Hazards at 320 × 568, 1,024 × 768 and 1,440 × 900. A text the tests find beyond these is ruling 5's | The test passes before the fix, so it tests nothing |
+| 7 | Hand-off | The finish line passes; `npm run shots` writes no changed picture; every earlier test passes unedited; the review's findings are fixed or listed by severity; CI is green, its Site job's time is written down (ruling 8), and if its font finds a text the two runs here did not, the hand-off names it | CI's font finds a sixth text |
+
+**Notes for the builder**
+
+- `src/components/panel/Yields.tsx`: the strip is `sheet-yields … grid grid-cols-6`. Tailwind's `grid-cols-6` is `repeat(6, minmax(0, 1fr))`, and that least width of 0 is what lets a name leave its cell. A caption already wraps; the figure above it is `whitespace-nowrap` and stays so.
+- `src/components/map/Legend.tsx`: 5.3c's ruling 9 is in `Badges` there (`min-h-[21px]`, a `<span className="min-w-0">` round the name, rows sized by `auto`). The Terrain rows and the Hazards buttons are `whitespace-nowrap` and want the same treatment. `e2e/legend-close.spec.ts` row 5 compares the Hazards buttons' widths with the desktop's and must still pass.
+- The rule's walk matters. A first version that took every `overflow: hidden` ancestor as a clip reported the desktop rail's texts as cut; an absolutely placed element is clipped only from its nearest placed ancestor up.
+- Read a text's rectangles and its box in one `evaluate`.
+- To see the wide run by eye, add ruling 2's style in the browser's tools.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+```
+Kickoff: Read HANDOFF.md, then section 8's opening and session 6.1a in docs/PHASES.md, and 5.3c's
+ruling 9. Build 6.1a on p6/6.1a-other-fonts, tests first, red before the code.
+```
+
+---
+
+### Session 6.1b — Steady tests and two loose ends · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | Two tests and one picture that fail now and then on a busy PC are made steady | Opus | Finding a race in a test | `renzo-testing` | `e2e/map.spec.ts`, `e2e/panel.spec.ts`, `tests/shots/` |
+| 2 | `yieldButton` is scoped; a negative half rounds as a positive one does | Opus | Two small fixes with unit tests | `tdd` | `e2e/panel.spec.ts`, `src/lib/format.ts` |
+| 3 | Review before hand-off | Opus | Required gate | `review`, `renzo-security` | findings fixed or listed by severity |
+
+- **Type:** AFK.
+- **Blocked by:** 6.1a merged.
+- **Branch:** `p6/6.1b-steady-tests`, from `main`.
+
+**Why.** A test that fails one run in eight teaches everyone to run it again, and then a real fault gets run again too. Phase 6 adds a deploy check and an audit on top of this suite, so it has to be trusted first.
+
+**User stories**
+
+- As a builder, a red test means a fault: I do not run the suite twice to find out.
+- As a reader of a figure that falls, −2.5 is rounded the way 2.5 is.
+
+**Out of scope**
+
+- Anything the site does. If a test is unsteady because the site has a race a visitor could meet, that is a finding, not this ticket's fix (ruling 2).
+- The flaky first frame, the frame gap and Chromium's lost tap: left, with their reasons in the table above.
+
+**Rulings**
+
+1. **The three.**
+   - `e2e/map.spec.ts`, "acceptance row 6: the view in the URL" (4.2a): failed once in 4 runs and once in 8 on `main`.
+   - `e2e/panel.spec.ts`, "acceptance row 2: the map's focus ring is painted": timed out once in a full run, passed 4 of 4 alone.
+   - `npm run shots`: a scrolled "money" picture now and then comes out one pixel off.
+2. **The fix is in the test, and what the test asserts stays.** Find why each fails under load, and wait on a state the page shows (an attribute, the settle the helpers already use, a scroll position) in place of time. No new `waitForTimeout`, and no longer one. If the cause is in the site's own code, stop: write what the race is and how to see it into `HANDOFF.md` as still-needs-Fable, and leave that test as it is.
+3. **Steady means proven under load.**
+   - For each of the two tests, `npx playwright test <file> -g "<its name>" --repeat-each=40 --workers=6` passes every time, on each project the test runs in (the focus ring's runs in the desktop project only).
+   - Run the same command before the fix and write down how many failed. If none failed, try `--workers=12`, then `--workers=16`, and use the first number that shows a failure after the fix too. If none fails at 16, make no change to that test and list it in the hand-off as not reproduced, with the three counts.
+   - For the picture: with the tree's pictures committed or untouched, run `npm run shots` five times, and after each run `git status --porcelain reports/` prints nothing. A run that changes a picture counts as a failure; put the picture back (`git restore reports/`) before the next run. The record does not say which picture it was: every picture whose name ends `-money` is watched.
+4. **`yieldButton`** in `e2e/panel.spec.ts` looks only inside `.sheet-yields`, so a badge whose name starts with a yield's name cannot match it.
+5. **`roundHalfUp` rounds a half away from zero**, in both of its branches: −2.5 at no decimals is −3, as 2.5 is 3; −0.25 at one decimal is −0.3.
+6. **A figure below zero is written with the minus sign U+2212**, as `signed_pct1` writes it, not with a hyphen. The sign is written in two shared places, `fixed` and `grouped` in `src/lib/format.ts`; the change is made there, so every format that goes through them agrees (`whole`, `one`, `two`, `dollars`, `money`, `megawatts`, `density`, and `formatValue`'s cases). Before it, search for any place that reads a formatted figure back as a number (`Number(` or `parseFloat(` on a format's output) and say in the hand-off what was found; if one could meet a negative, stop.
+7. **No figure on the site changes** by rulings 5 and 6: no value in the site files sits on a negative half today, and no row shows a negative through those formats. Unit tests for both rulings, written first.
+
+**Finish line.** Shared ruling 1, and ruling 3's commands.
+
+**Acceptance**
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The view in the URL is steady | Ruling 3's command: 40 of 40 on each project. The hand-off gives the count before the fix and says what the race was | It passes 39 of 40 |
+| 2 | The focus ring is steady | The same for the focus ring's test | The fix is a longer timeout |
+| 3 | The scrolled picture is steady | Ruling 3's five runs: `git status --porcelain reports/` prints nothing after each | The picture is one pixel off on the fourth run |
+| 4 | The tests still test | For each of the two tests, a fault planted in the site that the test is there to catch (the address not rewritten after a drag; the ring's colour changed) turns it red; the fault is then removed | A steadier test that can no longer fail |
+| 5 | `yieldButton` | The helper's locator starts from `.sheet-yields`; every test that uses it passes | It matches the badge on a Science Campus region |
+| 6 | A negative half and its sign | Unit tests: `roundHalfUp(-2.5, 0)` is −3; `roundHalfUp(-0.25, 1)` is −0.3; `roundHalfUp(2.5, 0)` is still 3; a negative too large or small for the first branch rounds the same way; `whole`, `one`, `two` and `dollars` of a negative start with U+2212 and hold no hyphen; every earlier format test passes unedited | −2.5 shows as −2 |
+| 7 | Hand-off | The finish line passes; `npm run shots` writes no changed picture; the review's findings are fixed or listed by severity | A figure on the site changed and is not listed |
+
+**Notes for the builder**
+
+- A busy PC is the condition: `--workers=6` makes one. The record of the three is in session 5.3a, ruling 12.
+- `e2e/periods.spec.ts` already has a `yieldButton` scoped to the strip: copy its form.
+- The pictures are tracked under `reports/panel/` and `reports/`.
+- One such race in an earlier test was fixed after 5.1f (pull request 44). 5.3c's notes name another shape to look for first: a test that asks whether something is shown and then asks for its box.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+```
+Kickoff: Read HANDOFF.md, then section 8's opening and session 6.1b in docs/PHASES.md. Build 6.1b on
+p6/6.1b-steady-tests. Count the failures before each fix.
+```
+
+---
+
+### Session 6.1c — Response headers, the sitemap and the site's address · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The headers the host sends, and the same headers under every e2e test | Opus | A checklist with one ruled policy | `renzo-security`, `tdd` | `vercel.json`, `e2e/serve-out.mjs` |
+| 2 | The site's address from one place; a sitemap and `robots.txt` | Opus | File conventions | `tdd` | `src/lib/site.ts`, `src/app/layout.tsx`, `src/app/sitemap.ts`, `src/app/robots.ts` |
+| 3 | Dependencies, secrets, and no request to another host | Opus | Checklist | `renzo-security`, `/audit` | findings fixed |
+| 4 | Review before hand-off | Opus | Required gate | `review`, `renzo-security` | findings fixed or listed by severity |
+
+- **Type:** AFK.
+- **Blocked by:** 6.1b merged.
+- **Branch:** `p6/6.1c-headers-and-address`, from `main`.
+
+**Why.** The site is about to be on a public address. Today it sends no header of its own; every share tag would point at `localhost` on a deploy that forgot one variable (5.2c, ruling 1); and nothing tells a search engine which pages exist.
+
+**User stories**
+
+- As a visitor, the site loads nothing from any other host, and the browser is told so.
+- As someone sharing a region's link, the preview's picture comes from the site's real address without anyone setting a variable.
+- As a search engine, I can find all 340 region pages.
+
+**Out of scope**
+
+- Creating the Vercel project, any deploy, a custom domain: 6.3, Renzo's.
+- `Strict-Transport-Security`: the host adds it.
+- Analytics of any kind (PLAN §14).
+- `cleanUrls`, `outputDirectory` and `framework` in `vercel.json`: not set. Whether the host needs one is found at the first deploy (6.3); if `/r/sydney-inner-city` is not served there, the fix is `"cleanUrls": true`.
+- Auditing the pipeline's Python packages: that needs a tool outside PLAN §4.4, and the pipeline is not part of what is served.
+
+**Rulings**
+
+1. **`vercel.json`** at the repository's root holds `"$schema": "https://openapi.vercel.sh/vercel.json"` and `headers`. For `"source": "/(.*)"`:
+   - `Content-Security-Policy`: `default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`
+   - `X-Content-Type-Options`: `nosniff`
+   - `Referrer-Policy`: `strict-origin-when-cross-origin`
+   - `X-Frame-Options`: `DENY`
+   - `Permissions-Policy`: `camera=(), microphone=(), geolocation=()`
+
+   And for `"source": "/_next/static/(.*)"`: `Cache-Control`: `public, max-age=31536000, immutable` (those files carry a hash in their names).
+2. **Why the policy allows inline script and style.** A built page holds inline scripts that differ from page to page; a nonce needs a server, and the site has none; one header cannot list the hashes of 345 pages. What the policy still does is the part that matters here: nothing is loaded from, sent to or framed by another host. If a test shows the site needs a source the policy lacks, add the narrowest one and name it in the hand-off; do not loosen `default-src`.
+3. **The test server sends the same headers.** `e2e/serve-out.mjs` reads `vercel.json` and, for each rule whose `source`, read as a regular expression anchored at both ends, matches the path, sends its headers. So every e2e test, `perf` and `shots` run under the policy. It also gains `.xml` among its types (`application/xml`): with `nosniff`, a sitemap served as an unknown type would not be read.
+4. **The site's address** comes from one function in `src/lib/site.ts`: `OZCIV_SITE_URL` if it is set; else `https://` and `VERCEL_PROJECT_PRODUCTION_URL` if that is set; else `http://localhost:3000`. An empty value counts as not set, as today. `layout.tsx`'s `metadataBase`, the sitemap and `robots.txt` use it and nothing else reads either variable. On the host this needs no setting: the second is given to every build, and follows a custom domain when one is added.
+5. **`/sitemap.xml`** lists `/`, `/regions`, `/about` and the 340 `/r/<slug>` pages by their full addresses, with no dates. **`/robots.txt`** allows everything and names the sitemap. Both come from Next's file conventions, `src/app/sitemap.ts` and `src/app/robots.ts`, each with `export const dynamic = "force-static"`. If the build does not write `out/sitemap.xml` and `out/robots.txt` from them, stop and write what Next printed into `HANDOFF.md` as still-needs-Fable.
+6. **`OZCIV_E2E_URL`.** When it is set, Playwright's base address is its value and no server is started. 6.3 runs the suite against the deployed site with it. The choice is one pure function, `e2eTarget(env)` in `e2e/target.ts`, which `playwright.config.ts` uses, so a unit test can hold it without loading Playwright. The `perf` and `shots` configs do not read the variable: they always serve `out/`.
+7. **Dependencies.** `npm audit --omit=dev` finds nothing, and stays a line of the hand-off. For the one advisory in a development dependency, run `npm audit fix` without `--force`: it may change `package-lock.json` only. If it wants `--force`, a new package or a change to `package.json`, stop and say so (shared ruling 6).
+8. **Secrets.** The site has none by design. The check is that none was ever committed. `git log --all --name-only` names no file whose name starts `.env`. And `git log -p --all`, searched with these expressions, gives no line that is a real secret: `-----BEGIN [A-Z ]*PRIVATE KEY-----`; `\bgh[po]_[A-Za-z0-9]{36}\b`; `\bsk-[A-Za-z0-9_-]{20,}\b`; `\bAKIA[0-9A-Z]{16}\b`; `\bxox[baprs]-[A-Za-z0-9-]{10,}\b`; and, ignoring case, `(password|secret|token|api[_-]?key)\s*[:=]\s*["'][^"']{8,}["']`. Each line they give is read and listed in the hand-off with why it is not a secret. Anything that is one is not removed by this ticket: it is reported at once, because history is Renzo's.
+
+**Finish line.** Shared ruling 1.
+
+**Acceptance.** Rows 1, 2 and 6 are unit tests, under `src/` (Vitest takes only `src/**/*.test.*`, and `npm test` runs before the build, so a unit test cannot read `out/`). Rows 3 to 5 are Playwright tests on the built site. Each is written and run red before the code.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The headers file | `vercel.json` parses, and its rule for every path holds the five headers of ruling 1 with those values; the rule for `/_next/static/` holds the cache header | A header is misspelt and the host ignores it |
+| 2 | The address | The function gives each of the three answers of ruling 4 for the three cases, and the override wins over the host's variable | A deploy's share tags point at `localhost` |
+| 3 | The sitemap and `robots.txt` | A Playwright test that reads `out/`, as `e2e/region-pages.spec.ts` does: `out/sitemap.xml` holds 343 addresses, each starting with the site's address, one for every `slug` in `regions.v1.json`; `out/robots.txt` names the sitemap's full address; and `/sitemap.xml` is served as XML | A region page is missing from it |
+| 4 | Nothing leaves the site | At 1,440 × 900 and at 390 × 844: loading each of `/`, `/?r=11703`, `/?r=11703&vs=20604`, `/r/sydney-inner-city`, `/regions` and `/about` until it has settled, and on `/?r=11703` opening Data & Sources by the control that window has (the rail's on the desktop; the menu's entry on the phone). Every request is to the page's own origin, and each page's own response carries the policy | A request to another host |
+| 5 | The policy breaks nothing | The whole e2e suite passes on the server of ruling 3, and in row 4's journey no console message names the Content Security Policy | The map's script is refused |
+| 6 | The remote switch | `e2eTarget` with `OZCIV_E2E_URL` set gives that base address and no server; unset or empty, it gives today's address and server command | The suite silently tests the local copy |
+| 7 | Dependencies and secrets | `npm audit --omit=dev` prints no vulnerability; `npm audit` prints none, or the hand-off says why one is left; ruling 8's searches find nothing, and the hand-off gives the commands run | A key in an early commit |
+| 8 | Hand-off | The finish line passes; `npm run shots` writes no changed picture; the built `/r/sydney-inner-city` has the same `og:image` path as before, on the address of ruling 4; the review's findings are fixed or listed by severity | The share tags lose their picture |
+
+**Notes for the builder**
+
+- Next is 16.4.6: read `node_modules/next/dist/docs/` before writing the two files (`01-app/03-api-reference/03-file-conventions/01-metadata/sitemap.md` and `robots.md`; `02-guides/static-exports.md` for what an export supports). The docs do not say whether the two conventions need `force-static` under an export; ruling 5 sets it, and the build is the proof.
+- `src/lib/site.ts` holds `REPO_URL` today. `src/app/layout.tsx` reads `OZCIV_SITE_URL` directly; that moves into the function.
+- `e2e/serve-out.mjs` has no dependency. Keep it without one.
+- `docs/decisions/0015-region-addresses-and-share-images.md` says 6.3 sets `OZCIV_SITE_URL`. Add one dated line under it: ruling 4 here replaced that. Change nothing else in the record.
+- Nothing but `src/app/layout.tsx` reads `OZCIV_SITE_URL` in code today.
+- Fable's reviewer found nothing the policy would refuse: no inline event handler, no `eval`, no worker, no blob address, no web font, no frame, no image from another host; the share notice uses `navigator.share` and the clipboard, which the policy does not govern.
+- A preview deployment on the host adds the host's own toolbar script, which this policy refuses. That is expected and harmless; it is not this ticket's to allow.
+- The decision space left is mechanical. If something here needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
+
+```
+Kickoff: Read HANDOFF.md, then section 8's opening and session 6.1c in docs/PHASES.md, and 5.2c's
+ruling 1. Read Next's own docs for sitemap, robots and static exports first. Build 6.1c on
+p6/6.1c-headers-and-address, tests first.
+```
+
+---
+
+### Session 6.1d — The load on a slow phone · Opus · effort medium · **not ready**
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The two measures of PLAN §13.4 that nothing measures: Lighthouse's, and the data for first paint | Opus | Measurement | `renzo-performance` | `tests/lighthouse.mjs`, `tests/size.mjs`, `package.json` |
+| 2 | The load made lighter by the levers ruled here, with nothing a visitor sees changed | Opus | Measurement and fixes | `renzo-performance`, `tdd` | named in the rulings |
+| 3 | Review before hand-off | Opus | Required gate | `review`, `renzo-security` | findings fixed or listed by severity |
+
+- **Type:** AFK, once the two boxes below are closed.
+- **Blocked by:** 6.1c merged, and:
+  - **Renzo's yes to `lighthouse` 13.7.0 as a development dependency** (PLAN §4.4; a one-way door). It is not shipped and not run in CI. Without it PLAN's last row can be read only after a deploy, from a public address, when a miss is costlier to fix.
+  - **Fable's reading of Lighthouse's own numbers on the built site**, taken the day Renzo says yes, before a build session is spent. The stand-in says rulings 3 and 4 will not bring the largest paint under 2.5 s by themselves. If Lighthouse agrees, a ruling on how the site files load comes first, and that one changes either what a visitor sees in the first seconds or the site files' shape. Fable rules it, and Renzo if it touches PLAN's targets.
+- **Branch:** `p6/6.1d-load`, from `main`.
+
+**Why.** Three of PLAN §13.4's rows have no command that measures them: the data for first paint, the largest paint and Lighthouse's scores. The first holds. The stand-in says the second misses on the two pages that matter most, and the third is unread. A post sends a stranger to a region page on a phone, and on a slow line they look at an empty sea for three seconds.
+
+**User stories**
+
+- As a visitor on a slow phone line, the map is there sooner.
+- As a builder, one command tells me whether the load still meets PLAN's targets.
+
+**Out of scope**
+
+- What the map, the panel or the pill show, and when the pill appears (5.3c, ruling 2).
+- The shape of the site files, and which of them the first frame waits for: Fable's (see "Blocked by").
+- PLAN's targets themselves: Renzo's.
+- Running Lighthouse in CI.
+
+**Rulings** (those that stand whatever Lighthouse reads)
+
+1. **`npm run size` also gates the data for first paint:** the nine site files of `/data/`, each gzipped at level 9, add up to no more than 500 KB (500,000 bytes). It is 235.5 KB.
+2. **`npm run lighthouse`** runs Lighthouse's phone run, performance and accessibility only, three times a page on `/`, `/r/sydney-inner-city`, `/regions` and `/about` of the built site, takes each page's median run with Lighthouse's own `computeMedianRun`, prints the two scores, the largest contentful paint, the total blocking time and the layout shift, and exits 1 unless on every page Performance is 90 or more, Accessibility is 95 or more and the largest contentful paint is 2.5 s or less (shared ruling 4). It serves `out/` itself, compressed, since Lighthouse's simulation counts bytes: `e2e/serve-out.mjs` gzips text responses for a request that accepts gzip. With `OZCIV_E2E_URL` set (6.1c, ruling 6) it reads that address and serves nothing. It joins the finish line, run with no other browser script going.
+3. **Lever 1: the page asks for the site files at once.** The head of `/` and of every region page holds a `preload` link for each of the nine site files (`as="fetch"`, `crossorigin="anonymous"`), so they come down beside the script. Each file is still asked for once, and the browser's console has no warning of a preload that was not used.
+4. **Lever 2: the map's names are shaped after the first frame.** `NamesLayer.warm()` (5.1d, ruling 9) no longer runs before the first frame. It runs after it, in slices, none of which is a long task (over 50 ms) on the 4× slowed phone. A name asked for before its turn is shaped then, as any name was before 5.1d. The map element carries `data-warm="true"` when the shaping is done, and `npm run perf` waits for it before its first gesture, so the frame gates measure what they measured.
+5. **Lever 3: a long task of the load may be cut** into tasks under 50 ms by yielding between its steps, where the order of what is drawn does not change.
+6. **Accessibility.** A finding of Lighthouse's with one mechanical fix (a missing name, a role, an attribute) is fixed. One that needs a colour, a size or a wording changed is listed for Fable.
+7. **The stop rule.** If, with rulings 3 to 5 built, a page still misses a target, the ticket ends there: the hand-off gives Lighthouse's numbers before and after, each lever's share, and a profile of what is left. It does not try a lever this ticket does not name.
+
+**Finish line.** Shared ruling 1, and `npm run lighthouse`.
+
+**Acceptance.** Not written until the two boxes are closed: the rows depend on whether a ruling about the site files comes first. They will hold at least: rulings 1 and 2 as commands that pass and that fail on a planted fault; nine requests for site files, not eighteen; no long task that shapes names; `npm run perf` and `npm run shots` unchanged.
+
+**Notes for the builder** (so far)
+
+- The largest paint on both map pages is the pill's note, and it is drawn when the site files are in. `src/lib/data.ts`, `loadSiteData`, asks for the nine files together once the script runs.
+- `lighthouse` 13.7.0 needs Node 22.19 or later; CI's Node is 22 and does not run it. It finds an installed Chrome by itself; `CHROME_PATH` names another. Whether Playwright's own Chromium serves is not confirmed.
+- Fable's stand-in (`p6-check-scripts/readiness/load.mjs`) is not Lighthouse: it slows a real browser, where Lighthouse simulates. Its numbers are for comparing a change with itself.
+
+---
 
 ### Session 6.2 — End-to-end audit · **Fable** · effort high · fresh session
 
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|
 | 1 | Use the site as a stranger arriving from X on a phone, then on desktop: does it read as Australia, is it obvious what to do, is anything misleading | Fable | End-to-end visual and product judgment with fresh eyes | `fable-orchestration` | punch list |
-| 2 | Two-axis review of the whole branch against PLAN.md and the standards | Fable orchestrates; the skill's sub-agents do the reading | Judgment on what matters; reading is delegated | `review` | same punch list |
+| 2 | Two-axis review of the whole of `main` against PLAN.md and the standards | Fable orchestrates; the skill's sub-agents do the reading | Judgment on what matters; reading is delegated | `review` | same punch list |
 | 3 | Spot-check 15 tiles' numbers against the ABS website | Sonnet subagent, Fable reads the result | Fact-checking is not Fable work | — | table in punch list |
+| 4 | The e2e suite once in Firefox and once in WebKit | Sonnet subagent runs it, Fable reads the failures | Every test so far ran in Chromium | — | findings in the punch list; neither browser is added to CI |
+| 5 | The architecture pass: proposals only, nothing changed | Fable | Judgment about structure | `improve-codebase-architecture` | a section of `docs/AUDIT.md`; Renzo approves each proposal or none |
+| 6 | The items this pass left, looked at once more | Fable, with Renzo for a real device | They were left with a reason, not closed | — | a line each in the punch list |
 
-- **Output:** `docs/AUDIT.md`, each finding with severity and a tier tag (*Opus-ready* / *still-needs-Fable* / *Renzo-only*).
+- **Blocked by:** 6.1a to 6.1d merged, or 6.1d carried with Renzo's name against it.
+- **Task 4** needs Playwright's own Firefox and WebKit (`npx playwright install firefox webkit`): a download of some hundreds of megabytes that the session asks Renzo for before it starts.
+- **Task 6** is: the frame gap on a real phone; the lost tap after a fast drag, in WebKit; the canvases' memory at double density; the menu, the search list and the drawer in the wide run (6.1a left them closed).
+- **Renzo-only inside this session:** his own minute as a stranger on his phone; a real trackpad on the desktop map; and, if he wants it, five minutes with his phone's screen reader on a region page. Each is listed in the audit as done or not done.
+- **Output:** `docs/AUDIT.md`, each finding with severity and a tier tag (*Opus-ready* / *still-needs-Fable* / *Renzo-only*). The session ends by cutting session 6.3a from the *Opus-ready* findings, checked against the ship-loop checklist.
 - **Acceptance:** no finding of the "misleading" kind left open; every *still-needs-Fable* item resolved in this session, not deferred.
 
 ```
 Kickoff: Fresh eyes. Read docs/PLAN.md §2 and §13, then use the running app on a phone viewport and
-desktop before reading any code. Run the review skill against the branch. Write docs/AUDIT.md with
-severity and tier tags. Delegate the numeric spot-check to a Sonnet subagent.
+desktop before reading any code. Run the review skill against main. Write docs/AUDIT.md with
+severity and tier tags. Delegate the numeric spot-check and the two other browsers to Sonnet
+subagents. End by cutting 6.3a.
 ```
 
-### Session 6.3 — Fixes and deploy · Opus · effort medium
+### Session 6.3 — Fixes and deploy · Opus, Renzo and Fable · effort medium
 
-| # | Task | Model | Why this model | Skills | Output |
-|---|---|---|---|---|---|
-| 1 | Fix every *Opus-ready* finding; re-run the full test suite | Opus | Execution | `tdd`, `verification-discipline` | green suite |
-| 2 | Deploy wiring: GitHub repo, Vercel project, preview deploy | Opus, each step after Renzo's yes | Mechanical, but each is a one-way door | `renzo-deploy`, `/pre-deploy` | preview URL |
-| 3 | Check share previews for the home page and three region pages | Opus | Verification | `verification-discipline` | screenshots |
+| # | Part | Who | What | Output |
+|---|---|---|---|---|
+| a | Fixes | Opus, AFK | Every *Opus-ready* finding of `docs/AUDIT.md`, as the ticket 6.2 cuts | green finish line, merged |
+| b | The host | **Renzo** | Say whether the site keeps the free `*.vercel.app` address or takes a custom domain (PLAN §14). Create the Vercel project from the GitHub repository, framework Next.js, no variable set. From then on every merge to `main` is a production deploy | the site's address |
+| c | The deployed site, checked | Opus, AFK, after b | The rows below, against the address | a table in `HANDOFF.md` |
+| d | The previews and the phone | **Renzo** | LinkedIn's Post Inspector and a draft post on X for `/` and three region pages; the site on his own phone | his yes, before any post |
 
-- **Acceptance:** preview URL passes the Playwright suite; share previews render correctly; Renzo has opened it on his own phone (**Renzo-only**) before production.
+**Part c's rows**, cut here because they do not depend on the audit:
+
+| # | Check | Expected |
+|---|---|---|
+| 1 | Addresses without `.html` | `/r/sydney-inner-city`, `/regions` and `/about` answer 200 with their pages. If not: `"cleanUrls": true` in `vercel.json`, by 6.1c's out of scope |
+| 2 | A missing page | `/r/no-such-region` answers 404 with the site's own page |
+| 3 | The headers | The page's response carries 6.1c's five headers and the host's `Strict-Transport-Security`; a file under `/_next/static/` carries the cache header |
+| 4 | The share tags | On `/` and three region pages, `og:image` is a full `https` address on the site's own host and answers 200 with a PNG of 1,200 × 630 |
+| 5 | The sitemap | `/sitemap.xml` and `/robots.txt` answer 200 and name the site's own host |
+| 6 | The suite | `OZCIV_E2E_URL=<address> npm run test:e2e` passes |
+| 7 | The load, from the real host | `npm run lighthouse` pointed at the address, or PageSpeed Insights if 6.1d is not built: the numbers are written down beside 6.1d's |
+| 8 | The size | The deploy was not refused for `out/`'s 114 MB. If it was, stop: that is Fable's |
+
+- **Acceptance:** rows 1 to 8 pass or are carried with Renzo's name; the share previews render; Renzo has opened the site on his own phone (**Renzo-only**) before anything is posted.
 
 ### Session 6.4 — Launch kit · Opus · effort low
 
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|
-| 1 | Product profile for OzCiv, then an X thread and a LinkedIn post drawn from the field notes in `DATA_AUDIT.md` | Opus **S** | Drafting from existing material | `marketing` | `docs/launch/*.md` |
+| 1 | Product profile for OzCiv, then an X thread and a LinkedIn post drawn from the field notes in `DATA_AUDIT.md` and the post seeds in `docs/retro.md` | Opus **S** | Drafting from existing material | `marketing` | `docs/launch/product-profile.md`, `docs/launch/x-thread.md`, `docs/launch/linkedin-post.md` |
+
+- **Blocked by:** 6.3 done (the drafts carry the site's address), and Renzo's word on the name (PLAN §14: OzCiv is the working title until he confirms it).
+- **Rules for the drafts:** every figure quoted is on the site with the same period and source; no claim about income, reach or what the site will do for anyone; the words are `docs/GLOSSARY.md`'s; a draft that links to `DATA_AUDIT.md` waits on Renzo's word about its empty Grid table.
+- **Acceptance:** three files; each figure in them traced to a row of the site in a table at the foot of the profile; nothing posted.
 
 Posting is yours. Drafts only; nothing is sent from a session.
 
