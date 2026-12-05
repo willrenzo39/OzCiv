@@ -8,6 +8,7 @@ import {
   territoryBox,
 } from "../src/lib/view";
 import { regionIndexOf } from "../src/lib/topology";
+import { MOTION } from "../src/lib/tokens";
 import {
   data,
   expectColour,
@@ -247,20 +248,40 @@ test("acceptance row 5: opening /?r=11703 cold gives the region view with 11703 
 });
 
 test("acceptance row 6: the view in the URL", async ({ page }, info) => {
-  // Test-side instrument: count the URL rewrites.
+  // Test-side instrument: count the rewrites that change the URL (Next.js calls replaceState once
+  // more after each, with the same URL), and for each one how long the pointer had been still, and
+  // keep when each move of a pressed pointer came. On a busy PC a drag's moves can come more than the
+  // settle apart; the map then settles between them, and rewrites the URL (6.1b, ruling 2).
   await page.addInitScript(() => {
-    const w = window as unknown as { __rewrites: number };
-    w.__rewrites = 0;
+    const w = window as unknown as {
+      __still: number[];
+      __moves: number[];
+      __pressed: number[];
+    };
+    w.__still = [];
+    w.__moves = [];
+    w.__pressed = [];
+    addEventListener(
+      "pointermove",
+      (e) => {
+        w.__moves.push(performance.now());
+        if (e.buttons !== 0) w.__pressed.push(performance.now());
+      },
+      true,
+    );
     const replace = history.replaceState.bind(history);
     history.replaceState = (...args: Parameters<History["replaceState"]>) => {
-      w.__rewrites++;
+      const before = location.href;
       replace(...args);
+      if (location.href !== before)
+        w.__still.push(performance.now() - (w.__moves.at(-1) ?? -Infinity));
     };
   });
-  const rewrites = () =>
-    page.evaluate(
-      () => (window as unknown as { __rewrites: number }).__rewrites,
-    );
+  const instrument = () =>
+    page.evaluate(() => {
+      const w = window as unknown as { __still: number[]; __pressed: number[] };
+      return { still: [...w.__still], pressed: [...w.__pressed] };
+    });
   await openMap(page);
   const pointer = new Pointer(page, isPhone(info));
   const vp = await viewport(page);
@@ -270,23 +291,44 @@ test("acceptance row 6: the view in the URL", async ({ page }, info) => {
   await settle(page);
   await expect(page).toHaveURL(/[?&]v=/);
   const historyLength = await page.evaluate(() => history.length);
-  const rewritesBefore = await rewrites();
+  const before = await instrument();
 
   await pointer.drag(
     { x: mid.x + 60, y: mid.y + 40 },
     { x: mid.x - 60, y: mid.y - 20 },
   );
-  // During the drag v is not rewritten on every frame; after it settles it is.
-  await expect.poll(() => page.evaluate(() => location.search)).toContain("v=");
+  // During the drag v is not rewritten on every frame; after it settles it is. The URL already
+  // held a v from the wheel, so wait for the one that is the view the map shows now.
+  const vInUrl = () => new URL(page.url()).searchParams.get("v");
+  await expect
+    .poll(
+      async () => {
+        const [s, cx, cy] = await viewText(page);
+        return `${cx},${cy},${s}` === vInUrl();
+      },
+      { message: "v in the URL is the view shown" },
+    )
+    .toBe(true);
   await settle(page);
-  const url = page.url();
   const [s, cx, cy] = await viewText(page);
-  expect(new URL(url).searchParams.get("v")).toBe(`${cx},${cy},${s}`);
+  expect(vInUrl()).toBe(`${cx},${cy},${s}`);
   expect(await page.evaluate(() => history.length)).toBe(historyLength);
-  // One drag of twenty moves rewrites the URL once it settles, not once a frame.
-  const n = (await rewrites()) - rewritesBefore;
-  expect(n).toBeGreaterThanOrEqual(1);
-  expect(n).toBeLessThanOrEqual(2);
+  // One drag of twenty moves rewrites the URL once it settles, not once a frame: each rewrite
+  // comes when the pointer has been still for the settle, and there is one, and one more only for
+  // each pause of the settle or longer between the drag's moves (none on a quiet PC).
+  const after = await instrument();
+  const still = after.still.slice(before.still.length);
+  const pressed = after.pressed.slice(before.pressed.length);
+  const pauses = pressed.filter(
+    (t, i) => i > 0 && t - pressed[i - 1] >= MOTION.settle,
+  ).length;
+  const told = `ms the pointer had been still at each rewrite: ${still.map((ms) => ms.toFixed(1)).join(", ")}; ${pauses} pauses in the drag`;
+  expect(still.length, told).toBeGreaterThanOrEqual(1);
+  expect(
+    still.filter((ms) => ms < MOTION.settle - 1),
+    told,
+  ).toEqual([]);
+  expect(still.length, told).toBeLessThanOrEqual(1 + pauses);
 
   await page.reload();
   await expect(page.getByTestId("map")).toHaveAttribute("data-ready", "true");
