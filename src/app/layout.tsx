@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { siteUrl } from "../lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  // PHASES 5.2c, ruling 1: the site's address for the share tags, which need full addresses. Session
-  // 6.3 sets OZCIV_SITE_URL; nothing else reads it.
-  metadataBase: new URL(process.env.OZCIV_SITE_URL || "http://localhost:3000"),
+  // PHASES 5.2c, ruling 1: the site's address for the share tags, which need full addresses; from
+  // one place since 6.1c, ruling 4.
+  metadataBase: new URL(siteUrl()),
   title: "OzCiv",
   description: "A hex-grid strategy map of Australia, built from public data.",
 };
