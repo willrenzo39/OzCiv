@@ -115,8 +115,8 @@ Order is strict, with two exceptions:
 | 5.3b The keys, the address during a fly and the drawer's loading | AFK, Opus | 5.3a merged | Merged (pull request 50) |
 | 5.3c A region page's first second on a phone, and the legend card in a short window | AFK, Opus, then Renzo's phone | 5.3b merged | Merged (pull request 51), after Fable's check, Renzo's phone check on 2026-12-05 and one fix for CI's wider font (ruling 9) |
 | 6.0 Phase 6's readiness pass | Fable | The Phase 5 → 6 gate passed | **Done** 2026-12-05: the built site measured against PLAN §13.4, every tagged item ruled, 6.1 cut into four tickets |
-| 6.1a The layout in other systems' fonts | AFK, Opus | Nothing | Ready, checked 2026-12-05 |
-| 6.1b Steady tests and two loose ends | AFK, Opus | 6.1a merged | Ready, checked 2026-12-05 |
+| 6.1a The layout in other systems' fonts | AFK, Opus | Nothing | Merged (pull request 56), after Fable's check and one fix for CI's wider font (ruling 3 as amended) |
+| 6.1b Steady tests and two loose ends | AFK, Opus | 6.1a merged | Built, and checked by Fable 2026-12-05; the pull request waits for Renzo's word |
 | 6.1c Response headers, the sitemap and the site's address | AFK, Opus | 6.1b merged | Ready, checked 2026-12-05 |
 | 6.1d The load on a slow phone | AFK, Opus | 6.1c merged | Ready 2026-12-05: written after Lighthouse was read and a prototype measured; Renzo's yes to both points; an independent read's thirteen points closed |
 | 6.2 End-to-end audit | Fable gate, with Renzo | 6.1a to 6.1d merged, or 6.1d carried with Renzo's name | Tightened 2026-12-05; a Fable session, not a build ticket |
@@ -3851,14 +3851,30 @@ ruling 9. Build 6.1a on p6/6.1a-other-fonts, tests first, red before the code.
    - `e2e/panel.spec.ts`, "acceptance row 2: the map's focus ring is painted": timed out once in a full run, passed 4 of 4 alone.
    - `npm run shots`: a scrolled "money" picture now and then comes out one pixel off.
 2. **The fix is in the test, and what the test asserts stays.** Find why each fails under load, and wait on a state the page shows (an attribute, the settle the helpers already use, a scroll position) in place of time. No new `waitForTimeout`, and no longer one. If the cause is in the site's own code, stop: write what the race is and how to see it into `HANDOFF.md` as still-needs-Fable, and leave that test as it is.
+   - **Read 2026-12-05, at Fable's check of the build.** The URL test's count changed its form, and this ruling allows it (Fable's reading; Renzo can overrule it).
+     - The test used to count every call of `history.replaceState` and ask for 1 or 2. Next.js repeats each of the site's calls with the same address, so 2 was one rewrite.
+     - On a busy PC a drag's moves come more than the settle apart. The map settles between them, as it does for a visitor who pauses a drag (4.2a: 120 ms after the last movement), and rewrites the address. That is the site as ruled, not a race, so the stop above did not apply.
+     - The test now counts the rewrites that change the address. It asks for at least one, each when the pointer has been still for the settle (less 1 ms), and no more than one plus the drag's pauses of the settle or longer. On a quiet PC that is exactly one.
+     - What the test is there to catch stays, and is held more closely: a rewrite on every move now fails on its timing as well as its count, and a rewrite that never comes fails the wait for the address.
 3. **Steady means proven under load.**
    - For each of the two tests, `npx playwright test <file> -g "<its name>" --repeat-each=40 --workers=6` passes every time, on each project the test runs in (the focus ring's runs in the desktop project only).
    - Run the same command before the fix and write down how many failed. If none failed, try `--workers=12`, then `--workers=16`, and use the first number that shows a failure after the fix too. If none fails at 16, make no change to that test and list it in the hand-off as not reproduced, with the three counts.
    - For the picture: with the tree's pictures committed or untouched, run `npm run shots` five times, and after each run `git status --porcelain reports/` prints nothing. A run that changes a picture counts as a failure; put the picture back (`git restore reports/`) before the next run. The record does not say which picture it was: every picture whose name ends `-money` is watched.
 4. **`yieldButton`** in `e2e/panel.spec.ts` looks only inside `.sheet-yields`, so a badge whose name starts with a yield's name cannot match it.
-5. **`roundHalfUp` rounds a half away from zero**, in both of its branches: −2.5 at no decimals is −3, as 2.5 is 3; −0.25 at one decimal is −0.3.
-6. **A figure below zero is written with the minus sign U+2212**, as `signed_pct1` writes it, not with a hyphen. The sign is written in two shared places, `fixed` and `grouped` in `src/lib/format.ts`; the change is made there, so every format that goes through them agrees (`whole`, `one`, `two`, `dollars`, `money`, `megawatts`, `density`, and `formatValue`'s cases). Before it, search for any place that reads a formatted figure back as a number (`Number(` or `parseFloat(` on a format's output) and say in the hand-off what was found; if one could meet a negative, stop.
+5. **`roundHalfUp` rounds a half away from zero**, in both of its branches: −2.5 at no decimals is −3, as 2.5 is 3; −0.25 at one decimal is −0.3. The second branch is the one for a number JavaScript writes with an exponent: −2.5e-7 at seven decimals is −3e-7.
+6. **A figure below zero is written with the minus sign U+2212**, as `signed_pct1` writes it, and never with a hyphen: in every case of `formatAs` and of `formatValue`.
+   - In `dollars` and `money` the sign comes before the dollar sign: −1682.4 is "−$1,682".
+   - A negative that rounds to zero has no sign: `one` of −0.004 is "0.0".
+   - How the code does it is the builder's; one place that every case goes through is better than a change in each case.
+   - Two things stay as they are, because no such figure exists: a negative `money` is not scaled to millions or billions, and `density` of a negative below 1 is not a number.
+   - **Reading back.** Before the change, search for any place that reads a formatted figure back as a number (`Number(` or `parseFloat(` on a format's output) and say in the hand-off what was found; if one could meet a negative, stop. Known, and not a reason to stop: `Number(y.number)` in `Yields.tsx`, `CompareView.tsx` and `share/card.tsx` reads a yield's number, which `src/lib/panel.ts` writes with `String`, not with a format, and which is 1 to 10 or a dash.
+   - **Amended 2026-12-05, before the build.** The ruling as first written put the change in `fixed` and `grouped` only. Fable's own probe of `format.ts` showed that this gives "$−1,682", which row 6 does not allow (it starts with the dollar sign), and that `pct1`, `times`, `rank` and `pct` do not go through those two and would still write a hyphen.
 7. **No figure on the site changes** by rulings 5 and 6: no value in the site files sits on a negative half today, and no row shows a negative through those formats. Unit tests for both rulings, written first.
+8. **The steady picture is the right one, and three committed pictures are re-taken for it** (added 2026-12-05, during the build, on the builder's question; Fable's ruling, and Renzo can overrule it).
+   - **The race.** `tests/shots/shots.spec.ts` worked out its scroll from the heading's box while `rise` still held the section 8 px low. On a quiet PC that is always at the animation's start, so the committed pictures are scrolled 8 px too far: 4 px above the heading, where the spec's own code asks for 12. Under load the animation has moved on and the picture comes out a few pixels different.
+   - **The fix** waits for the panel's animations to finish before the scroll. That is a state the page shows (ruling 2), not time.
+   - **The pictures.** `reports/panel/1024x768-sydney-money.png`, `1440x900-sydney-money.png` and `1440x900-christmas-housing.png` are re-taken and committed. Each differs from the one before by an 8 px scroll of the panel's body and by nothing else, and the hand-off says how that was measured. No other picture changes. The site does not change: only where the picture is scrolled to.
+   - **Row 3's five runs are made on the re-taken pictures**, and so are the runs under load that showed the fault before the fix.
 
 **Finish line.** Shared ruling 1, and ruling 3's commands.
 
@@ -3868,11 +3884,11 @@ ruling 9. Build 6.1a on p6/6.1a-other-fonts, tests first, red before the code.
 |---|---|---|---|
 | 1 | The view in the URL is steady | Ruling 3's command: 40 of 40 on each project. The hand-off gives the count before the fix and says what the race was | It passes 39 of 40 |
 | 2 | The focus ring is steady | The same for the focus ring's test | The fix is a longer timeout |
-| 3 | The scrolled picture is steady | Ruling 3's five runs: `git status --porcelain reports/` prints nothing after each | The picture is one pixel off on the fourth run |
+| 3 | The scrolled picture is steady | Ruling 3's five runs, on the pictures as re-taken (ruling 8): `git status --porcelain reports/` prints nothing after each. The load that changed a picture before the fix changes none after it | The picture is one pixel off on the fourth run |
 | 4 | The tests still test | For each of the two tests, a fault planted in the site that the test is there to catch (the address not rewritten after a drag; the ring's colour changed) turns it red; the fault is then removed | A steadier test that can no longer fail |
 | 5 | `yieldButton` | The helper's locator starts from `.sheet-yields`; every test that uses it passes | It matches the badge on a Science Campus region |
-| 6 | A negative half and its sign | Unit tests: `roundHalfUp(-2.5, 0)` is −3; `roundHalfUp(-0.25, 1)` is −0.3; `roundHalfUp(2.5, 0)` is still 3; a negative too large or small for the first branch rounds the same way; `whole`, `one`, `two` and `dollars` of a negative start with U+2212 and hold no hyphen; every earlier format test passes unedited | −2.5 shows as −2 |
-| 7 | Hand-off | The finish line passes; `npm run shots` writes no changed picture; the review's findings are fixed or listed by severity | A figure on the site changed and is not listed |
+| 6 | A negative half and its sign | Unit tests: `roundHalfUp(-2.5, 0)` is −3; `roundHalfUp(-0.25, 1)` is −0.3; `roundHalfUp(2.5, 0)` is still 3; `roundHalfUp(-2.5e-7, 7)` is −3e-7; of a negative, `whole`, `one`, `two`, `megawatts`, `pct1` and `times` in `formatAs`, and `count`, `rank`, `times` and `pct` in `formatValue`, start with U+2212 and hold no hyphen; `dollars` of −1682.4 is "−$1,682" in both; `one` of −0.004 is "0.0"; every earlier format test passes unedited | −2.5 shows as −2 |
+| 7 | Hand-off | The finish line passes; `npm run shots` writes no changed picture but ruling 8's three, which are committed; the review's findings are fixed or listed by severity | A figure on the site changed and is not listed |
 
 **Notes for the builder**
 

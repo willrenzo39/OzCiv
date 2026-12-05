@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { hexCentre } from "../src/lib/hex";
+import { hexAtPoint } from "../src/lib/topology";
 import { CELL_BOX, mapToScreen, screenToMap } from "../src/lib/view";
 import {
   data,
@@ -17,6 +18,7 @@ import {
   pixelAt,
   Pointer,
   settle,
+  topo,
   viewport,
   viewText,
 } from "./map-helpers";
@@ -32,8 +34,11 @@ const row = (page: Page, id: string) =>
 // 5.2a: an open note now holds a button too ("Open in Data & Sources"); the row's own is the first.
 const rowButton = (page: Page, id: string) =>
   row(page, id).getByRole("button").first();
+// Inside the strip: the badge is a button too, and "Science Campus" begins with a yield's name.
 const yieldButton = (page: Page, name: string) =>
-  panel(page).getByRole("button", { name: new RegExp(`^${name}\\b`) });
+  panel(page)
+    .locator(".sheet-yields")
+    .getByRole("button", { name: new RegExp(`^${name}\\b`) });
 const closeButton = (page: Page) =>
   page.getByRole("button", { name: "Close panel", exact: true });
 
@@ -96,14 +101,20 @@ async function landIn(
   return checked;
 }
 
-/** A point of the map area over sea (no land or inset hex), nearest the map area's middle. */
+/**
+ * A page point over sea in the map area. The view is read once and the points are tried with the
+ * pure functions: asking the page for each of hundreds of points ran past the test's 30 s on a busy
+ * PC (6.1b, ruling 1).
+ */
 async function seaInArea(page: Page): Promise<Point> {
   const vp = await viewport(page);
+  const st = await mapState(page);
   const right = vp.x + vp.width - vp.bands.right;
   for (let fy = 0.15; fy < 0.9; fy += 0.05)
     for (let x = vp.x + 30; x < right - 30; x += 30) {
       const y = vp.y + vp.height * fy;
-      const id = await hexUnder(page, x, y);
+      const m = screenToMap(st, vp, x - vp.x, y - vp.y);
+      const id = hexAtPoint(topo, m.x, m.y);
       if (id < 0 || data.hexes.region[id] < 0) return { x, y };
     }
   throw new Error("no sea in the map area");

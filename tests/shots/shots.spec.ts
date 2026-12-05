@@ -1,7 +1,7 @@
 // The sixteen pictures (session 4.2e, ruling 7), one test each, written to reports/renderer/ as
 // `<width>x<height>-<view>.png` at one device pixel per CSS pixel. Lay them beside design/mock.html
 // at #view=national, #view=sydney and #view=insets.
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator } from "@playwright/test";
 import { copyFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -93,6 +93,23 @@ const SHEET_SHOTS: SheetShot[] = [
   { name: "888x378-sydney", width: 888, height: 378, presses: 0 },
 ];
 
+/**
+ * Waits for the panel's animations to finish (6.1b, ruling 8). A section is 8 px low while `rise`
+ * runs, so a scroll worked out from its heading's box during it lands that much short; on a busy PC
+ * it did. One that never ends (infinite iterations) is not waited for, so the wait cannot hang; one
+ * cancelled while waited for counts as finished.
+ */
+async function animationsDone(panel: Locator) {
+  await panel.evaluate(async (el) => {
+    await Promise.all(
+      el
+        .getAnimations({ subtree: true })
+        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime))
+        .map((a) => a.finished.catch(() => undefined)),
+    );
+  });
+}
+
 for (const shot of SHEET_SHOTS) {
   test(`panel ${shot.name}`, async ({ page }) => {
     await page.setViewportSize({ width: shot.width, height: shot.height });
@@ -105,6 +122,7 @@ for (const shot of SHEET_SHOTS) {
       await page.waitForTimeout(400);
     }
     if (shot.group) {
+      await animationsDone(panel);
       const heading = panel.getByRole("heading", {
         level: 3,
         name: shot.group,
@@ -135,6 +153,7 @@ for (const shot of PANEL_SHOTS) {
         .getByRole("button")
         .click();
     if (shot.group) {
+      await animationsDone(panel);
       const heading = panel.getByRole("heading", {
         level: 3,
         name: shot.group,

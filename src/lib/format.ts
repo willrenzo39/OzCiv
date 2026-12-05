@@ -3,9 +3,11 @@ import type { YieldFormat } from "./data";
 
 /**
  * Rounds half up at `decimals` places, on the number as written in decimal: 2.675 goes to 2.68,
- * though 2.675 × 100 is 267.49999… in floating point.
+ * though 2.675 × 100 is 267.49999… in floating point. A negative half rounds away from zero, as a
+ * positive one does: −2.5 goes to −3 (6.1b, ruling 5).
  */
 export function roundHalfUp(value: number, decimals: number): number {
+  if (value < 0) return -roundHalfUp(-value, decimals);
   const written = String(value);
   if (!Number.isFinite(value) || written.includes("e")) {
     const f = 10 ** decimals;
@@ -14,10 +16,22 @@ export function roundHalfUp(value: number, decimals: number): number {
   return Number(`${Math.round(Number(`${written}e${decimals}`))}e-${decimals}`);
 }
 
-/** A whole number with thousands separators: 1234567 is "1,234,567". */
+/** The minus sign, U+2212, as `signed_pct1` writes it. */
+const MINUS = "\u2212";
+
+/**
+ * 6.1b, ruling 6: a figure below zero is its size written by `write`, after the minus sign U+2212,
+ * so the sign comes before a dollar sign ("−$1,682"). One that rounds to zero has no sign.
+ */
+function signed(value: number, write: (size: number) => string): string {
+  if (!(value < 0)) return write(value);
+  const text = write(-value);
+  return /[1-9]/.test(text) ? `${MINUS}${text}` : text;
+}
+
+/** A whole number of zero or more with thousands separators: 1234567 is "1,234,567". */
 function grouped(whole: number): string {
-  const sign = whole < 0 ? "-" : "";
-  return sign + String(Math.abs(whole)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
 /**
@@ -25,6 +39,11 @@ function grouped(whole: number): string {
  * `times` one decimal and a multiplication sign, "12.2×"; `count` a whole number with separators.
  */
 export function formatValue(value: number, format: YieldFormat): string {
+  return signed(value, (size) => unsignedValue(size, format));
+}
+
+/** `formatValue` of a figure of zero or more. */
+function unsignedValue(value: number, format: YieldFormat): string {
   switch (format) {
     case "dollars":
       return `$${grouped(roundHalfUp(value, 0))}`;
@@ -52,14 +71,15 @@ export type PanelFormat =
   | "density"
   | "times";
 
-/** `value` rounded half up to `decimals` places, with thousands separators on the whole part. */
+/**
+ * `value`, zero or more, rounded half up to `decimals` places, with thousands separators on the
+ * whole part.
+ */
 function fixed(value: number, decimals: number): string {
   const [whole, frac] = roundHalfUp(value, decimals)
     .toFixed(decimals)
     .split(".");
-  const sign = whole.startsWith("-") ? "-" : "";
-  const digits = whole.replace("-", "");
-  return `${sign}${grouped(Number(digits))}${frac ? `.${frac}` : ""}`;
+  return `${grouped(Number(whole))}${frac ? `.${frac}` : ""}`;
 }
 
 /** A share × 100 to one decimal, then "%": 0.526 is "52.6%". */
@@ -78,6 +98,20 @@ function twoSignificant(value: number): string {
 
 /** Writes `value` in one of the panel's formats, rounding half up. */
 export function formatAs(value: number, format: PanelFormat): string {
+  if (format === "signed_pct1") return unsignedAs(value, format);
+  if (value < 0) {
+    // Ruling 6 leaves two as they are, as no such figure exists: a negative `money` is not scaled
+    // to millions or billions, and `density` of a negative below 1 is not a number.
+    if (format === "money")
+      return signed(value, (size) => `$${fixed(size, 0)}`);
+    if (format === "density" && roundHalfUp(-value, 2) < 1)
+      return twoSignificant(value);
+  }
+  return signed(value, (size) => unsignedAs(size, format));
+}
+
+/** `formatAs` of a figure of zero or more, and `signed_pct1` of any. */
+function unsignedAs(value: number, format: PanelFormat): string {
   switch (format) {
     case "whole":
       return fixed(value, 0);
