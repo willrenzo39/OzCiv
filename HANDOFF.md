@@ -3,16 +3,15 @@
 ## State now
 
 - **6.1d is built** on `p6/6.1d-load`: code in `b01797a`, this hand-off in the commit after it. Not pushed, no pull request (Renzo's word starts both).
-- **Row 12 is red: `npm run shots` changes pictures** (below, "Row 12: the pictures"). Every finish-line command exits 0, `npm run lighthouse` included. The question went to the planning session; `reports/` is left as committed.
-- **Next:** Fable's ruling on row 12 and Fable's check of 6.1d, then Renzo's push and merge, then **6.2**.
+- **Row 12 is red: `npm run shots` changes pictures** ("Row 12: the pictures"). Every finish-line command exits 0, `npm run lighthouse` included. Fable ruled: nothing re-taken, `reports/` as committed, the cause is Fable's to find. This session has stopped; Fable's measures run alone on this PC.
+- **Next:** Fable finds row 12's cause (a fix comes back to the builder, test first), then Fable's check, Renzo's push and merge, then **6.2**.
 - **What is built:**
-  - **The first file:** `src/app/data/first.v1.json/route.ts` (`force-static`, through `readSiteData()`) builds `out/data/first.v1.json` from `firstFile()` in `src/lib/data.ts`: each region without `flags`, `aka`, `topIndustries`, `wonders`, `metrics` = `{ population }`. 175,879 bytes, 20.6 KB gzipped.
-  - **Two stages** in `src/lib/data.ts`: `loadFirstStage()` (the first file and hexes, terrain, map, points, badges, yields) and `loadRest(first)` (regions, national, sources), each file checked for `version` 1 as it arrives. `loadSiteData` is gone (nothing called it). `FIRST_STAGE` lists the seven names, shared with the preloads.
-  - **The page** (`HexMap.tsx`): `data-mounted` as the effect starts; the controller is made and draws on the first stage (`data-first`); the rest is asked for after rAF → rAF → `setTimeout(0)`, once a page load; when it is in, the controller is told the sheet height and `wake()`s (listeners attach, `data-ready`), and the page's controller reference is set then. The legend card waits for the rest; the pill shows from the first stage. Any failure, at either stage, destroys the controller, cancels a pending Receipts drawer and shows today's failed page.
-  - **Preloads:** `MapPage.tsx` calls `preload()` of `react-dom` for the seven files with `{ as: "fetch", crossOrigin: "anonymous" }`.
-  - **The compiler holds the first stage (ruling 9):** type `FirstStage` in `data.ts`; `MapController`, `NamesLayer`, `buildScene`, `buildTopology`, `parseAddress`, `pillStrip`, `buildNoteCities` and what they call take it. Its regions' `metrics` allow `population` only. **No field joined the first file:** tsc found no read beyond it. `src/lib/first-stage.test.ts` holds `@ts-expect-error` checks that a second metric, `national` and a dropped field do not compile.
-  - **`npm run size`** prints and gates `out/data/` (ruling 1). **`npm run lighthouse`** is `tests/lighthouse.mjs` + `tests/lighthouse-lib.mjs` (ruling 2). **`e2e/serve-out.mjs --gzip`** gzips at level 9 every non-image response for a request that accepts gzip, cached in memory.
-  - **`lighthouse` 13.7.0** in `devDependencies` (approved). `npm audit` and `npm audit --omit=dev`: 0 vulnerabilities.
+  - **The first file:** `src/app/data/first.v1.json/route.ts` (`force-static`) builds it from `firstFile()` in `src/lib/data.ts`: each region without `flags`, `aka`, `topIndustries`, `wonders`, and `metrics` = `{ population }`. 20.6 KB gzipped.
+  - **Two stages** in `data.ts`: `loadFirstStage()` (first, hexes, terrain, map, points, badges, yields) and `loadRest(first)` (regions, national, sources), each file version-checked as it arrives. `loadSiteData` is gone. `FIRST_STAGE` is shared with the preloads.
+  - **The page** (`HexMap.tsx`): `data-mounted` as the effect starts; the controller draws the first stage (`data-first`); the rest is asked for after rAF → rAF → `setTimeout(0)`, once; then the controller is told the sheet height and `wake()`s (listeners, `data-ready`) and the page's controller reference is set. Legend card after the rest; pill from the first stage. A failure at either stage destroys the controller, cancels a pending drawer and shows the failed page.
+  - **Preloads:** `preload()` of `react-dom` in `MapPage.tsx`, `{ as: "fetch", crossOrigin: "anonymous" }`, seven files.
+  - **Ruling 9:** type `FirstStage`; the first frame's and the pill's modules take it, `metrics` allow `population` only. **No field joined the first file.** `first-stage.test.ts` holds `@ts-expect-error` checks.
+  - **`npm run size`** gates `out/data/`; **`npm run lighthouse`** is `tests/lighthouse.mjs` + `-lib.mjs`; **`serve-out.mjs --gzip`** gzips non-images at level 9, cached. **`lighthouse` 13.7.0** in `devDependencies` (approved); `npm audit`, with and without dev: 0.
 - **Earlier test files edited, as ruled and no others:** the two loader tests in `src/lib/data.test.ts` (ruling 4); in `e2e/first-second.spec.ts` row 2, the one wait and its comment (ruling 5), kept as `Promise.all([firstAsk, data-mounted])` so `firstAsk` stays used.
 - **Ruling 2's calls:** every call was taken as written; nothing differed. The package ships `readme.md` only (it points at a `docs/readme.md` not in the tarball); `core/index.js` gives `lighthouse(url, flags, config, page)`.
 - **No ruled stop was hit.** Ruling 9: no extra metric, nothing of `national` or `sources`. Ruling 11: `npm run lighthouse` passed both times it ran. Row 12 is not a ruled stop, but a picture rewritten is a design call, so it waits for Fable.
@@ -47,7 +46,7 @@
 
 | Picture | Every run? | Pixels off | Most off (of 255) | Where |
 | --- | --- | --- | --- | --- |
-| `reports/panel/1024x768-sydney.png` | yes, 5 of 5, same bytes | 42 | 1 | the panel's two dotted rules (y 276, 320) |
+| `reports/panel/1024x768-sydney.png` | yes, 5 of 5 | 42 | 1 | the panel's two dotted rules (y 276, 320) |
 | `reports/renderer/1024x768-sydney.png` | yes | 42 | 1 | the same |
 | `reports/panel/888x378-sydney.png` | yes | 28 | 1 | the panel's dotted rules |
 | `reports/panel/390x844-sydney-full-money.png` | yes | 21 | 18 | the logo's top edge |
@@ -56,10 +55,20 @@
 
 - Side by side they look the same (`shots-diff/cmp_*.png`).
 - **`main`'s code** (`de51404`, built in a separate worktree on this PC) ran `shots` twice with no changed picture.
-- **What is identical in the two builds** at the moment of the picture, on `/?r=11703` at 1,024 × 768: the CSS file (same hash), the DOM apart from `data-mounted`, `data-first` and the preload links, every element's box to four decimals, each element's computed colours, transform, opacity and position, the panel's scroll, the running animations (all `rise` finished), and the three canvases' `toDataURL()`.
 - The dotted rule's box starts at y = 275.5156. `main` paints its dots 181 with gaps 220, and 6.1d paints them 180 and 221 (the rule's own colour and the panel's own colour). So the same box is rasterised with different anti-aliasing at a half pixel.
-- **What did not move it:** a 1,500 ms hold on all files (`main`) or on the rest or the first (6.1d); 3 s instead of 0.7 s before the picture; a scroll or a resize of the window before it; the HTML without the preload links; the pill rendered only once the rest is in; the controller made only after the rest is in; Chromium's GPU-raster flags; a canvas drawn before the page on `main`.
-- **Not found:** the cause. `shots.spec.ts` is an earlier file and was not touched.
+- **Fable's ruling, 2026-12-05:** no re-taken picture is committed and `reports/` stays as committed. Two pictures that change in 2 runs of 5 are an unsteady picture, which 6.1b's ruling 3 does not allow, so re-taking cannot close it. The cause is Fable's to find.
+- **Steady in the same pixels:** the four that change every run gave the same bytes in each of the three runs whose pictures were kept (the finish line's, `run-a`, `run-b`), so they differ from `main`'s in the same pixels each time. In runs 2 and 3 the same four were listed as changed, but their pictures were not kept. The two 390 × 844 pictures, in runs a and b, matched the committed ones.
+- **How to see it:** `npm run build`, `npm run shots`, then `python <6.1d-logs>/shots-diff/diff.py` from the repo root, which prints each changed picture's pixel count, box and largest difference against `HEAD`; `git checkout -- reports/` after. `shots-diff/` holds the old and new pictures (`old_*`, `new_*`), two enlarged crops (`cmp_*`), the probe scripts and their logs.
+- **Ruled out**, each on `/?r=11703` at 1,024 × 768 with a Playwright script on Playwright's own Chromium, compared with Pillow against the committed picture and `main`'s. `main` was served from its worktree, 6.1d from `out/`.
+  - *Timing.* A route holding every `/data/` file 1,500 ms on `main`, and on 6.1d the rest's three or the first and hexes 1,500 ms (`hold.cjs`): each build kept its own picture. A wait of 3 s instead of 0.7 s before the picture (`probe.cjs`): the same.
+  - *The preload links.* `out/` was copied, the seven links were removed from `index.html` with `sed`, and the copy was served: still 6.1d's picture.
+  - *The pill rendered late.* `HexMap.tsx` was temporarily changed to render the pill only with `data`, then rebuilt: still 6.1d's picture at 1,024; reverted with `git checkout`.
+  - *The controller made only after the rest is in.* `HexMap.tsx` was temporarily changed to `await loadRest(stage)` before the controller is made, so the first frame waits for all ten files as on `main` (the panel still mounts a few frames after it, which `main` does in the same frame), then rebuilt: still 6.1d's picture; reverted.
+  - *A forced repaint.* After the wait, the panel's body was scrolled 400 px and back, or the window was widened by 1 px and back (`repaint.cjs`): both builds kept their own pixels.
+  - *The raster path.* `--disable-gpu-rasterization`, `--enable-gpu-rasterization` and `--disable-gpu` (`repaint.cjs` with `CARGS`): no change in either build.
+  - *Paint history on `main`.* A canvas, or a plain box, drawn and removed before the page's first paint (`inject.cjs`): `main` kept its picture.
+  - *State.* At the moment of the picture (`dom.cjs`, `bg.cjs`; `dom-m.txt`, `dom-b.txt`): the CSS file's hash, the DOM but for `data-mounted`, `data-first` and the preload links, every box to four decimals, computed colours, transform, opacity and position, the panel's scroll, the animations (all `rise` finished) and the three canvases' `toDataURL()` are identical.
+- **Not found:** the cause. `shots.spec.ts` is an earlier file and was not touched. `out/` was rebuilt from `b01797a` after the experiments.
 
 **`npm run size`** prints (finish line):
 
@@ -99,21 +108,12 @@ Run 1 was before the review's fixes (`lighthouse-1.log`, 2 min 50 s); run 2 is t
 
 Three read-only reviewers: quality, security, the spec.
 
-- **Fixed:**
-  - A sheet height chosen before the rest was in never reached the controller (it was told only through the page's reference, set at wake). The controller is now told the sheet at wake; a test in `load.spec.ts` presses the pill's strip held on a phone and checks the bands end where a press after the load leaves them.
-  - The pill's legend button said `aria-expanded="true"` while the card could not show; `open` is now `legendOpen && data !== null`.
-  - `data.test.ts`'s failure test served files that would also fail other checks; it now serves valid files with one 404 (points).
-  - `load.spec.ts`: row 10's `/regions` and `/about` now set their window; row 9 waits 1 s before reading that no drawer opened early.
-  - `middle()` in `lighthouse-lib.mjs` returns NaN when any run's figure is missing, so a missing score fails the gate (tested).
-  - One list of the first stage's names (`FIRST_STAGE`) for the loader and the preloads.
-  - `npm run lighthouse` exits 130 on Ctrl-C and rejects if the server cannot start.
-- **Security:** no Critical or Warning; `npm audit` clean. Info: the test server listens on all interfaces and stops on a malformed address (pre-existing); the free-port probe has a small race; the first file is only version-checked.
+- **Fixed:** a sheet height chosen before the rest never reached the controller (now told at wake, with a test); the pill's `aria-expanded` said true while the card could not show; `data.test.ts`'s failure test served otherwise-bad files; row 10's `/regions` and `/about` windows, and row 9's wait; `middle()` returns NaN for a missing figure, so the gate fails (tested); one `FIRST_STAGE` list; `npm run lighthouse` exits 130 on Ctrl-C and rejects if the server cannot start.
+- **Security:** no Critical or Warning; `npm audit` clean. Info: the test server listens on all interfaces (pre-existing); the free-port probe has a small race; the first file is only version-checked.
 - **Left, low (Opus-ready if wanted):**
-  - `loadRest` does not check the rest against the first file (count, codes). A mixed deploy could misalign them; both come from one build today.
-  - Ruling 4's letter says the per-hex check runs "on each file as it arrives"; it runs once hexes and terrain are both in (terrain's check needs hexes' count). The version check does run per file. No row sees the difference.
-  - The rest's timers are not cancelled on unmount (`liveRef` keeps it correct); in dev, StrictMode fetches the first stage twice.
-  - `HexMap.tsx` was over the size limit before and is longer now; `load.spec.ts` is ~420 lines.
-  - `npm run lighthouse` does not stop its server on SIGTERM (only Ctrl-C and normal end).
+  - `loadRest` does not check the rest against the first file (count, codes); both come from one build today.
+  - Ruling 4's letter says the per-hex check runs "on each file as it arrives"; it runs once hexes and terrain are both in (terrain's needs hexes' count). No row sees the difference.
+  - The rest's timers are not cancelled on unmount (`liveRef` keeps it correct); no SIGTERM handler in `npm run lighthouse`; `HexMap.tsx` was over the size limit and is longer.
 - **Spec drift, kept:** each run's score printed beside the middle; extra assertions in rows 3 and 10; the sheet-height test.
 
 ## Frozen artifacts
@@ -124,18 +124,17 @@ Three read-only reviewers: quality, security, the spec.
 | `data/frozen/badges.config.json` | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` |
 | `data/frozen/yields.config.json` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` |
 
-Checked on 2026-12-05 with `sha256sum` after the finish line; unchanged.
+Checked with `sha256sum` after the finish line; unchanged.
 
 ## Next session
 
-- **Fable rules on row 12**, then Fable's check of 6.1d, then Renzo pushes `p6/6.1d-load` and opens the pull request; then **6.2**, the end-to-end audit.
-- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1d is built on `p6/6.1d-load` (not pushed); row 12's pictures need a ruling, then check it."
+- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1d is built on `p6/6.1d-load` (not pushed); row 12's cause is yours to find, then check it."
 
 ## Tier-tagged open items
 
 - **Opus-ready:** the "Left, low" review items above, if Fable wants any.
 - **Still-needs-Fable:**
-  - **Row 12:** commit the six re-taken pictures (as 6.1b's ruling 8 did for three), or hold the ticket until the cause is found. If re-taken, the two that change only some runs need a decision too: they would still flip.
+  - **Row 12:** the cause of the changed pictures; a fix comes back to the builder, test first.
   - Fable's check of 6.1d.
   - Carried from 6.1c: under `OZCIV_E2E_URL`, what the tests that read `out/` should do (`site-files.spec.ts`, `region-pages.spec.ts`). 6.3 runs the suite that way.
   - Carried from 6.1b: ruling 8 (three pictures re-taken), ruling 6 as amended, the reading of ruling 2 for the URL test's bound.
@@ -146,6 +145,6 @@ Checked on 2026-12-05 with `sha256sum` after the finish line; unchanged.
 
 ## Gotchas found this session
 
-- **`next build` type-checks the test files**, so a red build of main's code with the new tests present fails at compile. For the red e2e run, move the new tests aside, build main's code, put them back.
-- **`npm run shots` can change pictures by a level or two with nothing visible changed.** Diff with Pillow (`ImageChops.difference`), and compare against `main` built in a `git worktree` before blaming the change.
+- **`next build` type-checks the test files:** for a red build of main's code, move the new tests aside first.
+- **`shots` can change pictures invisibly.** Diff with `shots-diff/diff.py`; build `main` in a `git worktree` to compare.
 - **A Python heredoc turned `\b` into a backspace** again (as in 6.1c), this time in `serve-out.mjs`'s gzip test. Check written regular expressions with `grep -P '\x08'`.
