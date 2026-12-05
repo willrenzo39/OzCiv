@@ -8,7 +8,7 @@ import {
   FEATURE_SALT_LAKE,
   KIND_COAST_RING,
   KIND_SEA_WONDER,
-  type SiteData,
+  type FirstStage,
 } from "./data";
 import { layerYield, rampFor, type LayerChoice } from "./layers";
 import { CORE, MAP, TERRAIN_CLASSES, TERRAIN_FEATURES } from "./tokens";
@@ -34,7 +34,7 @@ export function grain(id: number): number {
  * otherwise the class fill, or the "with forest" fill, shaded −0.15 with mountains, else −0.06
  * with hills, plus the grain. A coast-ring or sea-wonder cell is `shallow`.
  */
-export function terrainFill(data: SiteData, id: number): Rgb {
+export function terrainFill(data: FirstStage, id: number): Rgb {
   const kind = data.hexes.kind[id];
   if (kind === KIND_COAST_RING || kind === KIND_SEA_WONDER) return SHALLOW;
   const feature = data.terrain.feature[id];
@@ -88,13 +88,13 @@ export function fireStep(thousandths: number): number {
 }
 
 /** The terrain fill mixed 80% towards `neutral`. */
-export function mutedFill(data: SiteData, id: number): Rgb {
+export function mutedFill(data: FirstStage, id: number): Rgb {
   return mix(terrainFill(data, id), NEUTRAL, 0.8);
 }
 
-const badgeColours = new WeakMap<SiteData, Map<string, Rgb>>();
+const badgeColours = new WeakMap<FirstStage, Map<string, Rgb>>();
 
-function badgeColour(data: SiteData, badgeId: string): Rgb {
+function badgeColour(data: FirstStage, badgeId: string): Rgb {
   let colours = badgeColours.get(data);
   if (!colours) {
     colours = new Map(
@@ -114,7 +114,11 @@ const step = (ramp: readonly string[], n: number) => parseHex(ramp[n - 1]);
  * A hex's fill on a layer (ruling 5): one function of the layer, the Hazards choice and the hex id.
  * Coast-ring and sea-wonder cells are `shallow` on every layer; an inset hex is coloured like land.
  */
-export function hexFill(data: SiteData, choice: LayerChoice, id: number): Rgb {
+export function hexFill(
+  data: FirstStage,
+  choice: LayerChoice,
+  id: number,
+): Rgb {
   const { hexes } = data;
   const kind = hexes.kind[id];
   if (kind === KIND_COAST_RING || kind === KIND_SEA_WONDER) return SHALLOW;

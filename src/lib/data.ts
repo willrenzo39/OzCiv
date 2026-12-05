@@ -1,5 +1,6 @@
 // The nine site files: their types (PLAN §7) and the loader with its checks (PHASES 4.2, shared ruling 2).
 // The loader is the only place in src/lib/ that fetches. The full zod schemas are in schemas.ts and run in tests.
+// From 6.1d the page loads in two stages (rulings 3 and 4): the first file and six site files, then the rest.
 
 export const SITE_FILES = [
   "hexes",
@@ -240,6 +241,43 @@ export type SiteData = {
   yields: YieldsFile;
 };
 
+/**
+ * A region as the first file holds it (6.1d, ruling 3): without `flags`, `aka`, `topIndustries` and
+ * `wonders`, and with `population` alone of its metrics. A full Region is one too.
+ */
+export type FirstRegion = Omit<
+  Region,
+  "flags" | "aka" | "topIndustries" | "wonders" | "metrics"
+> & { metrics: { population?: number | boolean | null } };
+
+/** first.v1.json, built from regions.v1.json by the site's own build (6.1d, ruling 3). */
+export type FirstFile = { version: 1; count: number; regions: FirstRegion[] };
+
+/**
+ * The first stage (6.1d, ruling 4): the first file, under `regions`, and six site files. What the map's
+ * first frame and the pill read (ruling 9); all nine site files are a first stage too.
+ */
+export type FirstStage = Pick<
+  SiteData,
+  "hexes" | "terrain" | "map" | "points" | "badges" | "yields"
+> & { regions: FirstFile };
+
+/** The first file's content: each region copied without four fields, and with `population` alone. */
+export function firstFile(regions: RegionsFile): FirstFile {
+  return {
+    version: 1,
+    count: regions.count,
+    regions: regions.regions.map((region) => {
+      const { flags, aka, topIndustries, wonders, metrics, ...rest } = region;
+      void flags;
+      void aka;
+      void topIndustries;
+      void wonders;
+      return { ...rest, metrics: { population: metrics.population } };
+    }),
+  };
+}
+
 /** A site file that could not be loaded. The message names the file. */
 export class DataError extends Error {
   constructor(
@@ -251,7 +289,7 @@ export class DataError extends Error {
   }
 }
 
-const fileName = (name: SiteFileName) => `${name}.v1.json`;
+const fileName = (name: SiteFileName | "first") => `${name}.v1.json`;
 
 const HEX_ARRAYS = [
   "q",
@@ -266,7 +304,10 @@ const HEX_ARRAYS = [
 ];
 const TERRAIN_ARRAYS = ["terrain", "feature"];
 
-function asObject(name: SiteFileName, value: unknown): Record<string, unknown> {
+function asObject(
+  name: SiteFileName | "first",
+  value: unknown,
+): Record<string, unknown> {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new DataError(fileName(name), "is not a JSON object");
   }
@@ -305,59 +346,127 @@ function checkPerHex(
  */
 export function checkSiteData(raw: Record<SiteFileName, unknown>): SiteData {
   const files = {} as Record<SiteFileName, Record<string, unknown>>;
-  for (const name of SITE_FILES) {
-    const file = asObject(name, raw[name]);
-    if (file.version !== 1) {
-      throw new DataError(
-        fileName(name),
-        `version is ${JSON.stringify(file.version)}, not 1`,
-      );
-    }
-    files[name] = file;
+  for (const name of SITE_FILES) files[name] = checkVersion(name, raw[name]);
+  checkHexArrays(files.hexes, files.terrain);
+  return files as unknown as SiteData;
+}
+
+/** A file is an object with `version` 1. `name` is a site file's, or "first" for the first file. */
+function checkVersion(
+  name: SiteFileName | "first",
+  value: unknown,
+): Record<string, unknown> {
+  const file = asObject(name, value);
+  if (file.version !== 1) {
+    throw new DataError(
+      fileName(name),
+      `version is ${JSON.stringify(file.version)}, not 1`,
+    );
   }
-  const count = files.hexes.count;
+  return file;
+}
+
+/** Every per-hex array of hexes.v1.json and terrain.v1.json has hexes.v1.json's `count` entries. */
+function checkHexArrays(
+  hexes: Record<string, unknown>,
+  terrain: Record<string, unknown>,
+) {
+  const count = hexes.count;
   if (typeof count !== "number" || !Number.isInteger(count) || count < 0) {
     throw new DataError(fileName("hexes"), "count is not a whole number");
   }
-  checkPerHex("hexes", files.hexes, HEX_ARRAYS, count);
-  if (files.terrain.count !== count) {
+  checkPerHex("hexes", hexes, HEX_ARRAYS, count);
+  if (terrain.count !== count) {
     throw new DataError(
       fileName("terrain"),
-      `count is ${String(files.terrain.count)}, not ${count} as in hexes.v1.json`,
+      `count is ${String(terrain.count)}, not ${count} as in hexes.v1.json`,
     );
   }
-  checkPerHex("terrain", files.terrain, TERRAIN_ARRAYS, count);
-  return files as unknown as SiteData;
+  checkPerHex("terrain", terrain, TERRAIN_ARRAYS, count);
 }
 
 type FetchLike = (url: string) => Promise<Response>;
 
+/** Fetches one file from `base` and checks that it is an object with `version` 1. */
+async function fetchFile(
+  name: SiteFileName | "first",
+  fetchFn: FetchLike,
+  base: string,
+): Promise<Record<string, unknown>> {
+  let response: Response;
+  try {
+    response = await fetchFn(`${base}${fileName(name)}`);
+  } catch {
+    throw new DataError(fileName(name), "could not be fetched");
+  }
+  if (!response.ok)
+    throw new DataError(fileName(name), `HTTP ${response.status}`);
+  let value: unknown;
+  try {
+    value = await response.json();
+  } catch {
+    throw new DataError(fileName(name), "is not valid JSON");
+  }
+  return checkVersion(name, value);
+}
+
+/** The first stage's six site files (6.1d, ruling 4). */
+const FIRST_SITE_FILES = [
+  "hexes",
+  "terrain",
+  "map",
+  "points",
+  "badges",
+  "yields",
+] as const;
+
+/** The first stage's seven files by name (6.1d, ruling 4): MapPage.tsx preloads them (ruling 7). */
+export const FIRST_STAGE = ["first", ...FIRST_SITE_FILES] as const;
+
+/** The rest's three site files (6.1d, ruling 4). */
+const REST_FILES = ["regions", "national", "sources"] as const;
+
 /**
- * Fetches the nine site files from `/data/` (shared ruling 2) and checks them. Rejects with a
- * DataError naming the file that failed; the map then shows its one-sentence failure message.
+ * The first stage (6.1d, ruling 4): fetches the first file and six site files from `/data/`, each
+ * checked as it arrives. Rejects with a DataError naming the file that failed.
  */
-export async function loadSiteData(
+export async function loadFirstStage(
+  fetchFn: FetchLike = (url) => fetch(url),
+  base = "/data/",
+): Promise<FirstStage> {
+  const [first, ...six] = await Promise.all([
+    fetchFile("first", fetchFn, base),
+    ...FIRST_SITE_FILES.map((name) => fetchFile(name, fetchFn, base)),
+  ]);
+  const files = Object.fromEntries(
+    FIRST_SITE_FILES.map((name, i) => [name, six[i]]),
+  ) as Record<(typeof FIRST_SITE_FILES)[number], Record<string, unknown>>;
+  checkHexArrays(files.hexes, files.terrain);
+  return { ...files, regions: first } as unknown as FirstStage;
+}
+
+/**
+ * The rest (6.1d, ruling 4): fetches regions, national and sources from `/data/`, each checked as it
+ * arrives, and resolves with all nine site files, the first stage's six as they are. Rejects with a
+ * DataError naming the file that failed.
+ */
+export async function loadRest(
+  first: FirstStage,
   fetchFn: FetchLike = (url) => fetch(url),
   base = "/data/",
 ): Promise<SiteData> {
-  const entries = await Promise.all(
-    SITE_FILES.map(async (name) => {
-      let response: Response;
-      try {
-        response = await fetchFn(`${base}${fileName(name)}`);
-      } catch {
-        throw new DataError(fileName(name), "could not be fetched");
-      }
-      if (!response.ok)
-        throw new DataError(fileName(name), `HTTP ${response.status}`);
-      try {
-        return [name, await response.json()] as const;
-      } catch {
-        throw new DataError(fileName(name), "is not valid JSON");
-      }
-    }),
+  const [regions, national, sources] = await Promise.all(
+    REST_FILES.map((name) => fetchFile(name, fetchFn, base)),
   );
-  return checkSiteData(
-    Object.fromEntries(entries) as Record<SiteFileName, unknown>,
-  );
+  return {
+    hexes: first.hexes,
+    terrain: first.terrain,
+    map: first.map,
+    points: first.points,
+    badges: first.badges,
+    yields: first.yields,
+    regions: regions as unknown as RegionsFile,
+    national: national as unknown as NationalFile,
+    sources: sources as unknown as SourcesFile,
+  };
 }

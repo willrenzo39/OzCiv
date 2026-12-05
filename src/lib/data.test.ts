@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   checkSiteData,
   DataError,
-  loadSiteData,
+  loadFirstStage,
+  loadRest,
   SITE_FILES,
   type SiteFileName,
 } from "./data";
@@ -93,28 +94,51 @@ describe("acceptance row 2: the loader's checks", () => {
     );
   });
 
-  it("fetches the nine files from /data/ and checks them", async () => {
+  // PHASES 6.1d, ruling 4: the first stage (a made-up first file and six site files), then the
+  // rest's three; each of the ten files is asked for once.
+  it("fetches the ten files from /data/ in two stages and checks them", async () => {
     const asked: string[] = [];
+    const first = { version: 1, count: 0, regions: [] };
     const fakeFetch = async (url: string) => {
       asked.push(url);
-      const name = url
-        .replace("/data/", "")
-        .replace(".v1.json", "") as SiteFileName;
-      return new Response(JSON.stringify(readSiteFile(name)));
+      const name = url.replace("/data/", "").replace(".v1.json", "");
+      return new Response(
+        JSON.stringify(
+          name === "first" ? first : readSiteFile(name as SiteFileName),
+        ),
+      );
     };
-    const data = await loadSiteData(fakeFetch);
+    const stage = await loadFirstStage(fakeFetch);
+    expect(stage.regions).toEqual(first);
     expect(asked.sort()).toEqual(
-      SITE_FILES.map((n) => `/data/${n}.v1.json`).sort(),
+      ["first", "hexes", "terrain", "map", "points", "badges", "yields"]
+        .map((n) => `/data/${n}.v1.json`)
+        .sort(),
+    );
+    asked.length = 0;
+    const data = await loadRest(stage, fakeFetch);
+    expect(asked.sort()).toEqual(
+      ["regions", "national", "sources"]
+        .map((n) => `/data/${n}.v1.json`)
+        .sort(),
     );
     expect(data.hexes.count).toBe(12064);
     expect(data.regions.regions).toHaveLength(340);
+    expect(Object.keys(data).sort()).toEqual([...SITE_FILES].sort());
   });
 
   it("names the file when a fetch fails", async () => {
-    const fakeFetch = async (url: string) =>
-      url.endsWith("points.v1.json")
-        ? new Response("", { status: 404 })
-        : new Response("{}");
-    await expect(loadSiteData(fakeFetch)).rejects.toThrow("points.v1.json");
+    const fakeFetch = async (url: string) => {
+      const name = url.replace("/data/", "").replace(".v1.json", "");
+      if (name === "points") return new Response("", { status: 404 });
+      return new Response(
+        JSON.stringify(
+          name === "first"
+            ? { version: 1, count: 0, regions: [] }
+            : readSiteFile(name as SiteFileName),
+        ),
+      );
+    };
+    await expect(loadFirstStage(fakeFetch)).rejects.toThrow("points.v1.json");
   });
 });

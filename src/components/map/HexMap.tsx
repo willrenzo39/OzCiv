@@ -6,10 +6,12 @@
 // the pill over the map instead, the pill's strip opening the same legend card above it; the zoom
 // buttons except on a phone. The map element holds three canvases (base, overlay, then names on
 // top, so the selection outline sits under the names) and carries the data attributes of shared
-// ruling 6. It fetches the nine site files when it mounts (shared ruling 2); if they fail, its place
-// shows one plain sentence. While a region is selected the panel shows (5.1b): at the right from
-// 900 px and in a sideways window, else as the phone's sheet (5.1c), whose height this page keeps
-// and tells the controller each time it settles. On a region page (5.2c, ruling 1) the first render
+// ruling 6. It fetches the site files in two stages (6.1d, rulings 4 to 6): the first stage when it
+// mounts, from which the map's first frame and the pill are drawn, then the rest once that frame is
+// on screen, when the map wakes; if any file fails, its place shows one plain sentence (ruling 8).
+// While a region is selected the panel shows (5.1b): at the right from 900 px and in a sideways
+// window, else as the phone's sheet (5.1c), whose height this page keeps and tells the controller
+// each time it settles. On a region page (5.2c, ruling 1) the first render
 // uses the props alone, on the server and in the browser: the panel shows the region's model as
 // built, with the sheet at half, until the site files are in and the browser's own model takes over.
 import {
@@ -21,7 +23,12 @@ import {
   useSyncExternalStore,
 } from "react";
 import { compareModel } from "../../lib/compare";
-import { loadSiteData, type SiteData } from "../../lib/data";
+import {
+  loadFirstStage,
+  loadRest,
+  type FirstStage,
+  type SiteData,
+} from "../../lib/data";
 import type { LayerChoice, LayerId } from "../../lib/layers";
 import { panelModel, type PanelModel } from "../../lib/panel";
 import { homeTitle, regionTitle } from "../../lib/share";
@@ -116,8 +123,18 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
   const baseRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLCanvasElement>(null);
   const namesRef = useRef<HTMLCanvasElement>(null);
+  /** The map's controller once the map is awake: every control calls through it (6.1d, ruling 5). */
   const controllerRef = useRef<MapController | null>(null);
+  /** The controller from the first stage on, awake or not. */
+  const madeRef = useRef<MapController | null>(null);
+  /** Whether the page is still mounted, for the rest's answer. */
+  const liveRef = useRef(false);
+  /** 6.1d, ruling 6: the rest is asked for once a page load. */
+  const restAsked = useRef(false);
   const [failed, setFailed] = useState(false);
+  /** The first stage (6.1d, ruling 4): the map and the pill are drawn from it. */
+  const [first, setFirst] = useState<FirstStage | null>(null);
+  /** All nine site files, once the rest is in. */
   const [data, setData] = useState<SiteData | null>(null);
   const [choice, setChoice] = useState<LayerChoice | null>(null);
   const [seen, setSeen] = useState<{ view: View; viewport: Viewport } | null>(
@@ -215,10 +232,42 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
     menuOpenRef.current = menuOpen;
   }, [menuOpen]);
 
+  const closeReceipts = useCallback(() => {
+    const opener = receiptsOpener.current;
+    receiptsOpener.current = null;
+    setReceipts(null);
+    if (opener?.isConnected && opener.getClientRects().length > 0)
+      opener.focus();
+    else rootRef.current?.focus();
+  }, []);
+  /** The Receipts drawer's tab, for a failed load (6.1d, ruling 8). */
+  const receiptsRef = useRef<ReceiptsTarget | null>(null);
+  useEffect(() => {
+    receiptsRef.current = receipts;
+  }, [receipts]);
+  // 6.1d, ruling 8: if any of the ten files fails, at either stage, the page is the failed page: the
+  // map's controller goes first, and a drawer waiting to open is cancelled as Esc cancels it, so its
+  // key guard comes off.
+  const failLoad = useCallback(
+    (error: unknown) => {
+      console.error(error);
+      madeRef.current?.destroy();
+      madeRef.current = null;
+      controllerRef.current = null;
+      if (receiptsRef.current) closeReceipts();
+      setFailed(true);
+    },
+    [closeReceipts],
+  );
+
   useEffect(() => {
     let disposed = false;
-    loadSiteData()
-      .then((loaded) => {
+    let controller: MapController | null = null;
+    liveRef.current = true;
+    // 6.1d, ruling 5: the sign that the script has run.
+    if (rootRef.current) rootRef.current.dataset.mounted = "true";
+    loadFirstStage()
+      .then((stage) => {
         if (
           disposed ||
           !rootRef.current ||
@@ -231,12 +280,13 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
         // which drops it.
         const tab = sourcesParam(window.location.search);
         if (tab) setReceipts({ tab });
-        controllerRef.current = new MapController(
+        // 6.1d, ruling 5: the first frame is drawn now; the map answers once it is woken.
+        controller = new MapController(
           rootRef.current,
           baseRef.current,
           overlayRef.current,
           namesRef.current,
-          loaded,
+          stage,
           {
             choice: setChoice,
             view: (view, viewport) => setSeen({ view, viewport }),
@@ -299,19 +349,45 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
             },
           },
         );
-        setData(loaded);
+        madeRef.current = controller;
+        setFirst(stage);
       })
       .catch((error: unknown) => {
-        console.error(error);
-        if (!disposed) setFailed(true);
+        if (!disposed) failLoad(error);
       });
     return () => {
       disposed = true;
-      controllerRef.current?.destroy();
+      liveRef.current = false;
+      // 6.1d, ruling 5: leaving between the stages leaves no frame loop or resize observer behind.
+      controller?.destroy();
+      madeRef.current = null;
       controllerRef.current = null;
     };
-    // A ref: the effect still runs once.
-  }, [noticeFieldAtPress]);
+    // A ref and a stable callback: the effect still runs once.
+  }, [noticeFieldAtPress, failLoad]);
+
+  // 6.1d, ruling 6: once the page holds the first stage, the choice and the first frame's view, the
+  // rest is asked for after two animation frames and a zero timeout, so it does not race the first
+  // paint. Once a page load; a tab in the background asks when it is shown.
+  useEffect(() => {
+    if (!first || !choice || !seen || restAsked.current) return;
+    restAsked.current = true;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() =>
+        setTimeout(() => {
+          if (!liveRef.current) return;
+          loadRest(first).then(
+            (all) => {
+              if (liveRef.current) setData(all);
+            },
+            (error: unknown) => {
+              if (liveRef.current) failLoad(error);
+            },
+          );
+        }, 0),
+      ),
+    );
+  }, [first, choice, seen, failLoad]);
 
   // Esc closes the pill's legend card (ruling 2), and only that: caught before the map's own Esc,
   // which clears the selection. On the desktop the card is not the pill's, so Esc is left alone.
@@ -465,14 +541,6 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
     },
     [closeShareNotice],
   );
-  const closeReceipts = useCallback(() => {
-    const opener = receiptsOpener.current;
-    receiptsOpener.current = null;
-    setReceipts(null);
-    if (opener?.isConnected && opener.getClientRects().length > 0)
-      opener.focus();
-    else rootRef.current?.focus();
-  }, []);
   // 5.3b, ruling 3: the drawer's code is asked for when the drawer is to open and has not come.
   // A failed load leaves the page as it was, with the focus on the control that was pressed.
   // Until the drawer shows: its code, and the site files it needs (review: else the key guard below
@@ -586,6 +654,18 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
     );
     return () => clearTimeout(timer);
   }, [sheet, sheetShown]);
+
+  // 6.1d, ruling 5: the rest is in and the page has SiteData: the map answers, and the page's
+  // reference to the controller, which every control calls through, is set at the same moment. A
+  // sheet height chosen before then (the pill's strip, the grabber) was not told to the controller,
+  // which had none to hear it, so it is told now.
+  useEffect(() => {
+    const controller = madeRef.current;
+    if (!data || !controller || controllerRef.current === controller) return;
+    if (sheetShown) controller.setSheet(sheet);
+    controller.wake();
+    controllerRef.current = controller;
+  }, [data, sheet, sheetShown]);
 
   // 5.1c, ruling 4: while the grabber is dragged the sheet's top follows the finger, and so do the
   // pill and its card, with no transition; on release the sheet goes to the nearest height.
@@ -710,27 +790,29 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
             className={`sheet-chips top-[56px] min-[900px]:top-[10px] min-[1280px]:hidden ${sideShown ? "right-[344px] min-[900px]:right-[404px]" : ""}`}
           />
           {data && choice && (
-            <>
-              <Legend
-                id={LEGEND_ID}
-                data={data}
-                choice={choice}
-                seen={seen}
-                onChange={change}
-                onClose={closeLegend}
-                className={`follows-sheet ${legendOpen ? "flex" : "hidden"} flex-col ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+58px)] left-[10px] z-20 max-h-[calc(100%-var(--sheet-h)-148px)] min-[900px]:right-auto min-[900px]:max-h-[calc(100%-106px)] min-[1280px]:max-h-none min-[900px]:bottom-[62px] min-[900px]:left-[14px] min-[900px]:w-[318px] min-[1280px]:bottom-[14px] min-[1280px]:flex`}
-              />
-              <Pill
-                data={data}
-                choice={choice}
-                seen={seen}
-                open={legendOpen}
-                legendId={LEGEND_ID}
-                stripRef={stripRef}
-                onToggle={toggleLegend}
-                className={`follows-sheet ${sheetShown && sheet === "full" ? "invisible" : ""} ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+8px)] left-[10px] min-[900px]:bottom-[14px] min-[900px]:left-[14px] min-[1280px]:hidden ${panelShown ? "min-[900px]:right-[466px]" : "min-[900px]:right-[62px]"}`}
-              />
-            </>
+            <Legend
+              id={LEGEND_ID}
+              data={data}
+              choice={choice}
+              seen={seen}
+              onChange={change}
+              onClose={closeLegend}
+              className={`follows-sheet ${legendOpen ? "flex" : "hidden"} flex-col ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+58px)] left-[10px] z-20 max-h-[calc(100%-var(--sheet-h)-148px)] min-[900px]:right-auto min-[900px]:max-h-[calc(100%-106px)] min-[1280px]:max-h-none min-[900px]:bottom-[62px] min-[900px]:left-[14px] min-[900px]:w-[318px] min-[1280px]:bottom-[14px] min-[1280px]:flex`}
+            />
+          )}
+          {/* 6.1d, ruling 5: the pill shows from the first stage; its strip's card, when the rest is in. */}
+          {first && choice && !failed && (
+            <Pill
+              data={first}
+              choice={choice}
+              seen={seen}
+              // 6.1d: the card is in the page only once the rest is in.
+              open={legendOpen && data !== null}
+              legendId={LEGEND_ID}
+              stripRef={stripRef}
+              onToggle={toggleLegend}
+              className={`follows-sheet ${sheetShown && sheet === "full" ? "invisible" : ""} ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+8px)] left-[10px] min-[900px]:bottom-[14px] min-[900px]:left-[14px] min-[1280px]:hidden ${panelShown ? "min-[900px]:right-[466px]" : "min-[900px]:right-[62px]"}`}
+            />
           )}
           <ZoomButtons
             onZoom={zoom}

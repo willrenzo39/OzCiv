@@ -12,3 +12,9 @@ export function firstLoad(
   sizeOf: (src: string) => number,
 ): FirstLoad;
 export function report(sums: FirstLoad): { pass: boolean; lines: string[] };
+export type DataFile = { name: string; bytes: number };
+export const DATA_LIMIT: number;
+export function dataReport(
+  first: DataFile[],
+  rest: DataFile[],
+): { pass: boolean; firstStage: number; total: number; lines: string[] };

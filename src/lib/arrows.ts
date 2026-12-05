@@ -5,7 +5,7 @@
 // Worked in whole numbers so ties are exact: for seat hexes that differ by (Δq, Δr), "across" is
 // 2Δq + Δr, "down" is Δr (y grows to the south), and four times the squared distance is
 // (2Δq + Δr)² + 3Δr²; east or west where (2Δq + Δr)² ≥ 3Δr².
-import type { SiteData } from "./data";
+import type { FirstStage } from "./data";
 import { hexCentre, type Point } from "./hex";
 
 export type ArrowKey = "ArrowRight" | "ArrowLeft" | "ArrowUp" | "ArrowDown";
@@ -19,7 +19,7 @@ export const ARROW_KEYS: readonly string[] = [
 
 /** The region `key` moves to from region `from`, or −1 where that quarter is empty. */
 export function arrowTarget(
-  data: SiteData,
+  data: FirstStage,
   from: number,
   key: ArrowKey,
 ): number {
@@ -54,7 +54,7 @@ export function arrowTarget(
 }
 
 /** The region whose seat hex centre is nearest a map point (on a tie, the lower code). */
-export function nearestRegionTo(data: SiteData, p: Point): number {
+export function nearestRegionTo(data: FirstStage, p: Point): number {
   const regions = data.regions.regions;
   let best = -1;
   let bestD = Infinity;
