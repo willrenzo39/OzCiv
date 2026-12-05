@@ -121,7 +121,7 @@ Order is strict, with two exceptions:
 | 6.1d The load on a slow phone | AFK, Opus | 6.1c merged | Merged 2026-12-05 (pull request 60, `91f53a4`), after Fable's check (ruling 12 settles row 12; `npm run lighthouse` exit 0 on a quiet PC) |
 | 6.2 End-to-end audit | Fable gate, with Renzo | 6.1a to 6.1d merged, or 6.1d carried with Renzo's name | **Done** 2026-12-06: `docs/AUDIT.md`; every finding ruled; three fix tickets cut. Renzo's own checks were not done and are carried to 6.3 part d |
 | 6.3 Fixes and deploy | Opus, Renzo and Fable | 6.2 done | Part c's rows are cut; part a is the three tickets below |
-| 6.3a-1 What a visitor is told | AFK, Opus | 6.2's pull request merged | Cut 2026-12-06 |
+| 6.3a-1 What a visitor is told | AFK, Opus | 6.2's pull request merged | Built, and checked by Fable 2026-12-06; the pull request waits for Renzo's word |
 | 6.3a-2 Safari's double requests, a large tablet's canvas and a failed load's keys | AFK, Opus | 6.3a-1 merged | Cut 2026-12-06 |
 | 6.3a-3 The Other Territories' disasters and the cyclone source's period | AFK, Opus | 6.3a-2 merged | Cut 2026-12-06 |
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name | Tightened 2026-12-05 |
