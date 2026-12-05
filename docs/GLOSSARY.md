@@ -261,7 +261,15 @@ One unit of build work in `PHASES.md`: one model, one effort level, one branch a
 A session in which Fable makes a judgment call and signs it off: 2.2, 3.2, 4.1 and 6.2.
 
 **First load**:
-What a browser downloads to show a page for the first time. PLAN §13.4 sets two limits on it: the script files (`npm run size`) and the site files a map page asks for.
+What a browser downloads to show a page for the first time. PLAN §13.4 sets two limits on it: the script files (`npm run size`) and the site files a map page asks for. From session 6.1d the second limit is on the first stage, and `npm run size` gates both.
+
+**First file**:
+`/data/first.v1.json`: the regions of `regions.v1.json` with only what the map and the pill read, built by the site's own build (session 6.1d, ruling 3). It is not a site file: `ozciv build` does not write it and it is not committed.
+_Avoid_: lite regions, regions core
+
+**First stage**:
+The seven files a map page draws its map and its pill from: the first file, and the site files hexes, terrain, map, points, badges and yields. **The rest** is the three other site files (regions, national, sources), asked for once the first frame is on screen (session 6.1d, rulings 4 to 6).
+_Avoid_: critical data, phase one, above the fold
 
 **Slowed phone**:
 The test browser made to behave like a modest phone: a phone-sized window with its processor slowed four times. `npm run perf` gates frame times on it; session 6.1d measures the load on it with a slow line as well.

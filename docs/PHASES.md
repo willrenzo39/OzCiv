@@ -118,7 +118,7 @@ Order is strict, with two exceptions:
 | 6.1a The layout in other systems' fonts | AFK, Opus | Nothing | Ready, checked 2026-12-05 |
 | 6.1b Steady tests and two loose ends | AFK, Opus | 6.1a merged | Ready, checked 2026-12-05 |
 | 6.1c Response headers, the sitemap and the site's address | AFK, Opus | 6.1b merged | Ready, checked 2026-12-05 |
-| 6.1d The load on a slow phone | AFK, Opus | 6.1c merged; Renzo's yes to `lighthouse`; Fable's reading of its numbers | **Not ready**: two boxes open, named at its head |
+| 6.1d The load on a slow phone | AFK, Opus | 6.1c merged; Renzo's word on two things, named at its head | Written 2026-12-05 after Lighthouse was read and a prototype measured; **waits on Renzo's two words**, then Fable's independent read |
 | 6.2 End-to-end audit | Fable gate, with Renzo | 6.1a to 6.1d merged, or 6.1d carried with Renzo's name | Tightened 2026-12-05; a Fable session, not a build ticket |
 | 6.3 Fixes and deploy | Opus, Renzo and Fable | 6.2 done | Part c's rows are cut; part a is cut by 6.2 |
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name | Tightened 2026-12-05 |
@@ -3631,15 +3631,53 @@ Phase 6 as first written was four sessions of one table each. This pass measured
 | JavaScript for first load | ≤ 200 KB | **177.8 KB**: holds | `npm run size`, as merged |
 | Frame time, desktop and slowed phone | 16.7 ms; 22 ms and none over 50 | holds | `npm run perf`, as merged: 12 passed, 2 skipped |
 | Largest contentful paint, throttled 4G | ≤ 2.5 s | **about 3.4 s on `/` and on a region page: misses** (stand-in measure) | Playwright with the browser slowed to Lighthouse's phone: 412 × 823, 4× CPU, 1,638.4 kbit/s down, 150 ms a request, the site served gzipped; median of three. `/regions` 1.3 s and `/about` 0.7 s hold |
-| Lighthouse, phone, median of three | Performance ≥ 90, Accessibility ≥ 95 | **not measured** | `lighthouse` is not in PLAN §4.4. Fable's estimate from the stand-in: Performance in the mid 80s on the two map pages. An estimate, not a reading |
+| Lighthouse, phone, median of three | Performance ≥ 90, Accessibility ≥ 95 | **not measured** in the pass itself; read the same day, below: **86 and 85 on the two map pages: misses**; Accessibility 100 on all four pages | `lighthouse` was not in PLAN §4.4 when the pass ran. Fable's estimate from the stand-in was Performance in the mid 80s on the two map pages |
 
-What the stand-in showed, which session 6.1d starts from:
+What the stand-in showed:
 
 - The largest paint on both map pages is **the pill's note** ("Eleven cities are drawn larger than life…"; on a region page, "Sydney is drawn 2.6 times its true area…"). It is drawn when the site files are in (5.3c, ruling 2), and the map's first frame comes at the same moment: 3.3 s on that profile. The first paint itself is at 0.6 to 0.75 s.
 - That 3.3 s is download: 177.8 KB of script, then 235.5 KB of site files asked for only once the script runs, on a line that carries about 205 KB a second.
 - Asking for the site files from the page's head, beside the script, brings it to **about 3.1 s** (tried in the test server, not in the site). It does not reach 2.5 s: the bytes are the limit.
 - On a 4× slowed phone the load has four long tasks (about 125, 230, 230 and 70 ms): roughly 350 to 530 ms of blocking time. Shaping the map's names at load (`NamesLayer.warm()`, 5.1d ruling 9) is 140 to 190 ms inside the third.
 - Nothing moves while the page loads: layout shift 0.000 on all four pages.
+
+**Lighthouse's own reading** (2026-12-05, after Renzo's yes to the dependency that day). Lighthouse 13.7.0, run from a scratch folder outside the repository, its phone run (a line of 1,638.4 kbit/s and 150 ms, the processor slowed four times), the site served gzipped at level 9, Chrome 158 unless said. Each figure is the median run of three or more.
+
+The site as built:
+
+| Page | Performance | Accessibility | Largest paint | Blocking time | Layout shift |
+|---|---|---|---|---|---|
+| `/` | **86** | 100 | **4.0 s** | 146 ms | 0.000 |
+| `/r/sydney-inner-city` | **85** | 100 | **4.2 s** | 100 ms | 0.001 |
+| `/regions` | 97 | 100 | 1.7 s | 150 ms | 0.000 |
+| `/about` | 100 | 100 | 0.75 s | 31 ms | 0.000 |
+
+What each change buys on the two map pages. The last two columns are a real browser slowed to the same line and processor (the stand-in), which is what a visitor on such a phone would wait:
+
+| Build | `/`: score, largest paint | Region page | Map and pill drawn | Last site file in |
+|---|---|---|---|---|
+| As built | 86, 4.0 s | 85, 4.2 s | 3.3 s | 2.8 s |
+| The nine site files preloaded from the page's head | 89, 3.6 s | 87, 3.75 s | 3.0 s | 2.5 s |
+| The same, and the map's names not shaped at load | 90, 3.6 s | 85, 3.75 s | not timed | not timed |
+| Two stages (the map from a small first stage), the rest asked for as soon as the first is in | 86, 4.0 s | 85, 4.1 s | 2.4 s | 3.0 s |
+| Two stages, the rest asked for once the first frame is on screen | **96, 2.7 s** | **96, 2.85 s** | 2.45 s | 3.7 s |
+| The same build through Playwright's Chromium 159 | 94, 2.75 s | 94, 2.9 s | | |
+| The same build served at the host's compression (brotli 3) | 96, 2.7 s | 93, 2.9 s | | |
+| As built, on a line of 9 Mbit/s and 60 ms (DevTools' "Fast 4G"), same slowed processor | 99, 1.15 s | 99, 1.25 s | | |
+
+What the reading showed:
+
+- **Accessibility holds:** 100 on all four pages, nothing listed.
+- **`/about` holds. `/regions` holds at the median but is unsteady:** twenty-eight runs of it gave 74 to 99. Its table is 11,900 cells, and how much of laying it out falls after the first paint differs from run to run and with how the browser is launched. The middle score of each set of runs: 97 and 95 with Chrome started by Lighthouse's own launcher, 95 and 98 with Playwright's Chromium, 83 and 75 with Chrome started by Playwright, which runs slower. Left as it is, measured as the middle score of five runs in Playwright's Chromium (6.1d, ruling 2). What the real host reads is found at 6.3, part c, and a miss there is Fable's.
+- **The two map pages miss both rows as built**, as the stand-in said. Lighthouse's largest paint is later than the stand-in's (4.0 against 3.4 s): it simulates the line, and it counts every request that ends before the paint.
+- **No build reaches 2.5 s on Lighthouse's line.** The best is 2.7 s. What comes before the first frame then is 178 KB of script, 68 KB of site files and the page with its styles, on a line that carries about 205 KB a second, and then the phone's own work. Getting under it would take less script (another framework) or a built picture standing in for the map. Neither is ruled.
+- **On an ordinary 4G line the site as built paints at 1.2 s** and scores 99.
+- **Lighthouse's score here follows the order of the requests more than their bytes.** The two two-stage builds download the same bytes. The one that asks for the rest as early as it can is the faster for a slow visitor (the last file is in at 3.0 s), and Lighthouse scores it 86, no better than the site as built. The one that waits for the first frame scores 96, and its last file is in at 3.7 s.
+- **Shaping the map's names later moves nothing in Lighthouse** (3.60 against 3.61 s) and about 0.1 s in a real slowed browser (156 to 187 ms of text measuring becomes 54 to 60 ms). The blocking time is 50 to 150 ms already, worth 94 to 100 of its 30 points. Both levers are dropped from 6.1d.
+- **The host compresses no better than gzip 9.** A static file of a site on the same host (`nextjs.org`) came down in exactly the bytes of brotli at level 3 (73,928 of 229,951), against 72,485 for gzip 9. Our nine site files are 259 KB at brotli 3 against 235.5 KB. So the test server's gzip is a fair stand-in, and slightly kind.
+- **Lighthouse runs through the Chromium that Playwright installs** (given a debugging port), so the command needs neither an installed Chrome nor Lighthouse's launcher. **A static route can build a file into `out/data/`**: tried, `next build` wrote `out/data/first.v1.json` beside the nine.
+
+The scripts, the logs and the prototype's changes are outside the repository, in `p6-check-scripts/lighthouse/`.
 
 **Other facts found:**
 
@@ -3671,7 +3709,7 @@ What the stand-in showed, which session 6.1d starts from:
 | `e2e/panel.spec.ts:35`, `yieldButton` not scoped to the strip | **6.1b** |
 | `roundHalfUp` on a negative half | **6.1b**. Eighteen regions have a negative five-year growth; none sits on a half today, so no figure on the site changes |
 | `OZCIV_SITE_URL` at deploy; a sitemap and `robots.txt` | **6.1c** |
-| Names shaped at load | **6.1d**, its second lever |
+| Names shaped at load | **Left** (first ruled as 6.1d's second lever). Lighthouse's figure does not move without it, a real slowed browser gains about 0.1 s, and moving it puts 5.1d's frame gate at risk |
 | `out/` at 114 MB | **Left.** It is the 340 region pages and their share images, and both are the product. Whether the host minds is found out at the first deploy (6.3); if it refuses, that is Fable's |
 | The flaky first frame (headless Chromium now and then holds a page's first frame about 4.9 s) | **Left.** It is the test browser, `openMap` waits 15 s for it, and 6.1d's median of three absorbs it |
 | The frame gap not gated | **Left.** The frame time is gated; the gap's 33 to 50 ms looks like the test's own input reaching a headless browser. 6.2 looks at it once on a real device with Renzo |
@@ -3689,14 +3727,14 @@ What the stand-in showed, which session 6.1d starts from:
 1. **The finish line** is 5.1b's: `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`, `npm run size`, `npm run perf`, `npm run shots`, each exit 0, with no other browser script running. A ticket adds its own commands to it.
 2. **Nothing a visitor sees changes unless a ruling says so.** `npm run shots` writes no changed picture; a ticket that allows one names it.
 3. **No row asserts anything that depends on the font**, or a size in px of a box that holds text (5.3c's lesson). A row compares one box with another.
-4. **"Largest contentful paint on a throttled 4G profile" (PLAN §13.4) is Lighthouse's own figure in its phone run.** PLAN does not name the profile. Lighthouse's is the stricter of the two usual ones, and the row under it asks for Lighthouse's score, a quarter of which is this figure, so no easier reading would survive that row.
+4. **PLAN §13.4's "Lighthouse, phone" row is read on Lighthouse's own phone run.** Which line the row above it means by "a throttled 4G profile" is **Renzo's to say** (6.1d's head): PLAN does not name it. This ruling first read it as Lighthouse's own line, on the reasoning that no easier reading would survive the score. The reading of 2026-12-05 showed that reasoning wrong: the score passes with the largest paint at 2.7 to 2.9 s.
 5. **Earlier tests are not edited** except where a ticket says which and why.
 6. **One-way doors wait for Renzo:** a dependency outside PLAN §4.4, a push, a pull request, a merge, a deploy, a public post, a frozen artifact. A build session that needs one stops and says so.
 7. **Each ticket is checked by Fable with its own script before its pull request**, as in Phase 5. A ticket that changes what a finger does ends with Renzo's phone check; none of 6.1a to 6.1d does.
 
 **Order.** 6.1a, 6.1b, 6.1c, 6.1d, one at a time, each from `main` after the one before is merged (each ends by rewriting `HANDOFF.md`, and 6.1c and 6.1d both edit `e2e/serve-out.mjs` and `package.json`). Then 6.2, 6.3, 6.4.
 
-**Readiness.** 6.1a, 6.1b and 6.1c were checked against the ship-loop checklist on 2026-12-05, and an independent read as the builder then checked each against the code. It found nineteen points to fix: three where a ticket was wrong about the code or about itself, the rest where it was silent or a row could not be held. Among them: a wide run that differed from machine to machine, a row no unit test could hold, a journey no window could follow, and a sign written in a shared place. All are closed in the tickets as they stand; the read was not repeated after the edits. Every box holds: the terms are in the glossary (wide run, first load and slowed phone were added); the locked decisions are the rulings here; stories and rows are behaviour; out of scope is named; the finish line is a command list; blocked-by is named; the type is AFK; 6.1a's one piece of interface has its prototype recorded (ruling 3); the versions named were read in their docs that day. **6.1d is not ready:** two boxes are open, named at its head.
+**Readiness.** 6.1a, 6.1b and 6.1c were checked against the ship-loop checklist on 2026-12-05, and an independent read as the builder then checked each against the code. It found nineteen points to fix: three where a ticket was wrong about the code or about itself, the rest where it was silent or a row could not be held. Among them: a wide run that differed from machine to machine, a row no unit test could hold, a journey no window could follow, and a sign written in a shared place. All are closed in the tickets as they stand; the read was not repeated after the edits. Every box holds: the terms are in the glossary (wide run, first load and slowed phone were added); the locked decisions are the rulings here; stories and rows are behaviour; out of scope is named; the finish line is a command list; blocked-by is named; the type is AFK; 6.1a's one piece of interface has its prototype recorded (ruling 3); the versions named were read in their docs that day. **6.1d** was written the same day, after Lighthouse was read and a prototype of its load was built and measured. It waits on Renzo's two words, named at its head, and it has had no independent read as the builder yet: that read is Fable's, the day he answers, before a build session is spent.
 
 ---
 
@@ -3927,53 +3965,121 @@ p6/6.1c-headers-and-address, tests first.
 
 ---
 
-### Session 6.1d — The load on a slow phone · Opus · effort medium · **not ready**
+### Session 6.1d — The load on a slow phone · Opus · effort high · **waits on Renzo's two words**
 
 | # | Task | Model | Why this model | Skills | Output |
 |---|---|---|---|---|---|
-| 1 | The two measures of PLAN §13.4 that nothing measures: Lighthouse's, and the data for first paint | Opus | Measurement | `renzo-performance` | `tests/lighthouse.mjs`, `tests/size.mjs`, `package.json` |
-| 2 | The load made lighter by the levers ruled here, with nothing a visitor sees changed | Opus | Measurement and fixes | `renzo-performance`, `tdd` | named in the rulings |
+| 1 | The two measures of PLAN §13.4 that no command measures: Lighthouse's, and the data for first paint | Opus | Measurement | `renzo-performance` | `tests/lighthouse.mjs`, `tests/lighthouse-lib.mjs`, `tests/size.mjs`, `tests/size-lib.mjs`, `e2e/serve-out.mjs`, `package.json` |
+| 2 | The map and the pill drawn from a small first stage of the files | Opus | A change to the load path, held by tests | `tdd`, `renzo-performance` | `src/lib/data.ts`, `src/app/data/first.v1.json/route.ts`, `src/components/map/`, `e2e/load.spec.ts` |
 | 3 | Review before hand-off | Opus | Required gate | `review`, `renzo-security` | findings fixed or listed by severity |
 
-- **Type:** AFK, once the two boxes below are closed.
-- **Blocked by:** 6.1c merged, and:
-  - **Renzo's yes to `lighthouse` 13.7.0 as a development dependency** (PLAN §4.4; a one-way door). It is not shipped and not run in CI. Without it PLAN's last row can be read only after a deploy, from a public address, when a miss is costlier to fix.
-  - **Fable's reading of Lighthouse's own numbers on the built site**, taken the day Renzo says yes, before a build session is spent. The stand-in says rulings 3 and 4 will not bring the largest paint under 2.5 s by themselves. If Lighthouse agrees, a ruling on how the site files load comes first, and that one changes either what a visitor sees in the first seconds or the site files' shape. Fable rules it, and Renzo if it touches PLAN's targets.
+- **Type:** AFK.
+- **Blocked by:** 6.1c merged, and **Renzo's word on two things**. The ticket is written for Fable's recommendation on both. A different word on either sends it back to Fable before a build session is spent.
+  1. **The map first, the rest after** (rulings 3 to 8). The map and the pill are drawn from seven small files; the three others, which are 190 of the 236 KB, are asked for once that first frame is on screen.
+     - On Lighthouse's slow phone the map comes about 0.85 s sooner than today (2.45 against 3.3 s in a real slowed browser), and Lighthouse scores 96 on both map pages (86 and 85 today).
+     - There, the panel, the legend card and the map's answer to a finger come about 0.4 s later than today (the last file is in at 3.7 s; today everything is there at 3.3 s). On an ordinary line nobody sees a difference.
+     - Asking for the rest earlier is faster still for that slow visitor (3.0 s), but Lighthouse then scores 86: it counts every request that ends before the first paint.
+     - **Fable recommends yes.** On a no, the ticket shrinks to preloading the nine files (89 and 87), and PLAN's Performance row is restated, or carried as a miss with Renzo's name.
+  2. **The line PLAN's largest-paint row is read on.** PLAN says "a throttled 4G profile" and names none. No build reaches 2.5 s on Lighthouse's own slow line; the best is 2.7 s.
+     - **Fable recommends** reading the row on a 4G line of 9 Mbit/s and 60 ms with the same slowed processor (DevTools' "Fast 4G"), where the site as built paints at 1.2 s. Lighthouse's score, which is taken on the slow line, stays the bar there.
+     - PLAN §13.4's row then reads "Largest contentful paint on a 4G line of 9 Mbit/s, the processor slowed four times | ≤ 2.5 s". Fable writes it into PLAN on his word.
+     - On a no, he names the line or the figure.
+- **`lighthouse` 13.7.0 as a development dependency:** Renzo said yes on 2026-12-05.
 - **Branch:** `p6/6.1d-load`, from `main`.
 
-**Why.** Three of PLAN §13.4's rows have no command that measures them: the data for first paint, the largest paint and Lighthouse's scores. The first holds. The stand-in says the second misses on the two pages that matter most, and the third is unread. A post sends a stranger to a region page on a phone, and on a slow line they look at an empty sea for three seconds.
+**Why.** Three of PLAN §13.4's rows have no command that measures them: the data for first paint, the largest paint and Lighthouse's scores. The first holds. Lighthouse reads 86 and 85 on the two map pages, against 90, with the largest paint at 4.0 and 4.2 s. A post sends a stranger to a region page on a phone, and on a slow line they look at an empty sea for more than three seconds. The page waits for all 236 KB of the site files before it draws anything; the map and the pill can be drawn from about 68 KB.
 
 **User stories**
 
-- As a visitor on a slow phone line, the map is there sooner.
+- As a visitor on a slow phone line, I see the map sooner.
 - As a builder, one command tells me whether the load still meets PLAN's targets.
 
 **Out of scope**
 
-- What the map, the panel or the pill show, and when the pill appears (5.3c, ruling 2).
-- The shape of the site files, and which of them the first frame waits for: Fable's (see "Blocked by").
-- PLAN's targets themselves: Renzo's.
+- What the map, the panel and the pill show once everything is in: no picture changes.
+- The nine site files, their shapes, and the pipeline (`scripts/`): untouched.
+- The map answering a finger, the wheel or a key before the rest is in (ruling 5).
+- Shaping the map's names later, and cutting the load's long tasks: both measured and dropped (session 6.0).
+- `/regions`' unsteady score (session 6.0): left.
+- Less script, or a built picture standing in for the map.
 - Running Lighthouse in CI.
+- PLAN's targets: Renzo's.
 
-**Rulings** (those that stand whatever Lighthouse reads)
+**Rulings**
 
-1. **`npm run size` also gates the data for first paint:** the nine site files of `/data/`, each gzipped at level 9, add up to no more than 500 KB (500,000 bytes). It is 235.5 KB.
-2. **`npm run lighthouse`** runs Lighthouse's phone run, performance and accessibility only, three times a page on `/`, `/r/sydney-inner-city`, `/regions` and `/about` of the built site, takes each page's median run with Lighthouse's own `computeMedianRun`, prints the two scores, the largest contentful paint, the total blocking time and the layout shift, and exits 1 unless on every page Performance is 90 or more, Accessibility is 95 or more and the largest contentful paint is 2.5 s or less (shared ruling 4). It serves `out/` itself, compressed, since Lighthouse's simulation counts bytes: `e2e/serve-out.mjs` gzips text responses for a request that accepts gzip. With `OZCIV_E2E_URL` set (6.1c, ruling 6) it reads that address and serves nothing. It joins the finish line, run with no other browser script going.
-3. **Lever 1: the page asks for the site files at once.** The head of `/` and of every region page holds a `preload` link for each of the nine site files (`as="fetch"`, `crossorigin="anonymous"`), so they come down beside the script. Each file is still asked for once, and the browser's console has no warning of a preload that was not used.
-4. **Lever 2: the map's names are shaped after the first frame.** `NamesLayer.warm()` (5.1d, ruling 9) no longer runs before the first frame. It runs after it, in slices, none of which is a long task (over 50 ms) on the 4× slowed phone. A name asked for before its turn is shaped then, as any name was before 5.1d. The map element carries `data-warm="true"` when the shaping is done, and `npm run perf` waits for it before its first gesture, so the frame gates measure what they measured.
-5. **Lever 3: a long task of the load may be cut** into tasks under 50 ms by yielding between its steps, where the order of what is drawn does not change.
-6. **Accessibility.** A finding of Lighthouse's with one mechanical fix (a missing name, a role, an attribute) is fixed. One that needs a colour, a size or a wording changed is listed for Fable.
-7. **The stop rule.** If, with rulings 3 to 5 built, a page still misses a target, the ticket ends there: the hand-off gives Lighthouse's numbers before and after, each lever's share, and a profile of what is left. It does not try a lever this ticket does not name.
+1. **`npm run size` also gates the data for first paint.** The seven files of the first stage (ruling 4), each gzipped at level 9, add up to no more than 500 KB (500,000 bytes). The command also prints the three others and the total of the ten, ungated. Today: about 68 KB and about 256 KB. The sum is a function in `tests/size-lib.mjs`, with a unit test.
+2. **`npm run lighthouse`** (`node tests/lighthouse.mjs`; `lighthouse` at exactly 13.7.0 in `devDependencies`).
+   - **The site.** It starts `node e2e/serve-out.mjs <a free port> --gzip`. With `--gzip` the server gzips at level 9 every response but an image, for a request that accepts gzip, and keeps each compressed file in memory. Without the flag it serves as today; the e2e, perf and shots servers do not pass it.
+   - **The browser.** The Chromium that Playwright installs, launched with a free `--remote-debugging-port`, which Lighthouse is given as its `port`. No installed Chrome and no launcher package are used.
+   - **The pages.** `/`, `/r/sydney-inner-city`, `/regions`, `/about`.
+   - **The runs.** Five a page of Lighthouse's default configuration (its phone run) with `onlyCategories: ["performance", "accessibility"]`. A page's Performance and Accessibility are the middle values of its five scores, each times 100 and rounded. PLAN's "median of three" is this measure; five keeps `/regions` steady, whose runs range from 74 to 99.
+   - **The ordinary line** (Renzo's second word). One more run a page with `settings.throttling` set to `{ rttMs: 60, throughputKbps: 9000, cpuSlowdownMultiplier: 4 }` over `lighthouse:default`. Its largest contentful paint is the page's figure for PLAN's largest-paint row.
+   - **What it prints.** For each page: the two scores, and the middle largest paint, blocking time and layout shift of the five; then the ordinary line's largest paint.
+   - **The gate.** It exits 1 unless on every page Performance is 90 or more, Accessibility is 95 or more and the ordinary line's largest paint is 2,500 ms or less. The verdict is a pure function in `tests/lighthouse-lib.mjs` (with a `.d.mts`, as `size-lib` has), unit-tested in `src/lib/lighthouse.test.ts`.
+   - **A deployed address.** With `OZCIV_E2E_URL` set and not empty (6.1c, ruling 6) it reads that origin and starts no server. The choice is a pure function in the same file, unit-tested.
+   - It joins the finish line, run with no other browser script going. It takes about five minutes. CI does not run it.
+3. **The first file.** `/data/first.v1.json`, built by the site's own build from `regions.v1.json`: a static route, `src/app/data/first.v1.json/route.ts`, `force-static`, reading through `readSiteData()` as the share images do.
+   - Its shape: `{ "version": 1, "count": <regions.count>, "regions": [...] }`, the regions in `regions.v1.json`'s order.
+   - Each is a copy of its region without `flags`, `aka`, `topIndustries` and `wonders`, and with `metrics` holding `population` alone.
+   - The function that makes it is pure and unit-tested. It is about 20.6 KB gzipped.
+4. **Two stages.**
+   - **The first stage** is the first file and six site files: hexes, terrain, map, points, badges and yields. **The rest** is regions, national and sources.
+   - `src/lib/data.ts` gives the page two functions in place of `loadSiteData`. One resolves with the first stage. The other resolves with all nine site files, as `SiteData` is today, asking only for the three it does not have. Each of the ten files is asked for once.
+   - The loader's checks (4.2, shared ruling 2) run on each file as it arrives: an object with `version` 1, and the per-hex arrays' lengths on hexes and terrain. A failure rejects with a `DataError` naming the file.
+   - `loadSiteData` goes if nothing calls it. The two loader tests in `src/lib/data.test.ts` are pointed at the two functions: the one earlier test file this ticket edits (shared ruling 5).
+5. **What the page does at each stage.**
+   - **When the first stage is in:** the map's controller is made, the first frame is drawn and the pill shows. The map element carries `data-first="true"` from that frame. The frame and the pill's words are the ones today's page shows for the same address and window. The address is written then, once, and `sources` is read from it before, as today.
+   - **Until the rest is in:** the map does not answer a pointer, the wheel or a key, and `data-ready` is not set. Every other control is as it is today while the site files are held back: the layer chips and rail, the zoom buttons, the search field, the menu, and on a region page the panel as built. The legend card is not in the page. The map still follows a change of the window's size.
+   - **The pill's two buttons work.** The note opens the Receipts drawer as the menu does before the site files are in (5.3b, rulings 3 and 4); the strip's legend card shows when the rest is in.
+   - **When the rest is in:** the map answers, the page has `SiteData`, and the map element carries `data-ready="true"`. From there everything is as today. Nothing on the three canvases changes at that moment.
+   - In the code: the controller attaches its pointer, wheel and key listeners when it is told to, and the page's own reference to the controller, which every control calls through, is set at the same moment.
+6. **When the rest is asked for:** once the map's first frame is drawn and two animation frames have passed since the pill was first in the page, and then at once. Not sooner: asked for one frame after, Lighthouse counted the rest against the first paint in four runs of ten; at two frames, in none of forty-three.
+7. **Preload.** The head of `/` and of every region page holds a `preload` link for each of the seven first-stage files (`as="fetch"`, `crossorigin="anonymous"`), so they come down beside the script. The rest's three are not preloaded. No other page has such a link, and the console has no warning of a preload that was not used.
+8. **Failure.** If any of the ten files fails, the page shows today's sentence in the map's place, with no canvas left there, and the console error names the file.
+9. **The compiler holds the first stage.** The modules the first frame and the pill run (`MapController`, `NamesLayer`, `buildScene`, `buildTopology`, `parseAddress`, `pillStrip`, `buildNoteCities`, and what they call) are typed to take the first stage, so reading a field the first file lacks does not compile. How the types are written is the builder's.
+   - If one of them reads a region's field that the first file lacks, other than a metric, the field joins the first file and the hand-off says which.
+   - If one reads a metric other than `population`, or anything of `national` or `sources`, the ticket stops there.
+10. **Accessibility** reads 100 on all four pages, with nothing to fix. A finding that appears with these changes is fixed if the fix is mechanical (a name, a role, an attribute), and listed for Fable if it needs a colour, a size or a wording.
+11. **The stop rule.** If, with rulings 1 to 9 built, `npm run lighthouse` fails on a page three times running, the ticket ends there: the hand-off gives the three readings. It does not try a lever this ticket does not name.
 
 **Finish line.** Shared ruling 1, and `npm run lighthouse`.
 
-**Acceptance.** Not written until the two boxes are closed: the rows depend on whether a ruling about the site files comes first. They will hold at least: rulings 1 and 2 as commands that pass and that fail on a planted fault; nine requests for site files, not eighteen; no long task that shapes names; `npm run perf` and `npm run shots` unchanged.
+**Acceptance.** The Playwright rows are named tests in `e2e/load.spec.ts`, in the desktop project only, each setting its own window; they add no more than a minute to CI. "Held" means the rest's three files are kept back by the test, and "released" that they are let through.
 
-**Notes for the builder** (so far)
+| # | Row | Check | What it catches |
+|---|---|---|---|
+| 1 | The data gate | `npm run size` prints the first stage's sum and passes. A unit test: the sum fails a made-up set of 500,001 bytes and passes 500,000 | A row of PLAN's with no command |
+| 2 | The Lighthouse gate | `npm run lighthouse` exits 0 on the built site and prints the four pages' figures. Unit tests: the verdict fails a Performance of 89, an Accessibility of 94 and an ordinary-line largest paint of 2,501 ms, each alone, and passes 90, 95 and 2,500; the address function gives the origin for a set `OZCIV_E2E_URL` and the local server for an unset or empty one | The same |
+| 3 | The first file | A unit test on the committed `regions.v1.json`: 340 regions in its order, each equal to its region without the four fields and with `metrics` equal to `{ population }`. A Playwright test: `/data/first.v1.json` of the built site is that same object | A field the map needs left out, or a metric left in |
+| 4 | Each file once, in two stages | On `/` and `/r/sydney-inner-city`, from the start until one second after `data-ready`: each of the ten files under `/data/` is asked for exactly once, and when each of the rest's three is asked for the map element already carries `data-first="true"` | A file fetched twice; the rest racing the first frame |
+| 5 | The map before the rest | Held, on `/` at 390 × 844 and 1,440 × 900 and on `/r/sydney-inner-city` at 390 × 844: `data-first` is `"true"`, `data-ready` is not set, and the base canvas holds more than one colour. At 390 × 844 the pill is visible and its note has text | A first stage that draws nothing |
+| 6 | Nothing answers yet | Held, on `/` at 1,440 × 900: after a click at the map's middle, a turn of the wheel there, the right arrow key and a press on the second button of the layer rail, the address, `data-layer` and the three canvases' `toDataURL()` are as they were, and no panel is in the page | A map half alive |
+| 7 | A region page is as built | Held, on `/r/sydney-inner-city` at 390 × 844: the panel's box and the chip row's box are, within half a pixel, what they are one second after `data-ready` | The first stage moving 5.3c's page |
+| 8 | No picture changes when the rest arrives | On the three windows of row 5: each of the three canvases' `toDataURL()` taken held equals the one taken one second after `data-ready`. Then, on `/` at 1,440 × 900, a click at the map's middle shows a panel | A redraw, a flash, or a map that never wakes |
+| 9 | The pill's note, pressed early | Held, on `/` at 390 × 844, the pill's note is pressed; released, the Receipts drawer is open | A press lost between the stages |
+| 10 | The preloads | `/` and `/r/sydney-inner-city`: the head has exactly seven `preload` links with `as="fetch"`, one for each first-stage file. `/regions` and `/about`: none. On the two map pages the console has no warning and no error until four seconds after the load event | A preload the browser throws away |
+| 11 | Failure | `hexes.v1.json` aborted: the map's place shows the failure sentence. `national.v1.json` aborted: the same, and no canvas is in the map element. In both, the console error names the file | A drawn map left standing over missing data |
+| 12 | Nothing else changes | The finish line passes. `npm run shots` writes no changed picture (`git status --porcelain reports/` is empty). No earlier test file is edited but `src/lib/data.test.ts` (ruling 4) | A regression in what is already signed off |
 
-- The largest paint on both map pages is the pill's note, and it is drawn when the site files are in. `src/lib/data.ts`, `loadSiteData`, asks for the nine files together once the script runs.
-- `lighthouse` 13.7.0 needs Node 22.19 or later; CI's Node is 22 and does not run it. It finds an installed Chrome by itself; `CHROME_PATH` names another. Whether Playwright's own Chromium serves is not confirmed.
-- Fable's stand-in (`p6-check-scripts/readiness/load.mjs`) is not Lighthouse: it slows a real browser, where Lighthouse simulates. Its numbers are for comparing a change with itself.
+**Red before the code:** rows 1 to 11's tests fail on `main` (row 2's command does not exist; the first file does not exist; `data-first` is never set).
+
+**Notes for the builder**
+
+- **A prototype of rulings 3 to 7 was built and measured on 2026-12-05**, outside the repository. What it showed:
+  - The map and the pill need nothing the first file lacks: `/`, a region page, `/?r=11703&layer=housing`, `/?layer=hazards` and `/?r=11703&vs=20604` all drew with the rest held, with a clean console.
+  - The canvases' pictures were the same before and after the rest came (row 8), on four addresses.
+  - The pill's note pressed while the rest was held opened the drawer afterwards (row 9).
+  - `next build` wrote `out/data/first.v1.json` from a static route (175,879 bytes; 20,565 gzipped).
+  - Lighthouse through Playwright's Chromium read 94 on both map pages, 95 and 98 on `/regions` (two sets of five), 100 on `/about`; on the ordinary line the two map pages' largest paint was 0.9 and 1.0 s.
+- The prototype set the page's reference to the controller at the first stage and left the listeners on. This ticket does neither (ruling 5).
+- **`HexMap.tsx` already holds a page with no site data:** the panel's model falls back to the one a region page was built with, and the legend card, the pill, the search list and the drawer wait for the data. The first stage adds one new state to it: a controller that exists while the data does not.
+- `data-ready` is set today by the controller at its first frame (`controller.ts`, where the first frame is drawn). It moves to the moment the rest is in; `data-first` takes its place there. Every earlier test waits for `data-ready`, so none sees the stage between.
+- `e2e/first-second.spec.ts` holds back every file ending in `.v1.json`; the first file's name ends so too, and that test's meaning does not change.
+- The only metric the map reads is `population` (`src/lib/names.ts`, for the order of the banners). The search list reads it too, but the search list waits for the rest.
+- `lighthouse` 13.7.0 needs Node 22.19 or later; this PC has 22.23.2. Git Bash rewrites an argument that starts with `/` into a Windows path: pass pages to a script in code, not on the command line.
+- 6.1c's hand-off says what `e2e/serve-out.mjs` sends by then (the headers of `vercel.json`); `--gzip` is added to that.
+
+**Kickoff:** "Read HANDOFF.md, then section 8's opening, session 6.0's 'Lighthouse's own reading' and session 6.1d in docs/PHASES.md. Build 6.1d on p6/6.1d-load, tests first, red before the code."
 
 ---
 

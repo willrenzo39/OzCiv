@@ -1,54 +1,63 @@
-# HANDOFF — 2026-12-05 — Phase 6's readiness pass is done
+# HANDOFF — 2026-12-05 — Lighthouse is read; 6.1d is written and waits on Renzo's two words
 
 ## State now
 
-- **Phase 5 is merged and its gate is passed.** `main` is at `a5f4548`; CI is green. The gate's record is `docs/handoff-archive/2026-12-05-after-the-gate.md`.
-- **Phase 6's readiness pass (session 6.0) is done**, on branch `p6/6.0-readiness`: documents only (`docs/PHASES.md` §8, `docs/GLOSSARY.md`, this file, `docs/retro.md`). Not pushed.
-- **Session 6.1 is now four tickets.** Three are ready for a build session: 6.1a, 6.1b, 6.1c. One is not: 6.1d.
-- **What was measured on the built site** (the table is in `docs/PHASES.md` §8, session 6.0):
-  - Data for first paint: 235.5 KB gzipped (limit 500). Holds.
-  - First-load script: 177.8 KB (limit 200). Holds. Frame times hold (`npm run perf`).
-  - **Largest contentful paint: about 3.4 s on `/` and on a region page, against 2.5 s. Misses.** This is a stand-in measure (a browser slowed to Lighthouse's phone), not Lighthouse.
-  - **Lighthouse: not measured.** It is not an approved dependency. Fable's estimate is Performance in the mid 80s on the two map pages, against 90.
-- **In a wide font** (a Linux desktop's, and CI's) four texts leave their box, and the yield name "Production" does so at every size. With a condensed label font, as on a Mac or a phone, only "Production" at 320 px does. 6.1a fixes them.
+- **Phase 6's readiness pass (session 6.0) is merged.** `main` is at `08b80cf` (pull request 54); CI is green.
+- **Renzo approved `lighthouse` 13.7.0 as a development dependency** on 2026-12-05. It is not installed in the repository yet: 6.1d's build adds it. Fable ran it from a scratch folder.
+- **This branch, `p6/6.0-lighthouse`,** holds what Lighthouse read and 6.1d's ticket: documents only (`docs/PHASES.md` §8, `docs/GLOSSARY.md`, this file, `docs/retro.md`). Committed, not pushed.
+- **What Lighthouse reads on the built site** (its phone run; the tables are in `docs/PHASES.md` §8, "Lighthouse's own reading"):
+  - `/`: Performance 86, largest paint 4.0 s. A region page: 85, 4.2 s. **Both miss** PLAN §13.4 (90, and 2.5 s).
+  - `/regions`: 97 at the median, but unsteady (28 runs gave 74 to 99). `/about`: 100.
+  - Accessibility: 100 on all four pages. Holds.
+  - On an ordinary 4G line (9 Mbit/s) the site as built paints at 1.2 s.
+- **No build reaches 2.5 s on Lighthouse's own slow line.** The best measured is 2.7 s.
+- **A prototype of a two-stage load reads 96 and 96** (94 and 94 through the browser the ticket's command uses), steady over seven runs. 6.1d is written around it.
 - **Not verified in any ticket so far:** Safari, Firefox, an Android phone, a screen reader. 6.2 takes the first two.
 
 ## Next session
 
+- **Renzo's two words on 6.1d** come first (below). They do not hold up 6.1a to 6.1c.
 - **6.1a, The layout in other systems' fonts**, Opus, effort medium, about US$4. A build session starts only on Renzo's word.
 - Kickoff: "Read HANDOFF.md, then section 8's opening and session 6.1a in docs/PHASES.md, and 5.3c's ruling 9. Build 6.1a on p6/6.1a-other-fonts, tests first, red before the code."
-- Then 6.1b, then 6.1c, one at a time, each from `main` after the one before is merged.
-- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. Phase 6's readiness pass is done. Check each 6.1 build with your own script (start from `p6-check-scripts/readiness/`), and close 6.1d's two open boxes."
+- Then 6.1b, 6.1c, 6.1d, one at a time, each from `main` after the one before is merged.
+- **Resume prompt for planning:** "Read HANDOFF.md in the OzCiv repository, then the archived hand-off's 'For the planning (Fable) session' part (`docs/handoff-archive/2026-12-03-after-5.1f.md`). You are the planning session. Lighthouse is read and 6.1d is written. Take Renzo's two words on 6.1d, run its independent read, and check each 6.1 build with your own script (start from `p6-check-scripts/`)."
 
 ## Tier-tagged open items
 
 - **Opus-ready**, in this order:
   1. **6.1a** The layout in other systems' fonts.
-  2. **6.1b** Steady tests and two loose ends (the two unsteady tests, the scrolled picture, `yieldButton`, a negative half).
+  2. **6.1b** Steady tests and two loose ends.
   3. **6.1c** Response headers, the sitemap and the site's address.
 - **Still-needs-Fable:**
-  - **6.1d, The load on a slow phone.** Its rulings so far are written. Two boxes are open:
-    1. Renzo's yes to `lighthouse` 13.7.0 as a development dependency (below).
-    2. Fable's reading of Lighthouse's own numbers, the day he says yes. The stand-in says the two cheap levers (the page asks for its site files at once; the map's names are shaped after the first frame) bring 3.4 s to about 3.1 s, not to 2.5 s. If Lighthouse agrees, a ruling on how the site files load comes first.
+  - **6.1d, The load on a slow phone.** Written for Fable's recommendation on both of Renzo's words. After his answer:
+    1. If he takes the second recommendation, write the new row into PLAN §13.4.
+    2. An independent read of the ticket as the builder (one Opus read, about US$4), and close what it finds.
+    3. Mark the ticket ready. A different word on either point sends the ticket back to Fable first.
   - **6.2, the end-to-end audit**: a fresh Fable session, after 6.1.
   - Fable's own check of each 6.1 build before its pull request.
 - **Renzo-only, to say:**
-  1. **`lighthouse` as a development dependency** (PLAN §4.4). It measures PLAN's last two rows before anything is deployed; it is not shipped and not run in CI. On a no, those rows are read after the deploy from PageSpeed Insights, and a miss is found later.
-  2. **If the load still misses after the cheap levers:** change how the site files load (more work, some risk to a finished Phase 5), or restate PLAN §13.4's target. Not to decide until the numbers are in.
-  3. **At 6.3:** the domain (PLAN §14); creating the Vercel project, after which every merge to `main` is a production deploy; the share previews on X and LinkedIn; the site on his own phone.
-  4. **Before 6.4:** the name (PLAN §14), and the empty Grid table in `DATA_AUDIT.md` ("not now" twice; Fable would fill it before a post links to that file).
-  5. **Inside 6.2:** a download of Playwright's Firefox and WebKit; his minute as a stranger; a real trackpad; a screen reader if he wants it.
-  6. **Unchanged from the last hand-off:** "Edited to April 2026" in Tumut's badge note; the share cards carry no periods (5.3a, ruling 10); the two "left unless" pictures in `reports/fidelity/`; the three things in 5.1f he did not ask for; the retro entries marked `proposed`; and the older list in `docs/handoff-archive/2026-12-03-after-5.1f.md`.
-- **Left, each with its reason in `docs/PHASES.md` §8:** `out/` at 114 MB; the flaky first frame; the frame gap not gated; Chromium's lost tap after a fast drag; `fetch` not retrying a read timeout.
+  1. **The map first, the rest after** (6.1d, rulings 3 to 8). The map and the pill are drawn from seven small files; the three big ones are asked for once that first frame is on screen.
+     - On a slow phone the map comes about 0.85 s sooner than today, and Lighthouse scores 96.
+     - There, the panel, the legend card and the map's answer to a finger come about 0.4 s later than today. On an ordinary line nobody sees a difference.
+     - Fable recommends yes. On a no, the ticket shrinks to preloading the nine files (89 and 87, still a miss), and PLAN's Performance row is restated or carried as a miss with his name.
+  2. **The line PLAN's largest-paint row is read on.** PLAN says "a throttled 4G profile" and names none. Fable recommends a 4G line of 9 Mbit/s and 60 ms with the processor slowed four times, where 2.5 s holds with room. Lighthouse's score, taken on the slow line, stays the bar there. On a no, he names the line or the figure.
+  3. **Pushing this branch** and opening its pull request.
+  4. **At 6.3:** the domain (PLAN §14); creating the Vercel project, after which every merge to `main` is a production deploy; the share previews on X and LinkedIn; the site on his own phone.
+  5. **Before 6.4:** the name (PLAN §14), and the empty Grid table in `DATA_AUDIT.md` ("not now" twice; Fable would fill it before a post links to that file).
+  6. **Inside 6.2:** a download of Playwright's Firefox and WebKit; his minute as a stranger; a real trackpad; a screen reader if he wants it.
+  7. **Unchanged from earlier hand-offs:** "Edited to April 2026" in Tumut's badge note; the share cards carry no periods (5.3a, ruling 10); the two "left unless" pictures in `reports/fidelity/`; the three things in 5.1f he did not ask for; the retro entries marked `proposed`; and the older list in `docs/handoff-archive/2026-12-03-after-5.1f.md`.
+- **Left, each with its reason in `docs/PHASES.md` §8:** `out/` at 114 MB; the flaky first frame; the frame gap not gated; Chromium's lost tap after a fast drag; `fetch` not retrying a read timeout; the map's names shaped at load (it buys nothing in Lighthouse).
 
 ## Gate status
 
 | Check | Result | Evidence |
 | --- | --- | --- |
 | Phase 5 → 6 gate | pass (2026-12-05) | `docs/PHASES.md`, under "HANDOFF gate, Phase 5 → 6"; `reports/phase-5-gate.md` |
-| Every item tagged for this pass is ruled | pass | The table "What the pass took in" in §8: a named ticket, left with a reason, or Renzo-only |
-| 6.1a, 6.1b, 6.1c against the ship-loop checklist | pass | §8, "Readiness". An independent read as the builder found nineteen points to fix; all are closed in the tickets; the read was not repeated after the edits |
-| 6.1d against the checklist | **not ready** | Two boxes open, at the ticket's head |
+| 6.1a, 6.1b, 6.1c against the ship-loop checklist | pass | §8, "Readiness". An independent read found nineteen points; all are closed; the read was not repeated after the edits |
+| PLAN §13.4, Lighthouse Performance ≥ 90 | **miss** on the two map pages (86, 85) | §8, "Lighthouse's own reading" |
+| PLAN §13.4, largest paint ≤ 2.5 s | **miss** on Lighthouse's slow line (4.0, 4.2 s); holds on a 9 Mbit/s line (1.2 s). Which line is Renzo's to say | The same |
+| PLAN §13.4, Accessibility ≥ 95 | pass (100 on four pages) | The same |
+| 6.1d against the checklist | **not ready**: waits on Renzo's two words, then an independent read | The ticket's head |
 
 ## Frozen artifacts
 
@@ -62,10 +71,11 @@ Checked on 2026-12-05 with `shasum -a 256`; unchanged.
 
 ## Gotchas found this session
 
-- **The largest paint is not the map.** A canvas does not count, so Lighthouse's figure is the pill's note, which is drawn when the site files are in. The map's first frame comes at the same moment.
-- **The label font list is condensed on a Mac and a phone, and on nothing else.** A check under plain Arial or Verdana is harsher than any real phone; a Linux desktop and CI are the real wide case.
-- **A box that hides its overflow clips an absolutely placed element only from that element's nearest placed ancestor.** A probe without that rule reported the desktop rail's texts as cut.
-- **A static export supports no `headers()`.** Headers go in `vercel.json`, and the test server has to send them too or no test runs under them.
-- **Not confirmed in any doc:** that the host serves `/r/<slug>` from `<slug>.html` with no setting, and whether its 100 MB upload limit touches a build's output. Both are found at the first deploy (6.3, part c).
-- CI draws in a wider font than this PC; a row must not assert anything that depends on the font. Run a finish line with no other browser script going.
-- Fable's measures for this pass are outside the repository, in `p6-check-scripts/readiness/`, with a `README.md`.
+- **Lighthouse's phone figure is an estimate from the order of the requests,** not a stopwatch. It counts every request that ends before the largest paint in the trace it watched. A design that is faster for a slow visitor (the rest asked for at once) scores 86; one that waits two animation frames after the pill scores 96.
+- **The largest paint is the pill's note,** not the map: a canvas does not count.
+- **The host compresses static files no better than gzip 9** (a file of its own was served at brotli 3's size). Nothing is gained from the deploy.
+- **`/regions` swings** with the browser that runs it: its table is 11,900 cells. Chrome launched by Playwright reads it about 15 points lower than Playwright's own Chromium. 6.1d's command takes the middle of five scores in Playwright's Chromium.
+- **In Git Bash,** `--pages /,/r/...` is rewritten into Windows paths; prefix the command with `MSYS_NO_PATHCONV=1`.
+- **A `force-static` route can build a file into `out/data/`** (confirmed in a scratch clone), and Lighthouse runs through Playwright's Chromium given a debugging port.
+- CI draws in a wider font than this PC; a row must not assert anything that depends on the font. Run a finish line or a Lighthouse run with no other browser script going.
+- Fable's measures are outside the repository, in `p6-check-scripts/readiness/` and `p6-check-scripts/lighthouse/`, each with a `README.md`.
