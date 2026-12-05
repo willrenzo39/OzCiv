@@ -3,13 +3,16 @@
 // ruling 6) and the URL. The names canvas is kept, moved and redrawn exactly as the base is.
 // It works on the DOM directly, outside React, so a gesture frame costs no render; it tells React
 // when the layer changes and when the base is redrawn (for the legend and its on-map note).
+// PHASES 6.1d, ruling 5: it is made from the first stage and draws the first frame (`data-first`),
+// and answers a pointer, the wheel or a key only once the page has the rest and wakes it
+// (`data-ready`). It reads nothing the first stage lacks (ruling 9).
 import {
   ARROW_KEYS,
   arrowTarget,
   nearestRegionTo,
   type ArrowKey,
 } from "../../lib/arrows";
-import { KIND_INSET, KIND_LAND, type SiteData } from "../../lib/data";
+import { KIND_INSET, KIND_LAND, type FirstStage } from "../../lib/data";
 import { hexCentre } from "../../lib/hex";
 import { layerForKey, type LayerChoice } from "../../lib/layers";
 import { MOTION } from "../../lib/tokens";
@@ -214,7 +217,10 @@ export class MapController {
   private pendingBase: BaseReason | null = null;
   private viewDirty = false;
   private overlayDirty = false;
-  private ready = false;
+  /** Whether the first frame has been drawn (`data-first`). */
+  private drawnFirst = false;
+  /** Whether the page has woken the map: its listeners are on (`data-ready`, 6.1d, ruling 5). */
+  private awake = false;
   /** A copy of the last base drawing, fading out over the new layer (ruling 1); null when none. */
   private fade: HTMLCanvasElement | null = null;
   private readonly resizeObserver: ResizeObserver;
@@ -225,7 +231,7 @@ export class MapController {
     private readonly base: HTMLCanvasElement,
     private readonly overlay: HTMLCanvasElement,
     private readonly namesCanvas: HTMLCanvasElement,
-    private readonly data: SiteData,
+    private readonly data: FirstStage,
     private readonly listener: MapListener,
   ) {
     this.topo = buildTopology(data);
@@ -293,6 +299,20 @@ export class MapController {
     // 5.1e, ruling 6: the address is written once when the map first loads.
     this.writeUrl();
 
+    // The map follows a change of the window's size from the start (6.1d, ruling 5).
+    this.resizeObserver = new ResizeObserver(() => this.onResize());
+    this.resizeObserver.observe(root);
+  }
+
+  /**
+   * 6.1d, ruling 5: the page has the rest. The map answers a pointer, the wheel and a key from now,
+   * and the map element carries `data-ready` (at once, or with the first frame if it is still to
+   * come). Nothing is redrawn.
+   */
+  wake() {
+    if (this.awake) return;
+    this.awake = true;
+    const root = this.root;
     this.listen(root, "pointerdown", this.onPointerDown);
     this.listen(root, "pointermove", this.onPointerMove);
     this.listen(root, "pointerup", this.onPointerUp);
@@ -300,8 +320,7 @@ export class MapController {
     this.listen(root, "pointerleave", this.onPointerLeave);
     this.listen(root, "wheel", this.onWheel, { passive: false });
     this.listen(window, "keydown", this.onKeyDown);
-    this.resizeObserver = new ResizeObserver(() => this.onResize());
-    this.resizeObserver.observe(root);
+    if (this.drawnFirst) root.dataset.ready = "true";
   }
 
   destroy() {
@@ -997,19 +1016,20 @@ export class MapController {
       });
     }
 
-    if (this.viewDirty || !this.ready) {
+    if (this.viewDirty || !this.drawnFirst) {
       const d = this.root.dataset;
       d.s = two(this.view.s);
       d.cx = two(this.view.cx);
       d.cy = two(this.view.cy);
       d.tier = zoomTier(this.view.s);
-      if (!this.ready) {
+      if (!this.drawnFirst) {
         d.selected =
           this.selected >= 0
             ? this.data.regions.regions[this.selected].code
             : "";
-        d.ready = "true";
-        this.ready = true;
+        d.first = "true";
+        if (this.awake) d.ready = "true";
+        this.drawnFirst = true;
       }
     }
     const gesture = this.inGesture || this.animation !== null;

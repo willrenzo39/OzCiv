@@ -51,3 +51,30 @@ export function report({ modern, withNomodule, files }) {
   if (!pass) lines.push(`Over the limit by ${kb(modern - LIMIT)}.`);
   return { pass, lines };
 }
+
+// The data gate (PHASES 6.1d, ruling 1): the first stage's seven files, each gzipped at level 9, add
+// up to no more than 500 KB (PLAN §13.4's "data for first paint"). The rest is printed, not gated.
+
+/** At most 500 KB gzipped for the first stage. */
+export const DATA_LIMIT = 500_000;
+
+/**
+ * The lines `npm run size` prints for the data, from each file's gzipped size in bytes, and whether
+ * the first stage is within the limit.
+ */
+export function dataReport(first, rest) {
+  const sum = (list) => list.reduce((a, f) => a + f.bytes, 0);
+  const firstStage = sum(first);
+  const restSum = sum(rest);
+  const total = firstStage + restSum;
+  const line = (f) => `${kb(f.bytes).padStart(9)}  ${f.name}`;
+  const lines = [
+    ...first.map(line),
+    `First stage: ${kb(firstStage)} gzipped (level 9), limit ${kb(DATA_LIMIT)}.`,
+    ...rest.map(line),
+    `The rest (not gated): ${kb(restSum)}; all ${first.length + rest.length} files: ${kb(total)}.`,
+  ];
+  const pass = firstStage <= DATA_LIMIT;
+  if (!pass) lines.push(`Over the limit by ${kb(firstStage - DATA_LIMIT)}.`);
+  return { pass, firstStage, total, lines };
+}

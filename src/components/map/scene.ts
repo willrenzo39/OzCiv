@@ -13,7 +13,7 @@ import {
   KIND_INSET,
   KIND_LAND,
   KIND_SEA_WONDER,
-  type SiteData,
+  type FirstStage,
 } from "../../lib/data";
 import { coreDrawn, coreOpacity, hexFill } from "../../lib/fills";
 import type { LayerChoice } from "../../lib/layers";
@@ -69,7 +69,7 @@ const emptyGlyphs = (): Glyphs => ({
 
 const ALPINE = 5;
 
-function addGlyph(glyphs: Glyphs, data: SiteData, id: number) {
+function addGlyph(glyphs: Glyphs, data: FirstStage, id: number) {
   const f = data.terrain.feature[id];
   if (f & FEATURE_SALT_LAKE) glyphs.saltLake.push(id);
   else if (f & FEATURE_MOUNTAINS) {
@@ -79,7 +79,7 @@ function addGlyph(glyphs: Glyphs, data: SiteData, id: number) {
   else if (f & FEATURE_FOREST) glyphs.forest.push(id);
 }
 
-export function buildScene(data: SiteData, choice: LayerChoice): Scene {
+export function buildScene(data: FirstStage, choice: LayerChoice): Scene {
   const { count, q, r, kind, pop } = data.hexes;
   const terrainView = choice.layer === "terrain";
   const x = new Float64Array(count);

@@ -3,7 +3,7 @@
 // the pill. The note's line opens the Receipts drawer's second tab (5.2a). Compact and phone layouts
 // only.
 import { useContext, useMemo, type Ref } from "react";
-import type { SiteData } from "../../lib/data";
+import type { FirstStage } from "../../lib/data";
 import type { LayerChoice } from "../../lib/layers";
 import type { View, Viewport } from "../../lib/view";
 import { ReceiptsContext } from "../sources/context";
@@ -21,7 +21,7 @@ export function Pill({
   onToggle,
   className = "",
 }: {
-  data: SiteData;
+  data: FirstStage;
   choice: LayerChoice;
   seen: { view: View; viewport: Viewport } | null;
   /** Whether the legend card is open. */

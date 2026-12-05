@@ -5,7 +5,7 @@ import {
   KIND_INSET,
   KIND_LAND,
   KIND_SEA_WONDER,
-  type SiteData,
+  type FirstStage,
 } from "./data";
 import { HEX_DIRECTIONS, pointToHex } from "./hex";
 
@@ -42,7 +42,7 @@ const OFFSET = 1 << 15;
 const cellKey = (q: number, r: number) =>
   (q + OFFSET) * (1 << 16) + (r + OFFSET);
 
-export function buildTopology(data: SiteData): Topology {
+export function buildTopology(data: FirstStage): Topology {
   const { q, r, kind, landmass, region, count } = data.hexes;
   const regions = data.regions.regions;
 

@@ -4,7 +4,7 @@
 // Positions are CSS px of the map element; anything drawn on the sea or in a hex is placed even
 // when it falls in the names canvas's margin, but city labels and banners are placed against the
 // map element's own edges.
-import { KIND_INSET, KIND_LAND, type Inset, type SiteData } from "./data";
+import { KIND_INSET, KIND_LAND, type Inset, type FirstStage } from "./data";
 import { mix, parseHex, textColourOn } from "./colour";
 import { coreOpacity, hexFill } from "./fills";
 import { hexCentre } from "./hex";
@@ -78,7 +78,7 @@ export type NameIndex = {
 };
 
 /** Worked out once, after loading. */
-export function buildNameIndex(data: SiteData): NameIndex {
+export function buildNameIndex(data: FirstStage): NameIndex {
   const { hexes, map } = data;
   const regions = data.regions.regions;
   const byCode = new Map(regions.map((r, i) => [r.code, i]));
@@ -500,7 +500,7 @@ const LIGHTS = parseHex(MAP.lights);
  * above 0.37.
  */
 export function hexNameColour(
-  data: SiteData,
+  data: FirstStage,
   choice: LayerChoice,
   id: number,
 ): string {

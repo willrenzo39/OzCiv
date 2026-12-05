@@ -1,7 +1,7 @@
 // The national and region views with their limits (PHASES 4.2, shared rulings 1 and 4).
 // A view is (cx, cy, s): (cx, cy) is the map point at the middle of the map element, and s is the
 // drawn hex width in CSS pixels. The map area is the map element less the bands a layout reserves.
-import type { HexFile, SiteData } from "./data";
+import type { HexFile, FirstStage } from "./data";
 import { hexCentre, SQRT3, type Point } from "./hex";
 import type { Topology } from "./topology";
 import { ZOOM } from "./tokens";
@@ -67,7 +67,7 @@ export function cellBox(hexes: HexFile): MapBox {
 
 /** The box round a region's hex centres. */
 export function territoryBox(
-  data: SiteData,
+  data: FirstStage,
   topo: Topology,
   regionIndex: number,
 ): MapBox {

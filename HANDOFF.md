@@ -1,104 +1,63 @@
-# HANDOFF — 2026-12-05 — after session 6.1c (built, and checked by Fable)
+# HANDOFF — 2026-12-05 — after session 6.1d (built and checked by Fable; the push waits for Renzo's word)
 
 ## State now
 
-- **6.1c is built** on `p6/6.1c-headers-and-address`: code in `cdc80df`, this hand-off in the commit after it. Not pushed; no pull request.
-- **Fable's check, 2026-12-05: nothing to fix.** Made with Fable's own script on `34b9689` (`p6-check-scripts\fable-6.1c\`, with a README and the logs). The push and the pull request wait for Renzo's word.
-  - The finish line: all ten exit 0 (418 unit tests, 375 e2e passed, 177.9 KB of 200, `shots` wrote no changed picture).
-  - `vercel.json` is ruling 1 letter for letter, and holds nothing else. `e2e/serve-out.mjs` sends the five headers on every path tried (a 404 and the data files too) and the cache header under `/_next/static/` only.
-  - Under the policy, on Fable's own server: ten journeys at 1,440 × 900 and 390 × 844 (row 4's, and the share control, the search, a layer and a missing page) gave no violation and no request to another origin. The same check fails under a policy without `'unsafe-inline'`.
-  - Three builds: plain, with `VERCEL_PROJECT_PRODUCTION_URL` set, and with `OZCIV_SITE_URL` set as well. In each, all 343 sitemap addresses, `robots.txt` and the twelve share tags of `/r/sydney-inner-city` carry the right address, the override wins, and no built file names the losing address.
-  - Against the site built before the ticket: all 345 pages have the same visible text and the same head tags, the 351 data, image and card files are the same bytes, and the only new files are `sitemap.xml` and `robots.txt`.
-  - `npm audit` and `npm audit --omit=dev` find nothing; `package.json` is unchanged; ruling 8's searches find nothing.
-  - **Not verified here:** anything the real host does (that it sends these headers, gives the build its address, and serves `/r/<slug>`). That is 6.3's first deploy.
-- **What is built:**
-  - **`vercel.json`:** the five headers of ruling 1 on `/(.*)`, and `Cache-Control: public, max-age=31536000, immutable` on `/_next/static/(.*)`. Nothing else is set.
-  - **`e2e/serve-out.mjs`:**
-    - reads `vercel.json` and sends each matching rule's headers, with `source` read as a regular expression anchored at both ends;
-    - serves `.xml` as `application/xml`;
-    - still has no dependency.
-  - **`siteUrl()` in `src/lib/site.ts`:** `OZCIV_SITE_URL`, else `https://` and `VERCEL_PROJECT_PRODUCTION_URL`, else `http://localhost:3000`. An empty value counts as not set. It is used by `layout.tsx`'s `metadataBase` and by `src/app/sitemap.ts` and `src/app/robots.ts`, both `force-static`. Grepped: no other code reads either variable.
-  - **`e2eTarget(env)` in `e2e/target.ts`:** used by `playwright.config.ts`. With `OZCIV_E2E_URL` set, the base address is its value and no server starts. The `perf` and `shots` configs are unchanged.
-  - **`docs/decisions/0015-…`:** one dated line under the `OZCIV_SITE_URL` bullet.
-- **Ruling 5 holds.** `next build` wrote `out/sitemap.xml` (343 `<loc>`, no dates) and `out/robots.txt`. They are listed as `○ /robots.txt` and `○ /sitemap.xml`. Next printed no warning (`build-1.log`).
-- **Row 8's share tag.**
-  - The built `/r/sydney-inner-city` has `og:image` `http://localhost:3000/share/sydney-inner-city/card.png`, the same as before the ticket (`og-before.txt`).
-  - A build with `VERCEL_PROJECT_PRODUCTION_URL=ozciv-check.vercel.app` gave `https://ozciv-check.vercel.app/share/sydney-inner-city/card.png`. In that build, `robots.txt` and all 343 sitemap addresses were on the same address (`og-vercel-env.txt`).
-- **No source was added to the policy.** Rows 4 and 5 pass with the policy exactly as ruled.
-- **Logs:** `side-session-notes/local_8e27c7c5-…/6.1c-logs/` (outside the repository). The scripts are in the same folder:
-  - `finish.sh`, the finish line;
-  - `secrets.sh`, ruling 8;
-  - `secrets-selftest.sh`, which shows each expression matches a made-up sample.
+- **6.1d is built and checked** on `p6/6.1d-load`: code in `b01797a`, ruling 12 in `0dc97b7`, the picture fix in `fbe4f63`, this hand-off after it. Pushed on Renzo's word, and pull request 60 is open; Renzo merges it.
+- **Every finish-line command exits 0.** `npm run lighthouse` passes on a quiet PC: 96, 95, 99 and 100 against a bar of 90. Fable's two earlier runs read `/regions` at 86 and 88 while three stuck processes held processor cores ("Lighthouse", below).
+- **Row 12 is green.** The cause of the changed pictures is found and ruled (ruling 12, below).
+- **Next:** Renzo merges pull request 60; then **6.2**.
+- **The build session's own hand-off** (what is built, each row's red and green, the review, what it ruled out on the pictures) is `docs/handoff-archive/2026-12-05-6.1d-built.md`.
 
-## Gate status
+## What is built (short)
 
-| Row | Result | Evidence |
-| --- | --- | --- |
-| 1 The headers file | pass: 4 tests (`src/lib/vercel-headers.test.ts`), red first: `vercel.json` missing | `red-unit.log` |
-| 2 The address | pass: 5 tests (`src/lib/site.test.ts`), red first: `siteUrl is not a function` | `red-unit.log` |
-| 3 Sitemap and robots | pass: 3 tests (`e2e/site-files.spec.ts`), red first: `out/sitemap.xml` and `out/robots.txt` missing, `/sitemap.xml` 404 | `red-site-files.log`, `green-new-e2e.log` |
-| 4 Nothing leaves the site | pass: 4 tests (`e2e/policy.spec.ts`, desktop project at 1,440 × 900 and 390 × 844). Red first: each page's response had no policy (`Received: undefined`) | `red-policy.log`, `green-new-e2e.log` |
-| 5 The policy breaks nothing | pass: the whole suite, 375 passed and 299 skipped, on the server that sends ruling 1's headers, so `perf` and `shots` ran under them too. Planted fault: with `'unsafe-inline'` taken out of `script-src`, row 4's test went red (the map never became ready); `vercel.json` was then restored | `plant-csp.log`, `finish-test:e2e.log` |
-| 6 The remote switch | pass: 4 tests (`src/lib/e2e-target.test.ts`), red first: module missing | `red-unit.log` |
-| 7 Dependencies and secrets | pass; see below | `audit-*.log`, `secrets.log` |
-| 8 Hand-off | pass: the finish line passes; `shots` changed no picture; `og:image` path unchanged; review below | `finish-codes.txt` |
+- **The first file:** `/data/first.v1.json`, written by the build from `regions.v1.json`: each region without `flags`, `aka`, `topIndustries` and `wonders`, with `population` alone of its metrics. 20.6 KB gzipped.
+- **Two stages:** `loadFirstStage()` (the first file, hexes, terrain, map, points, badges, yields) and `loadRest()` (regions, national, sources). Each of the ten files is asked for once.
+- **The page:** the map and the pill are drawn from the first stage (`data-first`); the rest is asked for two frames and a zero timeout later; then the map answers (`data-ready`). A failure at either stage is the failed page.
+- **Preloads** for the seven first-stage files on `/` and every region page.
+- **`npm run size`** also gates the first stage's data (67.5 KB of 500). **`npm run lighthouse`** is new (`lighthouse` 13.7.0, a development tool PLAN §4.4 lists).
 
-**Finish line** (shared ruling 1), on `cdc80df` with nothing else running: all ten exit 0 (`finish-codes.txt`; the tree was clean when it started).
-- `npm test`: 418 passed.
-- `test:e2e`: 375 passed, 299 skipped. Before: 368 passed; the new tests add 7.
-- `size`: 177.9 KB of 200.
-- `perf`: 12 passed, 2 skipped.
-- `shots`: 48 passed; `git status --porcelain reports/` is empty.
-- The built `og:image` is `http://localhost:3000/share/sydney-inner-city/card.png`, as before.
+## Fable's check, 2026-12-05
 
-## Ruling 7: dependencies
+Made with Fable's own scripts (`p6-check-scripts/fable-6.1d/`, with a README), nothing else running in a browser.
 
-- Before: `npm audit --omit=dev` printed `found 0 vulnerabilities`. `npm audit` named `cross-spawn` 7.0.0–7.1.0 (critical, three Windows advisories) and `minimatch` 11.0.6–11.0.9 (low), both with "fix available via `npm audit fix`".
-- `npm audit fix` without `--force` changed `package-lock.json` only:
-  - `cross-spawn` 7.0.6 → 7.1.2;
-  - `minimatch` (under `@typescript-eslint/typescript-estree`) 11.0.9 → 11.0.10.
-  - `package.json` is unchanged and no package was added. The dry run's "add …" lines are optional platform packages already in the lock; `git diff` shows only the two entries.
-- After: `npm audit --omit=dev` prints `found 0 vulnerabilities`, and `npm audit` prints `found 0 vulnerabilities`.
+- **The finish line** on `a9b92a5`: ten of eleven exit 0. 458 unit tests; `test:e2e` 394 passed, 318 skipped; first load 178.3 KB of 200; `perf` 12 passed. `shots` changed five pictures (row 12, since fixed). `lighthouse` exit 1 on `/regions` (below).
+- **After the picture fix** (`fbe4f63`): `shots` writes no changed picture; `format:check`, `lint` and `typecheck` exit 0.
+- **On a quiet PC** (the stuck processes stopped by Renzo, no process above a fifth of a core over five seconds): `build` and `lighthouse` exit 0.
+- **Fable's own measures: 165 checks, all pass.**
+  - On five addresses at 390 × 844 and 1,440 × 900, with the rest held and after it: the three canvases, the pill's words and the address are what the site built before the ticket shows.
+  - Held: a click, the wheel, a drag, the rail, a zoom button, a chip and a key change nothing; the map follows the window; the pill's note pressed opens the drawer once released.
+  - Each of the ten files is asked for once, the rest after `data-first`. A file failing at either stage gives the failed page.
+  - Seven preload links on the map pages, none elsewhere, a quiet console.
+  - Against the site built before: `/`, `/regions` and `/about` have the same body. The 340 region pages differ only in two generated ids (`_R_…_`), which React numbers by position.
+- **6.1c's policy and header checks** pass on the new build (21 checks).
+- **The diff** reads as the ticket rules. Earlier test files edited: `src/lib/data.test.ts` and one wait in `e2e/first-second.spec.ts`, as ruled, and `tests/shots/shots.spec.ts` under ruling 12. Nothing under `data/`, `public/`, `scripts/`, `.github/` or `vercel.json` changed. `npm audit`, with and without development tools: nothing. No control character in a changed file.
+- **Not read by Fable:** the second half of `e2e/load.spec.ts` line by line (Fable's own script measures the same rows).
+- **Not verified:** anything on the real host. That is 6.3.
 
-## Ruling 8: secrets
+## Row 12 and ruling 12: the pictures
 
-Run from the repository's root on `35d8182` (225 commits on all refs), with `LC_ALL=C.UTF-8` (Git Bash's `grep -P` refuses otherwise). The script is `secrets.sh` and its output is `secrets.log`.
+- **What the build found:** `npm run shots` rewrote four pictures the same way every run and two more in two runs of five.
+- **The page is the same.** Once the browser is made to draw the finished page again, `main`'s build and this one give the same pictures, every one, pixel for pixel: three quiet runs, two under 16 busy loops, one on `main`'s build.
+- **The cause:** a browser keeps what it drew earlier in a load, and how it drew an edge between two pixels depends on the order of the load. 6.1d changes that order on purpose. The four steady differences go when the panel's `rise` is switched off. Which step inside Chromium keeps the earlier drawing was not established.
+- **Ruling 12:** `tests/shots/shots.spec.ts` has a function, `drawnAfresh(page)`, awaited before each of its eight screenshots. It asks the browser for its layers (`LayerTree.enable`, two frames, `LayerTree.disable`, 300 ms), which makes it draw the page again and changes nothing in the page.
+- **Eight pictures were re-taken once.** Seven differ at the top bar's edges or the grabber's by 39 to 70 pixels; in `panel/390x844-sydney-full-money` the scrolled sheet's content sits one pixel higher. The build session's eight are pixel for pixel Fable's.
+- **Ruled out as the remedy:** a change of the device's scale and back. It redraws too, but the map fits itself again and fifteen pictures change.
+- **Renzo can overrule it.** The other course is to leave the picture test as it was, and it will flag any change to the order of a load.
 
-| Command | Lines |
-| --- | --- |
-| `git log --all --name-only --format= \| grep -E '(^\|/)\.env' \| sort -u` | 0 |
-| `git log -p --all` (197,321 lines), searched with `grep -E '-----BEGIN [A-Z ]*PRIVATE KEY-----'` | 0 |
-| … `grep -P '\bgh[po]_[A-Za-z0-9]{36}\b'` | 0 |
-| … `grep -P '\bsk-[A-Za-z0-9_-]{20,}\b'` | 0 |
-| … `grep -P '\bAKIA[0-9A-Z]{16}\b'` | 0 |
-| … `grep -P '\bxox[baprs]-[A-Za-z0-9-]{10,}\b'` | 0 |
-| … `grep -Pi '(password\|secret\|token\|api[_-]?key)\s*[:=]\s*["'][^"']{8,}["']'` | 0 |
+## Lighthouse
 
-No line to read: no expression matched anything. `secrets-selftest.sh` shows each expression matches one made-up sample (1 of each, `secrets-selftest.log`), so a 0 is not a broken pattern. `git log -p` shows no diff for the 6 merge commits, so the same expressions were also run over `git log -p -m --merges --all` (5,326 lines): 0 each (`secrets-merges.sh`, `secrets-merges.log`).
+| Page | Build session, run 2 | Fable, run 1 (busy PC) | Fable, run 2 (busy PC) | Fable, quiet PC |
+| --- | --- | --- | --- | --- |
+| `/` | 96 | 92 (89, 92, 90, 93, 92) | 92 (92, 93, 93, 91, 92) | 96 (94, 96, 96, 96, 95) |
+| `/r/sydney-inner-city` | 95 | 93 (88, 91, 93, 93, 93) | 93 (93, 93, 93, 92, 93) | 95 (96, 95, 95, 96, 95) |
+| `/regions` | 99 | **86** (93, 89, 86, 86, 86) | **88** (88, 90, 93, 86, 88) | 99 (99, 99, 99, 94, 98) |
+| `/about` | 100 | 100 | 100 | 100 |
 
-## Review (6.1c)
-
-Three read-only reviewers: quality, security and the spec. Their reports are summarised here.
-
-- **Fixed:**
-  - `policy.spec.ts` checked `requests.length >= before`, which always passes. Removed.
-  - `policy.spec.ts`'s second test could compare an absent policy with an absent header. The module now throws if `vercel.json` has no policy.
-  - `/sitemap.xml`'s type is matched as `application/xml` with or without a charset, so the test can hold on the host in 6.3.
-- **Security:** no Critical or Warning findings. The informational ones:
-  - `serve-out.mjs` reads `source` as a regular expression, as ruling 3 says. The host reads it as path-to-regexp. The two agree for both rules today; a later rule with `:param` would not.
-  - Headers are matched on the encoded path. So `/%5F%6Eext/static/…` would miss the cache header. The security headers are on `/(.*)`, so they are unaffected.
-  - The year's cache also applies to a 404 under `/_next/static/`.
-  - If the host gave the build no `VERCEL_PROJECT_PRODUCTION_URL`, the tags would say `localhost`. Check this at 6.3's first deploy.
-- **Left, low:**
-  - **`site-files.spec.ts` reads the local `out/`** (as `region-pages.spec.ts` does). Its expected address is `siteUrl(process.env)` in the test's shell. Under `OZCIV_E2E_URL` (6.3) these two tests would read the local copy, not the deployed site, and would fail if the local build's address differs. Ruling 6 is silent on tests that read `out/`; still-needs-Fable for 6.3.
-  - `vercel.json` is parsed in three places (the server and two tests), with the same small type declared twice.
-  - The two tests cast the parsed JSON without checking it.
-  - "343" is written twice in the row 3 test. The row names it, and the sorted list against `regions.v1.json` already holds it.
-- **Spec drift, kept:**
-  - Tests beyond the rows that come straight from rulings 1 and 5: `$schema`, nothing else in `vercel.json`, no `<lastmod>`, `Allow: /`.
-  - A `CI` case for `e2eTarget`, which is the old config's behaviour.
-  - Row 4's 390 × 844 journey runs on the desktop project at that size, not on the Pixel 7 project (412 wide). The row names a window size.
-- **Rejected:** none.
+- Accessibility 100 on every page in every run. The ordinary line's largest paint: 895 to 1,011 ms on the map pages, 481 or 482 and 301 or 302 ms on the others (bar 2,500).
+- **The quiet run is the one that counts** (ruling 11, as read below). On it `/regions` had a blocking time of 130 ms and the phone run's largest paint was 2,728 and 2,873 ms on the two map pages.
+- **The low readings were the PC's, not the build's.** Read with Fable's own script straight after them, `/regions` on `main`'s build gave 86 (89, 88, 93, 89, 86) and on this build 88. Its blocking time was 426 to 541 ms where the build session read 123 ms.
+- **Why:** three `tsserver.js` processes on this repository (the language servers Claude Code sessions start) had each held a full processor core for hours. Fable could not stop them: the app refuses. With them gone the same build reads 99.
+- **Ruling 11, read 2026-12-05:** a run made while something else holds the PC's processors is not one of the three.
 
 ## Frozen artifacts
 
@@ -108,29 +67,28 @@ Three read-only reviewers: quality, security and the spec. Their reports are sum
 | `data/frozen/badges.config.json` | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` |
 | `data/frozen/yields.config.json` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` |
 
-Checked on 2026-12-05 with `sha256sum` after the finish line; unchanged.
+Checked with `sha256sum` after the picture fix; unchanged.
 
 ## Next session
 
-- **Renzo's word on the push and the pull request for 6.1c.** Fable's check is done.
-- Then **6.1d** from `main` after 6.1c is merged.
-- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1c is built on `p6/6.1c-headers-and-address` and checked; on Renzo's word push it and open its pull request, then 6.1d."
+- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1d is built and checked, every finish-line command green, and is pull request 60. If Renzo has merged it, start 6.2; if not, that merge is his."
 
 ## Tier-tagged open items
 
-- **Opus-ready:** **6.1d** The load on a slow phone (effort high), after 6.1c is merged.
+- **Opus-ready** (low, from the build's review, if Fable wants any):
+  - `loadRest` does not check the rest against the first file (count, codes); both come from one build.
+  - The rest's timers are not cancelled on unmount (`liveRef` keeps it correct); no SIGTERM handler in `npm run lighthouse`.
 - **Still-needs-Fable:**
-  - Under `OZCIV_E2E_URL`, what the tests that read `out/` should do (`site-files.spec.ts`, `region-pages.spec.ts`): skip, or read the deployed files. 6.3 runs the suite that way.
-  - Carried from 6.1b: ruling 8 (three pictures re-taken), ruling 6 as amended, and the reading of ruling 2 for the URL test's bound. Renzo can overrule each.
-  - **6.2, the end-to-end audit**, after 6.1.
+  - Carried from 6.1c: under `OZCIV_E2E_URL`, what the tests that read `out/` should do (`site-files.spec.ts`, `region-pages.spec.ts`). 6.3 runs the suite that way.
+  - **6.2**, the end-to-end audit.
 - **Renzo-only:**
-  - Push, pull request and merge of 6.1c.
-  - Everything listed in `docs/handoff-archive/2026-12-05-after-6.1a-merge.md`, "Renzo-only", items 2 to 6, is unchanged.
-  - At 6.3's first deploy: confirm the share tags carry the production address. That needs the host to give the build `VERCEL_PROJECT_PRODUCTION_URL`.
+  - Delete `C:\RENZOW~1` at the root of the drive: two one-character files Fable wrote to a mistyped path. The app would not let Fable remove them.
+  - Merge pull request 60.
+  - Unchanged: `docs/handoff-archive/2026-12-05-after-6.1a-merge.md`, "Renzo-only", items 2 to 6; and at 6.3's first deploy, confirm the share tags carry the production address.
 
 ## Gotchas found this session
 
-- **Next 16.4.6 builds `app/sitemap.ts` and `app/robots.ts` into `out/` under a static export** with `force-static`. The readiness pass had this as unconfirmed.
-- **Git Bash's `grep -P` needs a UTF-8 locale** (`LC_ALL=C.UTF-8`). Without it, it prints an error and returns no count, which reads like "0 found" if only the count is looked at.
-- **The secret-guard hook blocks a Bash command that holds a made-up token**, even one built to test a regular expression. Build the samples from pieces in a script file (logged in `~/.claude/papercuts.md`).
-- **A policy without `'unsafe-inline'` in `script-src` stops the map loading**, so Next's inline scripts are what the policy's allowance is for. That is ruling 2's reason, now seen.
+- **A Lighthouse reading depends on what else the PC is doing.** Before a run, sample each process's processor time over five seconds and look for a `node.exe` holding a core.
+- **`npm run shots` now draws each page afresh.** If it writes changed pictures at the top bar's edges or the panel's dotted rules, Chromium has stopped redrawing when asked for its layers (ruling 12).
+- **`next build` type-checks the test files:** for a red build of `main`'s code, move the new tests aside first.
+- **Write a patch script with the Write tool, and do not chain a run onto an edit that can fail.** A heredoc edit failed its own check and the next command ran the old script.

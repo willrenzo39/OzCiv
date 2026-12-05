@@ -3,7 +3,7 @@
 // redrawn with it; placing is worked out again at each redraw. Order: names inside hexes (on the
 // Badges layer, badge icons in their place: session 4.2d, ruling 3), markers, island names and
 // inset labels, banners, city labels.
-import type { SiteData } from "../../lib/data";
+import type { FirstStage } from "../../lib/data";
 import {
   ICON_GRID,
   ICON_STROKE,
@@ -69,7 +69,7 @@ export class NamesLayer {
 
   constructor(
     private readonly ctx: CanvasRenderingContext2D,
-    private readonly data: SiteData,
+    private readonly data: FirstStage,
     private choice: LayerChoice,
   ) {
     this.index = buildNameIndex(data);

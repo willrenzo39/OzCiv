@@ -1,7 +1,7 @@
 // The sixteen pictures (session 4.2e, ruling 7), one test each, written to reports/renderer/ as
 // `<width>x<height>-<view>.png` at one device pixel per CSS pixel. Lay them beside design/mock.html
 // at #view=national, #view=sydney and #view=insets.
-import { expect, test, type Locator } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { copyFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -93,6 +93,25 @@ const SHEET_SHOTS: SheetShot[] = [
   { name: "888x378-sydney", width: 888, height: 378, presses: 0 },
 ];
 
+// A browser keeps what it drew earlier in a load, and how it drew an edge that falls between two
+// pixels then depends on the order things happened in (PHASES 6.1d, ruling 12). Asking it for its
+// layers makes it draw the finished page again and changes nothing in the page, so a picture
+// depends on the page alone. If a later Chromium no longer redraws when asked, `npm run shots`
+// writes changed pictures at the top bar's edges and the panel's dotted rules: that is the sign.
+async function drawnAfresh(page: Page) {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("LayerTree.enable");
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done())),
+      ),
+  );
+  await cdp.send("LayerTree.disable");
+  await cdp.detach();
+  await page.waitForTimeout(300);
+}
+
 /**
  * Waits for the panel's animations to finish (6.1b, ruling 8). A section is 8 px low while `rise`
  * runs, so a scroll worked out from its heading's box during it lands that much short; on a busy PC
@@ -136,6 +155,7 @@ for (const shot of SHEET_SHOTS) {
     }
     // Past the sheet's move, `rise`, any pan that keeps the tile in view, and the names.
     await page.waitForTimeout(900);
+    await drawnAfresh(page);
     await page.screenshot({ path: join(PANEL_OUT, `${shot.name}.png`) });
   });
 }
@@ -167,6 +187,7 @@ for (const shot of PANEL_SHOTS) {
     }
     // Past `rise` (280 ms after a 120 ms delay) and the first draw's names.
     await page.waitForTimeout(700);
+    await drawnAfresh(page);
     await page.screenshot({ path: join(PANEL_OUT, `${shot.name}.png`) });
   });
 }
@@ -179,6 +200,7 @@ for (const shot of SHOTS) {
     await expect(page.getByTestId("map")).toHaveAttribute("data-ready", "true");
     // Past the first draw's names and any cross-fade.
     await page.waitForTimeout(500);
+    await drawnAfresh(page);
     await page.screenshot({ path: join(OUT, `${name}.png`) });
   });
 }
@@ -194,6 +216,7 @@ for (const [width, height] of SIZES) {
       .fill("syd");
     await expect(page.getByRole("option")).toHaveCount(4);
     await page.waitForTimeout(500);
+    await drawnAfresh(page);
     await page.screenshot({
       path: join(PANEL_OUT, `${width}x${height}-search-syd.png`),
     });
@@ -217,6 +240,7 @@ for (const [width, height] of [SIZES[0], SIZES[2]]) {
       );
       // Past the first draw's names.
       await page.waitForTimeout(500);
+      await drawnAfresh(page);
       await page.screenshot({
         path: join(PANEL_OUT, `${width}x${height}-${tab}.png`),
       });
@@ -246,6 +270,7 @@ for (const { width, height, picking } of COMPARE_SHOTS) {
     }
     // Past the sheet's rise, `rise`, any pan that keeps a tile in view, and the names.
     await page.waitForTimeout(900);
+    await drawnAfresh(page);
     await page.screenshot({ path: join(PANEL_OUT, `${name}.png`) });
   });
 }
@@ -259,6 +284,7 @@ for (const [width, height] of [SIZES[0], SIZES[2]]) {
       await tab.goto(`/${page}`);
       await expect(tab.getByRole("heading", { level: 1 })).toBeVisible();
       await tab.waitForTimeout(300);
+      await drawnAfresh(tab);
       await tab.screenshot({
         path: join(PANEL_OUT, `${width}x${height}-${page}.png`),
       });
@@ -274,6 +300,7 @@ test("panel 390x844-menu", async ({ page }) => {
   await expect(page.getByTestId("menu")).toBeVisible();
   // Past the first draw's names.
   await page.waitForTimeout(500);
+  await drawnAfresh(page);
   await page.screenshot({ path: join(PANEL_OUT, "390x844-menu.png") });
 });
 

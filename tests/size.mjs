@@ -5,11 +5,12 @@
 // and are shown, not counted. Run `npm run build` first. Next.js 16 no longer prints this in its
 // build output, and a bundle analyser would be a new dependency. The sums are in size-lib.mjs.
 // Session 5.2c, ruling 8: the home page and one region page, against the same limit.
+// Session 6.1d, ruling 1: also the data for first paint, the first stage's seven files in out/data/.
 import { readFileSync } from "node:fs";
 import { join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { firstLoad, report } from "./size-lib.mjs";
+import { dataReport, firstLoad, report } from "./size-lib.mjs";
 
 const out = fileURLToPath(new URL("../out", import.meta.url));
 const gz = (buf) => gzipSync(buf, { level: 9 }).length;
@@ -39,4 +40,22 @@ for (const page of PAGES) {
   );
   pass &&= result.pass;
 }
+const FIRST_STAGE = [
+  "first",
+  "hexes",
+  "terrain",
+  "map",
+  "points",
+  "badges",
+  "yields",
+];
+const REST = ["regions", "national", "sources"];
+const dataFile = (name) => ({
+  name: `${name}.v1.json`,
+  bytes: gz(readFileSync(join(out, "data", `${name}.v1.json`))),
+});
+const data = dataReport(FIRST_STAGE.map(dataFile), REST.map(dataFile));
+console.log("out/data/");
+for (const line of data.lines) console.log(line);
+pass &&= data.pass;
 if (!pass) process.exit(1);

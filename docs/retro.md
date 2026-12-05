@@ -432,3 +432,13 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** Git Bash's `grep -P` refused to run without a UTF-8 locale and printed no count, so the first secrets log read like nothing was found when nothing had been searched. And a Python edit turned `\b` into a backspace in a test's pattern.
 - **Worked:** writing each row's test red before its code, and planting a policy without `'unsafe-inline'`, showed the rows fail for the fault they are there for. A self-test of the search patterns on made-up samples made "0 lines" mean something.
 - **Rule change to propose:** a search whose pass is "no lines found" ships with a self-test that each pattern matches one sample, run in the same shell.
+
+## 2026-12-05 — session 6.1d (Opus) — status: proposed
+- **Went wrong:** `npm run shots` was first run in the finish line, after the code was committed, so six changed pictures surfaced at the end, and an hour went on a cause that could not be found (identical DOM, CSS, boxes and canvases; different anti-aliasing).
+- **Worked:** building `main` in a separate worktree on the same PC split "the change did it" from "the machine did it" in minutes, and each ruled row was seen red on main's build before its code.
+- **Rule change to propose:** run `npm run shots` once as soon as a ticket touches the load or the page's order of rendering, not only in the finish line.
+
+## 2026-12-05 — session 6.1d, Fable's check (Fable) — status: proposed
+- **Went wrong:** the picture test had been recording what the browser kept from earlier in a load, so a ticket that changed the load's order on purpose looked like it changed six pictures. And `npm run lighthouse` failed on a page the ticket does not touch, because three stuck language servers each held a processor core.
+- **Worked:** running the same test on `main`'s build and on the new one, after one change to the test, showed the two give the same pictures; reading `main`'s build with Lighthouse at the same moment showed the low figure was the PC's.
+- **Rule change to propose:** `npm run lighthouse` samples the PC's processors before its first run and says so, and stops, if a process is holding a core.

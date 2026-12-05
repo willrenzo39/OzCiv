@@ -1,7 +1,12 @@
 // What the legend card says (session 4.2d, rulings 3 to 5; DESIGN.md §3.6 and §6 item 2), worked
 // out from the site files. Pure: Legend.tsx draws it. The colours, breaks and formats are 4.2a's.
 import { mix, parseHex, rgbCss } from "../../lib/colour";
-import { KIND_INSET, KIND_LAND, type SiteData } from "../../lib/data";
+import {
+  KIND_INSET,
+  KIND_LAND,
+  type FirstStage,
+  type SiteData,
+} from "../../lib/data";
 import { formatValue } from "../../lib/format";
 import { hexCentre } from "../../lib/hex";
 import type { IconName } from "../../lib/icons";
@@ -203,7 +208,7 @@ export type NoteCity = {
 };
 
 /** The enlarged cities of map.v1.json, in its order. Worked out once, after loading. */
-export function buildNoteCities(data: SiteData): NoteCity[] {
+export function buildNoteCities(data: FirstStage): NoteCity[] {
   const { hexes } = data;
   const byCode = new Map(data.regions.regions.map((r, i) => [r.code, i]));
   const hexesOf: number[][] = data.regions.regions.map(() => []);
@@ -307,7 +312,7 @@ export function noteLine(
  * The colours of the pill's strip (4.2e, ruling 2): the layer's ten ramp steps; on Terrain the six
  * class fills; on Badges the 19 badge colours in the legend's order (a variant shares its badge's).
  */
-export function pillStrip(data: SiteData, choice: LayerChoice): string[] {
+export function pillStrip(data: FirstStage, choice: LayerChoice): string[] {
   if (choice.layer === "terrain") return TERRAIN_CLASSES.map((c) => c.fill);
   if (choice.layer === "badges")
     return [...data.badges.badges, ...data.badges.fallbacks].map(

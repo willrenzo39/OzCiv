@@ -135,8 +135,12 @@ test("acceptance row 2: while the site files are held back", async ({
     await route.continue();
   });
   await page.goto(SYDNEY);
-  // The site files are asked for once the page has mounted: its script has run.
-  await firstAsk;
+  // 6.1d, ruling 5: the preloads ask for the first stage from the head, before any script runs, so
+  // the sign that the script has run is the map element's `data-mounted`, set as the page mounts.
+  await Promise.all([
+    firstAsk,
+    expect(mapRoot(page)).toHaveAttribute("data-mounted", "true"),
+  ]);
   await settle(page);
   expectEqual(await boxes(page), off, "files held against script off");
   release();

@@ -13,6 +13,7 @@
     "format:check": "prettier --check .",
     "perf": "playwright test -c tests/perf/playwright.config.ts",
     "size": "node tests/size.mjs",
+    "lighthouse": "node tests/lighthouse.mjs",
     "shots": "playwright test -c tests/shots/playwright.config.ts"
   },
   "dependencies": {
@@ -28,6 +29,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "lighthouse": "13.7.0",
     "prettier": "3.10.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
