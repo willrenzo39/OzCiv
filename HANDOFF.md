@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-06 — after session 6.3a-1 (what a visitor is told; built and checked by Fable; the push waits for Renzo's word)
+# HANDOFF — 2026-12-06 — after session 6.3a-1 (what a visitor is told; built and checked by Fable; in a pull request for Renzo to merge)
 
 ## State now
 
-- **6.3a-1 is built** on `p6/6.3a-1-words`, cut from `main` at `e0f21c6`. Committed; not pushed, no pull request. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.2-audit.md`.
+- **6.3a-1 is built** on `p6/6.3a-1-words`, cut from `main` at `e0f21c6`. Pushed on Renzo's word, and its pull request is open; Renzo merges it. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.2-audit.md`.
 - **Rows 1 to 9 are green, and Fable's check passes** (below). Ruling 10's paragraph was added to `.claude/skills/triage/SKILL.md` by the planning session: a hook stops a build session from editing anything under `.claude/`.
 - **What changed for a visitor:**
   - "median region" replaces "national median" in every panel and compare row.
@@ -93,7 +93,7 @@ Checked with `sha256sum` on 2026-12-06 after the finish line. They equal the pre
 
 ## Next session
 
-- Renzo's word on the push of `p6/6.3a-1-words` and its pull request; Renzo merges it.
+- Renzo merges the pull request of `p6/6.3a-1-words`.
 - Then **6.3a-2** (Opus, effort high), from `main` after the merge. Then **6.3a-3** (Opus, effort medium; needs `data/raw/`, so this PC).
 
 ## Tier-tagged open items
@@ -101,7 +101,7 @@ Checked with `sha256sum` on 2026-12-06 after the finish line. They equal the pre
 - **Opus-ready:** 6.3a-2 and 6.3a-3. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
 - **Still-needs-Fable:** nothing from this ticket. Fable's check of 6.3a-2 and of 6.3a-3, when each is built.
 - **Renzo-only:**
-  - The push, the pull request and the merge of this branch.
+  - The merge of this branch's pull request.
   - Everything carried in the archived hand-off's Renzo-only list, items 2 to 10, unchanged.
 
 ## Gate status (Phase 6)
