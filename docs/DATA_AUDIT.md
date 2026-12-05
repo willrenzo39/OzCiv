@@ -6,7 +6,7 @@ The build-in-public log. Two parts: tables the pipeline rewrites on every run, a
 
 ## Part 1 — Generated tables
 
-Everything between the markers is rewritten by `ozciv audit`. Do not edit by hand. Empty until session 1.2 runs the pipeline for the first time.
+Everything between the markers is rewritten by `ozciv audit`. Do not edit by hand.
 
 <!-- AUTO:BEGIN -->
 
