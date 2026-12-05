@@ -28,4 +28,5 @@ Tested in the readiness pass, on Next 16.4.6 with `output: "export"` and the web
 - Slugs are now public addresses. A region's `slug` comes from its ABS name; renaming one breaks links that people have posted. A change to how slugs are made needs redirects, or a new decision.
 - `PLAN.md` §4.4 lists the two font files. They are a third-party work in a public repository: their licence text is committed beside them, and the About page names the face.
 - The site's own address is needed at build time for the share tags, because a preview's picture needs a full address. It comes from `OZCIV_SITE_URL`; session 6.3 sets it.
+  - 2026-12-05: PHASES 6.1c, ruling 4 replaced this. The address comes from `siteUrl()` in `src/lib/site.ts`: `OZCIV_SITE_URL` if set, else `https://` and the host's `VERCEL_PROJECT_PRODUCTION_URL`, else `http://localhost:3000`; 6.3 sets nothing.
 - A comparison (`?vs=`) and a layer have no picture of their own: the link previews as the region.
