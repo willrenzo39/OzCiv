@@ -2,10 +2,10 @@
 
 ## State now
 
-- **6.1d is built and checked** on `p6/6.1d-load`: code in `b01797a`, ruling 12 in `0dc97b7`, the picture fix in `fbe4f63`, this hand-off after it. Not pushed, no pull request (Renzo's word starts both).
+- **6.1d is built and checked** on `p6/6.1d-load`: code in `b01797a`, ruling 12 in `0dc97b7`, the picture fix in `fbe4f63`, this hand-off after it. Pushed on Renzo's word, and pull request 60 is open; Renzo merges it.
 - **Every finish-line command exits 0.** `npm run lighthouse` passes on a quiet PC: 96, 95, 99 and 100 against a bar of 90. Fable's two earlier runs read `/regions` at 86 and 88 while three stuck processes held processor cores ("Lighthouse", below).
 - **Row 12 is green.** The cause of the changed pictures is found and ruled (ruling 12, below).
-- **Next:** Renzo's word on the push and the pull request; Renzo merges; then **6.2**.
+- **Next:** Renzo merges pull request 60; then **6.2**.
 - **The build session's own hand-off** (what is built, each row's red and green, the review, what it ruled out on the pictures) is `docs/handoff-archive/2026-12-05-6.1d-built.md`.
 
 ## What is built (short)
@@ -71,7 +71,7 @@ Checked with `sha256sum` after the picture fix; unchanged.
 
 ## Next session
 
-- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1d is built and checked on `p6/6.1d-load`, every finish-line command green (not pushed); on Renzo's word push it and open its pull request, and after the merge start 6.2."
+- Resume prompt for planning: "Read HANDOFF.md in the OzCiv repository. You are the planning session. 6.1d is built and checked, every finish-line command green, and is pull request 60. If Renzo has merged it, start 6.2; if not, that merge is his."
 
 ## Tier-tagged open items
 
@@ -83,7 +83,7 @@ Checked with `sha256sum` after the picture fix; unchanged.
   - **6.2**, the end-to-end audit.
 - **Renzo-only:**
   - Delete `C:\RENZOW~1` at the root of the drive: two one-character files Fable wrote to a mistyped path. The app would not let Fable remove them.
-  - Push `p6/6.1d-load`, open the pull request, merge.
+  - Merge pull request 60.
   - Unchanged: `docs/handoff-archive/2026-12-05-after-6.1a-merge.md`, "Renzo-only", items 2 to 6; and at 6.3's first deploy, confirm the share tags carry the production address.
 
 ## Gotchas found this session
