@@ -1,4 +1,4 @@
-# HANDOFF — 2026-12-06 — after session 6.3a-5 (share tags on About and All regions; built by Opus, waits for Fable's check and Renzo's word to push)
+# HANDOFF — 2026-12-06 — after session 6.3a-5 (share tags on About and All regions; built by Opus, checked by Fable, waits for Renzo's word to push)
 
 ## State now
 
@@ -23,13 +23,22 @@
 - Critical, Warning: none on any axis. Spec audit: no gaps, drift or mismatches; both sentences letter for letter.
 - Info, left as is: the card's `{ url, width, height }` is now written on three pages and each title twice (as the ruling shapes it; a shared constant would be a refactor beyond the ticket). Row 1's `og:url` check is "ends with `/about`", as ruling 2 words it. "340" is hard-coded in the regions sentence, as in `HOME_DESCRIPTION` (Fable's words).
 
+## Fable's check, 2026-12-06
+
+Made with Fable's own script (`p6-check-scripts/fable-6.3a-5/tags.mjs`), written before the build handed off and run red on `main` first (30 fails, all on the two pages). On `a5b1c46`, with no build session working:
+
+- **1,088 checks, all pass.** A build of the branch against a build of `main` at `dc0d251`, both made with the host's address. The two pages carry ruling 1's sentences and ruling 2's tags, each once, the same `og:` and `twitter:` tags as the home page has, and no canonical link. The other 343 pages carry `main`'s title, metas and links; all 345 pages read as on `main`, word for word; the 353 files that are not pages or payloads (data, share images, sitemap, icon) are `main`'s byte for byte. Each sentence is in `src/lib/share.ts` once and nowhere else in `src`.
+- **The page payloads** (`.txt`) all differ from `main`'s by the build's own id and nothing else (three read side by side); the two pages' payloads carry the sentence too, so a visitor who arrives by a click inside the site gets the same description.
+- **CONTRIBUTING's eight checks, run again:** all exit 0. `test` 487 passed; `test:e2e` 417 passed; `pytest` 604 passed. `npm run shots` 48 passed and changed no picture.
+- **The diff read:** six files, the code as the ticket's notes shape it. No finding.
+
 ## What was not verified
 
-- The tags on the deployed site: that is Fable's after-merge check (part c's row 4 on these two addresses). Fable's comparison of every page's tags with a build of `main` is also not done by the builder, as the ticket allows.
+- The tags on the deployed site: that is Fable's after-merge check (part c's row 4 on these two addresses). `host-two.mjs`, beside the script above, is written for it and fails today as it should.
 
 ## Next session
 
-- Fable's check of `p6/6.3a-5-share-tags`; then, on Renzo's word, its push and pull request; Renzo merges (a production deploy). Renzo reviews the two descriptions in that pull request.
+- On Renzo's word, the push of `p6/6.3a-5-share-tags` and its pull request; Renzo merges (a production deploy). Renzo reviews the two descriptions in that pull request.
 - Then part d (Renzo) and 6.4.
 
 ## Tier-tagged open items
@@ -65,7 +74,7 @@
 | Check | Result | Evidence |
 | --- | --- | --- |
 | 6.3 part c | Merged | Pull requests 66 and 67; `main` at `dc0d251` |
-| 6.3a-5 | **Built; rows 1 to 3 pass; waits for Fable's check** | Above |
+| 6.3a-5 | **Built and checked by Fable; rows 1 to 3 pass** | Above |
 | 6.3 part d; 6.4 | Not run | |
 
 ## Gotchas found this session
