@@ -47,7 +47,7 @@ Made with Fable's own script (`p6-check-scripts/fable-6.3c/host.mjs`), on `50256
 - **The host asked directly: 181 checks, all pass.** Rows 1 to 5 are as the table says. Beyond them: the six headers are also on `/`, a share image and the sitemap; no response tells a search engine to stay away; a page and a data file are sent `max-age=0, must-revalidate`; the plain `http` address redirects to `https`; every tenth address in the sitemap answers 200. The ten data files, 34 share images, the sitemap and `robots.txt` are the local build's byte for byte; `/`, `/regions`, `/about`, the 404 page and 34 region pages read as the local build's, word for word.
 - **Rows 6 and 7 run again on a quiet PC** (sampled over five seconds first: no process held a core). `test:e2e` against the host: 416 passed. Lighthouse: 98, 98, 98 and 100, Accessibility 100 on every run; ordinary-line largest paint 773, 820, 605 and 400 ms. The build's numbers stand.
 - **Ruled:** row 3's cache header passes (the same three directives). Row 8 passes on direct evidence: Renzo's screenshot of the project shows the deployment Ready. The README branch holds the given words and nothing else.
-- **Found, outside the rows:** `/about` and `/regions` carry no `og:` or `twitter:` tag, so a link to either previews with its title alone. 5.2c ruled share tags for `/` and the region pages only. It is Renzo's call, below.
+- **Found, outside the rows:** `/about` and `/regions` carry no `og:` or `twitter:` tag, so a link to either previews with its title alone. 5.2c ruled share tags for `/` and the region pages only. Renzo said to cut a ticket: 6.3a-5.
 
 ## What was not verified
 
@@ -80,7 +80,7 @@ Not touched by this session; unchanged from `docs/handoff-archive/2026-12-06-aft
 ## Tier-tagged open items
 
 - **Still-needs-Fable:** none. Row 3's cache header and row 7's missing sample are ruled in Fable's check above.
-- **Opus-ready:** none new. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
+- **Opus-ready:** 6.3a-5, share tags on `/about` and `/regions` (cut 2026-12-06 on Renzo's word; from `main` once pull request 66 is merged). The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
 - **Renzo-only:**
   1. The word to push `p6/6.3c-deployed` and `p6/6.3c-readme` and open their pull requests; their merges.
   2. **His checks, carried to 6.3 part d:** his minute as a stranger on his phone; a real trackpad; the frame gap on his phone; a share card where Housing is 10 (A10); the screen reader if he wants it; an iPad (B2) and Safari on a Mac (B7) if he has them.
@@ -92,7 +92,7 @@ Not touched by this session; unchanged from `docs/handoff-archive/2026-12-06-aft
   8. **`DATA_AUDIT.md`'s empty Grid table** (F3): before a post links there.
   9. **`task-progress.md`** and two prompt files under `docs/` (F6): keep or delete.
   10. **Unchanged from earlier hand-offs:** at 6.3, the domain, the Vercel project and the share previews; before 6.4, the name; the two things Fable ruled in 6.1d that he can overrule, and 6.1d's ruling 12; the retro entries marked `proposed`; the older list in `docs/handoff-archive/2026-12-05-after-6.0-lighthouse.md`, item 6.
-  11. **Share tags on `/about` and `/regions`** (Fable's check): a small ticket before any post, or left as it is. Fable's advice: the ticket.
+  11. **The two descriptions in ticket 6.3a-5** are Fable's words; his review of them is in that ticket's pull request.
   - Items 2 to 10 are carried unchanged from `docs/handoff-archive/2026-12-06-after-6.2-audit.md`. Two notes beside them, not edits: of item 10, the domain and the Vercel project are now done (part b) and the share previews remain; item 2's iPad check is to be made with total canvas memory in mind (6.3a-2's hand-off).
 
 ### Part d's checks (carried unchanged from `docs/PHASES.md`, each to be answered done or not done)
