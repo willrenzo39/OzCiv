@@ -477,3 +477,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** Fable had told Renzo the yields strip does not say which scores mean pressure when the panel already says it, found only when the ticket was being cut; and Fable's check first failed 15 times in WebKit for the check's own reasons (WebKit does not Tab to links; the control follows the address by a frame).
 - **Worked:** recording 114 boxes from the host, which serves `main`, before the build handed off turned "nothing else moves" into a half-pixel comparison in three engines.
 - **Rule change to propose:** before answering Renzo about what the site says or lacks, Fable greps `src` for the words; a recalled reading of the page is not a source.
+
+## 2026-12-06 — session 6.4, launch kit (Opus) — status: proposed
+- **Went wrong:** post 6 came out at 323 against 280 on the first count, and a plain word scan flagged "first", "only" and "most" used in their ordinary sense, so three sentences were reworded after drafting.
+- **Worked:** reading each figure from the built page's text (and the badge note's figure lines in the page's payload) before writing its sentence, then checking every trace quote against `out/` with one script.
+- **Rule change to propose:** a ticket with a character limit and a banned-word list ships its counting and scanning script with the ticket, so builder and checker run the same one.
