@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-06 — after session 6.3a-3 (the Other Territories' disasters; built, waits for Fable's check)
+# HANDOFF — 2026-12-06 — after session 6.3a-3 (the Other Territories' disasters; built and checked by Fable, waits for Renzo's word to push)
 
 ## State now
 
-- **6.3a-3 is built** on `p6/6.3a-3-territories`, cut from `main` at `c5a6989` (6.3a-4 merged, pull request 64), one commit. Not pushed; no pull request. Fable checks it first; the push waits for Renzo. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.3a-4.md`.
+- **6.3a-3 is built** on `p6/6.3a-3-territories`, cut from `main` at `c5a6989` (6.3a-4 merged, pull request 64), one commit. Not pushed; no pull request. Fable checked it (below); the push waits for Renzo. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.3a-4.md`.
 - **What changed:**
   - **Ruling 1.** `scripts/ozciv/places.py`: `_declarations` gives a region whose code begins with the Other Territories' digit (`OTHER_TERRITORIES`, read from `metrics.STATES`) no count and no parts; `place_metrics` flags each missing `declared_*` value `not_published` (`DECLARED_IDS`). Every other region keeps 0 for no rows. The columns are now float, as the table's other columns with a missing value are; the CSV and JSON write them as before.
   - **Ruling 6.** `scripts/ozciv/export.py`, `sources_doc`: `b6-cyclone-tracks`'s period is `places.cyclone_period(tables)`. The manifest keeps the module's words.
@@ -11,6 +11,20 @@
   - **Ruling 5.** `reports/scoring_calibration.csv`: the four rows' `yield_hazard` from `1` to empty, by hand, to what `score.golden_rows` gives (its test listed exactly those four cells). `reports/scoring_calibration.py` was not run. `audit.py` unchanged: no check failed.
   - **Rebuilt by the pipeline:** `public/data/regions.v1.json`, `national.v1.json`, `sources.v1.json`; `reports/region_metrics.csv`, `reports/distribution_report.md`; the generated tables of `docs/DATA_AUDIT.md` (the audit's own output).
   - **New tests:** rows 1, 2 and 7 (below). No dependency added. Nothing under `data/frozen/` changed.
+
+## Fable's check, 2026-12-06
+
+Made with Fable's own two scripts (`p6-check-scripts/fable-6.3a-3/`, written from the ticket before the build handed off), on `edbe1ce`, with no build session working.
+
+- **On the files, 124 checks, all pass** (46 of 116 failed on `main`). Against copies of `main`'s data, reports and built site: only 90101 to 90104 differ in `regions.v1.json`, `first.v1.json` and the two CSVs, each in the six values, their flags and the Hazard yield; the national file differs in the six metrics only; the sources file in `b7`'s fourth note and `b6`'s period only. As text, `/`, `/about` and the 404 page read as they did; each of the other 336 region pages changed in one line, its standing on declared disasters; `/regions` in eight cells, a count to "no data". Only the four share images differ.
+- **In Chromium 159, Firefox 159 and WebKit 27.2, 114 checks, all pass** (28 of 38 failed on `main`'s site, in Chromium). The four panels read "no data" and "not published for this region", list no parts, and draw the Hazard cell as their Housing cell is drawn. Ruling 3's four sentences and both drawer lines read as given; the drawer differs from `main`'s in three entries only. `/regions` puts the four last both ways. The console is quiet.
+- **Seen by Fable in pictures:** on the Hazards layer's declared view each of the four hexes is the no-data colour (a pale red on `main`); the compare view of Christmas Island beside Sydney Inner City; the three changed shots, each compared pixel by pixel with `main`'s (every changed pixel is inside the Hazard cell, or inside the mesh blocks' line).
+- **The finish line, run again by Fable:** `pytest` 604 passed; `ozciv audit` and `ozciv build` exit 0, and on the committed tree they changed no file of `public/data`, `reports` or `docs/DATA_AUDIT.md`. The ten site commands exit 0 (`test` 487, `test:e2e` 416, `perf` 12, `shots` 48 and no picture changed again). Two stuck `tsserver.js` each held one core of 16 during the run, and `perf` passed all the same. The frozen hashes are unchanged.
+- **The three questions, ruled** (and written under the ticket in `docs/PHASES.md`):
+  1. `declared_storm`'s third break stands at 1. Recounted from the regions file, it is what the 336 values give. Ruling 2 pins the breaks of `declared_disasters` and the six medians, which hold; the site's code reads no metric's breaks.
+  2. Row 8 takes the two Data & Sources pictures: they show ruling 3's own line.
+  3. Ruling 6's test stands as built. The period of `cyclones_100km` in the national file is ruling 6's own first sentence, and row 2 tests `places.cyclone_period`.
+- **The review's three left warnings stand as left.**
 
 ## Rows: red, then green
 
@@ -83,30 +97,26 @@ Checked with `sha256sum` after the second build. They equal the previous hand-of
 
 ## Next session
 
-- Fable's check of this branch, then the push and pull request on Renzo's word.
+- On Renzo's word, the push and pull request of `p6/6.3a-3-territories`; Renzo merges it.
+- Then 6.3 part b (Renzo: the host), part c (the deployed site checked) and part d (Renzo's previews and the hands-on checks).
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:**
-  - **`declared_storm`'s deciles moved:** `[0, 0, 0, 1, 1, 2, 3, 4, 5]` became `[0, 0, 1, 1, 1, 2, 3, 4, 5]` (the third break, 0 to 1), from taking four zeros out. Ruling 2 and row 4 pin only `declared_disasters`' deciles and the six medians, which hold, so the build did not stop. No yield, badge or trait reads that metric's deciles (the site keeps them only as data).
-  - **Row 8's list and the sources pictures:** the two Data & Sources pictures changed by ruling 3's mesh-blocks line, which row 8 does not list. Does row 8 take them?
-  - **Ruling 6's test:** the substitute comparison above. Does it stand?
-  - The check of this build.
+- **Still-needs-Fable:** none. The build's three questions (`declared_storm`'s breaks `[0, 0, 0, 1, 1, 2, 3, 4, 5]` to `[0, 0, 1, 1, 1, 2, 3, 4, 5]`; the two Data & Sources pictures that row 8 did not list; ruling 6's test) are ruled in Fable's check above.
 - **Opus-ready:** none new. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
-- **Renzo-only:** the push and pull request after Fable's check; the iPad check in 6.3 part d; everything carried in the archived hand-off's Renzo-only list, unchanged.
+- **Renzo-only:** the word to push and open the pull request, and its merge; the iPad check in 6.3 part d; everything carried in the archived hand-off's Renzo-only list, unchanged.
 
 ## Gate status (Phase 6)
 
 | Check | Result | Evidence |
 | --- | --- | --- |
 | 6.3a-1, 6.3a-2, 6.3a-4 merged | Pass | `main` at `c5a6989` (pull requests 62, 63, 64) |
-| 6.3a-3 | **Built; rows 1 to 8 green, three questions for Fable** | This branch; the finish line above |
+| 6.3a-3 | **Built and checked by Fable; rows 1 to 8 green** | This branch; the finish line and Fable's check above |
 | 6.3 parts b, c, d; 6.4 | Not run | |
 
 ## What was not verified
 
-- Which processes held the processor during `perf` (sample refused).
-- The four regions' hexes on the Hazards layer's declared view in a browser: no shot shows them; it follows from the null Hazard yield, which the renderer draws as no data (PHASES §6: "A region with no yield is `nodata`").
+- Which processes held the processor during the build's own `perf` (sample refused); Fable's run is above.
 - A real iPad; the real host.
 
 ## Gotchas found this session
