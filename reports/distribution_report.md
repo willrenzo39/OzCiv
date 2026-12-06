@@ -1464,7 +1464,7 @@ Lowest: Queanbeyan (0), Snowy Mountains (0), South Coast (0), Goulburn - Mulware
 
 ### `declared_disasters`
 
-Regions with a value: 340. Missing: none.
+Regions with a value: 336. Missing: not_published 4.
 
 | Figure | Value |
 |---|---|
@@ -1482,7 +1482,7 @@ Lowest: Sydney Inner City (0), Canada Bay (0), North Sydney - Mosman (0), Brunsw
 
 ### `declared_flood`
 
-Regions with a value: 340. Missing: none.
+Regions with a value: 336. Missing: not_published 4.
 
 | Figure | Value |
 |---|---|
@@ -1500,7 +1500,7 @@ Lowest: Sydney Inner City (0), Canada Bay (0), North Sydney - Mosman (0), Brunsw
 
 ### `declared_storm`
 
-Regions with a value: 340. Missing: none.
+Regions with a value: 336. Missing: not_published 4.
 
 | Figure | Value |
 |---|---|
@@ -1518,7 +1518,7 @@ Lowest: Queanbeyan (0), Bathurst (0), Orange (0), Kiama - Shellharbour (0), Albu
 
 ### `declared_bushfire`
 
-Regions with a value: 340. Missing: none.
+Regions with a value: 336. Missing: not_published 4.
 
 | Figure | Value |
 |---|---|
@@ -1536,7 +1536,7 @@ Lowest: Queanbeyan (0), Goulburn - Mulwaree (0), Coffs Harbour (0), Broken Hill 
 
 ### `declared_cyclone`
 
-Regions with a value: 340. Missing: none.
+Regions with a value: 336. Missing: not_published 4.
 
 | Figure | Value |
 |---|---|
@@ -1554,7 +1554,7 @@ Lowest: Queanbeyan (0), Snowy Mountains (0), South Coast (0), Goulburn - Mulware
 
 ### `declared_other`
 
-Regions with a value: 340. Missing: none.
+Regions with a value: 336. Missing: not_published 4.
 
 | Figure | Value |
 |---|---|

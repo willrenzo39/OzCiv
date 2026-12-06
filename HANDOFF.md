@@ -1,73 +1,89 @@
-# HANDOFF — 2026-12-06 — after session 6.3a-4 (the yields strip, lined up; built and checked by Fable; in a pull request for Renzo to merge)
+# HANDOFF — 2026-12-06 — after session 6.3a-3 (the Other Territories' disasters; built and checked by Fable, waits for Renzo's word to push)
 
 ## State now
 
-- **6.3a-4 is built** on `p6/6.3a-4-yields`, cut from `main` at `a1b4a37`, one commit. Fable has checked it (below). Pushed on Renzo's word, and its pull request is open; Renzo merges it. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.3a-2.md`.
+- **6.3a-3 is built** on `p6/6.3a-3-territories`, cut from `main` at `c5a6989` (6.3a-4 merged, pull request 64), one commit. Not pushed; no pull request. Fable checked it (below); the push waits for Renzo. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.3a-4.md`.
 - **What changed:**
-  - **Ruling 1.** `src/components/panel/Yields.tsx`: each cell's `<button>` gains `flex flex-col`, Fable's measured mechanism. Its content starts at the top under the cell's padding; a shorter caption leaves its spare room underneath. The header comment says so. Nothing else in the component changed (the icon keeps `mx-auto`, the pips their centred row).
-  - **Ruling 3.** `docs/DESIGN.md` §5.2: the ruled paragraph, letter for letter, after the numbered list and before the paragraph on a region of under 100 people.
-  - **Row 1.** New `e2e/yields-strip.spec.ts`, `describe("6.3a-4 row 1")`, on `/r/sydney-inner-city` and `/r/christmas-island`, both projects.
-- No data changed: nothing under `public/data/`, `scripts/`, `data/` or `data/frozen/`. No dependency added. No earlier test edited.
-
-## Rows: red, then green
-
-| Row | Test | Red (before the code) | Green |
-| --- | --- | --- | --- |
-| 1 | `e2e/yields-strip.spec.ts` "6.3a-4 row 1" (2 regions × 2 projects) | 4 failed on the build of `main`'s component: icon starts differed by 6.03 px (Sydney desktop: 455.08 against 449.05 in Gold and Science) | 4 passed |
-| 2 | This hand-off | — | pass (below) |
-
-- Row 1 reads tops only (`getBoundingClientRect().top`), never a size. It keeps the cells whose top is within 0.5 px of the first cell's, asserts at least two, and compares the icon, name, number, pips and the figure's first line among them to within 0.5 px.
-
-## Finish line (shared ruling 1), each exit code
-
-`npm ci` 0 · `format:check` 0 · `lint` 0 · `typecheck` 0 · `test` 0 (483 passed) · `build` 0 · `test:e2e` 0 (412 passed, 328 skipped; was 408, plus row 1's four) · `size` 0 (first stage 67.5 KB) · `perf` 0 (12 passed, 2 skipped) · `shots` 0 (48 passed).
-
-- **Which runs count.** The planning session ran its own check script in three browser engines today from about 09:52 to 10:06:14, while this session's first `test:e2e`, `perf` and `shots` ran (`out/` built 09:59:37). Those runs are **not counted**. `test:e2e`, `size`, `perf` and `shots` were run again from 10:06:57 to 10:12:52 with nothing else in a browser; **those are counted**, with the results above. Both rounds gave the same exit codes and the same seven pictures.
-- After the review, row 1's test was wrapped in `describe("6.3a-4 row 1")` and given a guard on an empty strip; `format:check`, `lint`, `typecheck` then exit 0 and row 1 alone passed 4 of 4. The full `test:e2e` was not re-run after that change of wrapper only.
-- Two `tsserver.js` processes (33004, 61520) were running at the start; their processor use was not sampled. `perf` passed in both rounds.
+  - **Ruling 1.** `scripts/ozciv/places.py`: `_declarations` gives a region whose code begins with the Other Territories' digit (`OTHER_TERRITORIES`, read from `metrics.STATES`) no count and no parts; `place_metrics` flags each missing `declared_*` value `not_published` (`DECLARED_IDS`). Every other region keeps 0 for no rows. The columns are now float, as the table's other columns with a missing value are; the CSV and JSON write them as before.
+  - **Ruling 6.** `scripts/ozciv/export.py`, `sources_doc`: `b6-cyclone-tracks`'s period is `places.cyclone_period(tables)`. The manifest keeps the module's words.
+  - **Ruling 4.** `data/curated/receipts.csv`: the fourth note of `b7-disaster-declarations`, letter for letter.
+  - **Ruling 7.** `docs/DATA_AUDIT.md`: the field note, newest, letter for letter, under `### 2026-12-06 — Session 6.3a-3, the Other Territories' disasters`.
+  - **Ruling 5.** `reports/scoring_calibration.csv`: the four rows' `yield_hazard` from `1` to empty, by hand, to what `score.golden_rows` gives (its test listed exactly those four cells). `reports/scoring_calibration.py` was not run. `audit.py` unchanged: no check failed.
+  - **Rebuilt by the pipeline:** `public/data/regions.v1.json`, `national.v1.json`, `sources.v1.json`; `reports/region_metrics.csv`, `reports/distribution_report.md`; the generated tables of `docs/DATA_AUDIT.md` (the audit's own output).
+  - **New tests:** rows 1, 2 and 7 (below). No dependency added. Nothing under `data/frozen/` changed.
 
 ## Fable's check, 2026-12-06
 
-Made with Fable's own script (`p6-check-scripts/fable-6.3a-4/`, written from the ticket before the build handed off), on `ab3c5a6`, with nothing else running in a browser.
+Made with Fable's own two scripts (`p6-check-scripts/fable-6.3a-3/`, written from the ticket before the build handed off), on `edbe1ce`, with no build session working.
 
-- **1,055 checks, all pass, in Chromium 159, Firefox 159 and WebKit 27.2.** Against the site built from `main`, the same script failed 126.
-  - **Side by side with the site built from `main`,** at 1,440 × 900, 1,024 × 768, 390 × 844 with touch and 888 × 378, on Sydney Inner City, Christmas Island, Illawarra Catchment Reserve and Warrnambool: the strip, each cell and what stands beside the strip keep their boxes. No part of a cell moved sideways, changed size or moved down. In each row of cells the icons, names, numbers, pips and figures each start at one height.
-  - **What moved:** on Sydney Inner City at 1,440 × 900, the parts of Gold and Science, up 6 px, and nothing else. At 888 × 378 only Gold's parts move: which cells are short of the tallest follows how the captions wrap.
-  - **A cell still opens its source note,** by a press and by Enter, and the note is where it was. With the letters spaced out so the six take two rows, each row lines up. With no script, the built page is lined up.
-  - **In Chromium,** a cell in which nothing moved is the same picture to the pixel, and every tenth region (34) was read at 1,440 × 900.
-  - **On the files:** every page reads as it did, word for word. DESIGN §5.2 holds the ruled paragraph, once, where ruled.
-- **The finish line, run again by Fable:** all ten exit 0 (`test:e2e` 412 passed; `perf` 12 passed; `shots` 48 passed and no picture changed again). One `tsserver.js` held a processor core during the run and `perf` passed all the same. `npm audit`, with and without development tools: nothing. The pipeline's 602 tests pass. The frozen hashes are unchanged.
-- **The diff** reads as the rulings say: two classes on the cell's button, one paragraph in DESIGN, one test that compares starts and asserts no size.
-- **Seen in pictures by Fable:** `reports/panel/1440x900-sydney.png` and `reports/panel/390x844-sydney-half.png`. The six line up.
-- **The review's three left warnings stand as left.** Laying a button out as a column is measured here in WebKit 27.2; an older Safari was not tested.
-- **A slip of Fable's:** two runs of this script overlapped the build's first browser runs (09:59 to 10:06). The build repeated them alone, as its finish line says. Logged in `~/.claude/papercuts.md`.
-- **Not checked by Fable:** the real host.
+- **On the files, 124 checks, all pass** (46 of 116 failed on `main`). Against copies of `main`'s data, reports and built site: only 90101 to 90104 differ in `regions.v1.json`, `first.v1.json` and the two CSVs, each in the six values, their flags and the Hazard yield; the national file differs in the six metrics only; the sources file in `b7`'s fourth note and `b6`'s period only. As text, `/`, `/about` and the 404 page read as they did; each of the other 336 region pages changed in one line, its standing on declared disasters; `/regions` in eight cells, a count to "no data". Only the four share images differ.
+- **In Chromium 159, Firefox 159 and WebKit 27.2, 114 checks, all pass** (28 of 38 failed on `main`'s site, in Chromium). The four panels read "no data" and "not published for this region", list no parts, and draw the Hazard cell as their Housing cell is drawn. Ruling 3's four sentences and both drawer lines read as given; the drawer differs from `main`'s in three entries only. `/regions` puts the four last both ways. The console is quiet.
+- **Seen by Fable in pictures:** on the Hazards layer's declared view each of the four hexes is the no-data colour (a pale red on `main`); the compare view of Christmas Island beside Sydney Inner City; the three changed shots, each compared pixel by pixel with `main`'s (every changed pixel is inside the Hazard cell, or inside the mesh blocks' line).
+- **The finish line, run again by Fable:** `pytest` 604 passed; `ozciv audit` and `ozciv build` exit 0, and on the committed tree they changed no file of `public/data`, `reports` or `docs/DATA_AUDIT.md`. The ten site commands exit 0 (`test` 487, `test:e2e` 416, `perf` 12, `shots` 48 and no picture changed again). Two stuck `tsserver.js` each held one core of 16 during the run, and `perf` passed all the same. The frozen hashes are unchanged.
+- **The three questions, ruled** (and written under the ticket in `docs/PHASES.md`):
+  1. `declared_storm`'s third break stands at 1. Recounted from the regions file, it is what the 336 values give. Ruling 2 pins the breaks of `declared_disasters` and the six medians, which hold; the site's code reads no metric's breaks.
+  2. Row 8 takes the two Data & Sources pictures: they show ruling 3's own line.
+  3. Ruling 6's test stands as built. The period of `cyclones_100km` in the national file is ruling 6's own first sentence, and row 2 tests `places.cyclone_period`.
+- **The review's three left warnings stand as left.**
 
-## Row 2: pictures changed by `npm run shots`
+## Rows: red, then green
 
-Seven, each opened and each showing the yields strip, lined up:
+| Row | Test or check | Red | Green |
+| --- | --- | --- | --- |
+| 1 | `test_places.py::test_6_3a_3_row_1_…` | before the code: Christmas Island gave `0` | pass |
+| 2 | `test_export_sources.py::test_6_3a_3_row_2_…` | before the code: "1980 to the newest fix in the files" | pass |
+| 3 | `regions.v1.json` against `main`, by script | — | only 90101 to 90104 differ, each in the six `declared_*` values (null), their flags (`not_published`) and `yields.hazard` (null, was 1); written as the file writes a missing value |
+| 4 | `national.v1.json` against `main` | — | the six `published` 336; `declared_disasters` deciles 0, 1, 3, 4, 6, 7, 9, 10, 12; medians 6, 3, 1, 0, 0, 0 as on `main`; no other metric differs. **See the decile note below** |
+| 5 | `sources.v1.json` against `main` | — | ruling 4's note is the fourth of `b7`; `b6`'s period "January 1980 to November 2026"; no other source differs |
+| 6 | The record | — | tables written by `ozciv audit`; field note there; frozen hashes unchanged; second build changed nothing |
+| 7 | `src/lib/territories.test.ts` (4) and `e2e/territories.spec.ts` (2 × 2 projects) | on `main`'s site files and `main`'s build (a worktree): 4 of 4 and 4 of 4 failed | pass |
+| 7 | The share images, `out/share/` against `main`'s build | — | `diff -rq`: only `christmas-island`, `cocos-keeling-islands`, `jervis-bay`, `norfolk-island` `card.png` differ, of 340 |
+| 8 | This hand-off | — | below |
 
-- `reports/panel/1024x768-sydney.png`
-- `reports/panel/1440x900-picking.png`
-- `reports/panel/1440x900-sydney.png`
-- `reports/panel/390x844-sydney-half.png`
-- `reports/renderer/1024x768-sydney.png`
-- `reports/renderer/1440x900-sydney.png`
-- `reports/renderer/390x844-sydney.png`
+- **Order, said plainly:** rows 1 and 2 were run red before the pipeline code. Row 7's two files were written after the pipeline change and the rebuild, then run red against `main`'s committed site files and against a build of `main` in a scratch worktree, then green here.
 
-No other picture changed.
+## Earlier tests changed (each named by the ticket)
+
+| Test | Old | New |
+| --- | --- | --- |
+| `test_site_files.py::test_3_3c_8_missing_values` | 435 nulls; `not_published` 121 | 459; 145 |
+| `test_site_files.py::test_3_3d_3_licences` | every dataset's period equals the manifest's | `b6-cyclone-tracks`'s equals `cyclones_100km`'s period in `national.v1.json`, and the literal "January 1980 to November 2026"; the rest as before |
+| `src/lib/standing.test.ts` (Sydney Inner City) | "equal lowest with 43 other regions" | "equal lowest with 39 other regions" |
+| `src/lib/compare.test.ts` (Melbourne City's place) | 12.94 | 11.905 (40 of 336) |
+| `src/lib/panel.test.ts` (rows "not published for this region") | 121 | 125 |
+| `e2e/journeys.spec.ts` (Christmas Island's rows with no data) | 4 | 5 |
+
+The four site tests were seen to fail on the rebuilt files before their edits. The two site-file tests were edited before the rebuild and were seen to fail on `main`'s files with the new values. No other earlier test failed.
+
+## Finish line, each exit code
+
+- `pytest scripts/tests` 0 (604 passed: 602 and rows 1 and 2) · `ozciv audit` 0 · `ozciv build` 0 · `git add public/data reports docs/DATA_AUDIT.md`, `ozciv build` again 0, `git diff --exit-code -- public/data reports` 0 · frozen hashes equal (below).
+- `npm ci` 0 · `format:check` 0 · `lint` 0 · `typecheck` 0 · `test` 0 (487 passed: 483 and row 7's four) · `build` 0 · `test:e2e` 0 (416 passed, 328 skipped; was 412, plus row 7's four) · `size` 0 · `perf` 0 (12 passed, 2 skipped) · `shots` 0 (48 passed).
+- The first `test:e2e` (11:22) failed one test, `journeys.spec.ts`' honesty row (5 rows with no data, not 4); that earlier test was then brought to 5 as named, and the counted run is 11:25 to 11:28. `size`, `perf` (11:28) and `shots` (to 11:31:57) followed. No other browser ran in this session meanwhile; the planning session said it would run none.
+- After the review, `compare.test.ts`'s pin went from 11.9 to 11.905; that file alone was re-run (11 passed) and `format:check` on it passed. The full suites were not re-run for that one-number change.
+- **Processor sample before `perf`: not taken.** Two `Get-Process` samplings were refused by the session's permission classifier; I did not work around it. Whether a `tsserver.js` held a core is unknown. `perf` passed.
+
+## Row 8: pictures changed by `npm run shots`
+
+Three, each opened, each compared pixel by pixel with `main`'s:
+
+- `reports/panel/1200x630-card-christmas-island.png` — Christmas Island's card: the Hazard cell now "–" and "no data" (1,093 pixels, all inside that cell). Allowed by row 8.
+- `reports/panel/1440x900-sources.png` and `reports/panel/390x844-sources.png` — the Data & Sources drawer: the mesh blocks' line now "Behind 6 of the map's figures. The least complete has a value for 336 of 340 regions." (ruling 3). Every changed pixel is inside that line's box. **Not in row 8's list** (see still-needs-Fable).
+
+No picture of the Hazards layer changed (no shot shows the four on the declared view). No other picture changed.
 
 ## Review (the `review` skill, three sub-agents, on the diff)
 
 - **Security:** no Critical, no Warning.
-- **Spec:** no gap, no mismatch. DESIGN paragraph letter for letter and placed as ruled.
-  - **Fixed:** the test titles did not equal `6.3a-4 row 1`; now a `describe` of that exact name.
 - **Quality:** no Critical.
-  - **Fixed (Warning):** an empty strip threw a TypeError at `cells[0]`; now an assertion on the cell count.
-  - **Left (Warning):** the test reads a cell's parts by child order; a change to the cell's markup fails with NaN starts, not a named cell. Fine for a row tied to this component.
-  - **Left (Warning):** a name that wrapped to two lines in a wider font would move that cell's later parts; the six names are single words today, and 6.1a's font rows stay green.
-  - **Left (Warning, for Fable's check):** `flex` on a `<button>` in older Safari; Fable already measured it in WebKit, Firefox and Chromium, and the three-engine compare is Fable's.
-  - **Info:** the readiness wait duplicates `openMap`'s logic, as `visitor-told.spec.ts` does.
+  - **Left (Warning):** `ozciv audit` has no check that the four are not published on the real data. Ruling 5 says not to add one; the guards are row 1 on made-up data and rows 3 and 7 on the committed files.
+  - **Left (Warning):** the literal "January 1980 to November 2026" in `test_3_3d_3_licences` moves with a fresh fetch of the tracks; the file's rule is literals from the ticket, and the ticket gives it.
+  - **Left (Warning):** the rule reads the code's first digit, as the ticket's note for the builder says, not the `state` column.
+  - **Info:** `DECLARED_IDS` repeats a list `METRIC_IDS` and `export.py` also spell out; left, to touch nothing beyond the ticket.
+- **Spec:** letter-for-letter checks on rulings 3, 4 and 7 pass.
+  - **Fixed:** `compare.test.ts`'s pin 11.9 was inside the tolerance by 0.0002; now 11.905.
+  - **Mismatch, left for Fable:** ruling 6 says `test_3_3d_3_licences` compares with `places.cyclone_period`. That needs the raw tracks, and `test_site_files.py` promises no raw data (it runs in CI). The test compares with `cyclones_100km`'s period in `national.v1.json`, which the build's `check_periods` holds equal to `places.cyclone_period`, plus the ticket's literal. Row 2 tests `places.cyclone_period` directly.
+  - **Drift, left for Fable:** the decile note and the two sources pictures, below.
 
 ## Frozen artifacts
 
@@ -77,33 +93,33 @@ No other picture changed.
 | `data/frozen/badges.config.json` | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` |
 | `data/frozen/yields.config.json` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` |
 
-Checked with `sha256sum` on 2026-12-06 after the finish line. They equal the previous hand-off's.
+Checked with `sha256sum` after the second build. They equal the previous hand-off's.
 
 ## Next session
 
-- Renzo merges the pull request of `p6/6.3a-4-yields`.
-- Then **6.3a-3** (Opus, effort medium; needs `data/raw/`, so this PC), from `main` after the merge.
+- On Renzo's word, the push and pull request of `p6/6.3a-3-territories`; Renzo merges it.
+- Then 6.3 part b (Renzo: the host), part c (the deployed site checked) and part d (Renzo's previews and the hands-on checks).
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** the check of 6.3a-3, when it is built. No product question from this build.
-- **Opus-ready:** 6.3a-3. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
-- **Renzo-only:** the merge of this branch's pull request; the iPad check in 6.3 part d (with total canvas memory); everything carried in the archived hand-off's Renzo-only list, unchanged.
+- **Still-needs-Fable:** none. The build's three questions (`declared_storm`'s breaks `[0, 0, 0, 1, 1, 2, 3, 4, 5]` to `[0, 0, 1, 1, 1, 2, 3, 4, 5]`; the two Data & Sources pictures that row 8 did not list; ruling 6's test) are ruled in Fable's check above.
+- **Opus-ready:** none new. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
+- **Renzo-only:** the word to push and open the pull request, and its merge; the iPad check in 6.3 part d; everything carried in the archived hand-off's Renzo-only list, unchanged.
 
 ## Gate status (Phase 6)
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| 6.3a-1, 6.3a-2 merged | Pass | `main` at `a1b4a37` (pull requests 62, 63) |
-| 6.3a-4 | **Built and checked by Fable; rows 1 and 2 green** | This branch; the finish line and Fable's check above |
-| 6.3a-3 | Not built | |
+| 6.3a-1, 6.3a-2, 6.3a-4 merged | Pass | `main` at `c5a6989` (pull requests 62, 63, 64) |
+| 6.3a-3 | **Built and checked by Fable; rows 1 to 8 green** | This branch; the finish line and Fable's check above |
 | 6.3 parts b, c, d; 6.4 | Not run | |
 
 ## What was not verified
 
+- Which processes held the processor during the build's own `perf` (sample refused); Fable's run is above.
 - A real iPad; the real host.
 
 ## Gotchas found this session
 
-- **Python's text mode on Windows writes CRLF.** An inline edit turned `Yields.tsx` to CRLF; fixed with `sed -i 's/\r$//'`. Use `newline=''` or the Edit tool.
-- **Two sessions in browsers at once skew timing runs.** Check the shared notes folder, or ask, before `perf`.
+- **A test file that needs no raw data cannot call a function of the raw data.** Ruling 6's comparison had to go through the committed national file.
+- **`ozciv audit` took 10 m 40 s and `ozciv build` 8 m 52 s** here; run both in the background.

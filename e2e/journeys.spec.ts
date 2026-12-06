@@ -368,7 +368,7 @@ const PUBLISHERS = [
 
 const HONESTY = [
   { code: "11703", name: "Sydney Inner City", checks: 2, noData: 0 },
-  { code: "90101", name: "Christmas Island", checks: 1, noData: 4 },
+  { code: "90101", name: "Christmas Island", checks: 1, noData: 5 }, // 4, and declared disasters (6.3a-3)
 ] as const;
 
 for (const region of HONESTY)

@@ -806,6 +806,8 @@ def sources_doc(manifest: Mapping, receipts: pd.DataFrame, tables: Mapping[str, 
             row |= {"kind": "dataset", **_dataset_fields(sid, by_source[sid])}
             if sid == "b2-power-stations":
                 notes.append(station_dates(tables[sid]))
+            if sid == "b6-cyclone-tracks":  # the metric's period, not the module's words (6.3a-3, ruling 6)
+                row["period"] = places.cyclone_period(tables)
         row["notes"] = notes
         out.append(row)
     return {"version": 1, "sources": out}

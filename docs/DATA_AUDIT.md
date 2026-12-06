@@ -199,12 +199,12 @@ Missing values and why: see the field notes for each source below.
 | generation_mw_other | 340 | 0 | 0 | 0 | 0 | 0 | none |
 | renewable_share | 121 | 0 | 0 | 0.347 | 1 | 1 | not_applicable 219: South Coast, Gosford, Bathurst, Coffs Harbour, Maitland, Illawarra Catchment Reserve, Kiama - Shellharbour, Wollongong, Great Lakes, Kempsey - Nambucca, … |
 | cyclones_100km | 340 | 0 | 0 | 0 | 4 | 88 | none |
-| declared_disasters | 340 | 0 | 0 | 6 | 12 | 21 | none |
-| declared_flood | 340 | 0 | 0 | 3 | 6 | 10 | none |
-| declared_storm | 340 | 0 | 0 | 1 | 5 | 17 | none |
-| declared_bushfire | 340 | 0 | 0 | 0 | 2 | 11 | none |
-| declared_cyclone | 340 | 0 | 0 | 0 | 2 | 4 | none |
-| declared_other | 340 | 0 | 0 | 0 | 0 | 1 | none |
+| declared_disasters | 336 | 0 | 0 | 6 | 12 | 21 | not_published 4: Christmas Island, Cocos (Keeling) Islands, Jervis Bay, Norfolk Island |
+| declared_flood | 336 | 0 | 0 | 3 | 6 | 10 | not_published 4: Christmas Island, Cocos (Keeling) Islands, Jervis Bay, Norfolk Island |
+| declared_storm | 336 | 0 | 0 | 1 | 5 | 17 | not_published 4: Christmas Island, Cocos (Keeling) Islands, Jervis Bay, Norfolk Island |
+| declared_bushfire | 336 | 0 | 0 | 0 | 2 | 11 | not_published 4: Christmas Island, Cocos (Keeling) Islands, Jervis Bay, Norfolk Island |
+| declared_cyclone | 336 | 0 | 0 | 0 | 2 | 4 | not_published 4: Christmas Island, Cocos (Keeling) Islands, Jervis Bay, Norfolk Island |
+| declared_other | 336 | 0 | 0 | 0 | 0 | 1 | not_published 4: Christmas Island, Cocos (Keeling) Islands, Jervis Bay, Norfolk Island |
 | black_summer_share | 340 | 0 | 0 | 8.9e-05 | 0.0802 | 0.856 | none |
 | coastal | 340 | 0 | 0 | 1 | 1 | 1 | none |
 | agricultural_value_2020_21 | 264 | 85.2 | 333,266 | 60,268,123 | 900,427,857 | 2,796,106,307 | aggregated_from_sa2 264: Queanbeyan, Snowy Mountains, South Coast, Goulburn - Mulwaree, Young - Yass, Gosford, Wyong, Bathurst, Lachlan Valley, Lithgow - Mudgee, …; not_published 76: Illawarra Catchment Reserve, Lord Howe Island, Baulkham Hills, Botany, Marrickville - Sydenham - Petersham, Bankstown, Hurstville, Canada Bay, Leichhardt, Strathfield - Burwood - Ashfield, … |
@@ -310,6 +310,10 @@ Per land hex of `grid.v1` (PHASES 3.1f; DESIGN.md §4): hexes per terrain class 
 ## Part 2 — Field notes
 
 One entry per surprise: what we expected, what we found, what we did. Newest first.
+
+### 2026-12-06 — Session 6.3a-3, the Other Territories' disasters
+
+**The disaster file does not reach the Other Territories.** Expected a zero to mean no declaration. Found, in session 6.2's review, that the file's `STATE` column holds the six states, the ACT and the NT only, so Christmas Island, the Cocos (Keeling) Islands, Jervis Bay and Norfolk Island had been given 0 and a Hazard yield of 1 for having no rows. *Action:* for a region of the Other Territories the count and its parts are not published and there is no Hazard yield (PHASES 6.3a-3). No other region's yield moved.
 
 ### 2026-11-30 — Session 3.1f, terrain
 

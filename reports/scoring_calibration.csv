@@ -335,7 +335,7 @@ code,name,badge,margin,runner_up,passing,traits,yield_gold,yield_food,yield_prod
 80109,Woden Valley,government_town,1.770,,government_town,high_income,10,1,1,9,7,4,0.005122,76.8245
 80110,Molonglo,boomtown,8.138,commuter_belt,boomtown knowledge_suburb commuter_belt,solar_rooftops high_income young,10,1,1,10,7,4,0.009709,96.0552
 80111,Uriarra - Namadgi,remote_country,,,,black_summer solar_rooftops high_income,10,8,2,8,,4,0.030364,71.7949
-90101,Christmas Island,government_town,2.420,mining_hub,mining_hub government_town,cyclone_alley,9,1,9,2,,1,0.140515,21.4004
-90102,Cocos (Keeling) Islands,country_shire,,,,cyclone_alley high_income,10,6,3,1,,1,0.047826,1.8738
-90103,Jervis Bay,government_town,7.893,,government_town,,7,1,1,1,,1,0.006303,12.1302
-90104,Norfolk Island,tourism_coast,2.086,retirement_coast,tourism_coast retirement_coast,solar_rooftops,1,6,2,3,,1,0.035448,36.0947
+90101,Christmas Island,government_town,2.420,mining_hub,mining_hub government_town,cyclone_alley,9,1,9,2,,,0.140515,21.4004
+90102,Cocos (Keeling) Islands,country_shire,,,,cyclone_alley high_income,10,6,3,1,,,0.047826,1.8738
+90103,Jervis Bay,government_town,7.893,,government_town,,7,1,1,1,,,0.006303,12.1302
+90104,Norfolk Island,tourism_coast,2.086,retirement_coast,tourism_coast retirement_coast,solar_rooftops,1,6,2,3,,,0.035448,36.0947

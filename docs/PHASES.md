@@ -123,8 +123,8 @@ Order is strict, with two exceptions:
 | 6.3 Fixes and deploy | Opus, Renzo and Fable | 6.2 done | Part c's rows are cut; part a is the three tickets below |
 | 6.3a-1 What a visitor is told | AFK, Opus | 6.2's pull request merged | Merged 2026-12-06 (pull request 62) |
 | 6.3a-2 Safari's double requests, a large tablet's canvas and a failed load's keys | AFK, Opus | 6.3a-1 merged | Merged 2026-12-06 (pull request 63) |
-| 6.3a-4 The yields strip, lined up | AFK, Opus | 6.3a-2 merged | Built, and checked by Fable 2026-12-06; in a pull request for Renzo to merge |
-| 6.3a-3 The Other Territories' disasters and the cyclone source's period | AFK, Opus | 6.3a-4 merged | Cut 2026-12-06 |
+| 6.3a-4 The yields strip, lined up | AFK, Opus | 6.3a-2 merged | Merged 2026-12-06 (pull request 64) |
+| 6.3a-3 The Other Territories' disasters and the cyclone source's period | AFK, Opus | 6.3a-4 merged | Built, and checked by Fable 2026-12-06; waits for Renzo's word to push |
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name | Tightened 2026-12-05 |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
@@ -4461,6 +4461,12 @@ inline scripts first. Build 6.3a-2 on p6/6.3a-2-safari, tests first, red before 
 - The panel already words `not_published` ("not published for this region") and already draws a yield with no value; this ticket changes neither. The Disaster-Prone trait needs 13 declarations and no Other Territories region has it.
 - The first file (`/data/first.v1.json`) is written by the site's build from `regions.v1.json`; it is not under `public/data/`.
 - Share images are built by `npm run build`; compare the four in `out/share/` with a build of `main` made in a git worktree, as 6.1d's build did, so the branch is not left.
+
+**Ruled after the build, 2026-12-06 (Fable), on the build's three questions.**
+
+1. **A part's decile breaks may move.** Ruling 2 pins the breaks of `declared_disasters` and the six medians. With the four taken out, the third break of `declared_storm` is 1 (was 0), which is what the 336 values give; it stands. The site's code reads no metric's breaks.
+2. **Row 8 also takes a picture that shows ruling 3's drawer line:** `reports/panel/1440x900-sources.png` and `reports/panel/390x844-sources.png`.
+3. **Ruling 6's test.** `test_site_files.py` runs without raw data, so `test_3_3d_3_licences` compares `b6-cyclone-tracks`'s period with the period of `cyclones_100km` in `national.v1.json`, and with today's words. Row 2 tests `places.cyclone_period`.
 
 ```
 Kickoff: Read HANDOFF.md, then "Shared by the three 6.3a tickets" and session 6.3a-3 in
