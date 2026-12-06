@@ -251,6 +251,9 @@ test.describe("4.2g, phone project: touch", () => {
     // chips (up to 4 px below the box, with or without 4.2g's change), so the drag starts 12 px
     // below, clear of it.
     await openMap(page);
+    // 6.3a-6: the intro line lies where this drag starts; it is put away first (the press stays).
+    await page.getByRole("button", { name: "Close introduction" }).click();
+    await expect(page.getByTestId("intro")).toHaveCount(0);
     const box = (await row(page).boundingBox())!;
     const from = { x: box.x + box.width / 2 + 40, y: box.y + box.height + 12 };
     const before = await mapState(page);

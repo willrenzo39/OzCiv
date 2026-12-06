@@ -275,6 +275,8 @@ Hover draws the territory's outer edge once in `select` at half the selection wi
 - Phone: the layers are a row of chips under the search field, scrolling sideways; the active chip is `ink` and is always in view. Where chips lie beyond an edge of the row they fade out there, beside a 30 px round arrow button in the chips' own style that scrolls the row. The legend shrinks to one pill above the sheet: a strip of the layer's colours and the first line of the on-map note. Tapping the strip opens the full legend as a card above the pill; the strip again, a tap on the map, or the card's close button puts it away, and dragging or pinching the map leaves it open. Tapping the note opens "Where the map bends the truth". At the sheet's full height the pill is hidden. There are no zoom buttons.
 - Compact (§8): the phone's chips and pill, and the desktop's zoom buttons.
 - Zoom buttons are 34 px square and each press changes `s` by a factor of 1.5.
+- The intro line: a card at the map's top left, in every layout, holding one sentence that says what OzCiv is and what to do, and a close button. It shows while no region is selected, until the visitor closes it or selects a region, and comes back when the page is next loaded. Nothing is stored in the browser. (added 2026-12-06, PHASES 6.3a-6)
+- Whole map: a link under the intro line's place, shown whenever the address names a region or a view. It clears the selection and flies to the national view. (added 2026-12-06, PHASES 6.3a-6)
 
 ### 3.7 Small measures
 
@@ -548,7 +550,7 @@ Ruled on 2026-12-01 (PHASES §7): `+` and `−` zoom about the middle of the map
 
 Anything that opens over the map can be closed by touch alone, through a target of at least 36 × 36 px or a tap outside it: the legend card, the panel and the sheet, the search list, the menu, the compare view and the Receipts drawer.
 
-The compact and phone layouts' menu holds About, All regions, Data & Sources and Share this map. `/about` and `/regions` are pages of their own, with the wordmark as the way back to the map.
+The compact and phone layouts' menu holds About, All regions, Data & Sources and Share this map. `/about` and `/regions` are pages of their own, with the wordmark as the way back to the map. On the map itself the wordmark is the way back to the whole map (2026-12-06, PHASES 6.3a-6).
 
 ## 9. What the design needs from the pipeline
 
