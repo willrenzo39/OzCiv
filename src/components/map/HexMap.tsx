@@ -41,7 +41,7 @@ import { NOTICE, Panel } from "../panel/Panel";
 import { ReceiptsContext, type ReceiptsTarget } from "../sources/context";
 import { ReceiptsGuard } from "../sources/Guard";
 import { MapController } from "./controller";
-import { FirstMinute } from "./FirstMinute";
+import { IntroLine, WholeMapLink } from "./FirstMinute";
 import { LayerChips } from "./LayerChips";
 import { LayerRail } from "./LayerRail";
 import { MOTION } from "../../lib/tokens";
@@ -662,6 +662,10 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
   useEffect(() => {
     introShownRef.current = introShown;
   }, [introShown]);
+  // 6.1d, ruling 5: the pill shows from the first stage. 6.3a-6, ruling 4: Whole map shows exactly
+  // when the address names a region or carries `v`; neither on the failed page.
+  const pillShown = first !== null && choice !== null && !failed;
+  const wholeShown = !failed && addressNamed;
   const sheetShown = panelShown && arrangement === "sheet";
   const sideShown = panelShown && arrangement === "side";
   // 5.1e, ruling 4: the compare view's model, from the same site files.
@@ -844,15 +848,11 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
             onChoose={chooseLayer}
             className={`sheet-chips top-[56px] min-[900px]:top-[10px] min-[1280px]:hidden ${sideShown ? "right-[344px] min-[900px]:right-[404px]" : ""}`}
           />
-          {/* 6.3a-6, ruling 1: the column of the intro line and Whole map, in the page's order directly
-            after the chips. Neither on the failed page. */}
-          <FirstMinute
-            intro={introShown}
-            whole={!failed && addressNamed}
-            sideShown={sideShown}
-            onCloseIntro={closeIntro}
-            onWhole={wholeMap}
-          />
+          {/* 6.3a-6, ruling 1 and amendment 1: the intro line's column, in the page's order directly
+            after the chips. */}
+          {introShown && (
+            <IntroLine sideShown={sideShown} onClose={closeIntro} />
+          )}
           {data && choice && (
             <Legend
               id={LEGEND_ID}
@@ -865,18 +865,36 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
             />
           )}
           {/* 6.1d, ruling 5: the pill shows from the first stage; its strip's card, when the rest is in. */}
-          {first && choice && !failed && (
-            <Pill
-              data={first}
-              choice={choice}
-              seen={seen}
-              // 6.1d: the card is in the page only once the rest is in.
-              open={legendOpen && data !== null}
-              legendId={LEGEND_ID}
-              stripRef={stripRef}
-              onToggle={toggleLegend}
-              className={`follows-sheet ${sheetShown && sheet === "full" ? "invisible" : ""} ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+8px)] left-[10px] min-[900px]:bottom-[14px] min-[900px]:left-[14px] min-[1280px]:hidden ${panelShown ? "min-[900px]:right-[466px]" : "min-[900px]:right-[62px]"}`}
-            />
+          {/* 6.3a-6, amendment 1: Whole map, then the pill, in a wrapper that takes the pill's place
+            and placing classes (and no press). Under 900 px the control sits 8 px above the pill,
+            their right edges equal, whatever the pill's height; it is hidden while the pill's legend
+            card is open and until the pill shows. From 900 px it is placed from the wrapper by fixed
+            offsets onto the zoom card (38 by 72 px, 14 px from the foot, its right edge 48 px right
+            of the pill's): 8 px above the card, right edges equal. */}
+          {(pillShown || wholeShown) && (
+            <div
+              className={`follows-sheet pointer-events-none absolute z-10 flex flex-col items-end gap-2 ${sheetShown && sheet === "full" ? "invisible" : ""} ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+8px)] left-[10px] min-[900px]:bottom-[14px] min-[900px]:left-[14px] ${panelShown ? "min-[900px]:right-[466px]" : "min-[900px]:right-[62px]"}`}
+            >
+              {wholeShown && (
+                <WholeMapLink
+                  onPress={wholeMap}
+                  className={`min-[900px]:absolute min-[900px]:right-[-48px] min-[900px]:bottom-[80px] ${!pillShown || (legendOpen && data !== null) ? "max-[899.98px]:invisible" : ""}`}
+                />
+              )}
+              {pillShown && (
+                <Pill
+                  data={first}
+                  choice={choice}
+                  seen={seen}
+                  // 6.1d: the card is in the page only once the rest is in.
+                  open={legendOpen && data !== null}
+                  legendId={LEGEND_ID}
+                  stripRef={stripRef}
+                  onToggle={toggleLegend}
+                  className="pointer-events-auto self-stretch min-[1280px]:hidden"
+                />
+              )}
+            </div>
           )}
           <ZoomButtons
             onZoom={zoom}

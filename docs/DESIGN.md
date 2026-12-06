@@ -276,7 +276,7 @@ Hover draws the territory's outer edge once in `select` at half the selection wi
 - Compact (§8): the phone's chips and pill, and the desktop's zoom buttons.
 - Zoom buttons are 34 px square and each press changes `s` by a factor of 1.5.
 - The intro line: a card at the map's top left, in every layout, holding one sentence that says what OzCiv is and what to do, and a close button. It shows while no region is selected, until the visitor closes it or selects a region, and comes back when the page is next loaded. Nothing is stored in the browser. (added 2026-12-06, PHASES 6.3a-6)
-- Whole map: a link under the intro line's place, shown whenever the address names a region or a view. It clears the selection and flies to the national view. (added 2026-12-06, PHASES 6.3a-6)
+- Whole map: a link at the map's bottom right, above the zoom buttons, or above the pill where there are none, shown whenever the address names a region or a view. It clears the selection and flies to the national view. (added 2026-12-06, PHASES 6.3a-6)
 
 ### 3.7 Small measures
 

@@ -92,6 +92,47 @@ const furniture = (page: Page) => ({
     .locator(".."),
 });
 
+const zoomCard = (page: Page) =>
+  page.getByRole("button", { name: "Zoom in" }).locator("..");
+
+/**
+ * Amendment 1: the pill and the zoom buttons are where they are on `main`, by the placing numbers
+ * that hold there (none depends on the font): the pill 10 px in from the map area's sides and 8 px
+ * above its foot or the sheet's top under 900 px (the sheet's arrangement: the rows' 390 by 844 has
+ * no sideways window); 14 px
+ * in and up, ending 62 px short (466 px with the panel) from 900 px, hidden from 1,280 px; the zoom
+ * card 38 by 72 px, 14 px from the foot and the right (418 px with the panel) from 900 px.
+ */
+async function expectFurnitureAsOnMain(
+  page: Page,
+  width: number,
+  panel: boolean,
+) {
+  const area = await boxOf(mapRoot(page));
+  const right = area.x + area.width;
+  const foot = area.y + area.height;
+  const near = (a: number, b: number) =>
+    expect(Math.abs(a - b)).toBeLessThanOrEqual(0.5);
+  const pill = await shownBox(page.getByTestId("pill"));
+  if (width < 900) {
+    const sheet = panel ? await boxOf(page.getByTestId("panel")) : null;
+    near(pill!.x, area.x + 10);
+    near(pill!.x + pill!.width, right - 10);
+    near(pill!.y + pill!.height, (sheet ? sheet.y : foot) - 8);
+    return;
+  }
+  if (width < 1280) {
+    near(pill!.x, area.x + 14);
+    near(pill!.x + pill!.width, right - (panel ? 466 : 62));
+    near(pill!.y + pill!.height, foot - 14);
+  } else expect(pill).toBeNull();
+  const zoom = await boxOf(zoomCard(page));
+  near(zoom.width, 38);
+  near(zoom.height, 72);
+  near(zoom.x + zoom.width, right - (panel ? 418 : 14));
+  near(zoom.y + zoom.height, foot - 14);
+}
+
 async function chooseByron(page: Page) {
   await field(page).fill("Byron");
   await expect(page.getByRole("option")).toHaveCount(1);
@@ -288,21 +329,95 @@ for (const size of SIZES) {
         .poll(() => new URL(page.url()).searchParams.has("v"))
         .toBe(true);
       await expect(wholeMap(page)).toBeVisible();
-      const line = await boxOf(intro(page));
-      const control = await boxOf(wholeMap(page));
-      expect(control.y).toBeGreaterThanOrEqual(line.y + line.height);
-      expect(overlaps(line, control)).toBe(false);
+      // Amendment 1, A3: its box overlaps none of the line, the top bar, the chip row, the pill,
+      // the zoom buttons or the panel.
+      const avoid = () => ({
+        "the line": intro(page),
+        "the top bar": page.getByRole("banner"),
+        "the chip row": page.getByTestId("chips"),
+        "the pill": page.getByTestId("pill"),
+        "the zoom buttons": zoomCard(page),
+        "the panel": page.getByTestId("panel"),
+      });
+      await overlapsNone(await boxOf(wholeMap(page)), avoid());
 
       await open(page, SYDNEY);
       await expect(wholeMap(page)).toBeVisible();
       const box = await boxOf(wholeMap(page));
       expect(box.height).toBeGreaterThanOrEqual(36);
-      await overlapsNone(box, {
-        "the top bar": page.getByRole("banner"),
-        "the chip row": page.getByTestId("chips"),
-        "the pill": page.getByTestId("pill"),
-        "the panel": page.getByTestId("panel"),
+      await overlapsNone(box, avoid());
+    });
+
+    test(`6.3a-6 row 10: where Whole map sits (${size.name})`, async ({
+      page,
+    }) => {
+      const phone = size.width < 900;
+      /** The control's box against the zoom card's (from 900 px) or the pill's (under). */
+      const expectPlaced = async (panel: boolean) => {
+        await settle(page);
+        const control = await boxOf(wholeMap(page));
+        const anchor = await boxOf(
+          phone ? page.getByTestId("pill") : zoomCard(page),
+        );
+        expect(
+          Math.abs(control.x + control.width - (anchor.x + anchor.width)),
+        ).toBeLessThanOrEqual(1);
+        expect(
+          Math.abs(control.y + control.height - (anchor.y - 8)),
+        ).toBeLessThanOrEqual(1);
+        await expectFurnitureAsOnMain(page, size.width, panel);
+      };
+
+      await open(page, SYDNEY);
+      await expect(page.getByTestId("panel")).toBeVisible();
+      await expectPlaced(true);
+      await closeThePanel(page);
+      await expect(wholeMap(page)).toBeVisible();
+      await expectPlaced(false);
+      if (!phone) return;
+
+      // The pill's legend card open (panel closed): hidden; shown again when it closes.
+      const strip = page
+        .getByTestId("pill")
+        .getByRole("button", { name: "Legend", exact: true });
+      await strip.click();
+      await expect(page.locator("#legend")).toBeVisible();
+      await expect(wholeMap(page)).toBeHidden();
+      await strip.click();
+      await expect(page.locator("#legend")).toBeHidden();
+      await expect(wholeMap(page)).toBeVisible();
+
+      // The sheet at full height: hidden.
+      await open(page, SYDNEY);
+      await page
+        .getByRole("button", { name: "Resize panel", exact: true })
+        .focus();
+      await page.keyboard.press("ArrowUp");
+      await expect(page.getByTestId("panel")).toHaveAttribute(
+        "data-sheet",
+        "full",
+      );
+      await settle(page);
+      await expect(wholeMap(page)).toBeHidden();
+
+      // Not visible before the pill is; its box the same half a second after it first shows.
+      let release: () => void = () => {};
+      const held = new Promise<void>((r) => (release = r));
+      await page.route(/\/data\/first\.v1\.json$/, async (route) => {
+        await held;
+        await route.continue();
       });
+      await page.goto(SYDNEY);
+      await expect(page.getByTestId("panel")).toBeVisible();
+      await expect(page.getByTestId("pill")).toHaveCount(0);
+      await expect(wholeMap(page)).toHaveCount(1);
+      await expect(wholeMap(page)).toBeHidden();
+      release();
+      await expect(page.getByTestId("pill")).toBeVisible();
+      await expect(wholeMap(page)).toBeVisible();
+      const first = await boxOf(wholeMap(page));
+      await page.waitForTimeout(500);
+      expect(await boxOf(wholeMap(page))).toEqual(first);
     });
 
     test(`6.3a-6 row 6: the press (${size.name})`, async ({ page }) => {
@@ -427,7 +542,8 @@ test.describe("6.3a-6 row 9", () => {
     );
     for (const words of [
       "The intro line: a card at the map's top left, in every layout, holding one sentence that says what OzCiv is and what to do, and a close button. It shows while no region is selected, until the visitor closes it or selects a region, and comes back when the page is next loaded. Nothing is stored in the browser.",
-      "Whole map: a link under the intro line's place, shown whenever the address names a region or a view. It clears the selection and flies to the national view.",
+      // Amendment 1, A2.
+      "Whole map: a link at the map's bottom right, above the zoom buttons, or above the pill where there are none, shown whenever the address names a region or a view. It clears the selection and flies to the national view.",
       "On the map itself the wordmark is the way back to the whole map (2026-12-06, PHASES 6.3a-6).",
     ])
       expect(design).toContain(words);

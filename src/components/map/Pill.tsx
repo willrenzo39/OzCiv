@@ -1,7 +1,7 @@
 // The pill (session 4.2e, ruling 2; DESIGN.md §3.6 and §8): a strip of the layer's colours and the
 // first line of the on-map note. The strip is a button that opens and closes the legend card above
 // the pill. The note's line opens the Receipts drawer's second tab (5.2a). Compact and phone layouts
-// only.
+// only. Placed by its wrapper in HexMap.tsx (6.3a-6, amendment 1), which holds Whole map above it.
 import { useContext, useMemo, type Ref } from "react";
 import type { FirstStage } from "../../lib/data";
 import type { LayerChoice } from "../../lib/layers";
@@ -41,7 +41,7 @@ export function Pill({
   return (
     <div
       data-testid="pill"
-      className={`absolute z-10 flex items-center gap-2 rounded-[3px] border-2 border-ink bg-panel px-2.5 py-1.5 text-[11.5px] leading-[1.25] text-ink shadow-[var(--shadow-card)] ${className}`}
+      className={`flex items-center gap-2 rounded-[3px] border-2 border-ink bg-panel px-2.5 py-1.5 text-[11.5px] leading-[1.25] text-ink shadow-[var(--shadow-card)] ${className}`}
     >
       <button
         ref={stripRef}
