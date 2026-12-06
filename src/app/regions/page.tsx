@@ -6,8 +6,20 @@ import { SiteFrame } from "../../components/site/SiteFrame";
 import { BODY, H1, H2, LINK } from "../../components/site/type";
 import { regionsTable } from "../../lib/table";
 import { readSiteData } from "../site-data";
+import { REGIONS_DESCRIPTION } from "../../lib/share";
 
-export const metadata: Metadata = { title: "All regions | OzCiv" };
+// PHASES 6.3a-5, rulings 1 and 2: the page's description and the home page's card.
+export const metadata: Metadata = {
+  title: "All regions | OzCiv",
+  description: REGIONS_DESCRIPTION,
+  openGraph: {
+    title: "All regions | OzCiv",
+    description: REGIONS_DESCRIPTION,
+    url: "/regions",
+    images: [{ url: "/share-card.png", width: 1200, height: 630 }],
+  },
+  twitter: { card: "summary_large_image" },
+};
 
 export default function Regions() {
   const table = regionsTable(readSiteData());

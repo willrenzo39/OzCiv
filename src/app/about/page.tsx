@@ -8,8 +8,20 @@ import type { ReactNode } from "react";
 import { SiteFrame } from "../../components/site/SiteFrame";
 import { BODY, H1, H2, LINK } from "../../components/site/type";
 import { REPO_URL } from "../../lib/site";
+import { ABOUT_DESCRIPTION } from "../../lib/share";
 
-export const metadata: Metadata = { title: "About | OzCiv" };
+// PHASES 6.3a-5, rulings 1 and 2: the page's description and the home page's card.
+export const metadata: Metadata = {
+  title: "About | OzCiv",
+  description: ABOUT_DESCRIPTION,
+  openGraph: {
+    title: "About | OzCiv",
+    description: ABOUT_DESCRIPTION,
+    url: "/about",
+    images: [{ url: "/share-card.png", width: 1200, height: 630 }],
+  },
+  twitter: { card: "summary_large_image" },
+};
 
 function Heading({ children }: { children: ReactNode }) {
   return <h2 className={`mt-8 ${H2}`}>{children}</h2>;
