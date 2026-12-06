@@ -686,7 +686,7 @@ The file is seeded today with the findings from this planning session.
 
 **Open questions: answered by Renzo on 2026-11-28 (session 1.0)**
 
-- **Domain:** build on the free `*.vercel.app` address and decide on a custom domain at session 6.3, before deploy.
+- **Domain:** build on the free `*.vercel.app` address and decide on a custom domain at session 6.3, before deploy. **Decided 2026-12-06 (Renzo): the free address, https://oz-civ.vercel.app. A custom domain can be added later.**
 - **Analytics:** none in version 1. Vercel's platform request counts are enough.
 - **Repository visibility:** public from the first push. Creating the repo and every push stay Renzo-only.
 - **Name:** keep OzCiv as the working title and confirm it before the launch kit (session 6.4).

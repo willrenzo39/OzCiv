@@ -467,3 +467,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** ruling 6 asked a test that runs without raw data to compare with a function of the raw data, and row 8's picture list missed the Data & Sources drawer that ruling 3's own line changes; both left as questions for Fable.
 - **Worked:** a scratch worktree of `main`, built once at the start, gave row 7 its red runs and the share-image diff without leaving the branch; and a script compare of the three site files against `main` checked rows 3 to 5 field by field.
 - **Rule change to propose:** a ticket that changes a figure also lists every earlier picture and every committed-file test that shows it, found by grepping the shots and the tests for the figure's words before the ticket is cut.
+
+## 2026-12-06 — session 6.3 part c, the deployed site, checked (Opus) — status: proposed
+- **Went wrong:** the processor sample before `npm run lighthouse` was refused by the permission classifier again, so row 7's numbers carry a caveat no ticket can remove from inside a build session.
+- **Worked:** fetching the host's files with `curl` and comparing them with `cmp` against a local build of the same commit turned rows 4 and 5 into byte checks, and extended for free to all ten data files.
+- **Rule change to propose:** a ticket that needs a processor sample names Renzo to take it (or drops it), instead of asking a build session, which was refused in 6.3a-3 and here.

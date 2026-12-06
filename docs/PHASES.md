@@ -120,11 +120,12 @@ Order is strict, with two exceptions:
 | 6.1c Response headers, the sitemap and the site's address | AFK, Opus | 6.1b merged | Merged (pull request 59), after Fable's check; CI passed under the new policy |
 | 6.1d The load on a slow phone | AFK, Opus | 6.1c merged | Merged 2026-12-05 (pull request 60, `91f53a4`), after Fable's check (ruling 12 settles row 12; `npm run lighthouse` exit 0 on a quiet PC) |
 | 6.2 End-to-end audit | Fable gate, with Renzo | 6.1a to 6.1d merged, or 6.1d carried with Renzo's name | **Done** 2026-12-06: `docs/AUDIT.md`; every finding ruled; three fix tickets cut. Renzo's own checks were not done and are carried to 6.3 part d |
-| 6.3 Fixes and deploy | Opus, Renzo and Fable | 6.2 done | Part c's rows are cut; part a is the three tickets below |
+| 6.3 Fixes and deploy | Opus, Renzo and Fable | 6.2 done | Parts a and b done (the address is https://oz-civ.vercel.app); part c built and checked by Fable 2026-12-06; part d is Renzo's |
 | 6.3a-1 What a visitor is told | AFK, Opus | 6.2's pull request merged | Merged 2026-12-06 (pull request 62) |
 | 6.3a-2 Safari's double requests, a large tablet's canvas and a failed load's keys | AFK, Opus | 6.3a-1 merged | Merged 2026-12-06 (pull request 63) |
 | 6.3a-4 The yields strip, lined up | AFK, Opus | 6.3a-2 merged | Merged 2026-12-06 (pull request 64) |
-| 6.3a-3 The Other Territories' disasters and the cyclone source's period | AFK, Opus | 6.3a-4 merged | Built, and checked by Fable 2026-12-06; waits for Renzo's word to push |
+| 6.3a-3 The Other Territories' disasters and the cyclone source's period | AFK, Opus | 6.3a-4 merged | Merged 2026-12-06 (pull request 65) |
+| 6.3a-5 A share preview for About and All regions | AFK, Opus | 6.3 part c's pull request (66) merged | Cut 2026-12-06, from Fable's check of the deployed site |
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name | Tightened 2026-12-05 |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
@@ -4214,7 +4215,7 @@ subagents. End by cutting 6.3a.
 
 - **Why they exist:** `docs/AUDIT.md`. The audit is the reason; the ticket is the spec. Where they differ, the ticket wins.
 - **Phase 6's shared rulings 1 to 7 hold** (section 8's opening): the finish line, nothing a visitor sees changes unless a ruling here says so, no row that depends on the font, earlier tests not edited except those a ticket names, one-way doors, Fable's own check before each pull request.
-- **Order:** 6.3a-1, 6.3a-2, 6.3a-4, 6.3a-3, one at a time, each from `main` after the one before is merged. Each rewrites `HANDOFF.md`. 6.3a-4 was cut after the three and these shared lines hold for it too; it goes before 6.3a-3 because both re-take pictures of the panel and it is the smaller.
+- **Order:** 6.3a-1, 6.3a-2, 6.3a-4, 6.3a-3, one at a time, each from `main` after the one before is merged. Each rewrites `HANDOFF.md`. 6.3a-4 was cut after the three and these shared lines hold for it too; it goes before 6.3a-3 because both re-take pictures of the panel and it is the smaller. 6.3a-5 was cut after part c, from Fable's check of the deployed site; these shared lines hold for it, and it goes after part c's pull request is merged.
 - **Every row is written and run red before the code.**
 - **The words are Fable's.** Each sentence a ruling gives is copied letter for letter.
 - **The decision space left is mechanical.** If something needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
@@ -4533,6 +4534,68 @@ docs/PHASES.md. Build 6.3a-4 on p6/6.3a-4-yields, tests first, red before the co
 ```
 
 **Readiness of 6.3a-4.** Checked against the ship-loop checklist on 2026-12-06 by Fable. The fault and the mechanism were measured in three engines before the ticket was written; no independent read as the builder was made. The words a visitor sees do not change.
+
+### Session 6.3a-5 — A share preview for About and All regions · Opus · effort low
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | A description and share tags on `/about` and `/regions` | Opus | Ruled words on two pages | `tdd` | `src/app/about/page.tsx`, `src/app/regions/page.tsx`, `src/lib/share.ts` |
+| 2 | Review before hand-off | Opus | Required gate | `review` | findings fixed or listed by severity |
+
+- **Type:** AFK.
+- **Blocked by:** 6.3 part c's pull request (66) merged.
+- **Branch:** `p6/6.3a-5-share-tags`, from `main`.
+
+**Why.** Fable's check of the deployed site, 2026-12-06; it is not from the audit. `/about` and `/regions` carry a title and no share tag, so a link to either, pasted into LinkedIn or X, previews as a bare title with no picture. 5.2c ruled share tags for `/` and the region pages only. The two pages' description is the layout's general one ("A hex-grid strategy map of Australia, built from public data."), which says nothing of the page. Renzo said to cut the ticket on 2026-12-06, before any post.
+
+**User stories**
+
+- As someone who pastes the About page's link into a post, I see the map's card, the page's title and a line that says what the page is.
+- As someone who pastes the All regions link into a post, I see the same for that page.
+
+**Out of scope**
+
+- A card of their own for either page: both use the home page's card.
+- The page for a missing address, which no one shares.
+- A canonical link on either page: neither has a second address.
+- Anything a visitor reads on a page, and the tags of `/` and of the region pages.
+
+**Rulings**
+
+1. **The descriptions.** `/about`: "What OzCiv is, how to read it, where the map bends the truth, and how it is made." `/regions`: "All 340 regions in one table, each with its badge, its six yields and its figures. Sort by any column." Each is the page's `description` and its `og:description`.
+2. **The tags**, on each of the two pages, as the home page has them. `og:title` is the page's title, which does not change ("About | OzCiv", "All regions | OzCiv"). `og:description` is ruling 1's. `og:url` is the page's own address (`/about`, `/regions`) on the site's host. `og:image` is the home page's card, `/share-card.png`, on the site's host, with `og:image:width` 1200 and `og:image:height` 630. `twitter:card` is `summary_large_image`; Next writes the other `twitter:` tags from these, as it does on the home page.
+3. **Nothing else moves.** Every other page's title, description and tags are as on `main`, and no page's visible text changes.
+
+**Finish line.** Shared ruling 1.
+
+**Acceptance.** Row 1 reads the built files in `out/`, as 5.2c's row 5 does (`e2e/region-pages.spec.ts`), and is named `6.3a-5 row 1`.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The two pages' tags | In `out/about.html` and `out/regions.html`: the title is as today; `description` and `og:description` are ruling 1's sentence for the page; `og:title` equals the title; `og:url` starts with `http` and ends `/about` or `/regions`; `og:image` starts with `http` and ends `/share-card.png`; `og:image:width` is 1200 and `og:image:height` 630; `twitter:card` is `summary_large_image`; `twitter:image` equals `og:image` | The page carries no `og:` tag, as today |
+| 2 | Nothing else | 5.2c's row 5 stays green, unedited: the home page's and Sydney Inner City's titles, cards and tags. The home page's `description` is still `HOME_DESCRIPTION` | The home page's card address changed |
+| 3 | Hand-off | The finish line passes. `npm run shots` changes no picture. The review's findings are fixed or listed by severity | A picture changed |
+
+**Earlier tests that may change, and why**
+
+- None is expected to: no test holds the two pages' description. Any earlier test that fails is a finding, not an edit.
+
+**After the merge.** Fable asks the host for the two pages' tags and for the card (part c's row 4, on these two addresses). In part d, Renzo adds `/about` to the addresses he tries in LinkedIn's Post Inspector.
+
+**Notes for the builder**
+
+- Both pages export `metadata` as an object with a title today. The home page (`src/app/page.tsx`) shows the shape of the rest; the layout's `metadataBase` makes each address full.
+- Put the two sentences beside `HOME_DESCRIPTION` in `src/lib/share.ts`, each once.
+- The card is written by `src/app/share-card.png/route.tsx`, which does not change.
+- Row 1 reads files and asserts no size (shared ruling 3). Under `OZCIV_E2E_URL` it still reads the local build, as 6.2 ruled for the tests that read `out/`.
+- Fable's check will compare every page's title, description and tags with a build of `main`. The builder need not.
+
+```
+Kickoff: Read HANDOFF.md, then "Shared by the three 6.3a tickets" and session 6.3a-5 in
+docs/PHASES.md. Build 6.3a-5 on p6/6.3a-5-share-tags, tests first, red before the code.
+```
+
+**Readiness of 6.3a-5.** Checked against the ship-loop checklist on 2026-12-06 by Fable. The fault was read from the deployed site and from the local build; the shape of the fix is the home page's own, in Next 16.4.6 as installed. No independent read as the builder was made. The two descriptions are Fable's words and wait for Renzo's review in the pull request.
 
 ### Session 6.4 — Launch kit · Opus · effort low
 
