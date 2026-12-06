@@ -1,4 +1,4 @@
-# HANDOFF — 2026-12-06 — after 6.3a-6 was merged (the intro line, Whole map at the map's bottom right) and checked on the host, and 6.3 part d was answered
+# HANDOFF — 2026-12-06 — after 6.3a-6 was merged (the intro line, Whole map at the map's bottom right) and checked on the host, 6.3 part d was answered and 6.4's ticket was cut
 
 ## State now
 
@@ -74,14 +74,14 @@ Run twice with Fable's own script (`p6-check-scripts/fable-6.3a-6/first.mjs`): o
 
 ## Next session
 
-- 6.4, the launch kit. Fable cuts its ticket after Renzo's word on the name (PLAN §14: OzCiv is the working title).
+- **6.4, the launch kit** (Opus, effort low). The ticket is in `docs/PHASES.md`, "Session 6.4". Renzo confirmed the name OzCiv on 2026-12-06. The build starts on Renzo's word, from `main` once this branch is merged.
 - At the launch post: look at the card X draws and the picture LinkedIn uses.
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** 6.4's ticket, after Renzo's word on the name.
-- **Opus-ready:** none. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
-- **Renzo-only:** the name for 6.4. Item 2 (part d's checks) is answered above; items 3 to 10 are unchanged: see `docs/handoff-archive/2026-12-06-after-6.3a-5.md`, "Renzo-only", with part d's checks listed under it.
+- **Still-needs-Fable:** the check of 6.4's build (`p6-check-scripts/fable-6.4/kit.mjs`).
+- **Opus-ready:** 6.4. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
+- **Renzo-only:** the word to start 6.4, reading its drafts, and posting. Item 2 (part d's checks) is answered above; items 3 to 10 are unchanged: see `docs/handoff-archive/2026-12-06-after-6.3a-5.md`, "Renzo-only", with part d's checks listed under it.
 
 ## Gate status (Phase 6)
 
@@ -90,7 +90,7 @@ Run twice with Fable's own script (`p6-check-scripts/fable-6.3a-6/first.mjs`): o
 | 6.3a-5 | Merged; its tags checked on the host | Pull request 68 |
 | 6.3a-6 | Merged; checked on the host | Pull request 69 |
 | 6.3 part d | Answered; three checks not done, the X card left for the launch post | `docs/PHASES.md`, "Part d" |
-| 6.4 | Not run | |
+| 6.4 | Ticket cut; not built | `docs/PHASES.md`, "Session 6.4" |
 
 ## Gotchas found this session
 

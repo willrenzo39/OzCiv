@@ -120,14 +120,14 @@ Order is strict, with two exceptions:
 | 6.1c Response headers, the sitemap and the site's address | AFK, Opus | 6.1b merged | Merged (pull request 59), after Fable's check; CI passed under the new policy |
 | 6.1d The load on a slow phone | AFK, Opus | 6.1c merged | Merged 2026-12-05 (pull request 60, `91f53a4`), after Fable's check (ruling 12 settles row 12; `npm run lighthouse` exit 0 on a quiet PC) |
 | 6.2 End-to-end audit | Fable gate, with Renzo | 6.1a to 6.1d merged, or 6.1d carried with Renzo's name | **Done** 2026-12-06: `docs/AUDIT.md`; every finding ruled; three fix tickets cut. Renzo's own checks were not done and are carried to 6.3 part d |
-| 6.3 Fixes and deploy | Opus, Renzo and Fable | 6.2 done | Parts a and b done (the address is https://oz-civ.vercel.app); part c merged 2026-12-06 (pull requests 66 and 67); part d answered 2026-12-06: LinkedIn's previews render, the X card is left for the launch post, and three checks are not done for want of a trackpad, an iPad and a Mac |
+| 6.3 Fixes and deploy | Opus, Renzo and Fable | 6.2 done | Parts a and b done (the address is https://oz-civ.vercel.app); part c merged 2026-12-06 (pull requests 66 and 67); part d answered 2026-12-06: LinkedIn's previews render, the X card is left for the launch post, and three checks are not done for want of a trackpad, an iPad and a Mac. 6.3 is done, with those carried in Renzo's name |
 | 6.3a-1 What a visitor is told | AFK, Opus | 6.2's pull request merged | Merged 2026-12-06 (pull request 62) |
 | 6.3a-2 Safari's double requests, a large tablet's canvas and a failed load's keys | AFK, Opus | 6.3a-1 merged | Merged 2026-12-06 (pull request 63) |
 | 6.3a-4 The yields strip, lined up | AFK, Opus | 6.3a-2 merged | Merged 2026-12-06 (pull request 64) |
 | 6.3a-3 The Other Territories' disasters and the cyclone source's period | AFK, Opus | 6.3a-4 merged | Merged 2026-12-06 (pull request 65) |
 | 6.3a-5 A share preview for About and All regions | AFK, Opus | 6.3 part c's pull request (66) merged | Merged 2026-12-06 (pull request 68); its tags checked on the host |
 | 6.3a-6 What the site is, and the way back to the whole map | AFK, Opus | 6.3a-5 merged | Built and checked 2026-12-06 (Fable's check: 1,355 checks in three engines, the eight contributor checks, Lighthouse); then amended on Renzo's word (amendment 1: Whole map moves to the bottom right), built and checked again (1,463 checks). Merged 2026-12-06 (pull request 69); checked on the host |
-| 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name | Tightened 2026-12-05 |
+| 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name (given 2026-12-06: OzCiv) | Ticket cut 2026-12-06; Opus-ready |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
 
@@ -4734,15 +4734,117 @@ Build the amendment on p6/6.3a-6-first-minute, tests first, red before the code.
 
 ### Session 6.4 — Launch kit · Opus · effort low
 
-| # | Task | Model | Why this model | Skills | Output |
-|---|---|---|---|---|---|
-| 1 | Product profile for OzCiv, then an X thread and a LinkedIn post drawn from the field notes in `DATA_AUDIT.md` and the post seeds in `docs/retro.md` | Opus **S** | Drafting from existing material | `marketing` | `docs/launch/product-profile.md`, `docs/launch/x-thread.md`, `docs/launch/linkedin-post.md` |
+**Ticket cut 2026-12-06 (Fable), after Renzo's word on the name.** It replaces the one-row table that stood here.
 
-- **Blocked by:** 6.3 done (the drafts carry the site's address), and Renzo's word on the name (PLAN §14: OzCiv is the working title until he confirms it).
-- **Rules for the drafts:** every figure quoted is on the site with the same period and source; no claim about income, reach or what the site will do for anyone; the words are `docs/GLOSSARY.md`'s; a draft that links to `DATA_AUDIT.md` waits on Renzo's word about its empty Grid table.
-- **Acceptance:** three files; each figure in them traced to a row of the site in a table at the foot of the profile; nothing posted.
+- **Type:** AFK
+- **Blocked by:** None. It can start once this ticket is on `main`.
+- **Branch:** `p6/6.4-launch-kit`, from `main`.
+- **Skills:** `marketing`, for the shape of a product profile only. Its workers, commands and scheduled jobs are not used.
 
-Posting is yours. Drafts only; nothing is sent from a session.
+**Why.** The site is live and nobody has been told. Renzo will announce it himself on X and on LinkedIn (PLAN §2.1: the visitor arrives from one of them, usually on a phone). He needs words he can paste: a thread, a post, and a profile that says who they are for and how they sound. The site's claim is that nothing on it is invented, so every figure in those words has to be one the site shows.
+
+**User stories.**
+
+- As Renzo, I can open three files, read them once, change what I like and paste them, so the launch does not wait on a blank page.
+- As a reader of the thread, I can tell from its first post what OzCiv is and open it, so I can find my own region.
+- As a reader who doubts a number in a post, I can find the same number on the page the post links to, with its period and its source.
+
+**Out of scope.**
+
+- Posting, scheduling, or opening X or LinkedIn. Nothing is sent from a session.
+- Pictures. No image is made or attached: each link's own card is the picture.
+- Hashtags, emoji and tagged accounts. Renzo adds any when he posts.
+- Other channels (Reddit, Hacker News, email).
+- A link to `docs/DATA_AUDIT.md`. Its Grid table is empty and Renzo has not ruled on it.
+- Any change to the site, a test, the data, the README, or any file outside ruling 2.
+
+**Rulings.**
+
+1. **The name is OzCiv.** Renzo confirmed it on 2026-12-06 (PLAN §14).
+2. **Files.** Three new files: `docs/launch/product-profile.md`, `docs/launch/x-thread.md`, `docs/launch/linkedin-post.md`. Besides them, only `HANDOFF.md` (with the hand-off before it moved to `docs/handoff-archive/`), one entry in `docs/retro.md`, and this session's row in the session table.
+3. **Who speaks.** Renzo, in the first person singular, in Australian spelling. The model for the voice is `docs/copy/about.md`: short sentences that state what is so.
+4. **Who did what is told as the record tells it.** Renzo built OzCiv with Claude Code as an AI pair programmer (README, "Credits"). The thread says so once and the LinkedIn post says so once, in those terms. No model is named. A story does not say that Renzo wrote code, ran a check or found a defect unless its retro entry says he did.
+5. **Figures.** Every figure in a draft, in digits or in words, is one of two kinds, and has a row in the trace table (ruling 12).
+   - **A site figure** is a number about a region, the regions, the grid or the data. It is on a page of the built site in the same words, and the draft gives the period that page gives beside it. Where the page's period is "August 2021", the draft may write "2021 Census" instead.
+   - **A build figure** is a number about how OzCiv was made. It is in `docs/retro.md`, in Part 2 of `docs/DATA_AUDIT.md`, or is the output of a git command, and it is told in the past tense.
+   - There is no third kind. No figure for visitors, reach, money, hours, cost or lines of code.
+6. **Claims.**
+   - Nothing about what the site will do for anyone, how many people will use it, or money.
+   - No "first", "only", "best" or "most" about OzCiv. No "best" or "worst" about any place (About: "no place is called best or worst").
+   - The figures are "public figures, each with its source". They are never called official, and never the Bureau's own: OzCiv's figures are based on the publishers' datasets, and no publisher endorses OzCiv (README, "Licence and data").
+   - The Aboriginal and Torres Strait Islander share of a population is not quoted (PLAN §2.3).
+   - The Civilization games are not named. The genre is "strategy game". The credit is "Andrej Karpathy's usaciv" (About, "Credit").
+   - Wherever a Census figure is quoted, the 2021 Census is named as its date (PLAN §14: say so plainly).
+7. **Words.** `docs/GLOSSARY.md`'s: region, hex, territory, yield, badge. In the two drafts (not the profile, which lists them as words to avoid) none of these appears in any form: frontier, unclaimed, untamed, conquer, conquest, colony, colonise, settler, pioneer, empire (PLAN §2.3); excited, thrilled, proud, humbled, journey, passion, game-changer, revolutionary, unlock, supercharge, delve, leverage, seamless, stunning, powerful. No exclamation mark, no emoji, no `#` and no `@`.
+8. **Links.** Only these six addresses, each written in full, with no query string and no shortener: `https://oz-civ.vercel.app/`, `https://oz-civ.vercel.app/about`, `https://oz-civ.vercel.app/r/sydney-inner-city`, `https://oz-civ.vercel.app/r/east-pilbara`, `https://oz-civ.vercel.app/r/molonglo`, and the repository, `https://github.com/willrenzo39/OzCiv`. At most one link in a post of the thread.
+9. **The X thread: eight posts, in this order.**
+
+   | Post | What it says | Its link |
+   |---|---|---|
+   | 1 | What OzCiv is, in the site's own terms: Australia drawn as a strategy-game map; 340 regions; pick one to see its real figures, each with its source. It makes sense read alone | `/` |
+   | 2 | Sydney Inner City, its badge (Finance District), and its sentence word for word: "Finance is 21% of the jobs here: 5.8 times the national share." With its period | `/r/sydney-inner-city` |
+   | 3 | East Pilbara, its badge (FIFO Outpost), and its sentence word for word: "Mining is 55% of the jobs here, and 39% of the people counted on Census night live somewhere else." With its period | `/r/east-pilbara` |
+   | 4 | Molonglo, its badge (Boomtown), and its sentence word for word: "The population grew 91% in five years." With its period, June 2020 to June 2025 | `/r/molonglo` |
+   | 5 | Where the map bends the truth: every region gets a tile, so eleven cities are drawn larger than life; the statistics are counted on true boundaries; the map says so itself | `/about` |
+   | 6 | One story of the build, from the retro entry "2026-11-28 — session 2.1, grid generator: every check passed and the borders were wrong": what was tried, what broke, how it was fixed, what would be done differently | none |
+   | 7 | How it is made: public datasets, the 2021 Census and the latest of each other series; nothing invented, and a missing figure shown as missing; built with Claude Code as an AI pair programmer; inspired by Andrej Karpathy's usaciv and written from scratch | none |
+   | 8 | The ask: a correction is welcome, most of all one backed by a source. The code and the pipeline are open | the repository |
+
+   - Each post is at most 280 characters by this count: a link counts 23, and every other character counts 1 (code points).
+   - Posts 2 to 4 take their sentence from the built page, not from this table. If a page's sentence differs from the table's, stop and report it; do not adapt the post.
+10. **The LinkedIn post.** One post of 1,300 to 2,600 characters (code points). Its first 200 characters name OzCiv and say what it is, because a feed shows no more before "see more". It has exactly one link, `https://oz-civ.vercel.app/`, at the end. In this order:
+    1. What OzCiv is, in two or three sentences.
+    2. Why it exists, in the record's words only: it was inspired by Andrej Karpathy's usaciv, and it is for finding your own region and learning one true thing about it (PLAN §2.1). No other motive is written.
+    3. How it was built: with Claude Code as an AI pair programmer, from a written plan, one ticket to a session, with a public log of what went wrong (`docs/retro.md`).
+    4. Three things that broke, each as tried, broke, fixed, would do differently, from these retro entries and no others: "session 2.1, grid generator: every check passed and the borders were wrong"; "session 3.1a, ABS core: checks that could not fail"; "Renzo's check of the merged 4.2f, and ticket 4.2g".
+    5. What the map admits: the cities are drawn larger than life, and the Census figures are from 2021.
+    6. The ask (a correction backed by a source), that the code is open, and the link.
+11. **The product profile** has every heading of the marketing skill's template (`~/.claude/skills/marketing/product-profiles/_template.md`): Product Overview (Basic Info, What It Is, Who It's For, Core Problem Solved, Key Differentiator), Target Audience (Primary Persona, Secondary Persona, Anti-Persona), Voice & Tone (Brand Personality, Tone by Context, Vocabulary, Example Voice), Messaging Framework (Primary Value Proposition, Supporting Messages, Proof Points, Objection Handlers), Competitive Landscape, Content Themes (Pillar Topics, Content Angles, Hashtags), Assets & Resources, Success Metrics. Where the template invites an invention, these are the answers:
+    - **Tagline:** "Australia in 11,329 hexes, every number sourced" (the home page's title). **Category:** an open-source data map, not a product for sale. **Price:** free; the code is MIT. **Launch date:** set by Renzo.
+    - **Personas** are described, not named, and are given no invented age or income. Primary: PLAN §2.1's visitor. Secondary: someone who builds software and wants to see how a build with an AI pair programmer was run. Anti-persona: someone who needs detail below a region, live data, or a publisher's own figure for a decision.
+    - **Voice & Tone** restates rulings 3, 6 and 7. "How we sound" quotes a sentence of the About page; "How we don't sound" is one written counter-example.
+    - **Proof points** are site figures, traced.
+    - **Objection handlers:** three, each answered from the site. "Is this official?" "The Census is from 2021." "The cities look too big."
+    - **Competitive Landscape:** none named, and no claim against any other map or tool. Two things a reader may know: the Bureau's Data by Region, which is one of OzCiv's sources, and Karpathy's usaciv, the inspiration.
+    - **Pillar topics:** one true thing about a region (340 share cards); where the map bends the truth; how it was built.
+    - **Hashtags** and **Social profiles:** Renzo's; none written.
+    - **Assets:** the share cards the build makes (`/share/<slug>/card.png` and `/share-card.png`) and the pictures in `reports/`.
+    - **Success Metrics:** none set. Version 1 has no analytics (PLAN §14). No target is invented.
+12. **The trace table** is the profile's last section, `## Figure trace`, with these columns: the figure as written; where it is used (file and post); its kind (site or build); what it is traced to; its period; its publisher. One row for each distinct figure. For a site figure, "traced to" is the page's address and the page's own words that hold the figure. For a build figure it is the file and the entry's heading, or the git command.
+13. **The drafts' form.** `x-thread.md` has a title, one line on how to use it, and then for each post a heading `## Post N`, one fenced block marked `text` that holds exactly what is pasted, and a line `Characters: N` by ruling 9's count. `linkedin-post.md` has the same with one block. No other fenced `text` block is in either file.
+14. **A site figure is read from the built page.** Run `npm run build`, then find the figure's words in the page's HTML under `out/`. Memory, this ticket and the JSON under `public/data/` are not the source.
+
+**Finish line.**
+
+- `npm run build`
+- `npm run format:check` (Prettier does not format `docs/`; this shows nothing else moved)
+- `git diff --stat main` lists only ruling 2's files
+- Acceptance rows 1 to 9, each with how it was checked, in `HANDOFF.md`
+
+**Acceptance.**
+
+| # | Row | Fails if |
+|---|---|---|
+| 1 | `docs/launch/` holds the three files and no other | A fourth file; a file elsewhere changed |
+| 2 | The thread has eight posts in ruling 9's order, each with the link the table gives and no other | A ninth post; a post with two links; post 6 or 7 with a link |
+| 3 | Each post counts at most 280, and its `Characters:` line is right | A link counted by its length; a count taken from the Markdown and not the block |
+| 4 | Posts 2 to 4 hold the page's sentence word for word, the region's name, its badge and the period | A sentence reworded; "21 per cent" for "21%"; no period |
+| 5 | The LinkedIn post counts 1,300 to 2,600; its first 200 characters hold "OzCiv" and say what it is; it has one link, the home page, at its end | A second link; the name first seen after "see more" |
+| 6 | The LinkedIn post's three stories are ruling 10's three, and each has its four parts | A fourth story; a story with no "would do differently" |
+| 7 | Every figure in the two drafts and in the profile's proof points has a trace row, and every site figure's words are in the built page named | A number with no row; a row whose words are not on the page |
+| 8 | In the two drafts' blocks: none of ruling 7's words, no `!`, `#`, `@` or emoji, no link outside ruling 8, no model's name, nothing ruling 6 forbids | "Excited"; a hashtag; "the first"; "official"; "Civilization" |
+| 9 | The profile has every heading of ruling 11, and the answers ruling 11 gives | A named persona; a target under Success Metrics; a competitor claimed against |
+
+**Notes for the builder.**
+
+- The decision space is wording inside these rules. If a rule cannot be met (a sentence will not fit in 280; a figure is not on its page), stop and write it into `HANDOFF.md` as still-needs-Fable. Do not drop the rule.
+- Read: `README.md`, `docs/copy/about.md`, PLAN §2, `docs/GLOSSARY.md`, the three retro entries of ruling 10, and the field note "The first grids bent the state borders" in `docs/DATA_AUDIT.md`. The rest of `DATA_AUDIT.md` is not needed.
+- There is no code, so there is no test to write first. The order that stands in for it: write a figure's trace row, find its words on the built page, and only then write the sentence that uses it.
+- If the template file cannot be read from the session, ruling 11's list of headings is enough.
+
+**After the build.** Fable checks it with its own script (the counts, the order, the quoted sentences against the built pages and the host, each link answering on the host, ruling 7's words, the trace rows, the diff's reach). Then Renzo reads every sentence on the pull request, because they go out under his name. **Posting is Renzo's.** At the launch post he looks at the card X draws and the picture LinkedIn uses (carried from 6.3 part d).
+
+**Acceptance of the session:** three files; every figure traced; nothing posted.
 
 ---
 
