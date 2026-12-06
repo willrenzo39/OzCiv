@@ -1,8 +1,9 @@
-# HANDOFF — 2026-12-06 — after 6.3a-6 was merged (the intro line, Whole map at the map's bottom right) and checked on the host
+# HANDOFF — 2026-12-06 — after 6.3a-6 was merged (the intro line, Whole map at the map's bottom right) and checked on the host, and 6.3 part d was answered
 
 ## State now
 
 - **6.3a-6 and its amendment 1 are merged** (pull request 69; `main` at `8790644`) and the host serves them. **Checked on the host, 2026-12-06:** `first.mjs` 1,463 checks, all pass, in three engines; part c's whole-host check 181, all pass, against a local build of `8790644` made with the host's address; 6.3a-5's tag check 28, all pass. This file's other sections describe the build as it was checked before the merge.
+- **6.3 part d is answered** (2026-12-06; the record is in `docs/PHASES.md`, "Part d"). Done: Renzo's minute on his phone, the slow drag, a share card where Housing is 10. Not done: a trackpad, an iPad, Safari on a Mac (he has none of them). Not answered: the screen reader. LinkedIn's Post Inspector shows a card for `/`, `/about` and three region pages; it drew three of the pictures blurred, by a copy LinkedIn chose and not by our files. X shows no card in a draft, and Renzo ruled that its card is left for the launch post. Nothing was posted.
 - What a visitor sees: on `/`, the intro line alone in a card at the map's top left. Whole map now sits at the map's bottom right: from 900 px wide, 8 px above the zoom buttons with their right edges equal; under 900 px, 8 px above the pill with their right edges equal, whatever the pill's height. It shows whenever the address names a region or carries `v`. Pressing it, or the top bar's wordmark, clears the selection and flies to the national view with no page load.
 - **The amendment's code:** `HexMap.tsx` has a wrapper that takes the pill's place and placing classes (`follows-sheet`, left, right, bottom, `invisible` at the sheet's full height) and takes no press. Under 900 px it holds Whole map and then the pill in a column, with items at the end and an 8 px gap. From 900 px the control is placed from the wrapper by fixed offsets onto the zoom card (`right: -48px`, `bottom: 80px`).
 - **The other files:** `Pill.tsx` loses only its own `absolute z-10`. `FirstMinute.tsx` now exports `IntroLine` (the column) and `WholeMapLink`. `docs/DESIGN.md`'s Whole map bullet has A2's words. The tests are in `e2e/first-minute.spec.ts`.
@@ -68,18 +69,19 @@ Run twice with Fable's own script (`p6-check-scripts/fable-6.3a-6/first.mjs`): o
 
 ## What was not verified
 
-- A real phone and real Safari: the engines here are Playwright's. That check is Renzo's minute on his phone after the merge (part d).
+- Real Safari, an iPad and a trackpad: the engines here are Playwright's, and Renzo has none of the three. His phone is checked (part d).
+- The card X draws, and which copy of a picture LinkedIn uses in a real post: seen only at the launch post.
 
 ## Next session
 
-- The rest of part d (Renzo): his minute on his phone again, now with the intro line and Whole map; then the checks listed in the archived hand-off.
-- Then 6.4, which needs Renzo's word on the name before its ticket is cut.
+- 6.4, the launch kit. Fable cuts its ticket after Renzo's word on the name (PLAN §14: OzCiv is the working title).
+- At the launch post: look at the card X draws and the picture LinkedIn uses.
 
 ## Tier-tagged open items
 
 - **Still-needs-Fable:** 6.4's ticket, after Renzo's word on the name.
 - **Opus-ready:** none. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
-- **Renzo-only:** part d's checks, and the name for 6.4. Items 2 to 10 are unchanged: see `docs/handoff-archive/2026-12-06-after-6.3a-5.md`, "Renzo-only", with part d's checks listed under it.
+- **Renzo-only:** the name for 6.4. Item 2 (part d's checks) is answered above; items 3 to 10 are unchanged: see `docs/handoff-archive/2026-12-06-after-6.3a-5.md`, "Renzo-only", with part d's checks listed under it.
 
 ## Gate status (Phase 6)
 
@@ -87,7 +89,7 @@ Run twice with Fable's own script (`p6-check-scripts/fable-6.3a-6/first.mjs`): o
 | --- | --- | --- |
 | 6.3a-5 | Merged; its tags checked on the host | Pull request 68 |
 | 6.3a-6 | Merged; checked on the host | Pull request 69 |
-| 6.3 part d | Begun: Renzo's minute on his phone | Archived hand-off |
+| 6.3 part d | Answered; three checks not done, the X card left for the launch post | `docs/PHASES.md`, "Part d" |
 | 6.4 | Not run | |
 
 ## Gotchas found this session

@@ -120,7 +120,7 @@ Order is strict, with two exceptions:
 | 6.1c Response headers, the sitemap and the site's address | AFK, Opus | 6.1b merged | Merged (pull request 59), after Fable's check; CI passed under the new policy |
 | 6.1d The load on a slow phone | AFK, Opus | 6.1c merged | Merged 2026-12-05 (pull request 60, `91f53a4`), after Fable's check (ruling 12 settles row 12; `npm run lighthouse` exit 0 on a quiet PC) |
 | 6.2 End-to-end audit | Fable gate, with Renzo | 6.1a to 6.1d merged, or 6.1d carried with Renzo's name | **Done** 2026-12-06: `docs/AUDIT.md`; every finding ruled; three fix tickets cut. Renzo's own checks were not done and are carried to 6.3 part d |
-| 6.3 Fixes and deploy | Opus, Renzo and Fable | 6.2 done | Parts a and b done (the address is https://oz-civ.vercel.app); part c merged 2026-12-06 (pull requests 66 and 67); part d is Renzo's |
+| 6.3 Fixes and deploy | Opus, Renzo and Fable | 6.2 done | Parts a and b done (the address is https://oz-civ.vercel.app); part c merged 2026-12-06 (pull requests 66 and 67); part d answered 2026-12-06: LinkedIn's previews render, the X card is left for the launch post, and three checks are not done for want of a trackpad, an iPad and a Mac |
 | 6.3a-1 What a visitor is told | AFK, Opus | 6.2's pull request merged | Merged 2026-12-06 (pull request 62) |
 | 6.3a-2 Safari's double requests, a large tablet's canvas and a failed load's keys | AFK, Opus | 6.3a-1 merged | Merged 2026-12-06 (pull request 63) |
 | 6.3a-4 The yields strip, lined up | AFK, Opus | 6.3a-2 merged | Merged 2026-12-06 (pull request 64) |
@@ -4202,11 +4202,16 @@ subagents. End by cutting 6.3a.
 **Part d: the checks 6.2 carried**, each Renzo's, each answered done or not done in `HANDOFF.md`:
 
 - His own minute as a stranger on his phone: is it obvious what the site is and what to do. `/` has no line saying what it is beyond the search prompt and the pill; if he wants one, that is a ticket. **Answered 2026-12-06: not obvious, and a region page has no way back to the whole map. Ticket 6.3a-6.**
-- A real trackpad on the desktop map: a two-finger scroll and a pinch.
-- The frame gap on his phone: a slow drag across the map, watching for a stutter.
-- One share card where Housing is 10: is it clear that 10 is the most pressure (AUDIT A10).
-- If he wants it: five minutes with his phone's screen reader on a region page.
-- If he has one: the site on an iPad (AUDIT B2), and Tab through Data & Sources in Safari on a Mac (AUDIT B7).
+- A real trackpad on the desktop map: a two-finger scroll and a pinch. **Answered 2026-12-06: not done; Renzo has no trackpad.**
+- The frame gap on his phone: a slow drag across the map, watching for a stutter. **Answered 2026-12-06: done; it worked.**
+- One share card where Housing is 10: is it clear that 10 is the most pressure (AUDIT A10). **Answered 2026-12-06: done; it worked.**
+- If he wants it: five minutes with his phone's screen reader on a region page. **Not answered.**
+- If he has one: the site on an iPad (AUDIT B2), and Tab through Data & Sources in Safari on a Mac (AUDIT B7). **Answered 2026-12-06: not done; he has neither.**
+
+**Row d's previews, 2026-12-06** (made by Fable in Renzo's Chrome, at his request; nothing was posted):
+
+- **LinkedIn's Post Inspector** shows a card with the right title and picture for `/`, `/about`, `/r/sydney-inner-city`, `/r/melbourne-city` and `/r/alice-springs`. The inspector drew three of the five pictures blurred. LinkedIn kept a copy 160, 480 or 1,280 px wide from one scrape to the next, and the width did not follow the file's size (three more region pages were inspected to see that). Which copy a real post uses was not seen. Four of the five carry the inspector's warning that a description should be 100 characters or more; the card shows no description.
+- **X** shows no card in a draft post and has no inspector, so its card was not seen. The five pages fetched as X's crawler carry the `summary_large_image` tags with the right title, description and picture address, each picture answers 200, and `robots.txt` allows every address. **Renzo's ruling: the X card is left for the launch post.**
 
 - **Acceptance:** rows 1 to 10 pass or are carried with Renzo's name; the share previews render; Renzo has opened the site on his own phone (**Renzo-only**) before anything is posted.
 
