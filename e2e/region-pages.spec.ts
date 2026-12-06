@@ -473,3 +473,42 @@ test("review: Buderim's right side ends where a card with no note ends it", asyn
   expect(plain).toBeGreaterThan(1100);
   expect(Math.abs(footRight("buderim") - plain)).toBeLessThanOrEqual(1);
 });
+
+// Session 6.3a-5, acceptance row 1 (PHASES 6.3a-5, rulings 1 and 2): About and All regions carry a
+// description and the home page's card, read from the built files.
+const SHARED_PAGES = [
+  {
+    file: "about.html",
+    title: "About | OzCiv",
+    path: "/about",
+    description:
+      "What OzCiv is, how to read it, where the map bends the truth, and how it is made.",
+  },
+  {
+    file: "regions.html",
+    title: "All regions | OzCiv",
+    path: "/regions",
+    description:
+      "All 340 regions in one table, each with its badge, its six yields and its figures. Sort by any column.",
+  },
+] as const;
+
+test("6.3a-5 row 1: About and All regions carry share tags", async ({}, info) => {
+  desktopOnly(info);
+  for (const p of SHARED_PAGES) {
+    const html = readFileSync(join(OUT, p.file), "utf8");
+    expect(titleOf(html), p.file).toBe(p.title);
+    expect(meta(html, "description"), p.file).toBe(p.description);
+    expect(meta(html, "og:description"), p.file).toBe(p.description);
+    expect(meta(html, "og:title"), p.file).toBe(p.title);
+    const url = meta(html, "og:url") ?? "";
+    expect(url, p.file).toMatch(/^http/);
+    expect(url.endsWith(p.path), p.file).toBe(true);
+    const image = meta(html, "og:image") ?? "";
+    expect(image, p.file).toMatch(/^http.*\/share-card\.png$/);
+    expect(meta(html, "og:image:width"), p.file).toBe("1200");
+    expect(meta(html, "og:image:height"), p.file).toBe("630");
+    expect(meta(html, "twitter:card"), p.file).toBe("summary_large_image");
+    expect(meta(html, "twitter:image"), p.file).toBe(image);
+  }
+});

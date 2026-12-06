@@ -7,6 +7,12 @@ import type { PanelModel } from "./panel";
 export const HOME_DESCRIPTION =
   "A hex map of Australia. Each of 340 regions is a tile carrying real public figures, each with its source.";
 
+// PHASES 6.3a-5, ruling 1: About's and All regions' description, also their og:description.
+export const ABOUT_DESCRIPTION =
+  "What OzCiv is, how to read it, where the map bends the truth, and how it is made.";
+export const REGIONS_DESCRIPTION =
+  "All 340 regions in one table, each with its badge, its six yields and its figures. Sort by any column.";
+
 const count = (n: number) => n.toLocaleString("en-AU");
 
 /** The land hexes (cells of `kind` 0) and the regions, written as the page writes them: "11,329". */
