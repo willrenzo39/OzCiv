@@ -2,9 +2,9 @@
 
 A hex-grid strategy-board map of Australia, built from public data. Each of the 340 ABS SA3 regions (2021 boundaries) is a territory of hexes you can click to see its statistics, its yields and its specialty badge, with a source for every number.
 
-> **Status: under construction.** The repository is public from day one and the build happens in the open. The map is not live yet. [`docs/PHASES.md`](docs/PHASES.md) shows where the work is up to.
+> **Status: live.** The map is at [oz-civ.vercel.app](https://oz-civ.vercel.app). The repository has been public from day one and the build happened in the open. [`docs/PHASES.md`](docs/PHASES.md) shows where the work is up to.
 
-## What it will do
+## What it does
 
 - **Explore.** Pan and zoom a map that looks like a strategy game, and switch between data layers (income, population, production, hazards, housing and more).
 - **Compare.** Open any region, see how it sits against the median region, and put a second region beside it.
