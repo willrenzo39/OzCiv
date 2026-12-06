@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-06 — after session 6.3a-4 (the yields strip, lined up; built, waits for Fable's check)
+# HANDOFF — 2026-12-06 — after session 6.3a-4 (the yields strip, lined up; built and checked by Fable; the push waits for Renzo's word)
 
 ## State now
 
-- **6.3a-4 is built** on `p6/6.3a-4-yields`, cut from `main` at `a1b4a37`, one commit. Not pushed, no pull request: Fable checks it first, and the push waits for Renzo. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.3a-2.md`.
+- **6.3a-4 is built** on `p6/6.3a-4-yields`, cut from `main` at `a1b4a37`, one commit. Not pushed, no pull request: Fable has checked it (below), and the push waits for Renzo. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.3a-2.md`.
 - **What changed:**
   - **Ruling 1.** `src/components/panel/Yields.tsx`: each cell's `<button>` gains `flex flex-col`, Fable's measured mechanism. Its content starts at the top under the cell's padding; a shorter caption leaves its spare room underneath. The header comment says so. Nothing else in the component changed (the icon keeps `mx-auto`, the pips their centred row).
   - **Ruling 3.** `docs/DESIGN.md` §5.2: the ruled paragraph, letter for letter, after the numbered list and before the paragraph on a region of under 100 people.
@@ -25,6 +25,23 @@
 - **Which runs count.** The planning session ran its own check script in three browser engines today from about 09:52 to 10:06:14, while this session's first `test:e2e`, `perf` and `shots` ran (`out/` built 09:59:37). Those runs are **not counted**. `test:e2e`, `size`, `perf` and `shots` were run again from 10:06:57 to 10:12:52 with nothing else in a browser; **those are counted**, with the results above. Both rounds gave the same exit codes and the same seven pictures.
 - After the review, row 1's test was wrapped in `describe("6.3a-4 row 1")` and given a guard on an empty strip; `format:check`, `lint`, `typecheck` then exit 0 and row 1 alone passed 4 of 4. The full `test:e2e` was not re-run after that change of wrapper only.
 - Two `tsserver.js` processes (33004, 61520) were running at the start; their processor use was not sampled. `perf` passed in both rounds.
+
+## Fable's check, 2026-12-06
+
+Made with Fable's own script (`p6-check-scripts/fable-6.3a-4/`, written from the ticket before the build handed off), on `ab3c5a6`, with nothing else running in a browser.
+
+- **1,055 checks, all pass, in Chromium 159, Firefox 159 and WebKit 27.2.** Against the site built from `main`, the same script failed 126.
+  - **Side by side with the site built from `main`,** at 1,440 × 900, 1,024 × 768, 390 × 844 with touch and 888 × 378, on Sydney Inner City, Christmas Island, Illawarra Catchment Reserve and Warrnambool: the strip, each cell and what stands beside the strip keep their boxes. No part of a cell moved sideways, changed size or moved down. In each row of cells the icons, names, numbers, pips and figures each start at one height.
+  - **What moved:** on Sydney Inner City at 1,440 × 900, the parts of Gold and Science, up 6 px, and nothing else. At 888 × 378 only Gold's parts move: which cells are short of the tallest follows how the captions wrap.
+  - **A cell still opens its source note,** by a press and by Enter, and the note is where it was. With the letters spaced out so the six take two rows, each row lines up. With no script, the built page is lined up.
+  - **In Chromium,** a cell in which nothing moved is the same picture to the pixel, and every tenth region (34) was read at 1,440 × 900.
+  - **On the files:** every page reads as it did, word for word. DESIGN §5.2 holds the ruled paragraph, once, where ruled.
+- **The finish line, run again by Fable:** all ten exit 0 (`test:e2e` 412 passed; `perf` 12 passed; `shots` 48 passed and no picture changed again). One `tsserver.js` held a processor core during the run and `perf` passed all the same. `npm audit`, with and without development tools: nothing. The pipeline's 602 tests pass. The frozen hashes are unchanged.
+- **The diff** reads as the rulings say: two classes on the cell's button, one paragraph in DESIGN, one test that compares starts and asserts no size.
+- **Seen in pictures by Fable:** `reports/panel/1440x900-sydney.png` and `reports/panel/390x844-sydney-half.png`. The six line up.
+- **The review's three left warnings stand as left.** Laying a button out as a column is measured here in WebKit 27.2; an older Safari was not tested.
+- **A slip of Fable's:** two runs of this script overlapped the build's first browser runs (09:59 to 10:06). The build repeated them alone, as its finish line says. Logged in `~/.claude/papercuts.md`.
+- **Not checked by Fable:** the real host.
 
 ## Row 2: pictures changed by `npm run shots`
 
@@ -64,13 +81,12 @@ Checked with `sha256sum` on 2026-12-06 after the finish line. They equal the pre
 
 ## Next session
 
-- Fable checks `p6/6.3a-4-yields` with its own script (every box in the strip against `main`, three engines).
 - On Renzo's word, push and open the pull request; Renzo merges.
 - Then **6.3a-3** (Opus, effort medium; needs `data/raw/`, so this PC), from `main` after the merge.
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** the check of 6.3a-4; later, of 6.3a-3. No product question from this build.
+- **Still-needs-Fable:** the check of 6.3a-3, when it is built. No product question from this build.
 - **Opus-ready:** 6.3a-3. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
 - **Renzo-only:** the push and merge of this branch; the iPad check in 6.3 part d (with total canvas memory); everything carried in the archived hand-off's Renzo-only list, unchanged.
 
@@ -79,13 +95,12 @@ Checked with `sha256sum` on 2026-12-06 after the finish line. They equal the pre
 | Check | Result | Evidence |
 | --- | --- | --- |
 | 6.3a-1, 6.3a-2 merged | Pass | `main` at `a1b4a37` (pull requests 62, 63) |
-| 6.3a-4 | **Built; row 1 green; waits for Fable's check** | This branch; the finish line above |
+| 6.3a-4 | **Built and checked by Fable; rows 1 and 2 green** | This branch; the finish line and Fable's check above |
 | 6.3a-3 | Not built | |
 | 6.3 parts b, c, d; 6.4 | Not run | |
 
 ## What was not verified
 
-- Row 1 runs in Chromium only (both projects); other engines are Fable's check.
 - A real iPad; the real host.
 
 ## Gotchas found this session
