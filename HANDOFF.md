@@ -1,10 +1,10 @@
-# HANDOFF — 2026-12-06 — after session 6.3a-5 (share tags on About and All regions; built by Opus, checked by Fable, waits for Renzo's word to push)
+# HANDOFF — 2026-12-06 — after 6.3a-5 was merged and ticket 6.3a-6 was cut (the intro line and Whole map; Opus-ready)
 
 ## State now
 
-- **6.3 part c is merged:** pull requests 66 and 67; `main` is at `dc0d251`. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.3c.md`.
-- **6.3a-5 is built** on `p6/6.3a-5-share-tags` (from `main` at `dc0d251`), one commit, not pushed. Changed: `src/lib/share.ts` (`ABOUT_DESCRIPTION`, `REGIONS_DESCRIPTION`, ruling 1's sentences letter for letter, beside `HOME_DESCRIPTION`), `src/app/about/page.tsx` and `src/app/regions/page.tsx` (description, `openGraph` and `twitter` in the home page's shape), `e2e/region-pages.spec.ts` (a new test, `6.3a-5 row 1`, appended; no earlier test edited), this hand-off.
-- No dependency added; nothing under `data/frozen/` touched; the card route unchanged.
+- **6.3a-5 is merged:** pull request 68; `main` is at `fe0f7bf`, and the host serves it. Fable asked the host after the merge: `/about` and `/regions` carry the ruled descriptions and tags (28 checks), and the whole host check (181) passes again.
+- **6.3 part d has begun.** Renzo's minute on his phone, 2026-12-06: it is not obvious what the site is, and a region page has no way back to the whole map. Fable confirmed both on the live site. He asked whether a higher Housing score means more pressure: it does, and the panel says so under the strip.
+- **Ticket 6.3a-6 is cut** on `p6/6.3a-6-first-minute` (from `main` at `fe0f7bf`; the ticket only, not pushed): the intro line, the Whole map control and the wordmark as a link. Its build goes on the same branch. The sections from "Acceptance rows" to "What was not verified" below are 6.3a-5's record, kept until 6.3a-6's hand-off replaces this file.
 
 ## Acceptance rows
 
@@ -38,16 +38,16 @@ Made with Fable's own script (`p6-check-scripts/fable-6.3a-5/tags.mjs`), written
 
 ## Next session
 
-- On Renzo's word, the push of `p6/6.3a-5-share-tags` and its pull request; Renzo merges (a production deploy). Renzo reviews the two descriptions in that pull request.
-- Then part d (Renzo) and 6.4.
+- On Renzo's click, the build of 6.3a-6 (Opus) on `p6/6.3a-6-first-minute`; then Fable's check, and on Renzo's word its push and pull request.
+- Then the rest of part d (Renzo) and 6.4.
 
 ## Tier-tagged open items
 
 - **Still-needs-Fable:** none.
-- **Opus-ready:** none new. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
+- **Opus-ready:** 6.3a-6 (cut 2026-12-06 on Renzo's word). The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
 - **Renzo-only:**
-  1. The word to push `p6/6.3a-5-share-tags` and open its pull request; its merge.
-  2. **His checks, carried to 6.3 part d:** his minute as a stranger on his phone; a real trackpad; the frame gap on his phone; a share card where Housing is 10 (A10); the screen reader if he wants it; an iPad (B2) and Safari on a Mac (B7) if he has them.
+  1. The click that starts 6.3a-6's build; later the word to push it. The sentence in its ruling 2 is Fable's words: his review is in its pull request.
+  2. **His checks, carried to 6.3 part d** (his minute on his phone is done: 6.3a-6): a real trackpad; the frame gap on his phone; a share card where Housing is 10 (A10); the screen reader if he wants it; an iPad (B2) and Safari on a Mac (B7) if he has them.
   3. **The five architecture proposals** (`docs/AUDIT.md` §8): approve each or none. Fable's advice: none before the launch; then 3 and 2.
   4. **Dependabot alerts are off** on the repository (C2). Fable's advice: turn them on.
   5. **The two old commits** that hold the home-network address and the account path (C3): rewriting them is a force-push. Fable's advice: leave them; the address is a private one and says little.
@@ -56,12 +56,11 @@ Made with Fable's own script (`p6-check-scripts/fable-6.3a-5/tags.mjs`), written
   8. **`DATA_AUDIT.md`'s empty Grid table** (F3): before a post links there.
   9. **`task-progress.md`** and two prompt files under `docs/` (F6): keep or delete.
   10. **Unchanged from earlier hand-offs:** at 6.3, the domain, the Vercel project and the share previews; before 6.4, the name; the two things Fable ruled in 6.1d that he can overrule, and 6.1d's ruling 12; the retro entries marked `proposed`; the older list in `docs/handoff-archive/2026-12-05-after-6.0-lighthouse.md`, item 6.
-  11. **The two descriptions in ticket 6.3a-5** are Fable's words; his review of them is in that ticket's pull request.
   - Items 2 to 10 are carried unchanged from `docs/handoff-archive/2026-12-06-after-6.2-audit.md`. Two notes beside them, not edits: of item 10, the domain and the Vercel project are now done (part b) and the share previews remain; item 2's iPad check is to be made with total canvas memory in mind (6.3a-2's hand-off).
 
 ### Part d's checks (carried unchanged from `docs/PHASES.md`, each to be answered done or not done)
 
-- His own minute as a stranger on his phone: is it obvious what the site is and what to do. `/` has no line saying what it is beyond the search prompt and the pill; if he wants one, that is a ticket.
+- Done 2026-12-06, his own minute as a stranger on his phone: not obvious, and no way back from a region page. Ticket 6.3a-6.
 - A real trackpad on the desktop map: a two-finger scroll and a pinch.
 - The frame gap on his phone: a slow drag across the map, watching for a stutter.
 - One share card where Housing is 10: is it clear that 10 is the most pressure (AUDIT A10).
@@ -74,8 +73,10 @@ Made with Fable's own script (`p6-check-scripts/fable-6.3a-5/tags.mjs`), written
 | Check | Result | Evidence |
 | --- | --- | --- |
 | 6.3 part c | Merged | Pull requests 66 and 67; `main` at `dc0d251` |
-| 6.3a-5 | **Built and checked by Fable; rows 1 to 3 pass** | Above |
-| 6.3 part d; 6.4 | Not run | |
+| 6.3a-5 | Merged; its tags checked on the host | Pull request 68 |
+| 6.3a-6 | **Cut; Opus-ready** | `docs/PHASES.md` |
+| 6.3 part d | Begun: Renzo's minute on his phone | State now |
+| 6.4 | Not run | |
 
 ## Gotchas found this session
 

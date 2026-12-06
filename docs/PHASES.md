@@ -125,7 +125,8 @@ Order is strict, with two exceptions:
 | 6.3a-2 Safari's double requests, a large tablet's canvas and a failed load's keys | AFK, Opus | 6.3a-1 merged | Merged 2026-12-06 (pull request 63) |
 | 6.3a-4 The yields strip, lined up | AFK, Opus | 6.3a-2 merged | Merged 2026-12-06 (pull request 64) |
 | 6.3a-3 The Other Territories' disasters and the cyclone source's period | AFK, Opus | 6.3a-4 merged | Merged 2026-12-06 (pull request 65) |
-| 6.3a-5 A share preview for About and All regions | AFK, Opus | 6.3 part c's pull request (66) merged | Built and checked by Fable 2026-12-06 |
+| 6.3a-5 A share preview for About and All regions | AFK, Opus | 6.3 part c's pull request (66) merged | Merged 2026-12-06 (pull request 68); its tags checked on the host |
+| 6.3a-6 What the site is, and the way back to the whole map | AFK, Opus | 6.3a-5 merged | Cut 2026-12-06, from Renzo's minute on his phone (part d) |
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name | Tightened 2026-12-05 |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
@@ -4200,7 +4201,7 @@ subagents. End by cutting 6.3a.
 
 **Part d: the checks 6.2 carried**, each Renzo's, each answered done or not done in `HANDOFF.md`:
 
-- His own minute as a stranger on his phone: is it obvious what the site is and what to do. `/` has no line saying what it is beyond the search prompt and the pill; if he wants one, that is a ticket.
+- His own minute as a stranger on his phone: is it obvious what the site is and what to do. `/` has no line saying what it is beyond the search prompt and the pill; if he wants one, that is a ticket. **Answered 2026-12-06: not obvious, and a region page has no way back to the whole map. Ticket 6.3a-6.**
 - A real trackpad on the desktop map: a two-finger scroll and a pinch.
 - The frame gap on his phone: a slow drag across the map, watching for a stutter.
 - One share card where Housing is 10: is it clear that 10 is the most pressure (AUDIT A10).
@@ -4215,7 +4216,7 @@ subagents. End by cutting 6.3a.
 
 - **Why they exist:** `docs/AUDIT.md`. The audit is the reason; the ticket is the spec. Where they differ, the ticket wins.
 - **Phase 6's shared rulings 1 to 7 hold** (section 8's opening): the finish line, nothing a visitor sees changes unless a ruling here says so, no row that depends on the font, earlier tests not edited except those a ticket names, one-way doors, Fable's own check before each pull request.
-- **Order:** 6.3a-1, 6.3a-2, 6.3a-4, 6.3a-3, one at a time, each from `main` after the one before is merged. Each rewrites `HANDOFF.md`. 6.3a-4 was cut after the three and these shared lines hold for it too; it goes before 6.3a-3 because both re-take pictures of the panel and it is the smaller. 6.3a-5 was cut after part c, from Fable's check of the deployed site; these shared lines hold for it, and it goes after part c's pull request is merged.
+- **Order:** 6.3a-1, 6.3a-2, 6.3a-4, 6.3a-3, one at a time, each from `main` after the one before is merged. Each rewrites `HANDOFF.md`. 6.3a-4 was cut after the three and these shared lines hold for it too; it goes before 6.3a-3 because both re-take pictures of the panel and it is the smaller. 6.3a-5 was cut after part c, from Fable's check of the deployed site; these shared lines hold for it, and it goes after part c's pull request is merged. 6.3a-6 was cut from Renzo's own minute on his phone (part d); these shared lines hold for it too.
 - **Every row is written and run red before the code.**
 - **The words are Fable's.** Each sentence a ruling gives is copied letter for letter.
 - **The decision space left is mechanical.** If something needs a product call, stop and write it into `HANDOFF.md` as still-needs-Fable.
@@ -4596,6 +4597,109 @@ docs/PHASES.md. Build 6.3a-5 on p6/6.3a-5-share-tags, tests first, red before th
 ```
 
 **Readiness of 6.3a-5.** Checked against the ship-loop checklist on 2026-12-06 by Fable. The fault was read from the deployed site and from the local build; the shape of the fix is the home page's own, in Next 16.4.6 as installed. No independent read as the builder was made. The two descriptions are Fable's words and wait for Renzo's review in the pull request.
+
+### Session 6.3a-6 — What the site is, and the way back to the whole map · Opus · effort medium
+
+| # | Task | Model | Why this model | Skills | Output |
+|---|---|---|---|---|---|
+| 1 | The intro line | Opus | A ruled sentence and a small state on the map's page | `tdd` | `src/components/map/*`, `e2e/` |
+| 2 | Whole map, and the wordmark as a link | Opus | One new move of the map's controller, with its address and focus rules | `tdd` | `src/components/map/controller.ts`, `HexMap.tsx`, `TopBar.tsx`, `e2e/` |
+| 3 | The design and the glossary say so | Opus | Ruled words | none | `docs/DESIGN.md`, `docs/GLOSSARY.md` |
+| 4 | Review before hand-off | Opus | Required gate | `review`, `renzo-security` | findings fixed or listed by severity |
+
+- **Type:** AFK.
+- **Blocked by:** none. 6.3a-5 is merged (pull request 68).
+- **Branch:** `p6/6.3a-6-first-minute`. It exists, cut from `main` at `fe0f7bf`, and holds this ticket; the build goes on it.
+
+**Why.** 6.3 part d, Renzo's own minute on his phone, 2026-12-06. Two things he found, both confirmed by Fable on the live site as a phone sees it:
+
+- **Nothing says what the site is.** On a phone `/` shows a hexagon, a search field, the layer chips and the map; the word "OzCiv" is hidden under 900 px, and the only prose is the on-map note about enlarged cities. On the desktop the wordmark shows and there is still no sentence.
+- **A region page has no way back to the whole map.** `/r/<slug>` opens zoomed in with the panel open. Close panel leaves the visitor zoomed in on that city; the hexagon is not a link on the map (it is on About and All regions); a phone has no zoom buttons, so the only way out is a pinch. A stranger who arrives by a shared link may never see the country.
+
+Renzo said to cut the ticket on 2026-12-06.
+
+**User stories**
+
+- As a stranger who opens the map, I read one sentence that says what it is and what to do.
+- As a stranger who arrives on a region page, I can get to the whole map with one press.
+- As a visitor who has read the sentence, I can put it away, and it stays away while I use the page.
+
+**Out of scope**
+
+- **The yields' direction (Housing, Hazard).** The panel already says it in the line under the strip ("For Housing and Hazard, 10 means the most pressure."), and All regions says it under "Columns". Moving that line above the strip would push the yields below the fold at the sheet's half height (DESIGN §5.6). No word of either line changes here. The share card has no such line and stays Renzo's to look at (AUDIT A10).
+- Anything stored in the browser: the line comes back when the page is next loaded.
+- A welcome screen, a tour, or a second sentence.
+- A "Whole map" item in the menu, and a key for it.
+- The map's bands and every view the map fits today: the line lies over the map and takes no room from it.
+- About, All regions and the page for a missing address.
+
+**The pick.** Made by Fable on 2026-12-06 from a throwaway mock drawn over the live page at 320, 390, 1,024 and 1,440 px wide: one column at the map's top left, the line's card above and the Whole map control under it. At every one of those widths the national view's top-left corner is sea, so the card covers no land there.
+
+**Rulings**
+
+1. **The column.** One column over the map, a child of the map's `main`, in the page's order directly after the layer chips. Its top-left corner is 10 px in from the map area's left edge and 94 px down on a phone (4 px under the chip row's foot); 14 px in and 48 px down in the compact layout; 14 px in and 14 px down on the desktop. It holds the intro line's card and, under it with an 8 px gap, the Whole map control; each takes only the width it needs, and the column itself takes no press (a press beside the card goes to the map). Its right edge stops 10 px short of the map area's right edge, and 10 px short of the panel's left edge while the panel is at the right, as the pill's does. It is drawn above the map and the pill's level (`z-10`); the legend card, the search list, the menu, the drawer and the sheet at full height lie over it, as they lie over the chips. Nothing else on the page moves.
+2. **The intro line.** A card set as the pill is (`panel`, a 2 px `ink` border, the card shadow, 3 px corners), at most 420 px wide, holding one paragraph and a close button:
+   - The paragraph, letter for letter: "OzCiv is Australia drawn as a strategy-game map. Pick any region to see its real figures." The first word is in the display face, bold and uppercase, as the wordmark is; the rest is body text at 13 px with a line height of 1.35.
+   - The close button is a real button named "Close introduction", showing "×", with a target of at least 36 by 36 px.
+   - The card carries `data-testid="intro"`.
+3. **When the line shows.** While no region is selected and the visitor has not put it away. It is put away, until the page is next loaded, by its close button or by the first selection of a region made while it shows (a press on the map, a search result or an arrow key). After the close button the focus is on the map element. Nothing is written to the browser's storage or to a cookie. So:
+   - `/` shows it from the first paint: it is in `out/index.html`.
+   - A region page never has it in its HTML and never shows it while the page's region is selected. When that visitor closes the panel, it shows, and their next selection puts it away for good.
+   - On `/` with a region in the query (`?r=`), it may show until the map has read the address.
+   - It is not shown on the failed page (6.1d, ruling 8).
+4. **Whole map.** A link to `/`, set as a card like the line's, at least 36 px high: the wordmark's hexagon at 14 px wide, then the words "Whole map". It carries `data-testid="whole-map"`.
+   - **It shows exactly when the address names a region or carries `v`**: that is, when a region is selected or the view is not the national view, as the controller already judges it when it writes the address. On `/` at the national view it is absent. A region page has it in its HTML from the first paint. It is not shown on the failed page.
+   - **A press**, once the map is awake, loads no page: it ends picking and the comparison, clears the selection, and flies the map to the national view for the map area the closed panel leaves, over `fly` (a cut under reduced motion). From the press the address is the one the fly ends at: `/`, with no `r`, `vs` or `v`, and the layer's part as it was. The control goes at the press, and if the focus was on it the focus goes to the map element. The fly takes the place of the slide a closing panel makes. A press with Ctrl, Shift, Alt or the Meta key held is left to the browser.
+   - Before the map is awake it is a plain link, and the browser loads `/`.
+5. **The wordmark is a link on the map too.** In the map's top bar the hexagon and the word are one link to `/` inside the `h1`, named by the word "OzCiv" it wraps (no label is added). A press does what ruling 4's press does; on `/` at the national view with nothing selected it changes nothing and loads nothing. Its target is at least 40 by 40 px, by padding a negative margin takes back (as 5.2a's ruling 10 did for the pill's note), so the hexagon, the word and the search field are where they are today.
+6. **The design and the glossary.**
+   - `docs/DESIGN.md` §3.6 gains two bullets at its end, each with "(added 2026-12-06, PHASES 6.3a-6)": "The intro line: a card at the map's top left, in every layout, holding one sentence that says what OzCiv is and what to do, and a close button. It shows while no region is selected, until the visitor closes it or selects a region, and comes back when the page is next loaded. Nothing is stored in the browser." and "Whole map: a link under the intro line's place, shown whenever the address names a region or a view. It clears the selection and flies to the national view."
+   - §8's last paragraph gains the sentence: "On the map itself the wordmark is the way back to the whole map (2026-12-06, PHASES 6.3a-6)."
+   - `docs/GLOSSARY.md` gains two entries after **On-map note**: "**Intro line**:" with "The one sentence over the map that says what OzCiv is and what to do. It shows while no region is selected, until the visitor puts it away." and "_Avoid_: welcome, onboarding, banner (a banner is a region's name on the map)"; and "**Whole map**:" with "The control over the map that clears the selection and flies to the national view. The wordmark does the same." and "_Avoid_: home button, reset".
+
+**Finish line.** Shared ruling 1.
+
+**Acceptance.** Row 1 reads the built files in `out/`; the others run in Playwright on the built site, at 390 by 844, 1,024 by 768 and 1,440 by 900 unless a row says otherwise. Each is named `6.3a-6 row N`. No row asserts a size that depends on the font (shared ruling 3): boxes are compared with each other, and the only sizes asserted are the press targets' minimums.
+
+| # | Check | Expected | Fails when |
+|---|---|---|---|
+| 1 | The built pages | `out/index.html` holds ruling 2's sentence once in its visible text, inside the `intro` card, and no `whole-map`. `out/r/sydney-inner-city.html` holds no `intro` and one `whole-map`, a link to `/` whose text is "Whole map". `out/about.html`, `out/regions.html` and `out/404.html` hold neither | The line is drawn only after the script runs |
+| 2 | The line on `/` | Shown at each of the three sizes; its text is ruling 2's; its box lies inside the map area and overlaps none of the top bar, the chip row, the pill, the desktop's legend card or the zoom buttons. The close button's box is at least 36 by 36. A press on it puts the line away and the focus is on the map element. Then: a region selected by search and its panel closed, the line is still away; the page loaded again, the line is back | The line returns after the panel closes |
+| 3 | A selection puts it away | On a fresh `/`, choosing a search result puts the line away. On `/r/sydney-inner-city` the line is absent; after Close panel it shows; after another region is selected and closed it stays away | The line shows beside an open panel |
+| 4 | Nothing is stored | After row 2's and row 3's steps, `localStorage` and `sessionStorage` are empty and `document.cookie` is the empty string | A flag was written |
+| 5 | When Whole map shows | On a fresh `/`: absent. After the `+` key zooms the map: the address carries `v` and the control shows, under the line, the two boxes not overlapping. On `/r/sydney-inner-city`: shown, its box at least 36 px high, overlapping none of the top bar, the chip row, the pill or the panel | It shows on `/` at the national view |
+| 6 | The press | From `/r/sydney-inner-city` with `layer=gold` in the address: after the press and the fly, the panel is gone, `data-selected` names no region, the address's path is `/` and it carries no `r`, `vs` or `v`, the layer is still Gold, the control is gone, the focus is on the map element, and a mark set on `window` before the press is still there (no page was loaded). The same from a comparison (`vs` in the address). Under reduced motion the same end state | The address keeps `v`, or the page reloads |
+| 7 | The wordmark | On the map's pages the top bar's `h1` holds one link to `/` whose name is "OzCiv". On a phone its box is at least 40 by 40 and does not overlap the search field's. Pressed on `/r/sydney-inner-city`, it gives row 6's end state. Pressed on a fresh `/`, nothing changes and no page loads | The link has no name on a phone |
+| 8 | The failed page, and the keys | With a data file refused (as 6.1d's rows do it), neither the line nor the control is shown. On a region page the control is reached by Tab and worked by Enter; on `/` the line's close button is reached by Tab and worked by Enter | A control only a pointer can use |
+| 9 | Hand-off | The finish line passes. `npm run shots` changes no picture of a share card, of About or of All regions (`reports/panel/1200x630-card-*.png`, `*-about.png`, `*-regions.png`); every other changed picture differs only by the line, the control or the wordmark's link, and each is listed in the hand-off. `docs/DESIGN.md` and `docs/GLOSSARY.md` hold ruling 6's words. The review's findings are fixed or listed by severity | A card's picture changed |
+
+**Earlier tests that may change, and why.** A test may change only where it fails for one of these reasons, and the hand-off names each one with its reason:
+
+- **One more stop.** The wordmark's link is a new first Tab stop; the line's close button and the control are new stops after the chips. A test that walks the Tab order, or counts the links or buttons in the top bar or over the map, gains them.
+- **The line lies where a test works.** A test on `/` that presses, hovers or reads the map's top-left corner while the line shows puts the line away first with its close button. It does not move its press.
+- **A region page's HTML.** A test that lists what a region page's first render holds gains the control.
+- Any other earlier test that fails is a finding, not an edit.
+
+**Not the builder's.** `npm run lighthouse`: Fable runs it in the check, on a quiet PC. The share previews and the phone are Renzo's (part d).
+
+**Notes for the builder**
+
+- The page already knows the selection (`selected`, and the model a region page is built with) and the failed state; the line needs one more piece of state, whether it has been put away.
+- `writeUrl` in `controller.ts` already decides whether `v` is written (`sameView` against `nationalView`), and during a fly it uses the fly's end. Let that one judgment drive the control, by the listener or as the builder sees fit, so the control and the address never disagree.
+- `flyTo` shows how a fly is started, how the address is written from the press (5.3b, ruling 2), and how a fly takes the place of the slide (`slideBy`). `nationalView` and `areaMiddle` are in `src/lib/view.ts`.
+- A region page's first render uses the props alone, on the server and in the browser's first pass (5.2c, ruling 1): the control is in it, the line is not.
+- `Hexagon` in `TopBar.tsx` is the wordmark's hexagon; `SiteFrame.tsx` shows the pages' own wordmark link.
+- The site uses plain `<a href>` for its links (`Menu.tsx`).
+- The line is the first prose in `/`'s HTML. It is absolutely placed, so it shifts nothing when it goes.
+- The mock is not in the repository. Its picked places are ruling 1's numbers.
+
+```
+Kickoff: Read HANDOFF.md, then "Shared by the three 6.3a tickets" and session 6.3a-6 in
+docs/PHASES.md. Build 6.3a-6 on p6/6.3a-6-first-minute (the branch exists and holds the ticket),
+tests first, red before the code.
+```
+
+**Readiness of 6.3a-6.** Checked against the ship-loop checklist on 2026-12-06 by Fable. Both faults were seen on the live site in a phone-sized browser; the places were picked from a mock at four widths; the controller's fly, its address rule and the view helpers the notes name were read in the code as it stands at `fe0f7bf`. No package is added. No independent read as the builder was made. The sentence is Fable's and waits for Renzo's review in the pull request.
 
 ### Session 6.4 — Launch kit · Opus · effort low
 
