@@ -403,6 +403,8 @@ In this order:
 5. **Traits**, up to three, as outlined chips.
 6. **The six yields**, in one strip: Gold, Food, Production, Science, Housing, Hazard. Each cell has its icon, name, the number from 1 to 10, ten pips, and the real figure with its unit underneath. One line of small print says what a yield is and that for Housing and Hazard 10 means the most pressure. A press on a yield opens its source note, which begins with the figure's name and period (the period: added 2026-12-04; PHASES 5.3a).
 
+In the strip, each cell's content starts at the top of its cell, so the six icons, names, numbers, pips and figures line up across it; a shorter caption leaves its spare room underneath. (Added 2026-12-06; PHASES 6.3a-4.)
+
 A region of under 100 people carries one line of small print above its yields, saying that its figures describe a handful of people. On such a region the yields may start one line lower than §5.5 and §5.6 say. (Added 2026-12-06; PHASES 6.3a-1.)
 
 ### 5.3 Second: by scrolling

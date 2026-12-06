@@ -457,3 +457,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** two language servers held a processor core each for the whole session, so the Lighthouse run could not count; and an inline script that wrote test edits lost its backslashes to the shell, which cost three rounds of repair.
 - **Worked:** a row that is a guard on `main` (row 3: the preloads already ask early) was made red by building the middle step, the preload removed and no script yet, so each row was seen to fail for the reason it names.
 - **Rule change to propose:** a build session stops the language servers it started (or asks Renzo to) before `npm run lighthouse`, instead of finding them at the end; and file edits that hold backslashes go through the Write or Edit tools, never an inline script.
+
+## 2026-12-06 — session 6.3a-4, the yields strip, lined up (Opus) — status: proposed
+- **Went wrong:** an inline Python edit on Windows wrote the component back with CRLF line ends; caught by a `git show | grep -c $'\r'` check before `format:check`, not by a tool.
+- **Worked:** Fable's measured mechanism in the ticket made the build one class and one test; the test's failure message printed the six starts, so red showed the 6 px for the reason the row names.
+- **Rule change to propose:** a ticket that hands over a measured mechanism also names the pictures `npm run shots` is expected to change, so row 2 is checked against a list, not judged picture by picture.

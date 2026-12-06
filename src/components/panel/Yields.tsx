@@ -5,7 +5,9 @@
 // long name takes the room it needs and the other cells share the rest; and where the six cannot
 // fit the strip at all, the last of them take a second row. Each cell grows from a base of 1 px,
 // not 0: five of the six have a 1 px rule on the left, and a base of 0 would leave the first cell
-// that much narrower than the others.
+// that much narrower than the others. 6.3a-4, ruling 1: a cell is a column, so its content starts
+// at the top under its padding (a button would centre it) and a shorter caption leaves its spare
+// room underneath; the six icons, names, numbers, pips and figures then line up across the strip.
 import { useId, useState } from "react";
 import type { PanelModel } from "../../lib/panel";
 import { Icon } from "../map/Icon";
@@ -47,7 +49,7 @@ export function Yields({
               aria-expanded={open === y.id}
               aria-controls={open === y.id ? noteId : undefined}
               onClick={() => setOpen((o) => (o === y.id ? null : y.id))}
-              className={`min-w-min flex-[1_1_1px] cursor-pointer py-[7px] text-center ${i > 0 ? "border-l border-rule" : ""} ${open === y.id ? "bg-track" : ""}`}
+              className={`flex min-w-min flex-[1_1_1px] cursor-pointer flex-col py-[7px] text-center ${i > 0 ? "border-l border-rule" : ""} ${open === y.id ? "bg-track" : ""}`}
             >
               <Icon name={y.icon} className="mx-auto mb-px block size-[15px]" />
               <span
