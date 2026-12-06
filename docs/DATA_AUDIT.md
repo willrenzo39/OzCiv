@@ -219,6 +219,9 @@ Cyclones (`cyclones_100km`) cover January 1980 to November 2026. Declarations (`
 ### Grid
 | Hex width | Land hexes | Land overlap | Regions seated | Districts | Displaced hexes | Repair-pass changes | Enlargement by capital |
 |---|---|---|---|---|---|---|---|
+| 28 km | 11,329 | 0.982 | 336 of 340; the other 4 are inset regions | 230 | 187 | 2 | Australian Capital Territory 2.9×, Greater Adelaide 4.0×, Greater Brisbane 1.7×, Greater Darwin 0.9×, Greater Hobart 2.4×, Greater Melbourne 2.7×, Greater Perth 2.2×, Greater Sydney 2.6× |
+
+The frozen grid, `data/frozen/grid.v1.json`, as measured in `reports/grid/28/metrics.json`. The settings and the definitions are in the field note of 2026-12-07.
 
 ### Hexes
 
@@ -310,6 +313,45 @@ Per land hex of `grid.v1` (PHASES 3.1f; DESIGN.md §4): hexes per terrain class 
 ## Part 2 — Field notes
 
 One entry per surprise: what we expected, what we found, what we did. Newest first.
+
+### 2026-12-07 — The cyclone tracks' terms, checked against NOAA's pages
+
+**IBTrACS has terms of use, and they send commercial use to a WMO resolution.**
+Expected, from the ruling of session 1.2, that IBTrACS states no licence and asks only for a citation, and that a check of NOAA's own terms would confirm it is public (`docs/decisions/0011-data-licence-rule.md`; AUDIT C4). Found, on five pages read on 2026-12-07, that the first half holds and the second does not quite:
+
+- **The product page** (`https://www.ncei.noaa.gov/products/international-best-track-archive`) has a "Terms of Use" paragraph. It says the data usage policy "follows the World Data Center for Meteorology (WDC), which provides full and open access to the data"; that NOAA has agreements from the Regional Specialized Meteorological Centers "to make IBTrACS data open for distribution to contribute to global tropical cyclone research"; and that "We also use the World Meteorological Organization's Resolution 40 policy as the guide for commercial use of IBTrACS data." It names no licence.
+- **The dataset's metadata record** (`https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc:C01552`, DOI `10.25921/82ty-9e16`) lists as its use constraints the two citations (Gahtan et al. 2024; Knapp et al. 2010) and a liability notice, and as its access constraints a second liability notice. It names no licence and no limit on use or on passing the data on. Downloads are free.
+- **NCEI's Open Data Policy** (NCEI PD-10-2-02, `https://www.ncei.noaa.gov/sites/default/files/2023-12/NCEI%20PD-10-2-02%20-%20Open%20Data%20Policy%20Signed.pdf`), section 4. Data produced by NOAA or any Federal agency "are in the public domain in the United States", and NCEI "will work to ensure a Creative Commons CC0 license is applied". Data from non-Federal entities may come with rights the creator keeps; NCEI encourages CC0 or CC BY 4.0 for them. IBTrACS is a merge of United States agencies' tracks with those of other countries' centres, the Bureau of Meteorology among them, so both paragraphs bear on it. Neither CC0 nor CC BY has been applied to it.
+- **WMO Resolution 40 (Cg-XII)** (`https://community.wmo.int/resolution-40`; Annex 1 at `https://community.wmo.int/res-40-annex-i`). Members exchange "essential" data with no conditions on use; Annex 1 lists severe weather warnings and advisories among them and does not name best-track archives. On "additional" data, Members "may be justified in placing conditions on their re-export for commercial purposes", and must make such conditions known. Research and education get free and unrestricted access for non-commercial work.
+- **WMO's page on additional data** (`https://community.wmo.int/en/activity-areas/operational-information-service/additional-data-and-products`) says the conditions Members have notified are published in the World Weather Watch's newsletter. That list was not read.
+
+What the pages allow: anyone may download the data, use it and pass it on, with the two citations, and a free site such as this one is inside the terms on any reading. What they do not say: that anyone may reuse it for a commercial purpose. No page forbids it and NOAA states no condition on the dataset, but the grant is "open for distribution to contribute to global tropical cyclone research", and commercial use is left to a resolution that lets a contributing Member set conditions. The wind fields from United States agencies (`USA_WIND`) are United States public domain. The Bureau's fields (`BOM_WIND`) are the Bureau's; its own terms for its cyclone database were not read, because its site refuses automated requests (see the note on the Bureau's terms below).
+
+Against the rule ADR 0011 proposes (a licence that lets anyone redistribute the derived data for any purpose, commercial included): IBTrACS does not pass on its words alone, and nothing found shows it fails. OzCiv ships no track: it ships counts made from them, per region and per hex, of storms at cyclone strength within 100 km since 1980. *Action:* Renzo accepted ADR 0011 the same day with IBTrACS as its one named exception. The cyclone layer stays, the ruling for B6 stays "go", and he gets NCEI's answer on commercial use in writing before any paid version.
+
+### 2026-12-07 — The Grid table, filled by hand
+
+**The Grid table in Part 1 was a header with no row.**
+Expected `ozciv audit` to fill it (PLAN §12). Found that the command writes the header only (`scripts/ozciv/audit.py`), and the table had been empty since the grid was frozen (AUDIT F3). *Action:* the row was written by hand from two committed files, `data/frozen/grid.v1.json` and `reports/grid/28/metrics.json`, and each value was checked against them by script before it was written. Nothing was run and no file of the pipeline changed. The next run of `ozciv audit` rebuilds Part 1 and will write the empty header again, until the command is taught to write the row: that is ticket L1 in `docs/PHASES.md`. This note keeps the values.
+
+| Setting or measure | Value | Where it is |
+|---|---|---|
+| Regions | 340 SA3 regions on the 2021 boundaries: 336 seated on the grid and 4 inset regions | `grid.v1.json`: `regions`, `inset_regions` |
+| Hex width | 28,000 m | `grid.v1.json`: `hex_width_m` |
+| Projection | EPSG:9473 | `grid.v1.json`: `crs` |
+| Cells | 12,059: 11,329 land hexes and 730 coast-ring cells | `grid.v1.json`: `hexes` |
+| Land rule | a cell is land at 49% land or more, with 8 overrides | `grid.v1.json`: `land_threshold_pct`; `scripts/ozciv/grid/overrides.json` |
+| Grid origin | i 0, j 2 | `grid.v1.json`: `origin` |
+| Seating cost weights | distance 1, overlap 1, centre 0.0005 | `grid.v1.json`: `cost_weights` |
+| Landmasses | 15 | `grid.v1.json`: `landmasses` |
+| Land overlap | 0.982: the area that is both hex land and true land, over the area that is either | `metrics.json`: `land_iou` |
+| Hex land over true land | 1.0005 | `metrics.json`: `land_area_ratio` |
+| Districts | 230 regions whose territory is one hex | `metrics.json`: `districts` |
+| Displaced hexes | 187 | `grid.v1.json`: `hexes.displaced`; `metrics.json`: `displaced_hexes` |
+| Repair-pass changes | 2 hexes | `metrics.json`: `repair_changes` |
+| Enlargement by capital | Australian Capital Territory 2.9×, Greater Adelaide 4.0×, Greater Brisbane 1.7×, Greater Darwin 0.9×, Greater Hobart 2.4×, Greater Melbourne 2.7×, Greater Perth 2.2×, Greater Sydney 2.6× | `metrics.json`: `enlargement.capital_city` |
+
+The decision behind the width, the centre weight and the overrides is `docs/decisions/0012-hex-width-and-grid-freeze.md`.
 
 ### 2026-12-06 — Session 6.3a-3, the Other Territories' disasters
 

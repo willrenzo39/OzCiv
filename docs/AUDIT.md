@@ -72,9 +72,9 @@ Made on 2026-12-05 and 2026-12-06 by Fable, with fresh eyes, on `main` at `91f53
 | # | Finding | Severity | Tier |
 | --- | --- | --- | --- |
 | C1 | The triage skill tells an agent to "reproduce from the steps given" and "open the cited source" in an issue a stranger wrote, and nowhere says that text is data, not instruction | Medium | Opus-ready, 6.3a-1 |
-| C2 | Dependabot alerts are off on the repository (`gh api …/vulnerability-alerts` answers 404) | Low | Renzo-only |
+| C2 | Dependabot alerts are off on the repository (`gh api …/vulnerability-alerts` answers 404). **Closed 2026-12-07:** alerts and security updates are on | Low | Done |
 | C3 | Archived hand-offs held the PC's home-network address and a path with the Windows account name. **Fixed here** in the files. Two old commits still hold them; rewriting history is a force-push | Low | Renzo-only (the history) |
-| C4 | `docs/decisions/0011-data-licence-rule.md` is still "proposed", and its one-time check of the cyclone data's terms against NOAA's has not been made | Low | Renzo-only |
+| C4 | `docs/decisions/0011-data-licence-rule.md` is still "proposed", and its one-time check of the cyclone data's terms against NOAA's has not been made. **Closed 2026-12-07:** the check is made (`DATA_AUDIT.md`, field note of that date) and Renzo accepted the record with IBTrACS as its one named exception | Low | Done |
 | C5 | The policy could also say `script-src-attr 'none'`, drop `data:` from `img-src`, and add `Cross-Origin-Opener-Policy: same-origin` | Note | Opus-ready, later |
 | C6 | `ozciv fetch` records each file's sha256 and nothing compares it again; a redirect from https to http is followed | Low | Opus-ready, later |
 | C7 | 6.3 part c's header row looked at a page and a script only. **Fixed here:** it now also asks a missing address and a data file | Low | Done |
@@ -88,7 +88,7 @@ Made on 2026-12-05 and 2026-12-06 by Fable, with fresh eyes, on `main` at `91f53
 | D1 | A failed `ozciv audit` still rewrites its reports, and `ozciv build` checks only that its table equals the committed one. After a refresh the audit rejects, the build would still publish | Low | Opus-ready, later (before the next data refresh) |
 | D2 | A source's period in the drawer is a constant in its module, copied at fetch time; only the metric labels are checked against the data | Low | Opus-ready, later |
 | D3 | "The newest year a measure has" is written twice, and the check tests its own copy | Low | Opus-ready, later |
-| D4 | `numpy`, `shapely` and `pyproj` are imported directly and arrive only through other packages. PLAN §4.4 approves the last two and does not list `numpy` | Low | Renzo-only (the dependency list), then Opus |
+| D4 | `numpy`, `shapely` and `pyproj` are imported directly and arrive only through other packages. PLAN §4.4 approves the last two and does not list `numpy`. **Closed 2026-12-07:** Renzo approved `numpy`, and all three are declared in `scripts/pyproject.toml` | Low | Done |
 | D5 | The 3.1d draft rules still run in every audit and print in `reports/distribution_report.md`, where they read like the live rules | Note | Opus-ready, later |
 
 **Checked and sound:** 602 pipeline tests pass. A full offline rebuild gave all nine site files byte for byte (PLAN §13.1). No join drops or doubles a region; no missing value is written as zero apart from A2; every missing value carries its flag.
@@ -111,7 +111,7 @@ Made on 2026-12-05 and 2026-12-06 by Fable, with fresh eyes, on `main` at `91f53
 | --- | --- | --- | --- |
 | F1 | PLAN §10 asks for a one-line description of each wonder. None was written and no surface shows one. **Ruled and fixed here:** PLAN §10 is amended; the line is dropped | Low | Done |
 | F2 | The carried question from 6.1c: what the tests that read `out/` should do under `OZCIV_E2E_URL`. **Ruled and fixed here:** they stay as they are and read the local build; 6.3 part c builds that commit with the host's address first, and compares the host's sitemap and `robots.txt` with it byte for byte | Low | Done |
-| F3 | `DATA_AUDIT.md`'s Grid table is still empty (PLAN §12). Fable's view is unchanged: fill it before the first post that links there | Low | Renzo-only, carried |
+| F3 | `DATA_AUDIT.md`'s Grid table is still empty (PLAN §12). Fable's view is unchanged: fill it before the first post that links there. **Closed 2026-12-07:** the row is filled by hand; ticket L1 in `docs/PHASES.md` teaches `ozciv audit` to write it | Low | Done; L1 open |
 | F4 | The README says the map "is not live yet" and asks for Node 22; `npm run lighthouse` needs 22.19 | Low | Opus-ready: 6.3a-1 (Node), 6.3 part c (the status line, once live) |
 | F5 | About names three of PLAN §2.3's four restored names; Purnululu is on the map and not in the sentence | Note | Opus-ready, 6.3a-1 |
 | F6 | `task-progress.md` at the root is stale since 2026-11-29; `docs/fable-plan-prompt.md` and `docs/ship-loop-retrofit-prompt.md` are prompts, not documents of the project | Low | Renzo-only: keep or delete |

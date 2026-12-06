@@ -55,7 +55,7 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **What went wrong:** dataset addresses and table numbers were first written from memory, and several were stale. Two research agents then got past hosts that refuse script clients by sending a browser's client name, which nobody asked for.
 - **Root cause in the setup:** the research brief said what to find and nothing about how to behave when a host says no. No standing rule covers the client name an agent gives.
 - **The fix:** one line in the global `CLAUDE.md`, under Compute budget, that every research or fetch brief must carry: "Identify yourself honestly. If a host refuses, report it and stop."
-- **Status:** proposed
+- **Status:** approved (Renzo, 2026-12-07)
 - **Evidence:** `docs/DATA_AUDIT.md`, field note "Some government hosts refuse script clients" (planning reconnaissance); `docs/decisions/0010-honest-client.md`
 - **Post seed:** Tried sending four agents to test every dataset link. Broke when two of them posed as a browser to get past a block. Fixed by writing the rule into the project and taking the slow route. Would do differently: put the rule in the brief before the first fetch.
 
@@ -63,7 +63,7 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **What went wrong:** `grill-with-docs` tells the agent to call a `grilling` skill that is not installed, and it writes to `CONTEXT.md` and `docs/adr/` when this project uses `docs/GLOSSARY.md` and `docs/decisions/`. The interview ran inline and the paths were corrected by hand.
 - **Root cause in the setup:** the skill hard-codes its file paths and depends on a second skill, and nothing checks that the second skill exists.
 - **The fix:** edit `grill-with-docs` so it runs the interview itself (or points to `grill-me`) and takes the glossary and decision paths from the project, as the ship-loop paths table already does.
-- **Status:** proposed
+- **Status:** approved (Renzo, 2026-12-07)
 - **Evidence:** `~/.claude/skills/grill-with-docs/SKILL.md` line 10 (the call to `grilling`) and lines 28–52 (the fixed paths); there is no `grilling` folder in `~/.claude/skills/`
 - **Post seed:** Tried running a decision interview from a packaged skill. Broke because the skill called a helper that wasn't there. Fixed by running the questions inline. Would do differently: test a skill's dependencies before a session leans on it.
 
@@ -71,7 +71,7 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **What went wrong:** the Next.js 16 template added Google Fonts (a network call at build time), two experimental flags and five packages that were not on the approved list. The packages needed a round trip to Renzo in the middle of the session.
 - **Root cause in the setup:** the constraints lived in prose (PLAN §4.1 "no network calls", the §4.4 dependency list), and the list was written before the generator had ever been run. The ticket had no step that compared what the generator produced with those constraints.
 - **The fix:** one line in the ship-loop readiness checklist: "A ticket that runs a generator lists what the generator adds (dependencies, flags, network calls) and checks it against the approved list before the first commit."
-- **Status:** proposed
+- **Status:** approved (Renzo, 2026-12-07)
 - **Evidence:** `docs/handoff-archive/2026-11-28-after-1.1.md`, "Gotchas found this session" and "Dependency audit"; commit `9f18bbb`
 - **Post seed:** Tried scaffolding a static site from the standard template. Broke the "no network at build" rule on line one, because the template pulls a web font. Fixed by removing it and using system fonts. Would do differently: read what a generator adds before trusting it.
 
@@ -79,7 +79,7 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **What went wrong:** the template's typecheck fails on a fresh tree, because it needs a type that Next generates. The Playwright browser cache was also behind the pinned version.
 - **Root cause in the setup:** the acceptance commands ran only in the working copy, which carries generated files and caches that a fresh checkout does not have.
 - **The fix:** one session rule in `docs/PHASES.md` §1: "Run the finish line in a fresh clone of the branch before writing Gate status." Sessions 1.1 and 1.2 both did this by choice.
-- **Status:** proposed
+- **Status:** dropped (Renzo, 2026-12-07): CI runs every pull request from a fresh checkout
 - **Evidence:** `docs/handoff-archive/2026-11-28-after-1.1.md`, "Verified by a fresh clone" and the `next typegen` gotcha; commit `4da9171`
 - **Post seed:** Tried the template's typecheck as it came. Broke on a fresh tree, where a generated type was missing. Fixed by making the typecheck generate it first. Would do differently: always run the checks from a clean clone.
 
@@ -87,7 +87,7 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **What went wrong:** once the source registry was filled, an old test that runs `fetch` with no source ids began downloading about 200 MB on every run. It was noticed only because the suite got slower.
 - **Root cause in the setup:** tests stay offline by convention only. Nothing fails when a test opens a connection, and there is no shared test setup (`scripts/tests/conftest.py` does not exist).
 - **The fix:** one autouse fixture in `scripts/tests/conftest.py` that makes any real network connection fail the test. It needs no new dependency.
-- **Status:** proposed
+- **Status:** approved (Renzo, 2026-12-07); to be built after the launch
 - **Evidence:** `docs/DATA_AUDIT.md`, field note "A test was downloading 200 MB"; `scripts/tests/test_cli.py` lines 35–36; commit `ee3d0e7`
 - **Post seed:** Tried registering eight real data sources. Broke an old test, which quietly started downloading 200 MB each run. Fixed by emptying the registry in that test. Would do differently: block the network in tests from day one.
 
@@ -95,7 +95,7 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **What went wrong:** three licence questions ended the session unresolved. The rainfall grids were cut as "not open" under a rule nobody had written. Two terms pages (Bureau of Meteorology, NASA FIRMS) refuse script clients, so their checks landed on Renzo at the end.
 - **Root cause in the setup:** PLAN §6 says "openly licensed" without a test, and the plan assumed a script could read every terms page.
 - **The fix:** accept `docs/decisions/0011-data-licence-rule.md`, which states the test: anyone may reuse the derived data, commercially included.
-- **Status:** proposed
+- **Status:** approved (Renzo, 2026-12-07): ADR 0011 is accepted, with IBTrACS as its one named exception
 - **Evidence:** `data/curated/source_rulings.csv`, rows C1, C2 and "B9 Köppen climate classes"; `docs/handoff-archive/2026-11-28-after-1.2.md`, Renzo-only items
 - **Post seed:** Tried confirming every data licence by script. Broke on two government sites that block scripts, their copyright pages included. Fixed by reading those two by hand and writing down what "open" means. Would do differently: define the licence test before the first download.
 
@@ -103,7 +103,7 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **What went wrong:** the plan could not seat one region. Lord Howe Island is its own region, 564 km offshore, and seating only reaches 8 hex widths. The plan also said about half the regions are smaller than a hex, nearly all in capital cities. Measured: 64% at 40 km, with 35 of them outside the capital cities.
 - **Root cause in the setup:** the plan was written before any data was on disk, so its geometry figures were estimates. No step re-checked them once the boundary file had been downloaded.
 - **The fix:** one line in the ship-loop readiness checklist: "Figures a ticket depends on are measured from the data on disk, not carried over from the plan."
-- **Status:** proposed
+- **Status:** approved (Renzo, 2026-12-07)
 - **Evidence:** `docs/DATA_AUDIT.md`, field note "Readiness check before session 2.1"; `docs/decisions/0006-off-map-inset-hexes.md`
 - **Post seed:** Tried handing the hex-grid ticket to a builder as written. Broke on paper first: one island region sits 564 km out to sea, beyond the reach of the seating step. Fixed by measuring the real boundaries before the build. Would do differently: re-measure a plan's estimates the day the data lands.
 
@@ -111,7 +111,7 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **What went wrong:** two failures appeared only on the real boundaries, one full sweep apart. OR-Tools rejected the ticket's "large negative cost" at 28 km. Then Shark Bay and the Cobourg Peninsula hit a case that ruling 13 called a bug, so the session had to stop and hand off. A second session, 2.1b, applied the amended ruling.
 - **Root cause in the setup:** the ticket's only run on real data was the full four-width sweep, which takes ten minutes and prints nothing until it ends. Its unit tests use made-up squares, and those cannot show a solver's number range or a peninsula the lattice cuts off. Ruling 13 was written by reasoning about geography; nobody had looked at a lattice.
 - **The fix:** one line in the ship-loop ticket template, under "Finish line": "A ticket whose finish line has a long run on real data names a short one to run first: the smallest size, no pictures."
-- **Status:** proposed
+- **Status:** approved (Renzo, 2026-12-07)
 - **Evidence:** `docs/handoff-archive/2026-11-28-after-2.1.md`, "Gotchas found this session"; `docs/DATA_AUDIT.md`, field note "Shark Bay and the Cobourg Peninsula stop the 28 and 32 km grids"; `docs/PHASES.md` session 2.1, ruling 13 and its amendment
 - **Post seed:** Tried sweeping four hex sizes in one ten-minute run. Broke twice at the smallest size, on things my toy test maps could never show. Fixed by ruling on the real case and running again. Would do differently: run the smallest size alone first, in two minutes.
 
@@ -119,7 +119,7 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **What went wrong:** all four candidate grids passed their hard invariants and were handed to the gate with two soft-target misses. None of that showed the real defect. At 28 km, 1,109 of the 1,298 displaced hexes belonged to large outback regions, and the Northern Territory's borders were drawn as curves up to 150 km out of place. One term in the seating cost caused it. The builder built what the ticket said.
 - **Root cause in the setup:** the ticket took its metrics from the targets table in PLAN §5.6. PLAN §5.4 also says "away from the cities nothing moves", and that sentence had no metric, so nothing measured it. The readiness checklist asks for acceptance "written as behaviour". It does not ask that every promise in the plan has a check. The readiness pass measured the boundary file and never put the largest region into the cost formula, where plain arithmetic (0.05 × 35²) shows the problem.
 - **The fix:** one line in the ship-loop readiness checklist: "Each thing the plan says the build will do, or will not do, has a check in the ticket's acceptance."
-- **Status:** proposed
+- **Status:** approved (Renzo, 2026-12-07); the rule "every promise in the plan has a check"
 - **Evidence:** `docs/decisions/0012-hex-width-and-grid-freeze.md`, "The centre weight"; `docs/DATA_AUDIT.md`, field note "The first grids bent the state borders"; the swept grids in commit `a4735e0`, `reports/grid/`
 - **Post seed:** Tried trusting a hex map that passed 136 tests and every invariant. Broke on a ruler: the Northern Territory's straight borders were curves, 150 km out. Fixed by cutting one weight a hundredfold. Would do differently: turn every promise in the plan into a number before the build starts.
 
@@ -127,7 +127,7 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **What went wrong:** the first checks on the mesh-block bridge were true by construction. "Each source unit's shares sum to 1" and "the weights sum to the mesh-block total" hold for any file the code can read, a truncated one included. The builder's tests for them had only passing cases. An independent reviewer caught it before hand-off, and the audit now compares the mesh-block total with the Census total, a number the bridge did not produce. Separately, the first run of `ozciv audit` on real data crashed after 2.5 minutes of parsing, on a line no unit test reached.
 - **Root cause in the setup:** the ticket wrote those checks. Ruling 3 of session 3.1a lists them as the bridge's acceptance, and they are identities of the bridge's own arithmetic. The readiness checklist asks for acceptance "written as behaviour"; it does not ask whether a check can fail, or where its expected number comes from. The readiness pass that wrote ruling 3 was Fable's.
 - **The fix:** one line in the ship-loop readiness checklist: "Each check in a ticket names an input that must make it fail, and takes its expected value from somewhere other than the code under test."
-- **Status:** proposed
+- **Status:** approved (Renzo, 2026-12-07); the rule "each check can fail"
 - **Evidence:** the session 3.1a entry above ("my first bridge checks were true by construction"); `docs/handoff-archive/2026-11-28-after-3.1a.md`, "State now" (the bridge checks as they ended up) and "Gate status" (the reviewer's seven findings); `docs/PHASES.md` session 3.1a, ruling 3; `docs/DATA_AUDIT.md`, field note "Mesh-block counts and the Census pack differ by a few thousand people"
 - **Post seed:** Tried checking a population lookup by asserting that its shares add up to 1. Broke nothing, ever: that check passes on half a file. Fixed by comparing its total with the Census, a number it did not make. Would do differently: for every check, name the input that fails it before writing the code.
 
@@ -135,7 +135,7 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **What went wrong:** the session specified a desktop layout from 761 px and a phone layout up to 760 px, and rendered the mock at 1,440 × 900 and 390 × 844 only. Between those sizes neither layout held: at 1,024 px wide the desktop legend covered Victoria and Tasmania and the search hint wrapped onto three lines, and the phone sheet left a landscape window a map about 200 px tall. It was found by chance, when the orchestrating session opened the mock in a pane 800 px wide. The first fix proposed to Renzo, moving the breakpoint to 1,024 px, was also wrong, and was caught only because it was rendered before it was written down. Separately, the session ran to about 67% of its context, past the 50% handoff line.
 - **Root cause in the setup:** the ticket's acceptance said "desktop and phone layouts both specified". It named two layouts and no widths, so two sizes were a fair reading of it, and the gate passed. The ticket was Fable's. The readiness checklist asks that a UI ticket record its prototype pick; it does not ask at which sizes a layout is checked.
 - **The fix:** one line in the ship-loop readiness checklist: "A ticket with a layout names the window sizes its acceptance is checked at, including the width just either side of each breakpoint."
-- **Status:** proposed
+- **Status:** approved (Renzo, 2026-12-07)
 - **Evidence:** `docs/DESIGN.md` §8 ("Compact exists because neither of the other two works between those widths"); `HANDOFF.md`, gate status, the row "Desktop and phone layouts both specified"; the commit on PR #9 that adds the compact layout to `design/mock.html`; the session 4.1 entry above for the context overrun
 - **Post seed:** Tried signing off a map design at a desktop size and a phone size. Broke at every width in between: the legend sat on top of Victoria. Fixed with a third layout built from parts of the other two. Would do differently: open the mock at the awkward widths before writing a single breakpoint down.
 
@@ -148,7 +148,7 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **What went wrong:** the ticket was called Opus-ready, and two of its three lists could not be built: TEQSA and AIMS never answer the pipeline's client and Pawsey returns 403. A second gap was smaller: ruling 10 asked that every wonder "falls in" a region, when eight sit on water just outside one.
 - **Root cause in the setup:** the readiness pass read every Tier B source with the honest client, and took "source" to mean the datasets. The curated lists are not sources, so the pages their rows cite were never opened. Ruling 7 said to stop on a refusal and gave no route, so the builder could only stop.
 - **The fix:** one line in the ship-loop readiness checklist: "Every page a ticket's rows must cite has been opened with the project's own client, and a refusal has a written route."
-- **Status:** proposed
+- **Status:** approved (Renzo, 2026-12-07)
 - **Evidence:** `docs/handoff-archive/2026-11-29-after-3.1b.md`, "Stopped by ruling 7"; PHASES, session 3.1b, ruling 7 as rewritten on 2026-11-29. The second part then stopped on three more rows for the same reason: no one had tried each row end to end (a university with no coordinate, a locality with no item, an operator with two pages).
 - **Post seed:** Tried handing an agent a list to build from a public register. Broke on the first request: the register silently drops any client that names itself. Fixed with a page saved by hand and cited. Would open every cited page before calling a ticket ready.
 
@@ -181,7 +181,7 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **What went wrong:** two formulas in the plan failed on real data at the gate that was meant to freeze them: a margin that divided by zero, and a composite that one part dominated. The gate caught both, but it had to redesign them instead of tuning thresholds.
 - **Root cause in the setup:** the 3.1d ticket asked for the distribution of every metric and each rule's pass count, but not for the plan's own formulas run on those metrics. The report showed every input to the margin and never the margin.
 - **The fix:** one line in the ship-loop readiness checklist: "A ticket that prepares a gate runs every formula the gate will freeze on the real data, and reports its range."
-- **Status:** proposed
+- **Status:** approved (Renzo, 2026-12-07); the rule "run what will be frozen on the real data"
 - **Evidence:** `docs/decisions/0014-scoring-calibration.md`, "What the draft rules did on the real data"; `reports/distribution_report.md` has no margin or spread unit in it.
 - **Post seed:** Tried to score 340 regions by how far past a threshold each one is. Broke: the yardstick was zero for power stations, so every power region won. Fixed with a yardstick that cannot be zero. Would do differently: run the formula on real numbers before the day it is frozen.
 
@@ -194,296 +194,301 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **What went wrong:** a sentence frozen at the 3.2 gate prints "0.00 people live on each square kilometre here" for a real region, Blue Mountains – South. The gate wrote 20 sentence templates and six number formats and froze them without filling one for every region. This pass found it by filling all 340.
 - **Root cause in the setup:** the fix proposed after 3.2 says a gate runs every formula it will freeze on the real data. A sentence with a placeholder and a format is a formula too, and nobody read it that way: the 3.2 acceptance checked badges, coverage and litmus regions, and no row asked for the wording to be filled and read. The gate was Fable's.
 - **The fix:** one line in the ship-loop readiness checklist, beside the one proposed after 3.2: "Public wording with placeholders is filled for every case it will be shown for, and its lowest and highest outputs are read, before it is frozen."
-- **Status:** proposed
+- **Status:** approved (Renzo, 2026-12-07); folded into "run what will be frozen on the real data"
 - **Evidence:** `docs/DATA_AUDIT.md`, field note "A frozen sentence that reads wrongly"; `data/frozen/badges.config.json`, the `remote_country` fallback badge; `HANDOFF.md` of this date, Renzo-only item 2.
 - **Post seed:** Tried freezing one plain sentence per badge to say why a place earned it. Broke on the emptiest region in the country: "0.00 people live on each square kilometre here". Fix proposed: a sentence that needs no tiny decimal. Would do differently: fill every sentence with every real value before freezing a word.
 
-## 2026-11-29 — session 3.3a, scoring (Opus) — status: proposed
+## 2026-11-29 — session 3.3a, scoring (Opus) — status: approved (Renzo, 2026-12-07)
 - **Went wrong:** a `sed -i` edit to a test fixture silently matched nothing in Git Bash, so 13 tests failed for the wrong reason until I read the file back.
 - **Worked:** writing `score.py` from the two configs and the rulings alone: the golden test passed on the first run, and every expected hash in the ticket matched byte for byte, so nothing needed tracing.
 - **Rule change to propose:** after any scripted edit, assert the replacement happened (count the matches) instead of trusting the exit code.
 
-## 2026-11-29 — session 3.3b, the map files (Opus) — status: proposed
+## 2026-11-29 — session 3.3b, the map files (Opus) — status: approved (Renzo, 2026-12-07)
 - **Went wrong:** I edited `export.py` while the finish line was running in the background, so the first `ozciv build` may have run the code from before the edit. The success path did not change, and the second build and the test run after it used the final code.
 - **Worked:** caching `export.load`'s result in the scratchpad turned each 6-minute build into a few seconds; with the ticket's literals as tests, all 22 site-file checks passed on the first real build.
 - **Rule change to propose:** freeze the code before starting a background finish line; any edit after that restarts it.
 
-## 2026-11-29 — session 3.3c, the region files (Opus) — status: proposed
+## 2026-11-29 — session 3.3c, the region files (Opus) — status: approved (Renzo, 2026-12-07)
 - **Went wrong:** the security reviewer subagent stalled on a Bash permission prompt that nobody was there to answer, so I had to stop it and do the security pass inline. A shell heredoc that appended the acceptance tests also failed, though it wrote nothing.
 - **Worked:** running the review before the finish line, not after. Its fixes (failure tests for the build, the SA2 join guard, all 97 ids and 19 division names as literals) went in while the code could still change, and the finish line ran once on frozen code. A script that expanded ruling 7 straight from PHASES.md confirmed the labels CSV with 0 differences.
 - **Rule change to propose:** in an unattended session, give review subagents only read tools (no Bash), or tell them in the brief to use Read and Grep only, so that none can block on a prompt.
 
-## 2026-11-29 — session 3.3d, Receipts (Opus) — status: proposed
+## 2026-11-29 — session 3.3d, Receipts (Opus) — status: dropped (Renzo, 2026-12-07): covered by "every count states its rule"
 - **Went wrong:** two shell heredocs mangled my edits: one turned a `
 ` in a test string into a real newline, and I first wrote a garbled assertion for the B8 note. Both were caught by the test run, not by reading.
 - **Worked:** caching `export.load` once and running `build_from` on the pickle; a script that diffed `receipts.csv` against the ticket's tables (0 differences); the read-only reviewer ran before the finish line, and its cheap fixes landed while the code could still change.
 - **Rule change to propose:** a ticket that sets a size limit should say "gzip -9" next to the number, not only by reference to another ticket's ruling (3.3d ruling 6 reads like raw bytes until you open 3.3b ruling 8).
 
-## 2026-11-30 — session 3.1f, terrain (Opus) — status: proposed
+## 2026-11-30 — session 3.1f, terrain (Opus) — status: dropped (Renzo, 2026-12-07): covered by measuring from the data on disk
 - **Went wrong:** the attribute table's header is `VALUE *` (with a BOM), not the `VALUE` the ticket names, and one finish-line fetch timed out; both surfaced only on the real files.
 - **Worked:** fetching and parsing the real files before writing `terrain.py`, and a scratch run that filled the forest cache while the audit was written; the read-only reviewer ran before the final finish line and caught a check that could never report.
 - **Rule change to propose:** a ticket that names a published file's columns should quote its header line as read, so a marker like `VALUE *` is in the spec, not a builder's call.
 
-## 2026-11-30 — session 3.3e, the terrain file (Opus) — status: proposed
+## 2026-11-30 — session 3.3e, the terrain file (Opus) — status: approved (Renzo, 2026-12-07); the rule "a ticket lists the earlier tests and pictures it touches"
 - **Went wrong:** ruling 4 expected a `DATA_AUDIT.md` diff from `fetch`'s date stamp, but fetch ran the same day as 3.1f's, so there was none; a test counting `read_receipts()` rows was not in the ticket's list.
 - **Worked:** acceptance row 2 read its hash from the Terrain table rather than a literal, so the file was proven against the audit with no copied number.
 - **Rule change to propose:** a ticket that adds rows should name every test that counts them (grep for the old count when ruling it).
 
-## 2026-11-30 — the 4.2 readiness pass (Fable) — status: proposed
+## 2026-11-30 — the 4.2 readiness pass (Fable) — status: approved (Renzo, 2026-12-07)
 - **Went wrong:** two expected values in the new tickets (a view's scale and a blended pixel) were first written from mental arithmetic and were wrong; a script caught both before the tickets were committed.
 - **Worked:** working out every golden number from the committed site files by the design's rules, so each acceptance row has a value a builder's code must reproduce; splitting one thin ticket into four before anyone built from it.
 - **Rule change to propose:** a readiness pass writes no number into an acceptance row unless a script printed it in that session.
 
-## 2026-12-01 — session 4.2a, the data loader and the pure modules (Opus) — status: proposed
+## 2026-12-01 — session 4.2a, the data loader and the pure modules (Opus) — status: dropped (Renzo, 2026-12-07): covered by "run what will be frozen on the real data"
 - **Went wrong:** two of my own extra assertions failed, not the ticket's: a same-region border check that forgot a region can span two landmasses, and DESIGN.md's prose "0.35 at 50 people" (the formula gives 0.355).
 - **Worked:** every golden number in the fifteen rows came out of the code first time; writing each row as a test named `acceptance row N` made the gate table a copy of the test output.
 - **Rule change to propose:** a design document's worked examples in prose should be printed by the same script as the acceptance values, so prose and rows cannot drift.
 
-## 2026-12-01 — session 4.2b, the map canvas (Opus) — status: proposed
+## 2026-12-01 — session 4.2b, the map canvas (Opus) — status: dropped (Renzo, 2026-12-07): superseded by Fable's check of 4.2b
 - **Went wrong:** two of my own tests were wrong, not the code: row 3's "drag far past the grid" dragged 80 map units where 97 were needed, and a second `-` pressed mid-animation compounded off the in-between view until the step aimed at the running step's target.
 - **Worked:** grouping land fills by their written colour (a few hundred fill calls instead of 12,000) and moving the cached base with a CSS transform kept the slowed phone's longest frame near 22 ms against a 50 ms limit, with no dependency; all six Playwright rows passed on the first build.
 - **Rule change to propose:** a frame-time ruling should say whether rasterisation counts; Chromium records canvas commands in the callback and rasterises later, so "callback time" alone can pass on a phone that still stutters.
 
-## 2026-12-01 — Fable's check of session 4.2b — status: proposed
+## 2026-12-01 — Fable's check of session 4.2b — status: approved (Renzo, 2026-12-07); the rule "one performance rule"
 - **Went wrong:** the ticket's frame-time ruling timed the map's frame callback, so the perf run passed (longest 23 ms) while the gap between frames at each base redraw was 50 to 150 ms on the slowed phone without a graphics card.
 - **Worked:** measuring a second way (gaps between animation frames, input faster than frames, with and without the graphics card) and matching each long gap to a redraw the map had recorded.
 - **Rule change to propose:** a performance ruling gates what the visitor sees (the gap between frames), and its harness says whether it ran with a graphics card.
 
-## 2026-12-01 — session 4.2c, names and markers (Opus) — status: proposed
+## 2026-12-01 — session 4.2c, names and markers (Opus) — status: approved (Renzo, 2026-12-07); folded into "one performance rule"
 - **Went wrong:** the first perf run with names on put the slowed phone's longest frame at 40 to 51 ms (limit 50): the first time a string is drawn it costs about 10 ms more than later, and the inset labels first appeared inside a forced redraw mid-gesture.
 - **Worked:** timing each part of the names redraw inside the perf run found the cause in one pass; measuring every fixed-size string once at load brought the longest frame back to 23 to 25 ms, against 20 to 23 ms with `names=0`.
 - **Rule change to propose:** a perf ruling should say whether the run starts warm or cold; first-use costs (fonts, shaped text) land in whichever redraw happens to come first, so a cold start can fail or pass by luck.
 
-## 2026-12-01 — session 4.2d, layers and the legend (Opus) — status: proposed
+## 2026-12-01 — session 4.2d, layers and the legend (Opus) — status: approved (Renzo, 2026-12-07); folded into "a ticket lists the earlier tests and pictures it touches"
 - **Went wrong:** putting the rail beside the map narrowed the map element, which broke two older tests that had assumed it filled the window (the home page's box, and twelve wheel turns reaching `s` = 90 on the phone); and script edits on Windows wrote CRLF, failing `format:check` on the first finish-line run.
 - **Worked:** writing rows 1 to 5 against `hexFill` and the site files, so every expected pixel and legend number came from 4.2a's code, not from copying; all five passed on the first build.
 - **Rule change to propose:** a ticket that changes the map element's size should list the earlier tests that depend on it, as it lists the files it touches.
 
-## 2026-12-01 — Fable's check of session 4.2d — status: proposed
+## 2026-12-01 — Fable's check of session 4.2d — status: approved (Renzo, 2026-12-07); folded into "one performance rule"
 - **Went wrong:** the ticket's frame-time run (Fable's ruling) covered Terrain and Gold only, and its gestures never redraw the whole country. Population took 195 ms a redraw and Badges 80 ms, and the build passed: 4.2b fills each colour as one path, and the layers with the fewest colours have the largest paths.
 - **Worked:** timing a change of layer for every layer, then a stand-alone benchmark that showed the cause and the fix (paths of 128 hexes: 203 ms to 18 ms) and counted seam pixels before the fix was ruled.
 - **Rule change to propose:** a performance ruling names the worst case it must hold on (here: every layer, at the national view), not a representative one.
 
-## 2026-12-01 — session 4.2e, the three layouts (Opus) — status: proposed
+## 2026-12-01 — session 4.2e, the three layouts (Opus) — status: dropped (Renzo, 2026-12-07): covered by "every count states its rule"
 - **Went wrong:** the e2e spec for rows 1 to 3 was written before the components but not run red first, so its first run was already against the build; and a `<header>` inside `<main>` is not a banner landmark, which only the home test caught.
 - **Worked:** putting the bands in one pure module (`layout.ts`) that the controller, the e2e helper and the CSS widths all follow, so every older view test followed the new layouts by changing one helper line.
 - **Rule change to propose:** a size gate should say whether `nomodule` scripts count; here they are 39.5 KB of the 196.7 KB, and the answer decides whether Phase 5 has 3 KB or 43 KB of room.
 
-## 2026-12-01 — Renzo's phone check of 4.2e, and ticket 4.2f (Fable) — status: proposed
+## 2026-12-01 — Renzo's phone check of 4.2e, and ticket 4.2f (Fable) — status: approved (Renzo, 2026-12-07)
 - **Went wrong:** on Renzo's iPhone the pill's legend card could be closed only by its 60 px strip. Fable's ruling gave two ways out, the strip and `Esc`, and a phone has no `Esc`; Fable's check tapped the strip by its coordinates, so it could not miss the way a thumb does. Then 4.2f's own ruling squeezed the Hazards buttons beside the new close button, and "Declared disasters" ran out of its box; the build's test compared boxes, not text, and passed.
 - **Worked:** a copy of the built page that posted what each tap landed on back to the PC. One try from the phone showed the strip toggling every time and three map taps leaving the card open, and ruled out three guessed causes (double tap, page zoom, overlap). Fable's check measured every line of text in the card, in three fonts, and found the overflow.
 - **Rule change to propose:** a ruling that opens anything over the map says how it closes by touch alone, with a target of at least 36 px or a tap outside, and has an acceptance row for it.
 - **Evidence:** the tap log of 2026-12-01 (in `HANDOFF.md`'s account of the phone check); `e2e/legend-close.spec.ts`.
 - **Post seed:** Tried a legend card that opens from a small colour strip. Broke on a real phone: no Esc key, so the strip was the only way out. Fixed with tap-outside and a close button. Would do differently: write the way out into the ruling before the way in.
 
-## 2026-12-01 — session 4.2f, closing the legend card by touch (Opus) — status: proposed
+## 2026-12-01 — session 4.2f, closing the legend card by touch (Opus) — status: dropped (Renzo, 2026-12-07): too narrow to keep as a rule
 - **Went wrong:** the ticket said the card's first row must clear the close button, but on Badges the second row reached 3.2 px under it and on Hazards at 1,024 px the narrowed row was 1 px short; and acceptance row 1 as written could not catch a missing `lastTap = null`, because its closing click was the first click after load. My fix for Hazards (`min-w-0`) passed row 5, which compared boxes only, while the label ran out of its button under the cross; Fable's check caught it.
 - **Worked:** row 5's geometric check (box overlap, `Range` rects, `elementFromPoint`) over twelve cases at three sizes found both layout misses on the first green run; a mutation run proved the added ruling-1 test catches the double click.
 - **Rule change to propose:** a ruling that adds a guard line (`lastTap = null`) names the input sequence that needs it; and an overlap check covers the text inside boxes (a `Range` per text node), not only the boxes.
 
-## 2026-12-01 — session 4.2f, the chip row (Opus) — status: proposed
+## 2026-12-01 — session 4.2f, the chip row (Opus) — status: approved (Renzo, 2026-12-07); folded into "a ticket lists the earlier tests and pictures it touches"
 - **Went wrong:** the chip row's rulings met two older promises head on: the right arrow's box covers the point where 4.2e's chip-scroll test starts its drag, and the phone pictures show the row, so "pictures unchanged" could not hold; and a 4.2e test had been flaky (2 in 12) all along.
 - **Worked:** repeating the suspect test on the previous build before blaming the new code, which showed the flake was older and pointed at the `matchMedia` race.
 - **Rule change to propose:** a ticket that adds anything to a control the pictures show says whether the pictures are re-taken, and lists the earlier tests whose pointer paths cross the new element.
 
-## 2026-12-01 — Renzo's check of the merged 4.2f, and ticket 4.2g (Fable) — status: proposed
+## 2026-12-01 — Renzo's check of the merged 4.2f, and ticket 4.2g (Fable) — status: approved (Renzo, 2026-12-07)
 - **What went wrong:** a finger could not scroll the layer chips on Renzo's iPhone, in 4.2e and in 4.2f. The row had `pointer-events: none` so the map showed through round the chips (Fable's ruling), and an iPhone will not scroll such a container. Every test ran in Chromium, which does. Fable's first guess at the cause, the new fade, was wrong.
 - **Root cause in the setup:** all automated checks use one desktop engine; nothing in a ticket said which behaviours that engine cannot vouch for, and the real-phone check came after the merge, not before it.
 - **The fix:** a ticket that changes how touch scrolls, pans or taps names a real-phone check as a gate before its pull request is opened, not after the merge.
-- **Status:** proposed
+- **Status:** approved (Renzo, 2026-12-07)
 - **Evidence:** the four-version table in 4.2g's ticket (`docs/PHASES.md`); `e2e/chips.spec.ts`.
 - **Post seed:** Tried a chip row that lets the map show through by ignoring touches. Broke on an iPhone only: it will not scroll a container that ignores touches. Fixed by letting the row take touches while it scrolls. Would do differently: test the guess on the real device before fixing; mine was wrong.
 
-## 2026-12-01 — session 4.2g (Opus) — status: proposed
+## 2026-12-01 — session 4.2g (Opus) — status: dropped (Renzo, 2026-12-07): too narrow to keep as a rule
 - **Went wrong:** acceptance row 3 named a test point (2 px below the row) inside Chromium's touch-adjustment reach, so it failed on the code before the change and after it, and time went on a red that was not the fault's.
 - **Worked:** logging `pointerdown`/`pointercancel` targets at a few offsets on both builds, which showed the browser moving the touch, not the code.
 - **Rule change to propose:** a touch test that starts next to a control starts at least 12 px from it, or the ticket says why it must be closer.
 
-## 2026-12-02 — the Phase 5 readiness pass (Fable) — status: proposed
+## 2026-12-02 — the Phase 5 readiness pass (Fable) — status: approved (Renzo, 2026-12-07); folded into "run what will be frozen on the real data"
 - **What went wrong:** two of DESIGN.md's own statements were false on the real data and would have been built as written: "the highest" from 99.5% calls the second lowest of 340 regions "the lowest", and the mock's Bondi and St Kilda examples for Receipts do not hold on the frozen grid. My own first draft of the About page had four sentences a script could contradict ("to 2025", "nothing else", "no data", "every figure"). And nine tickets written in one sitting still left four gaps that would have stopped a build; the read as the builder found them, not me.
 - **Root cause in the setup:** a design document's thresholds and worked examples are prose. They were written before the data was frozen, and nothing runs them again afterwards. The readiness pass checked the numbers it wrote into acceptance rows, and not the sentences it wrote for the page.
 - **The fix:** a readiness pass runs every threshold, example and public sentence it cites or writes against the committed data by script, the design document's and its own, before a ticket points at them.
-- **Status:** proposed
+- **Status:** approved (Renzo, 2026-12-07); folded into "run what will be frozen on the real data"
 - **Evidence:** PHASES 5.1a ruling 2 and 5.2a ruling 4; the amendments in DESIGN.md §5.3 and §6; `docs/copy/about.md`; the five builder-read reports summarised in `HANDOFF.md`.
 - **Post seed:** Tried handing a build agent a design rule: the top 0.5% is "the highest". Broke on 340 regions: the second lowest would read "the lowest". Fixed by wording a region's standing from counts, not cut-offs. Would do differently: run every example in the design against real data the day the data freezes.
 - **Worked:** five Opus reads as the builder, each made to work the expected values out again from the site files: about 230 values matched and about eighty questions came back before any code was written; a throwaway build outside the repository settled how a static export makes a share image before the question went to Renzo.
 
-## 2026-12-02 — session 5.1a (Opus) — status: proposed
+## 2026-12-02 — session 5.1a (Opus) — status: approved (Renzo, 2026-12-07); folded into "every count states its rule"
 - **Went wrong:** row 15's literal check ("no string contains null") failed on real names (Cronulla, Nullarbor), and ruling 11's "round to one decimal; from 10.0 a whole number" reads two ways, which differ on three regions no row covers.
 - **Worked:** every acceptance value was right the first time the code ran; a parallel spec read caught the factor ambiguity and a missing field that the tests alone did not.
 - **Rule change to propose:** a ticket's rounding rule gives one worked example on each side of every threshold it names, taken from the committed data where one exists.
 
-## 2026-12-02 — session 5.1b (Opus) — status: proposed
+## 2026-12-02 — session 5.1b (Opus) — status: approved (Renzo, 2026-12-07); the rule "a movement or state names what interrupts it"
 - **Went wrong:** the first build passed all fourteen rows, yet the code review found four real faults no row reached: a keep-in-view pan kept running after Esc or a new selection, a double click could select a second region mid-pan, a waiting re-check survived the visitor's own drag, and the panel's breakpoint was read two ways. My first fix for the double click then swallowed a quick first click on a cold-opened panel.
 - **Worked:** writing all fourteen rows red before any code (13 went green on the first build), and running the full e2e suite early, which listed exactly the earlier tests ruling 10 had predicted.
 - **Rule change to propose:** a ticket that adds an animation the map runs by itself names what stops it (a new selection, a band change, the visitor's gesture) and has a row for each.
 
-## 2026-12-02 — session 5.1c (Opus) — status: proposed
+## 2026-12-02 — session 5.1c (Opus) — status: approved (Renzo, 2026-12-07); folded into "a movement or state names what interrupts it"
 - **Went wrong:** all eleven rows passed, yet the code review found that a drag cut short (the sheet closed or the phone turned mid-drag, a second finger) left the dragged height stuck on the page; and the spec read found three rows tested more loosely than written (one sample of `data-cx` per drag, Close tapped at one height, the box not re-read after the turn back).
 - **Worked:** writing all rows red first (ten of eleven went green on the first build), and keeping the arrangement to one media query held equal to its constant by a unit test, so the CSS, `data-sheet` and the bands never disagreed in any test.
 - **Rule change to propose:** a ticket that adds a drag names what happens when the drag is cut short (the element goes away, a second pointer, a lost capture) and has a row for it.
 
-## 2026-12-02 — session 5.1d (Opus) — status: proposed
+## 2026-12-02 — session 5.1d (Opus) — status: approved (Renzo, 2026-12-07); the first half folded into "a new way in is tried with each existing one", the second folded into "one performance rule"
 - **Went wrong:** all sixteen rows passed, yet the code review found that after one search result every later selection pulled the focus into the panel, so the arrow keys stopped after one press; no row ran a search and then the keys. Separately, the phone fly run misses 4.2b's target because a fly has about ten frames, so its 95th percentile is its slowest frame.
 - **Worked:** rows 1 to 3 written from the ticket's own expected values went green on the first run, and the `names=0` switch split the slow fly frame into names (49 ms) and the selection's redraw (35 ms) in two runs.
 - **Rule change to propose:** a ticket that adds a second way to select (search, keys) has a row that uses it and then each earlier way in turn; and a frame-time target for an animation under about 30 frames is set on its longest frame, not its 95th percentile.
 
-## 2026-12-02 — session 5.1e (Opus) — status: proposed
+## 2026-12-02 — session 5.1e (Opus) — status: approved (Renzo, 2026-12-07); folded into "a movement or state names what interrupts it"
 - **Went wrong:** all eleven rows passed, yet the reviews found four faults no row reached: a row lost its "national median" line when A had no value (row 2 only tested B missing); on a phone B was kept in view against the peek's bands before the sheet rose; starting to pick stopped the pan keeping A in view; and closing the compare view dropped the focus to the page. First phone runs also failed on taps read while the sheet was still moving.
 - **Worked:** rows 1 and 2 written from the ticket's numbers went green on the first run, and keeping B, picking and `vs` in the controller next to the selection meant the Esc ladder, the keys and the address needed no new wiring in the page.
 - **Rule change to propose:** a ticket that adds a state on top of the selection (picking, a second region) has a row that enters it while the last move is still animating, and one that leaves it with the focus inside what goes away.
 
-## 2026-12-03 — session 5.2a (Opus) — status: proposed
+## 2026-12-03 — session 5.2a (Opus) — status: dropped (Renzo, 2026-12-07): too narrow to keep as a rule
 - **Went wrong:** all thirteen rows passed, yet the quality review found Tab stuck at the first closed "Files and checksums" — row 6 walked Tab only on the second tab, which has no `<details>`, and checked "inside the drawer", which a stuck focus also satisfies.
 - **Worked:** one context for "open the drawer" kept every link a two-line change, and stopping keys natively at the drawer's root made row 12 pass with no change to the controller.
 - **Rule change to propose:** a focus-trap row walks Tab across every tab of the dialog and asserts that each press moves the focus, not only that it stays inside.
 
-## 2026-12-03 — session 5.1f (Opus) — status: proposed
+## 2026-12-03 — session 5.1f (Opus) — status: approved (Renzo, 2026-12-07); folded into "a movement or state names what interrupts it"; "run the e2e suite twice" dropped
 - **Went wrong:** all ten rows passed, yet the quality review found that my resize change cut a search result's fly short (no row resizes during a fly), and an earlier double-click test failed only on its second full run, because its clicks now land on a sliding map.
 - **Worked:** carrying the slide as px still to move (`slideBy`) and folding it into shared ruling 4's check gave "one move" by construction, and rows 2 and 4 read it exactly (view text back to the same digits; `cx` never turns back).
 - **Rule change to propose:** a ticket that adds a new movement of the map lists each running animation (pan, fly, zoom step) and says whether a resize or a selection made during it stops, carries or ignores it; and the finish line runs the e2e suite twice when a ticket changes when the map moves.
 
-## 2026-12-03 — planning session, 5.1e to 5.1f (Fable) — status: proposed
+## 2026-12-03 — planning session, 5.1e to 5.1f (Fable) — status: approved (Renzo, 2026-12-07)
 - **Went wrong:** a test of 5.2a's fix failed in CI because Fable's note to the build gave it a pill height in px to assert; and across three checks, eleven of Fable's own checks failed first for faults in the script, not the build.
 - **Worked:** writing the check script from the ticket before the build hands off, and tracing each failure before reporting it, kept every false alarm from reaching Renzo; one real fault (browser keys swallowed) and two ticket gaps were caught before the phone check.
 - **Rule change to propose:** a fix Fable sends back to a build names what to assert, never a measured number in px; and Fable's check script reads the site's own constants (the cell box, the largest zoom) from the source rather than restating them.
 
-## 2026-12-03 — session 5.2b (Opus) — status: proposed
+## 2026-12-03 — session 5.2b (Opus) — status: approved (Renzo, 2026-12-07); the rule "a new way in is tried with each existing one"
 - **Went wrong:** every acceptance row passed on the first build, yet the quality review found the menu staying open under a drawer opened by the keyboard (so `Esc` closed the wrong thing), and the spec review found `Esc` reaching the menu before the search list; neither row combines the menu with anything else that opens.
 - **Worked:** building the table from `panelModel` and sorting by the site file's own values made row 1 and every sort order pass at once, and a word-for-word unit test of About (with one word changed to watch it fail) guards the copy the e2e row only samples.
 - **Rule change to propose:** a ticket that adds a rung to shared ruling 8 has a row that opens it together with each rung beside it (the one above and the one below) and presses `Esc` twice.
 
-## 2026-12-03 — session 5.2c (Opus) — status: proposed
+## 2026-12-03 — session 5.2c (Opus) — status: approved (Renzo, 2026-12-07); folded into "each check can fail"
 - **Went wrong:** a `review:` test of the share notice's `Esc` rung passed with the rung's `stopImmediatePropagation` removed, because the focus sat in the field and the map's own `Esc` skips text fields; only a planted fault showed the test proved nothing.
 - **Worked:** probing that Turbopack writes a route handler's PNG before building on it, and pixel checks read from `out/` (row 9), turned the share images from "looks right" into numbers a test holds.
 - **Rule change to propose:** every `review:` test that guards behaviour already built is run once against a planted fault before it is counted, and the hand-off says which fault.
 
-## 2026-12-04 — Fable's check of 5.2c — status: proposed
+## 2026-12-04 — Fable's check of 5.2c — status: approved (Renzo, 2026-12-07)
 - **Went wrong:** the ticket's five pictures were chosen by fame and by one long name, and none had a long city note, so text set `nowrap` in the card's fixed strip ran off the edge on 7 cards and nobody could see it by looking; one planning session also ran from 5.2b's check into this one, past the 50% hand-off line.
 - **Worked:** reading every generated page and card from `out/` (340 of each) instead of a sample found the fault in one pass, and planting faults showed which passing checks could fail.
 - **Rule change to propose:** a ticket that generates one picture or page per data row names its sample by the data's extremes (the longest value of each string set on one line), and its acceptance has one row that reads all of them.
 
-## 2026-12-04 — session 5.2d (Opus) — status: proposed
+## 2026-12-04 — session 5.2d (Opus) — status: approved (Renzo, 2026-12-07)
 - **Went wrong:** my first honesty run failed on the test's own guess at the cities' names (`name` where the drawer uses `shortName`); reading the model the page renders from, before writing the expectation, would have saved the run.
 - **Worked:** the gate's 112 rows were built by a script from PHASES.md's tables and the finish line's own log, so each "pass" points at a test that ran, and the one row with no test stood out by itself.
 - **Rule change to propose:** a phase-review ticket names its parallel reads (quality, security, spec) and asks each to verify against code before reporting, so the hand-off lists findings already checked, not leads.
 
-## 2026-12-04 — Fable's check of 5.2d — status: proposed
+## 2026-12-04 — Fable's check of 5.2d — status: approved (Renzo, 2026-12-07); folded into "every promise in the plan has a check"
 - **Went wrong:** PLAN §13.5 ("no number lacks a source and a period") was never turned into a row of any Phase 5 ticket, so the yields, the badge's values and "On this map" shipped without one and only the phase review saw it; Fable's finish-line wrapper, called by a relative path, skipped every step and still printed DONE.
 - **Worked:** seeing each review finding in the browser before ruling it (the arrow key really does change the region), and checking the gate's 112 rows against Fable's own run log, not the build's.
 - **Rule change to propose:** at a phase's readiness pass, every line of PLAN's acceptance sections (§13) is mapped to a named acceptance row of a ticket, or marked out of scope with Renzo's name.
 
-## 2026-12-04 — session 5.3, the fidelity pass (Fable) — status: proposed
+## 2026-12-04 — session 5.3, the fidelity pass (Fable) — status: approved (Renzo, 2026-12-07)
 - **Went wrong:** the picture review covered 48 states and the two worst faults were in none of them: a region page on a phone before its script runs, and a legend card taller than a sideways window. Both were known lines in old hand-offs, read as small because nobody had looked at them.
 - **Worked:** opening each carried item in a browser before ruling it (JavaScript off, a short window, a held key) turned two "left for the fidelity pass" notes into tickets and let sixteen others be left with a reason seen, not guessed.
 - **Rule change to propose:** a ticket that builds a page as HTML has one picture of it with JavaScript off at the phone's size, and a picture list names the states it does not show.
 
-## 2026-12-04 — session 5.3a (Opus) — status: proposed
+## 2026-12-04 — session 5.3a (Opus) — status: dropped (Renzo, 2026-12-07): too narrow to keep as a rule
 - **Went wrong:** my first fix for the compare view's small targets (padding that negative margins take back) could not work: a block `<button>` shrinks to its text and the row is taller than it. The probe of the boxes showed it at once; I had reasoned from the CSS instead of measuring first.
 - **Worked:** the three reviews ran while the finish line ran, and Fable's message set the fixes' limits (no box changes, the pictures unchanged) before I touched them, so the second run proved both fixes left every panel and compare picture byte-identical.
 - **Rule change to propose:** a ticket that adds a pressable element to an existing look names its target (the whole cell, the whole block), so the builder does not find the size question in review.
 
-## 2026-12-04 — session 5.3b (Opus) — status: proposed
+## 2026-12-04 — session 5.3b (Opus) — status: dropped (Renzo, 2026-12-07): covered by "each check can fail"
 - **Went wrong:** Python's text-mode write on Windows turned five LF files into CRLF, and `format:check` failed on files whose content was right. The Edit tool, or `newline="\n"`, would have kept them.
 - **Worked:** replacing `lazy()` with a loader driven by the drawer's own state made rulings 3 and 4 one piece of code (load, cancel, retry, key guard), and the guard's hand-over to the drawer's handlers falls out of React's effect order.
 - **Rule change to propose:** a ticket row that names a key list for a guard says which of the keys the row's own setup already stops elsewhere (here `ArrowUp`, stopped by ruling 1 and by comparing), so a row does not carry a check that cannot fail.
 
-## 2026-12-04 — session 5.3c (Opus) — status: proposed
+## 2026-12-04 — session 5.3c (Opus) — status: approved (Renzo, 2026-12-07); folded into "a ticket lists the earlier tests and pictures it touches"
 - **Went wrong:** my first scroll wrapper for the legend card put its heading inside the scrolling box, and 4.2f's row 5 (every child of the card but the heading starts below the Close button) failed in the full run. I had run only the new rows before the finish line.
 - **Worked:** keying the panel on a count bumped only by a real change of arrangement (the server's arrangement does not count) kept the built panel through hydration with no change to 5.1c's behaviour, and row 3's watcher proved both halves.
 - **Rule change to propose:** before the full finish line, run every earlier spec that touches the files changed (here `legend-close.spec.ts` for `Legend.tsx`), so a structural assumption in an earlier test shows in minutes, not after a full run.
 
-## 2026-12-04 — session 5.3c, Fable's check — status: proposed
+## 2026-12-04 — session 5.3c, Fable's check — status: dropped (Renzo, 2026-12-07): too narrow to keep as a rule
 - **Went wrong:** ruling 5 said a card that fits is "exactly as it is today", but no row tested what is drawn outside a box (a focus ring, a name that overhangs), so the build's scrolling box cut them and its own rows and review passed.
 - **Worked:** taking a picture of every legend card on the site before and on the build (132 cards, and the focus ring of the first and last button) and comparing them found it in one run.
 - **Rule change to propose:** a ticket that puts content in a box that clips or scrolls carries a row for the focus ring of a button at each edge of that box.
 
-## 2026-12-05 — the Phase 5 → 6 gate, and 5.3c's CI fix (Fable) — status: proposed
+## 2026-12-05 — the Phase 5 → 6 gate, and 5.3c's CI fix (Fable) — status: approved (Renzo, 2026-12-07); the rule "text rows hold in a wider font"
 - **Went wrong:** ruling 7's rows held a box to its text, and every check of them ran in Bahnschrift, the narrow font only this PC has; CI's wider font failed them after the pull request was open and Renzo's phone check was done.
 - **Worked:** widening the text with `letter-spacing` gave a row that fails in any font before the fix, and the same measure under five fonts checked the fix before CI did.
 - **Rule change to propose:** a ticket that sizes, clips or scrolls a box around text has one row run with the text made wider, and Fable's check of it runs under a second font before the pull request.
 
-## 2026-12-05 — session 6.0, Phase 6's readiness pass (Fable) — status: proposed
+## 2026-12-05 — session 6.0, Phase 6's readiness pass (Fable) — status: approved (Renzo, 2026-12-07)
 - **Went wrong:** PLAN §13.4 set a largest-paint target and a Lighthouse target on 2026-11-28, and no ticket in five phases measured either. The first measure, taken as the deploy comes into view, misses by about a second, and the cheap fix does not close it.
 - **Worked:** measuring the built site before cutting a ticket. A first probe in plain Arial found faults no real phone has (the label font list is condensed on a Mac and a phone), and a one-rule prototype settled the yields' strip in four fonts before the ticket was written.
 - **Rule change to propose:** every target in a plan's verification table names the command that measures it, and a target with no command is listed as unmeasured in every hand-off until it has one.
 
-## 2026-12-05 — session 6.0, Lighthouse's own reading (Fable) — status: proposed
+## 2026-12-05 — session 6.0, Lighthouse's own reading (Fable) — status: approved (Renzo, 2026-12-07); the rule "a ruling names its tool"
 - **Went wrong:** shared ruling 4 and two of 6.1d's levers were written from a stand-in (a real browser slowed down) before Lighthouse was run. Lighthouse estimates the load from the order of the requests, so one lever bought nothing, the ruling's reasoning was wrong, and 2.5 s on its own line turned out to be out of reach.
 - **Worked:** a prototype in a scratch clone before the ruling. It showed that the faster design for a slow visitor scores 86 and the slower one 96, which no reading of the code would have, and it put the trade-off in front of Renzo as two numbers.
 - **Rule change to propose:** a ruling that rests on a measured number names the tool and the line it was measured on, and a ruling on a tool's score is not written until that tool has been run.
 
-## 2026-12-05 — session 6.1a (Opus) — status: proposed
+## 2026-12-05 — session 6.1a (Opus) — status: dropped (Renzo, 2026-12-07): too narrow to keep as a rule
 - **Went wrong:** my first `withRegion` read "a region is selected" as `r=` anywhere in the query, so `?layer=hazards` waited for a sheet that never came; two red tests failed on the test, not the site, and I had to re-run red to get a clean record.
 - **Worked:** one rule over every text on every page found a fifth text the probe had not (the panel's long figure names, in the narrow font too), and ruling 5's two remedies fixed it without a new decision.
 - **Rule change to propose:** a ticket whose test reads the page's address names the parameter it reads (`r`), so a substring test does not stand in for it.
 
-## 2026-12-05 — session 6.1a, CI's failure on pull request 56 (Fable) — status: proposed
+## 2026-12-05 — session 6.1a, CI's failure on pull request 56 (Fable) — status: approved (Renzo, 2026-12-07); the first half folded into "a ruling names its tool", the second folded into "text rows hold in a wider font"
 - **Went wrong:** the ticket's prototype read the strip's own box, which keeps its width while the cells inside run past it, so "holds in four fonts" was recorded for a layout that fails in Verdana at 320 px. And the wide run on this PC draws the names in DejaVu Sans Condensed, narrower than a machine without that face. CI found the fault after the pull request was open.
 - **Worked:** the failing line gave both numbers (299.2 px against 284 px), so the cause was read from the log; a style over the built site settled the second-row answer in eight fonts before any code changed; an independent read found that the new test's crowded run could pass without crowding.
 - **Rule change to propose:** a prototype's measure asserts the same quantities as the acceptance row it stands for, and a stand-in font is named by the face the browser drew (read from the browser), not by the family asked for.
 
-## 2026-12-05 — session 6.1b (Opus) — status: proposed
+## 2026-12-05 — session 6.1b (Opus) — status: approved (Renzo, 2026-12-07)
 - **Went wrong:** my first fix to the URL test timed the stillness from the last pointer move and still failed under load, because Next.js echoes every `replaceState` about 50 ms later; I had reasoned about the race instead of logging it, and a timeline in a throwaway copy of the test settled it in one run. My first picture check also compared the shift in the wrong direction.
 - **Worked:** an artificial load (16 busy CPU loops) reproduced the picture fault 3 of 3 where five quiet runs showed nothing, and the planted faults showed each rewritten test still fails for the fault it is there for.
 - **Rule change to propose:** before fixing an unsteady test, log a timeline of the events it counts from one failing run, and write that into the hand-off as the race.
 
-## 2026-12-05 — session 6.1c (Opus) — status: proposed
+## 2026-12-05 — session 6.1c (Opus) — status: approved (Renzo, 2026-12-07); folded into "each check can fail"
 - **Went wrong:** Git Bash's `grep -P` refused to run without a UTF-8 locale and printed no count, so the first secrets log read like nothing was found when nothing had been searched. And a Python edit turned `\b` into a backspace in a test's pattern.
 - **Worked:** writing each row's test red before its code, and planting a policy without `'unsafe-inline'`, showed the rows fail for the fault they are there for. A self-test of the search patterns on made-up samples made "0 lines" mean something.
 - **Rule change to propose:** a search whose pass is "no lines found" ships with a self-test that each pattern matches one sample, run in the same shell.
 
-## 2026-12-05 — session 6.1d (Opus) — status: proposed
+## 2026-12-05 — session 6.1d (Opus) — status: dropped (Renzo, 2026-12-07): covered by "a ticket lists the earlier tests and pictures it touches"
 - **Went wrong:** `npm run shots` was first run in the finish line, after the code was committed, so six changed pictures surfaced at the end, and an hour went on a cause that could not be found (identical DOM, CSS, boxes and canvases; different anti-aliasing).
 - **Worked:** building `main` in a separate worktree on the same PC split "the change did it" from "the machine did it" in minutes, and each ruled row was seen red on main's build before its code.
 - **Rule change to propose:** run `npm run shots` once as soon as a ticket touches the load or the page's order of rendering, not only in the finish line.
 
-## 2026-12-05 — session 6.1d, Fable's check (Fable) — status: proposed
+## 2026-12-05 — session 6.1d, Fable's check (Fable) — status: dropped (Renzo, 2026-12-07): a code change, and the processor sample was refused twice
 - **Went wrong:** the picture test had been recording what the browser kept from earlier in a load, so a ticket that changed the load's order on purpose looked like it changed six pictures. And `npm run lighthouse` failed on a page the ticket does not touch, because three stuck language servers each held a processor core.
 - **Worked:** running the same test on `main`'s build and on the new one, after one change to the test, showed the two give the same pictures; reading `main`'s build with Lighthouse at the same moment showed the low figure was the PC's.
 - **Rule change to propose:** `npm run lighthouse` samples the PC's processors before its first run and says so, and stops, if a process is holding a core.
 
-## 2026-12-06 — session 6.2, the audit (Fable) — status: proposed
+## 2026-12-06 — session 6.2, the audit (Fable) — status: approved (Renzo, 2026-12-07)
 - **Went wrong:** every test since Phase 4 ran in Chromium, so Safari downloading seven files twice (6.1d's preloads) and a canvas over Safari's limit on a large iPad (the map's since Phase 4) went unseen until this audit; and "national median" passed every review because each checked the number and none checked the name against the publisher's own figure of that name.
 - **Worked:** using the built site as a stranger before reading any code; readers split by dimension, with each claim checked against the code or the data before it was carried (one reader's "21 sources" was 20); a prototype counted in three engines before the ticket was written, which found that React puts a removed preload link back.
 - **Rule change to propose:** before a gate that ships to the public, run the e2e suite once in WebKit and once in Firefox and read the failures; and a ticket that names a figure to a visitor checks the name, not only the number, against the publisher's figure of that name.
 
-## 2026-12-06 — session 6.3a-1, what a visitor is told (Opus) — status: proposed
+## 2026-12-06 — session 6.3a-1, what a visitor is told (Opus) — status: approved (Renzo, 2026-12-07)
 - **Went wrong:** ruling 10 edits `.claude/skills/triage/SKILL.md`, and a hook stops a build session from editing `.claude/`, so the ticket could not be finished from the session it was routed to. Separately, `next build` type-checks the test files, so this branch's red build stopped before writing `out/`.
 - **Worked:** writing the rows against the site files first, with the singular and three-region cases built from modified copies of the real data; running the e2e red against `main`'s build; opening every changed picture before listing it.
 - **Rule change to propose:** a ticket that edits anything under `.claude/` names the session that applies that edit (the planning session or Renzo), and the build session leaves that row to it.
 
-## 2026-12-06 — session 6.3a-2, Safari's double requests, a large tablet's canvas and a failed load's keys (Opus) — status: proposed
+## 2026-12-06 — session 6.3a-2, Safari's double requests, a large tablet's canvas and a failed load's keys (Opus) — status: approved (Renzo, 2026-12-07); the second half only: edits that hold backslashes go through Write or Edit
 - **Went wrong:** two language servers held a processor core each for the whole session, so the Lighthouse run could not count; and an inline script that wrote test edits lost its backslashes to the shell, which cost three rounds of repair.
 - **Worked:** a row that is a guard on `main` (row 3: the preloads already ask early) was made red by building the middle step, the preload removed and no script yet, so each row was seen to fail for the reason it names.
 - **Rule change to propose:** a build session stops the language servers it started (or asks Renzo to) before `npm run lighthouse`, instead of finding them at the end; and file edits that hold backslashes go through the Write or Edit tools, never an inline script.
 
-## 2026-12-06 — session 6.3a-4, the yields strip, lined up (Opus) — status: proposed
+## 2026-12-06 — session 6.3a-4, the yields strip, lined up (Opus) — status: approved (Renzo, 2026-12-07); folded into "a ticket lists the earlier tests and pictures it touches"
 - **Went wrong:** an inline Python edit on Windows wrote the component back with CRLF line ends; caught by a `git show | grep -c $'\r'` check before `format:check`, not by a tool.
 - **Worked:** Fable's measured mechanism in the ticket made the build one class and one test; the test's failure message printed the six starts, so red showed the 6 px for the reason the row names.
 - **Rule change to propose:** a ticket that hands over a measured mechanism also names the pictures `npm run shots` is expected to change, so row 2 is checked against a list, not judged picture by picture.
 
-## 2026-12-06 — session 6.3a-3, the Other Territories' disasters (Opus) — status: proposed
+## 2026-12-06 — session 6.3a-3, the Other Territories' disasters (Opus) — status: approved (Renzo, 2026-12-07); folded into "a ticket lists the earlier tests and pictures it touches"
 - **Went wrong:** ruling 6 asked a test that runs without raw data to compare with a function of the raw data, and row 8's picture list missed the Data & Sources drawer that ruling 3's own line changes; both left as questions for Fable.
 - **Worked:** a scratch worktree of `main`, built once at the start, gave row 7 its red runs and the share-image diff without leaving the branch; and a script compare of the three site files against `main` checked rows 3 to 5 field by field.
 - **Rule change to propose:** a ticket that changes a figure also lists every earlier picture and every committed-file test that shows it, found by grepping the shots and the tests for the figure's words before the ticket is cut.
 
-## 2026-12-06 — session 6.3 part c, the deployed site, checked (Opus) — status: proposed
+## 2026-12-06 — session 6.3 part c, the deployed site, checked (Opus) — status: dropped (Renzo, 2026-12-07): goes with the processor sample, which is dropped
 - **Went wrong:** the processor sample before `npm run lighthouse` was refused by the permission classifier again, so row 7's numbers carry a caveat no ticket can remove from inside a build session.
 - **Worked:** fetching the host's files with `curl` and comparing them with `cmp` against a local build of the same commit turned rows 4 and 5 into byte checks, and extended for free to all ten data files.
 - **Rule change to propose:** a ticket that needs a processor sample names Renzo to take it (or drops it), instead of asking a build session, which was refused in 6.3a-3 and here.
 
-## 2026-12-06 — session 6.3a-6, the intro line and Whole map (Opus build, Fable check) — status: proposed
+## 2026-12-06 — session 6.3a-6, the intro line and Whole map (Opus build, Fable check) — status: approved (Renzo, 2026-12-07)
 - **Went wrong:** Fable had told Renzo the yields strip does not say which scores mean pressure when the panel already says it, found only when the ticket was being cut; and Fable's check first failed 15 times in WebKit for the check's own reasons (WebKit does not Tab to links; the control follows the address by a frame).
 - **Worked:** recording 114 boxes from the host, which serves `main`, before the build handed off turned "nothing else moves" into a half-pixel comparison in three engines.
 - **Rule change to propose:** before answering Renzo about what the site says or lacks, Fable greps `src` for the words; a recalled reading of the page is not a source.
 
-## 2026-12-06 — session 6.4, launch kit (Opus) — status: proposed
+## 2026-12-06 — session 6.4, launch kit (Opus) — status: approved (Renzo, 2026-12-07); folded into "every count states its rule"
 - **Went wrong:** post 6 came out at 323 against 280 on the first count, and a plain word scan flagged "first", "only" and "most" used in their ordinary sense, so three sentences were reworded after drafting.
 - **Worked:** reading each figure from the built page's text (and the badge note's figure lines in the page's payload) before writing its sentence, then checking every trace quote against `out/` with one script.
 - **Rule change to propose:** a ticket with a character limit and a banned-word list ships its counting and scanning script with the ticket, so builder and checker run the same one.
 
-## 2026-12-07 — Fable's check of session 6.4, the launch kit — status: proposed
+## 2026-12-07 — Fable's check of session 6.4, the launch kit — status: approved (Renzo, 2026-12-07); the rule "every count states its rule"
 - **Went wrong:** nine of my script's checks failed on a build that had one real fault. Eight were my parser: the ticket fixed the trace table's columns but not a cell's form, so a cell named two pages or quoted a source note kept in the page's data. The real one was a count: ruling 10 said "characters" without saying a link counts in full, and the build used X's 23.
 - **Worked:** trying the limits on sample posts before the build. All eight fit in 280, so the ticket was known to be one a builder could meet.
 - **Rule change to propose:** a ticket that fixes a table for a checker to read fixes each cell's form too (one page and one quote to a row), and gives every count its rule in the same sentence.
+
+## 2026-12-07 — loose ends before the launch post (Fable) — status: approved (Renzo, 2026-12-07)
+- **Went wrong:** the check of the cyclone tracks' terms, deferred at session 1.2, was made nine days later with the layer already live, and it found a "Terms of Use" paragraph the ruling never recorded. The Grid table sits in the block `ozciv audit` rebuilds, so the row filled by hand lasts only until the next run. Deleting 60 merged local branches was refused by the permission classifier until Renzo asked for it in his own words. The list also asked for a pull request that was already merged (73).
+- **Worked (and the log of what was done):** the repository's description set to Renzo's words; Dependabot alerts and security updates turned on and read back; `numpy`, `shapely` and `pyproj` declared with no locked version changed and 604 pipeline tests passing; the Grid row written by a script that first checks each value against `grid.v1.json` and the 28 km `metrics.json`; five official pages read for the IBTrACS field note in `DATA_AUDIT.md`. Then, on Renzo's decisions: ADR 0011 accepted with its exception, 54 retro entries approved and 16 dropped, the approved rules gathered in `docs/retro-rules-draft.md`, and ticket L1 cut for the Grid row.
+- **Rule change to propose:** a licence check that a ruling defers is made before the layer it covers goes public, and the hand-off carries it with a date until it is.

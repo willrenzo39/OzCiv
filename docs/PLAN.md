@@ -136,7 +136,7 @@ Every route is static. Start with Next.js static export; if a needed feature fig
 ### 4.4 Dependencies (approved 2026-11-28, session 1.0; anything else is a new ask)
 
 - **Site:** `next`, `react`, `react-dom`, `typescript`, `tailwindcss`, `zod`, `vitest`, `@playwright/test`, ESLint and Prettier. Added 2026-11-28 (session 1.1, approved by Renzo): `eslint-config-next`, `@tailwindcss/turbopack`, and the type packages `@types/node`, `@types/react`, `@types/react-dom`. Added 2026-12-05 (session 6.1d, approved by Renzo): `lighthouse` 13.7.0, a development dependency that measures §13.4's last two rows; it is not shipped and CI does not run it.
-- **Pipeline:** `geopandas`, `shapely`, `pyproj`, `pandas`, `pyarrow`, `openpyxl`, `httpx`, `ortools`, `rasterio`, `jsonschema`, `matplotlib`, `pytest`; `xarray` and `netCDF4` were listed for the drought layer, which was cut in session 1.2. They are not approved for anything else.
+- **Pipeline:** `geopandas`, `shapely`, `pyproj`, `pandas`, `pyarrow`, `openpyxl`, `httpx`, `ortools`, `rasterio`, `jsonschema`, `matplotlib`, `pytest`; `xarray` and `netCDF4` were listed for the drought layer, which was cut in session 1.2. They are not approved for anything else. Added 2026-12-07 (Renzo, AUDIT D4): `numpy`, which the pipeline already imported directly and which arrived through other packages. `numpy`, `shapely` and `pyproj` are now declared in `scripts/pyproject.toml`; the locked versions did not change.
 
 - **Tooling:** `uv` manages the Python environment and lockfile (approved with the list).
 - **Fonts:** added 2026-12-01 (Renzo, [ADR-0015](decisions/0015-region-addresses-and-share-images.md)): two font files, `RobotoCondensed-Regular.ttf` and `RobotoCondensed-Bold.ttf`, committed under `src/assets/fonts/` with their licence text. They are used only by the build's share-image generator, which is `next/og`, a part of `next`. The site itself still uses system fonts.
@@ -626,6 +626,8 @@ One file, two parts.
 2. **Field notes**, written by hand and never overwritten: dated entries of anything surprising, each with what was expected, what was found, and what we did about it. These are the raw material for posts.
 
 The file is seeded today with the findings from this planning session.
+
+As of 2026-12-07 `ozciv audit` writes the Grid table's header and no row. The row in the file was written by hand that day, and the field note of that date keeps its values. Ticket L1 in `docs/PHASES.md` teaches the command to write it.
 
 ---
 

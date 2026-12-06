@@ -1,0 +1,198 @@
+# Retro rules: a draft for Renzo to review
+
+On 2026-12-07 Renzo approved 55 entries of `docs/retro.md` and dropped 16. Many of the approved entries say the same thing from a different session, so they are gathered here into 24 rules.
+
+**Nothing here is in force.** No rule has been written into the `ship-loop` skill, the global `CLAUDE.md` or this project's `CLAUDE.md`. That is a separate step, on Renzo's word, rule by rule. Each rule below says where it would go and which retro entries it comes from, by their date and name in `docs/retro.md`.
+
+How to read a rule: the sentence in bold is the wording proposed for the checklist or the file. The lines under it are what it replaces.
+
+---
+
+## A. Lines for the ship-loop readiness checklist
+
+A ticket is not ready for a build session until these hold.
+
+### 1. Every promise has a check
+
+**Each thing the plan says the build will do, or will not do, and each line of the plan's acceptance section, is mapped to a named acceptance row of a ticket, or is marked out of scope with Renzo's name.**
+
+- From: 2026-11-28, session 2.1, "every check passed and the borders were wrong"; 2026-12-04, Fable's check of 5.2d.
+- The case: a grid passed 136 tests while the Northern Territory's borders were drawn 150 km out, because "away from the cities nothing moves" had no metric.
+
+### 2. Each check can fail
+
+**Each check in a ticket names an input that must make it fail, and takes its expected value from somewhere other than the code under test. A test added in review is run once against a planted fault before it counts. A search whose pass is "no lines found" ships with a self-test that each pattern matches a sample.**
+
+- From: 2026-11-28, session 3.1a, "checks that could not fail"; 2026-12-03, session 5.2c; 2026-12-05, session 6.1c.
+- The case: "the shares sum to 1" passes on half a file. The same fault came back in five later sessions.
+
+### 3. Run what will be frozen on the real data
+
+**Every formula, threshold, worked example and public sentence with a placeholder is run, or filled, for every case it will meet, and its lowest and highest outputs are read, before it is frozen or a ticket points at it.**
+
+- From: 2026-11-29, ship-loop, after session 3.2; 2026-11-29, ship-loop, after the 3.3 readiness pass; 2026-12-02, the Phase 5 readiness pass.
+- The cases: a margin that divided by zero; "0.00 people live on each square kilometre here"; "the highest" naming the second lowest of 340 regions.
+
+### 4. Measured, not carried
+
+**Figures a ticket depends on are measured from the data on disk, not carried over from the plan. No number goes into an acceptance row unless a script printed it in that session. Every page a ticket's rows must cite has been opened with the project's own client, and a refusal has a written route.**
+
+- From: 2026-11-28, ship-loop retrofit, readiness check before session 2.1; 2026-11-30, the 4.2 readiness pass; 2026-11-29, session 3.1b, "the readiness pass never opened the pages the rows cite".
+
+### 5. A ticket lists the earlier tests and pictures it touches
+
+**A ticket names the earlier tests and pictures its change reaches: tests that count rows it adds, that depend on a size it changes, or whose pointer paths cross an element it adds, and the pictures expected to change. The builder runs those specs before the full finish line.**
+
+- From: 2026-11-30, session 3.3e; 2026-12-01, session 4.2d; 2026-12-01, session 4.2f, the chip row; 2026-12-04, session 5.3c; 2026-12-06, session 6.3a-4; 2026-12-06, session 6.3a-3.
+
+### 6. Layouts and text are checked at their edges
+
+**A ticket with a layout names the window sizes its acceptance is checked at, including the width just either side of each breakpoint. A ticket that sizes, clips or scrolls a box around text has one row run with the text made wider, and its check runs under a second font, named by the face the browser drew. No row asserts a size in px that depends on a font.**
+
+- From: 2026-11-28, session 4.1, "two layouts, checked at two sizes"; 2026-12-05, the Phase 5 → 6 gate; 2026-12-05, session 6.1a, CI's failure on pull request 56 (second half); 2026-12-03, planning session, 5.1e to 5.1f (first half).
+
+### 7. One performance rule
+
+**A performance ruling gates what the visitor sees (the gap between frames, not the callback's time), names the worst case it must hold on, and says whether the run starts warm or cold and whether it has a graphics card. An animation of under about 30 frames is judged on its longest frame.**
+
+- From: 2026-12-01, Fable's check of session 4.2b; 2026-12-01, session 4.2c; 2026-12-01, Fable's check of session 4.2d; 2026-12-02, session 5.1d (second half).
+
+### 8. A measure names its tool
+
+**Every target in a plan's verification table names the command that measures it, and a target with no command is listed as unmeasured in every hand-off until it has one. A ruling that rests on a measured number names the tool and the line it was measured on. A ruling on a tool's score is not written until that tool has been run. A prototype's measure asserts the same quantities as the acceptance row it stands for.**
+
+- From: 2026-12-05, session 6.0, Phase 6's readiness pass; 2026-12-05, session 6.0, Lighthouse's own reading; 2026-12-05, session 6.1a, CI's failure on pull request 56 (first half).
+
+### 9. Interruptions and combinations
+
+**A ticket that adds a movement or a state (an animation, a drag, a second selection) names what interrupts it, with a row for each: a new selection, a change of layout, the visitor's own gesture, a resize, a drag cut short, the focus inside what goes away. A ticket that adds a new way in (a second way to select, a new rung for `Esc`) has a row that uses it together with each existing one.**
+
+- From: 2026-12-02, sessions 5.1b, 5.1c, 5.1d (first half) and 5.1e; 2026-12-03, sessions 5.1f and 5.2b.
+- The case: six tickets in a row passed every acceptance row, and review then found a fault no row reached. Each fault was an interruption or a combination.
+
+### 10. Touch
+
+**A ruling that opens anything over the page says how it closes by touch alone, with a target of at least 36 px or a tap outside, and has a row for it. A ticket that changes how touch scrolls, pans or taps names a check on a real phone as a gate before its pull request is opened.**
+
+- From: 2026-12-01, Renzo's phone check of 4.2e, and ticket 4.2f; 2026-12-01, Renzo's check of the merged 4.2f, and ticket 4.2g.
+
+### 11. Other engines, and a figure's name
+
+**Before a gate that ships to the public, the e2e suite is run once in WebKit and once in Firefox, and the failures are read. A ticket that names a figure to a visitor checks the name, not only the number, against the publisher's figure of that name.**
+
+- From: 2026-12-06, session 6.2, the audit.
+
+### 12. What a sample must cover
+
+**A ticket that generates one page or picture per data row names its sample by the data's extremes (the longest value of each string set on one line), and one acceptance row reads all of them. A ticket that builds a page as HTML has one picture of it with JavaScript off at the phone's size, and a picture list names the states it does not show.**
+
+- From: 2026-12-04, Fable's check of 5.2c; 2026-12-04, session 5.3, the fidelity pass.
+
+### 13. Every count states its rule
+
+**A limit or a count in a ticket gives its rule in the same sentence (what a link counts as, raw bytes or gzip, how a number rounds) and one worked example on each side of every threshold. A table a checker will read fixes each cell's form. The script that counts or scans ships with the ticket, so builder and checker run the same one.**
+
+- From: 2026-12-07, Fable's check of session 6.4; 2026-12-02, session 5.1a; 2026-12-06, session 6.4.
+
+### 14. Generators and long runs
+
+**A ticket that runs a generator lists what the generator adds (dependencies, flags, network calls) and checks it against the approved list before the first commit. A ticket whose finish line has a long run on real data names a short one to run first: the smallest size, no pictures.**
+
+- From: 2026-11-28, session 1.1, scaffold: template defaults; 2026-11-28, sessions 2.1 and 2.1b, "failures that only real data shows".
+
+### 15. Licences
+
+**A source ships only if its licence lets anyone reuse the derived data, commercially included; an exception is named in the decision record. A licence check that a ruling defers is made before the layer it covers goes public, and the hand-off carries it with a date until it is.**
+
+- From: 2026-11-28, session 1.2, "licence checks that a script cannot do"; 2026-12-07, loose ends before the launch post.
+- The first half is already in force in this project: `docs/decisions/0011-data-licence-rule.md`, accepted 2026-12-07.
+
+---
+
+## B. Rules for a session
+
+For the builder or the planning session, whatever the ticket.
+
+### 16. Freeze the code before a background finish line
+
+**Freeze the code before starting a finish line in the background; any edit after that restarts it.**
+
+- From: 2026-11-29, session 3.3b.
+
+### 17. Reviews that cannot stall, and findings that are checked
+
+**In an unattended session, review subagents get read tools only, so none can block on a prompt. Each read verifies its findings against the code before reporting, so the hand-off lists findings already checked, not leads.**
+
+- From: 2026-11-29, session 3.3c; 2026-12-04, session 5.2d.
+
+### 18. Scripted edits
+
+**After any scripted edit, assert the replacement happened by counting the matches. Edits that hold backslashes go through the Write or Edit tools, never an inline script.**
+
+- From: 2026-11-29, session 3.3a; 2026-12-06, session 6.3a-2 (second half).
+
+### 19. An unsteady test gets a timeline first
+
+**Before fixing an unsteady test, log a timeline of the events it counts from one failing run, and write that into the hand-off as the race.**
+
+- From: 2026-12-05, session 6.1b.
+
+### 20. Edits under `.claude/` name their session
+
+**A ticket that edits anything under `.claude/` names the session that applies that edit (the planning session or Renzo), and the build session leaves that row to it.**
+
+- From: 2026-12-06, session 6.3a-1.
+
+### 21. The planning session's own habits
+
+**Before answering Renzo about what the site says or lacks, grep the source for the words; a recalled reading of the page is not a source. A fix sent back to a build names what to assert, never a measured number. A check script reads the site's own constants from the source and does not restate them.**
+
+- From: 2026-12-06, session 6.3a-6; 2026-12-03, planning session, 5.1e to 5.1f.
+
+---
+
+## C. Fixes outside a checklist
+
+### 22. One line in the global `CLAUDE.md`
+
+**Every research or fetch brief carries: "Identify yourself honestly. If a host refuses, report it and stop."**
+
+- From: 2026-11-28, planning session, plan and architecture.
+- This project already has it as `docs/decisions/0010-honest-client.md`.
+
+### 23. Fix the `grill-with-docs` skill
+
+**The skill runs the interview itself, or points to `grill-me`, and takes the glossary and decision paths from the project.**
+
+- From: 2026-11-28, session 1.0, ratify decisions.
+- Checked on 2026-12-07: it still calls a `grilling` skill that is not installed, and still writes to `CONTEXT.md` and `docs/adr/`.
+
+### 24. Tests cannot reach the network
+
+**One autouse fixture in `scripts/tests/conftest.py` makes any real network connection fail the test.**
+
+- From: 2026-11-28, session 1.2, "a test reached the network".
+- A code change, approved to be built after the launch. `scripts/tests/conftest.py` does not exist yet.
+
+---
+
+## What was dropped, and why
+
+Sixteen entries, each marked in `docs/retro.md` with its reason. Six were too narrow to keep as a rule, six are covered by a rule above, two went with the processor sample before Lighthouse (a code change, and the sample was refused twice), one is done by CI (the finish line in a fresh clone), and one was superseded by a later entry. Their lessons stay in the retro as written.
+
+## The names used in `docs/retro.md`
+
+An approved entry that was folded into another says so by a short name. Each name is one of the rules above.
+
+| Name in the retro | Rule here |
+|---|---|
+| "every promise in the plan has a check" | 1 |
+| "each check can fail" | 2 |
+| "run what will be frozen on the real data" | 3 |
+| "a ticket lists the earlier tests and pictures it touches" | 5 |
+| "text rows hold in a wider font" | 6 |
+| "one performance rule" | 7 |
+| "a ruling names its tool" | 8 |
+| "a movement or state names what interrupts it" | 9 |
+| "a new way in is tried with each existing one" | 9 |
+| "every count states its rule" | 13 |

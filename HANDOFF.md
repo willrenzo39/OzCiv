@@ -1,61 +1,61 @@
-# HANDOFF — 2026-12-07 — after 6.4 was merged: every session of Phase 6 is on `main`
+# HANDOFF — 2026-12-07 — after the loose ends before the launch post
 
 ## State now
 
-- **6.4, the launch kit, is merged** (pull request 72; `main` at `3fb563b`). The drafts were merged as Fable checked them (493 checks; no line changed on the pull request). Nothing has been posted.
-- **Every session of Phase 6 is merged or done**, and with it every session in `docs/PHASES.md`. The site is live at https://oz-civ.vercel.app. After the merge the host answered 200 for `/`, `/about` and `/r/molonglo`; the merge changed no site file.
-- **The launch drafts** are in `docs/launch/`: `x-thread.md` (eight posts, the longest 277 of 280), `linkedin-post.md` (2,395 characters) and `product-profile.md` (ending in a 16-row figure trace). Every figure in them is on the page the trace names, or in `docs/retro.md` or `docs/DATA_AUDIT.md`.
-- **Posting is Renzo's.** No session sends anything.
-- The hand-off before this one (the build of 6.4 and Fable's check of it) is `docs/handoff-archive/2026-12-06-after-6.4-check.md`.
+- **Every session of Phase 6 is on `main`** (pull request 73, `a1fa8e6`). The site is live at https://oz-civ.vercel.app. Nothing has been posted: posting is Renzo's.
+- **This branch, `p6/6.4-loose-ends`, tidies what the launch post could be asked about.** It changes documents and the pipeline's dependency list. No site file, no site data and no pipeline code changes.
+  - **ADR 0011 is accepted** (Renzo, 2026-12-07), with IBTrACS as its one named exception. The terms NOAA states are in the record and in `docs/DATA_AUDIT.md`'s field note of that date. The cyclone layer stays.
+  - **`DATA_AUDIT.md`'s Grid table has its row**, written by hand from `data/frozen/grid.v1.json` and `reports/grid/28/metrics.json`. A field note keeps the values.
+  - **`numpy`, `shapely` and `pyproj` are declared** in `scripts/pyproject.toml` (Renzo approved `numpy`; PLAN §4.4). No locked version changed.
+  - **The retro is ruled**: 55 entries approved and 16 dropped, each marked in `docs/retro.md`. The approved ones are gathered into 24 rules in `docs/retro-rules-draft.md`. **None is in force yet.**
+  - **Ticket L1 is cut** in `docs/PHASES.md`: `ozciv audit` writes the Grid row.
+- **Done on GitHub and on this PC, outside the branch:** the repository's description is Renzo's wording; Dependabot alerts and security updates are on; 60 local branches whose pull requests were merged are deleted.
+- The hand-off before this one is `docs/handoff-archive/2026-12-07-after-6.4-merged.md`. It holds Phase 6's gate table.
 
 ## What was not verified
 
-- The card X draws for a link, and which copy of a picture LinkedIn uses in a real post. X shows no card in a draft and has no inspector; LinkedIn's Post Inspector drew three of five pictures from a small copy. Both are seen only at the launch post.
-- How X and LinkedIn count characters in practice. The drafts' counts follow the ticket's rule (ruling 9).
-- Real Safari, an iPad and a trackpad: the engines in every check are Playwright's, and Renzo has none of the three. His phone is checked (6.3 part d).
+- That Dependabot reads the three new packages. It reads the default branch, so that shows only after the merge.
+- WMO's list of the conditions countries have set on commercial re-export, and the Bureau of Meteorology's own terms for its cyclone database. Neither was read (the Bureau's site refuses automated requests).
+- `ozciv audit` was not run. The Grid row was checked by script against the two files it was copied from.
+- Carried: the card X draws and the picture LinkedIn uses in a real post; real Safari, an iPad and a trackpad.
 
 ## Next session
 
-There is no next build session in `docs/PHASES.md`. What follows is Renzo's, in this order:
+There is no build session to start. In order:
 
-1. Read the two drafts once more and post them when he chooses.
-2. At the launch post, look at the card X draws and the picture LinkedIn uses. If either is wrong, that is a ticket for Fable to cut.
-3. The Renzo-only list below.
+1. Renzo posts the launch drafts (`docs/launch/`) when he chooses, and looks at the card X draws and the picture LinkedIn uses. A wrong one is a ticket for Fable to cut.
+2. Renzo reviews `docs/retro-rules-draft.md`. On his word, rule by rule, the planning session writes them into the `ship-loop` skill and the global `CLAUDE.md` (read `writing-for-agents` first).
+3. Ticket L1, before or with the next data refresh.
 
-Later work that needs its own Fable planning session before any build: the playable game (PLAN §2.2), and the refresh when the 2026 Census's first results are out (PLAN §14 names June 2027).
+Later work that needs its own Fable planning session: the playable game (PLAN §2.2), and the refresh when the 2026 Census's first results are out (PLAN §14 names June 2027).
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** nothing open. A wrong card at the launch post, or a correction sent by a reader, comes here first.
-- **Opus-ready:** none cut. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
+- **Still-needs-Fable:** nothing open.
+- **Opus-ready:** ticket L1 (`docs/PHASES.md`, "Later ticket L1"). The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged; so is the fixture that blocks the network in tests (rule 24 of the draft), approved to be built after the launch.
 - **Renzo-only:**
   1. Posting the launch drafts.
-  2. The five architecture proposals (`docs/AUDIT.md` §8): approve each or none. Fable's advice: none before the launch; then 3 and 2.
-  3. Dependabot alerts are off on the repository (AUDIT C2). Fable's advice: turn them on.
-  4. The two old commits that hold the home-network address and the account path (C3). Fable's advice: leave them.
-  5. `docs/decisions/0011-data-licence-rule.md` is still "proposed", and its one check of the cyclone data's terms is not made (C4).
-  6. `numpy`, `shapely` and `pyproj` are imported and not declared (D4).
-  7. `DATA_AUDIT.md`'s empty Grid table (F3): before a post links there. No launch draft does.
-  8. `task-progress.md` and two prompt files under `docs/` (F6): keep or delete.
-  9. The retro entries marked `proposed` in `docs/retro.md`: approve or drop each. None is committed as a rule until he says so.
-  10. The repository's monitoring, once traffic passes the trigger in `docs/MAINTAINING.md`.
+  2. Before any paid version: NCEI's answer on commercial use of IBTrACS, in writing (ADR 0011).
+  3. `docs/retro-rules-draft.md`: which rules go into the skill and the global file.
+  4. The five architecture proposals (`docs/AUDIT.md` §8): approve each or none. Fable's advice: none before the launch; then 3 and 2.
+  5. The two old commits that hold the home-network address and the account path (AUDIT C3). Fable's advice: leave them.
+  6. `task-progress.md` and two prompt files under `docs/` (AUDIT F6): keep or delete.
+  7. Two local branches were kept: `p3/3.3d-receipts` (its tip is not the head of pull request 23, so it may hold a commit that was never pushed) and `p3/3.3-remote-country-sentence` (checked out in an old scratch worktree).
+  8. The repository's monitoring, once traffic passes the trigger in `docs/MAINTAINING.md`.
 
-## Gate status (Phase 6)
+## Gate status
+
+Phase 6's gate is in the archived hand-off named above; nothing in it changed. This session's own checks:
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| 6.0 Readiness pass | Pass | Pull requests 54 and 55 |
-| 6.1a to 6.1d | Pass: merged, each after Fable's check | Pull requests 56, 58, 59, 60 |
-| 6.2 End-to-end audit | Pass: every finding ruled | `docs/AUDIT.md`; pull request 61 |
-| 6.3 parts a to c, and 6.3a-1 to 6.3a-6 | Pass: merged and checked on the host | Pull requests 62 to 70 |
-| 6.3 part d: phone, slow drag, share card, LinkedIn's previews | Pass | `docs/PHASES.md`, "Part d" |
-| 6.3 part d: trackpad, iPad, Safari on a Mac | Accepted miss (Renzo, 2026-12-06: he has none of them) | `docs/PHASES.md`, "Part d" |
-| 6.3 part d: the X card | Accepted miss (Renzo, 2026-12-06: left for the launch post) | `docs/PHASES.md`, "Part d" |
-| 6.3 part d: the screen reader | Not answered; it was offered as optional | `docs/PHASES.md`, "Part d" |
-| 6.4 Launch kit | Pass: three files, every figure traced, nothing posted | Pull requests 71 and 72 |
+| The pipeline's tests after the dependency change | Pass: 604 passed | `uv run --project scripts pytest scripts/tests` |
+| The Grid row against the two committed files | Pass: every value matched before it was written | Fable's patch script; ticket L1's literal equals the row |
+| Dependabot alerts and security updates | On | Read back from GitHub's API |
+| Formatting | Pass | `npm run format:check` |
 
 ## Gotchas found this session
 
-- A page's first-paint text is not all of its words: a badge's source note, with its period, is in the page's data and shown one tap away. A check that reads only stripped text misses it.
-- "Characters" needs its rule beside it each time: X counts a link as 23, LinkedIn counts it in full.
-- Python's text mode on this PC writes CRLF; the repository is LF. Use `open(..., newline="")`.
+- `ozciv audit` rebuilds everything between `DATA_AUDIT.md`'s AUTO markers. A row written there by hand lasts until the next run; put what must last in a field note.
+- A branch that was squash-merged cannot be deleted with `git branch -d`. The safe test is that its tip equals the head of its merged pull request.
+- "No licence, citation requested" was a reading of a metadata record. The product page had a terms paragraph beside it.
