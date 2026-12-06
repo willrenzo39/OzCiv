@@ -123,7 +123,7 @@ Order is strict, with two exceptions:
 | 6.3 Fixes and deploy | Opus, Renzo and Fable | 6.2 done | Part c's rows are cut; part a is the three tickets below |
 | 6.3a-1 What a visitor is told | AFK, Opus | 6.2's pull request merged | Merged 2026-12-06 (pull request 62) |
 | 6.3a-2 Safari's double requests, a large tablet's canvas and a failed load's keys | AFK, Opus | 6.3a-1 merged | Built, and checked by Fable 2026-12-06; in a pull request for Renzo to merge |
-| 6.3a-4 The yields strip, lined up | AFK, Opus | 6.3a-2 merged | Cut 2026-12-06 |
+| 6.3a-4 The yields strip, lined up | AFK, Opus | 6.3a-2 merged | Built 2026-12-06 on `p6/6.3a-4-yields`; waits for Fable's check |
 | 6.3a-3 The Other Territories' disasters and the cyclone source's period | AFK, Opus | 6.3a-4 merged | Cut 2026-12-06 |
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name | Tightened 2026-12-05 |
 
