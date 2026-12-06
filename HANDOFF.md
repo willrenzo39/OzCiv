@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-06 — after session 6.3a-4 (the yields strip, lined up; built and checked by Fable; the push waits for Renzo's word)
+# HANDOFF — 2026-12-06 — after session 6.3a-4 (the yields strip, lined up; built and checked by Fable; in a pull request for Renzo to merge)
 
 ## State now
 
-- **6.3a-4 is built** on `p6/6.3a-4-yields`, cut from `main` at `a1b4a37`, one commit. Not pushed, no pull request: Fable has checked it (below), and the push waits for Renzo. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.3a-2.md`.
+- **6.3a-4 is built** on `p6/6.3a-4-yields`, cut from `main` at `a1b4a37`, one commit. Fable has checked it (below). Pushed on Renzo's word, and its pull request is open; Renzo merges it. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.3a-2.md`.
 - **What changed:**
   - **Ruling 1.** `src/components/panel/Yields.tsx`: each cell's `<button>` gains `flex flex-col`, Fable's measured mechanism. Its content starts at the top under the cell's padding; a shorter caption leaves its spare room underneath. The header comment says so. Nothing else in the component changed (the icon keeps `mx-auto`, the pips their centred row).
   - **Ruling 3.** `docs/DESIGN.md` §5.2: the ruled paragraph, letter for letter, after the numbered list and before the paragraph on a region of under 100 people.
@@ -81,14 +81,14 @@ Checked with `sha256sum` on 2026-12-06 after the finish line. They equal the pre
 
 ## Next session
 
-- On Renzo's word, push and open the pull request; Renzo merges.
+- Renzo merges the pull request of `p6/6.3a-4-yields`.
 - Then **6.3a-3** (Opus, effort medium; needs `data/raw/`, so this PC), from `main` after the merge.
 
 ## Tier-tagged open items
 
 - **Still-needs-Fable:** the check of 6.3a-3, when it is built. No product question from this build.
 - **Opus-ready:** 6.3a-3. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
-- **Renzo-only:** the push and merge of this branch; the iPad check in 6.3 part d (with total canvas memory); everything carried in the archived hand-off's Renzo-only list, unchanged.
+- **Renzo-only:** the merge of this branch's pull request; the iPad check in 6.3 part d (with total canvas memory); everything carried in the archived hand-off's Renzo-only list, unchanged.
 
 ## Gate status (Phase 6)
 
