@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-06 — after the build of 6.3a-6's amendment 1 (Whole map at the map's bottom right)
+# HANDOFF — 2026-12-06 — after the build of 6.3a-6's amendment 1 (Whole map at the map's bottom right) and Fable's check of it
 
 ## State now
 
-- **6.3a-6 and its amendment 1 are built** on `p6/6.3a-6-first-minute` and committed there (not pushed). `main` is still at `fe0f7bf`; the host serves it.
+- **6.3a-6 and its amendment 1 are built and checked** on `p6/6.3a-6-first-minute` and committed there (not pushed; the push and the pull request wait for Renzo's word). `main` is still at `fe0f7bf`; the host serves it.
 - What a visitor sees: on `/`, the intro line alone in a card at the map's top left. Whole map now sits at the map's bottom right: from 900 px wide, 8 px above the zoom buttons with their right edges equal; under 900 px, 8 px above the pill with their right edges equal, whatever the pill's height. It shows whenever the address names a region or carries `v`. Pressing it, or the top bar's wordmark, clears the selection and flies to the national view with no page load.
 - **The amendment's code:** `HexMap.tsx` has a wrapper that takes the pill's place and placing classes (`follows-sheet`, left, right, bottom, `invisible` at the sheet's full height) and takes no press. Under 900 px it holds Whole map and then the pill in a column, with items at the end and an 8 px gap. From 900 px the control is placed from the wrapper by fixed offsets onto the zoom card (`right: -48px`, `bottom: 80px`).
 - **The other files:** `Pill.tsx` loses only its own `absolute z-10`. `FirstMinute.tsx` now exports `IntroLine` (the column) and `WholeMapLink`. `docs/DESIGN.md`'s Whole map bullet has A2's words. The tests are in `e2e/first-minute.spec.ts`.
@@ -57,21 +57,28 @@ The builder note gives the zoom card as 38 by 73 px. On this code it measures **
 
 ## Fable's check, 2026-12-06
 
-**Made on `8dcdfc9`, before the move; to be run again on this build.** Its record is in `docs/handoff-archive/2026-12-06-after-6.3a-6-check.md`: 1,355 checks, all pass; Lighthouse met the bar on every page; no finding.
+Run twice with Fable's own script (`p6-check-scripts/fable-6.3a-6/first.mjs`): on `8dcdfc9`, before the move (1,355 checks, all pass; its record is in `docs/handoff-archive/2026-12-06-after-6.3a-6-check.md`), and again on `f690f12`, with the script brought up to amendment 1 before the build handed off. On `f690f12`, with no build session working:
+
+- **1,463 checks, all pass**, in Chromium, Firefox and WebKit at 390×844, 1,024×768 and 1,440×900, with 888×378 and 320×568 besides. Everything the first run checked, and A1's place: the control's right edge and its 8 px gap against the zoom card (from 900 px) or the pill (under 900 px), read in one instant, with the panel open, closed, at the right in a sideways window, on `/` zoomed, and after another region is chosen. At 390: never seen before the pill, at one place from its first frame, hidden at the sheet's full height and while the legend card is open, and back where it was when the card closes. The line's corner is unchanged with the control shown.
+- **Nothing else moved:** the 114 boxes recorded from the host, which serves `main`, are within half a pixel on the branch in all three engines, with the control on the page. The pill is among them, so the wrapper changed nothing about it. After Whole map the map is the same picture as on a fresh `/`, in all nine engine and layout pairs.
+- **One thing the script learned:** the pill and the control follow the sheet together, so their boxes are read in one instant. Read a moment apart while the sheet closed, the gap came out wrong in Firefox and WebKit, by the move and not by the gap.
+- **CONTRIBUTING's eight checks, run again:** all exit 0. `test` 487 passed; `test:e2e` 452 passed; `pytest` 604 passed. `npm run shots` 48 passed and changed no picture. No picture of a share card, About or All regions changed on the branch.
+- **`npm run lighthouse`:** every page meets the bar. `/` 100 and 100 (308 ms on the ordinary line); the Sydney page 96 and 100 (949 ms); All regions 99 and 100; About 100 and 100. Run with VS Code's TypeScript server (pid 54328) holding one core, which can only lower the figures.
+- **The diff and the pictures read:** the wrapper as amendment 1's notes shape it. The zoom card is 72 px high, not the note's 73, and the build placed from the measured box. Pictures looked at from 320 to 1,440 px wide, sideways too; at 320 the pill takes three lines and the control sits 8 px above it. No finding.
 
 ## What was not verified
 
 - A real phone and real Safari: the engines here are Playwright's. That check is Renzo's minute on his phone after the merge (part d).
-- A pill of two or three lines under 900 px. The column holds the control above whatever height the pill has, but no row forces a taller pill.
+- The deployed site: Fable runs `first.mjs` against the host after the merge.
 
 ## Next session
 
-- Fable's check again (`first.mjs`, brought up to the new place), then, on Renzo's word, the push and the pull request. After the merge, Fable's check of the host. Renzo reviews ruling 2's sentence in the pull request.
+- On Renzo's word, the push of `p6/6.3a-6-first-minute` and its pull request. After the merge, Fable's check of the host. Renzo reviews ruling 2's sentence in the pull request.
 - Then the rest of part d (Renzo) and 6.4.
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** the check of this build; then the host after the merge.
+- **Still-needs-Fable:** the check of the host after the merge.
 - **Opus-ready:** none. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
 - **Renzo-only:** the word to push 6.3a-6. Items 2 to 10 are unchanged: see `docs/handoff-archive/2026-12-06-after-6.3a-5.md`, "Renzo-only", with part d's checks listed under it.
 
@@ -80,7 +87,7 @@ The builder note gives the zoom card as 38 by 73 px. On this code it measures **
 | Check | Result | Evidence |
 | --- | --- | --- |
 | 6.3a-5 | Merged; its tags checked on the host | Pull request 68 |
-| 6.3a-6 | **Built with amendment 1; awaiting Fable's check again** | This file; branch `p6/6.3a-6-first-minute` |
+| 6.3a-6 | **Built with amendment 1 and checked; awaiting Renzo's word to push** | This file; branch `p6/6.3a-6-first-minute` |
 | 6.3 part d | Begun: Renzo's minute on his phone | Archived hand-off |
 | 6.4 | Not run | |
 
