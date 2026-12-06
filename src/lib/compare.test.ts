@@ -38,7 +38,7 @@ describe("acceptance row 1: the model", () => {
     expect(dis.a.value).toBe("0");
     expect(dis.a.position).toBeCloseTo(0, 2);
     expect(dis.b.value).toBe("1");
-    expect(dis.b.position).toBeCloseTo(12.94, 2);
+    expect(dis.b.position).toBeCloseTo(11.905, 2); // 40 of 336 (6.3a-3); was 12.94 of 340
     const age = row(sydMel, "median_age");
     expect(age.a.value).toBe("34");
     expect(age.a.position).toBeCloseTo(9.41, 2);

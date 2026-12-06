@@ -22,6 +22,7 @@ import pandas as pd
 import shapely
 
 from ozciv import bridge
+from ozciv.metrics import STATES
 
 log = logging.getLogger(__name__)
 
@@ -34,6 +35,8 @@ CYCLONE_RADIUS_M = 100_000
 FIRE_NORTH_LIMIT = -20.0
 """North of this latitude the 2019–20 extent maps the savanna's yearly burning (ruling 10)."""
 DECLARATION_SHARE = 0.25
+OTHER_TERRITORIES = next(code for code, state in STATES.items() if state == "OT")
+"""The first digit of a region of the Other Territories, which the declarations file does not reach."""
 COAST_M = 1_000
 COAST_PIECE_VERTICES = 64
 """The outer edge is cut into pieces of this many vertices for the spatial index (ruling 11)."""
@@ -76,6 +79,7 @@ HAZARDS = {
     "": "other",
 }
 HAZARD_IDS = ["flood", "storm", "bushfire", "cyclone", "other"]
+DECLARED_IDS = ["declared_disasters", *(f"declared_{h}" for h in HAZARD_IDS)]
 
 METRIC_IDS = [
     "mines",
@@ -361,7 +365,11 @@ def _declarations(tables: Mapping[str, pd.DataFrame], index: pd.Index) -> pd.Dat
     hazards = counted.merge(_event_hazards(councils), on="agrn")
     for h in HAZARD_IDS:
         out[f"declared_{h}"] = hazards[hazards["hazard"] == h].groupby("sa3_code")["agrn"].nunique()
-    return out.fillna(0).astype("int64")
+    out = out.fillna(0).astype("float64")
+    # The file's STATE column holds the six states, the ACT and the NT: for a region of the Other
+    # Territories (code 9…) no row is no data, not no declaration (PHASES 6.3a-3, ruling 1).
+    out.loc[index.str.startswith(OTHER_TERRITORIES)] = np.nan
+    return out
 
 
 # --- coastal (ruling 11) ---
@@ -417,6 +425,8 @@ def place_metrics(tables: Mapping[str, pd.DataFrame], regions: gpd.GeoDataFrame)
     for m in METRIC_IDS:
         out[f"flag_{m}"] = None
     out.loc[out["generation_mw"] == 0, "flag_renewable_share"] = "not_applicable"
+    for m in DECLARED_IDS:
+        out.loc[out[m].isna(), f"flag_{m}"] = "not_published"
     agri = out["agricultural_value_2020_21"].isna()
     out["flag_agricultural_value_2020_21"] = np.where(agri, "not_published", "aggregated_from_sa2")
     return out.reset_index()

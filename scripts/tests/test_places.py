@@ -319,6 +319,28 @@ def test_a_council_only_in_an_older_edition_uses_that_edition():
     assert out.set_index("sa3_code").loc[WEST, ["declared_disasters", "declared_other"]].tolist() == [1, 1]
 
 
+def test_6_3a_3_row_1_no_count_where_the_source_does_not_reach():
+    # PHASES 6.3a-3, ruling 1: a region of the Other Territories (code 9…) has no count and no
+    # parts, flagged `not_published`; a region of a state or of the ACT with no rows has 0.
+    territory, act = "90101", "80101"
+    gdf_ = gpd.GeoDataFrame(
+        {"sa3_code": [WEST, EAST, FAR, act, territory]},
+        geometry=[box(133.0, -25.0, 133.5, -24.5), box(133.5, -25.0, 134.0, -24.5), box(140.0, -30.0, 140.5, -29.5),
+                  box(149.0, -35.5, 149.2, -35.3), box(105.5, -10.6, 105.7, -10.4)],  # fmt: skip
+        crs="EPSG:4326",
+    ).to_crs("EPSG:9473")
+    out = places.place_metrics(tables(), gdf_).set_index("sa3_code")
+    counts = ["declared_disasters", *(f"declared_{h}" for h in places.HAZARD_IDS)]
+    for m in counts:
+        assert pd.isna(out.loc[territory, m]), m
+        assert out.loc[territory, f"flag_{m}"] == "not_published"
+        assert out.loc[FAR, m] == 0
+        assert out.loc[FAR, f"flag_{m}"] is None
+        assert out.loc[act, m] == 0
+        assert out.loc[act, f"flag_{m}"] is None
+    assert out.loc[WEST, "declared_disasters"] == 2  # the counted regions are as before
+
+
 def test_an_unknown_hazard_word_fails():
     rows = [("LGA", "100", "1", "Locusts", "2020-01-01")]
     with pytest.raises(ValueError, match="Locusts"):

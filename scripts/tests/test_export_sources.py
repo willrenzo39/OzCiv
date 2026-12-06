@@ -123,6 +123,18 @@ def test_the_power_stations_get_their_dates_as_the_last_note():
     assert b2["notes"] == ["One.", "Two.", "Station records are dated from January 1970 to January 1971."]
 
 
+def test_6_3a_3_row_2_the_cyclone_source_takes_the_metrics_period():
+    # PHASES 6.3a-3, ruling 6: the period of `b6-cyclone-tracks` is `places.cyclone_period`, read
+    # from the data (newest fix here in March 2024), not the manifest's words.
+    manifest, receipts, tables, national = _inputs()
+    manifest["entries"].append(_entry("b6-cyclone-tracks", "t.csv", reference_period="1980 to the newest fix in the files"))
+    receipts = pd.concat([receipts, pd.DataFrame([_receipt("b6-cyclone-tracks")])], ignore_index=True)
+    tables["b6-cyclone-tracks"] = pd.DataFrame({"ISO_TIME": ["1999-01-01 00:00:00", "2024-03-15 06:00:00"]})
+    by_id = {s["id"]: s for s in export.sources_doc(manifest, receipts, tables, national)["sources"]}
+    assert by_id["b6-cyclone-tracks"]["period"] == "January 1980 to March 2024"
+    assert by_id["a1-x"]["period"] == "2021"  # every other dataset keeps the manifest's
+
+
 def test_a_curated_list():
     by_id = {s["id"]: s for s in _doc()["sources"]}
     u = by_id["b3-universities"]

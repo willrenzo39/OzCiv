@@ -467,10 +467,10 @@ def test_3_3c_7_aka(rg, regions):
 def test_3_3c_8_missing_values(rg):
     by_code = {r["code"]: r for r in rg["regions"]}
     nulls = [(r["code"], m) for r in rg["regions"] for m, v in r["metrics"].items() if v is None]
-    assert len(nulls) == 435
+    assert len(nulls) == 459  # 435, and 24 for the Other Territories' declarations (6.3a-3, ruling 1)
     assert all(m in by_code[c]["flags"] for c, m in nulls)
     flags = Counter(f for r in rg["regions"] for f in r["flags"].values())
-    assert flags == {"aggregated_from_sa2": 264, "not_applicable": 219, "not_published": 121, "low_count": 95}
+    assert flags == {"aggregated_from_sa2": 264, "not_applicable": 219, "not_published": 145, "low_count": 95}
     present = {f for r in rg["regions"] for m, f in r["flags"].items() if r["metrics"][m] is not None}
     assert present == {"aggregated_from_sa2"}
     null_yields = Counter(y for r in rg["regions"] for y, v in r["yields"].items() if v is None)
@@ -622,13 +622,17 @@ def test_3_3d_2_the_files_are_the_manifests(rows):
         assert (f["bytes"], f["sha256"], f["url"]) == (e["bytes"], e["sha256"], e["url"])
 
 
-def test_3_3d_3_licences(rows):
+def test_3_3d_3_licences(rows, meta):
     for sid in DATASET_IDS:
         entries = [e for e in MANIFEST if e["source_id"] == sid]
         for e in entries:
+            # 6.3a-3, ruling 6: the cyclone source's period is `places.cyclone_period`, which the build
+            # checks is the period of `cyclones_100km`; every other dataset's is the manifest's.
+            period = meta["cyclones_100km"]["period"] if sid == "b6-cyclone-tracks" else e["reference_period"]
             assert (rows[sid]["publisher"], rows[sid]["licence"], rows[sid]["period"]) == (
-                e["publisher"], e["licence"], e["reference_period"],
+                e["publisher"], e["licence"], period,
             )  # fmt: skip
+    assert rows["b6-cyclone-tracks"]["period"] == "January 1980 to November 2026"
     cc_by_4 = [i for i in DATASET_IDS if i.startswith("a")] + ["b1-operating-mines", "b2-power-stations", "b10-agricultural-value"]
     assert len(cc_by_4) == 11
     assert all(rows[i]["licence"] == "CC BY 4.0" for i in cc_by_4)

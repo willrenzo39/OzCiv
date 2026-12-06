@@ -169,7 +169,7 @@ describe("acceptance row 7", () => {
     expect(metricRows).toHaveLength(340 * 28);
     const count = (f: (r: PanelRow) => boolean) => metricRows.filter(f).length;
     expect(count((r) => r.reason === "not published for this region")).toBe(
-      121,
+      125, // 121, and the four Other Territories' declared disasters (6.3a-3)
     );
     expect(count((r) => r.reason === "too few people here for a rate")).toBe(
       10,

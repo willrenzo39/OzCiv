@@ -123,8 +123,8 @@ Order is strict, with two exceptions:
 | 6.3 Fixes and deploy | Opus, Renzo and Fable | 6.2 done | Part c's rows are cut; part a is the three tickets below |
 | 6.3a-1 What a visitor is told | AFK, Opus | 6.2's pull request merged | Merged 2026-12-06 (pull request 62) |
 | 6.3a-2 Safari's double requests, a large tablet's canvas and a failed load's keys | AFK, Opus | 6.3a-1 merged | Merged 2026-12-06 (pull request 63) |
-| 6.3a-4 The yields strip, lined up | AFK, Opus | 6.3a-2 merged | Built, and checked by Fable 2026-12-06; in a pull request for Renzo to merge |
-| 6.3a-3 The Other Territories' disasters and the cyclone source's period | AFK, Opus | 6.3a-4 merged | Cut 2026-12-06 |
+| 6.3a-4 The yields strip, lined up | AFK, Opus | 6.3a-2 merged | Merged 2026-12-06 (pull request 64) |
+| 6.3a-3 The Other Territories' disasters and the cyclone source's period | AFK, Opus | 6.3a-4 merged | Built 2026-12-06 on `p6/6.3a-3-territories`; waits for Fable's check |
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name | Tightened 2026-12-05 |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).

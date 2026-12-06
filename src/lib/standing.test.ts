@@ -28,7 +28,7 @@ describe("acceptance row 2", () => {
     expect(mines.sentence).toBe("equal lowest with 274 other regions");
     expect(mines.position).toBe(50);
     const disasters = of("11703", "declared_disasters")!;
-    expect(disasters.sentence).toBe("equal lowest with 43 other regions");
+    expect(disasters.sentence).toBe("equal lowest with 39 other regions");
     expect(disasters.position).toBe(0);
     expect(of("11703", "campuses_and_facilities")!.sentence).toBe(
       "equal highest with 2 other regions",
