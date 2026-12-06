@@ -51,7 +51,7 @@ Characters: 157
 ## Post 5
 
 ```text
-Where the map bends the truth: every region gets a tile, even one smaller than a 28 km hex. So eleven cities are drawn larger than life. The statistics are always counted on true boundaries. Just the drawing bends, and the map says so itself.
+Where the map bends the truth: every region gets a tile, even one smaller than a 28 km hex. So eleven cities are drawn larger than life. The statistics are always counted on true boundaries. Only the drawing bends, and the map says so itself.
 
 https://oz-civ.vercel.app/about
 ```

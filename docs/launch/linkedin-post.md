@@ -17,11 +17,11 @@ A check that could not fail. Tried: checking a population lookup by asserting th
 
 A phone the tests never saw. Tried: a row of layer chips that let the map show through by ignoring touches. Broke: on my iPhone a finger could not scroll the row. An iPhone will not scroll a container that ignores touches, and every automated test ran in a desktop engine. Fixed: the row now takes touches while it scrolls. Would do differently: test the guess on the real device before fixing it. The early guess at the cause was wrong.
 
-What the map admits: every region gets a tile, so eleven cities are drawn larger than life. The statistics are counted on true boundaries; just the drawing bends. And its Census figures are from the 2021 Census.
+What the map admits: every region gets a tile, so eleven cities are drawn larger than life. The statistics are counted on true boundaries; only the drawing bends. And its Census figures are from the 2021 Census.
 
 If a figure looks wrong, tell me. A correction is welcome, above all one backed by a source. The code and the data pipeline are open.
 
 https://oz-civ.vercel.app/
 ```
 
-Characters: 2392
+Characters: 2395
