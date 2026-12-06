@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-06 — after the build of 6.3a-6 (the intro line, Whole map, the wordmark as a link)
+# HANDOFF — 2026-12-06 — after the build of 6.3a-6 and Fable's check of it (the intro line, Whole map, the wordmark as a link)
 
 ## State now
 
-- **6.3a-6 is built** on `p6/6.3a-6-first-minute` and committed there (not pushed). `main` is still at `fe0f7bf`; the host serves it.
+- **6.3a-6 is built and checked** on `p6/6.3a-6-first-minute` and committed there (not pushed; the push and the pull request wait for Renzo's word). `main` is still at `fe0f7bf`; the host serves it.
 - What a visitor sees: on `/`, a card at the map's top left with ruling 2's sentence and a close button; under it a "Whole map" link whenever the address names a region or carries `v`. Pressing it, or the top bar's wordmark (now a link in the `h1`), clears the selection and flies to the national view with no page load.
 - Code: `src/components/map/FirstMinute.tsx` (new: the column, the card, the link), `HexMap.tsx` (the state and the presses), `controller.ts` (`wholeMap()`, and the `address` listener that `writeUrl` calls with its own judgment), `TopBar.tsx` (the wordmark link; `Hexagon` takes a size). Docs: `docs/DESIGN.md` §3.6 and §8, `docs/GLOSSARY.md`. Tests: `e2e/first-minute.spec.ts`.
 - The previous hand-off (6.3a-5's record, and the full Renzo-only list) is `docs/handoff-archive/2026-12-06-after-6.3a-5.md`.
@@ -51,30 +51,46 @@ No picture of a share card, About or All regions changed. 35 others changed. A p
   - Sizes the ticket leaves open: Whole map's 13 px text, the "×" at 19 px, the card's padding.
   - DESIGN's "(added …)" tag sits after the bullet's last full stop. The ruling quotes the tag separately; elsewhere in DESIGN the tag sits before the full stop.
 
-## Readings taken (the spec was not explicit; Fable to confirm in the check)
+## Readings taken (the spec was not explicit) — all four confirmed by Fable, 2026-12-06, and written into the ticket
 
 1. **The wordmark moves the focus to the map element**, as Whole map does, when the press does something. The basis is ruling 5 ("does what ruling 4's press does") and row 7 ("gives row 6's end state", which includes the focus). On a fresh `/` nothing changes, so the focus stays on the link.
 2. **`/?r=` read on load does not put the line away.** Ruling 3's triggers are a press, a result or an arrow key. So after that panel closes, the line shows, as on a region page.
 3. **Whole map rises to the column's top when the line goes.** Each child takes only its own room. "Under the intro line's place" could also mean it keeps its place.
 4. **The column's right edge stops 10 px short of the panel** (`right-[414px]` from 900 px). The pill stops at 466 px there, because it clears the zoom buttons too. The ticket's numbers say 10 px from the panel.
 
+## Fable's check, 2026-12-06
+
+Made with Fable's own script (`p6-check-scripts/fable-6.3a-6/first.mjs`), written before the build handed off and run red on the host first. On `8dcdfc9`, with no build session working:
+
+- **1,355 checks, all pass**, in Chromium, Firefox and WebKit at 390×844, 1,024×768 and 1,440×900, with 888×378 and 320×568 besides. The built pages as sent; the line's words, place and close button; when it shows and when it is put away; nothing stored; when Whole map shows, also on an address with only `v` opened fresh; the press from a region page with `layer=gold`, from a comparison, while picking, from a view alone and under reduced motion, with the address still `/` after the fly has ended; the wordmark; the failed page; the keys; the documents' ruled words.
+- **Nothing else moved:** 114 boxes (hexagon, word, search field, chips, pill, legend, zoom buttons, panel) recorded from the host, which serves `main`, are within half a pixel on the branch in all three engines. After Whole map the map is the same picture as on a fresh `/`, in all nine engine and layout pairs.
+- **Two things the script learned, neither a fault:** WebKit does not Tab to links unless the visitor has set it to (true of every link on the site), so there the link is given the focus and Enter is pressed; and Whole map follows the address by a frame or two (under 150 ms measured in WebKit), so the script waits for it.
+- **CONTRIBUTING's eight checks, run again:** all exit 0. `test` 487 passed; `test:e2e` 449 passed; `pytest` 604 passed. `npm run shots` 48 passed and changed no picture. No picture of a share card, About or All regions is among the 35 changed.
+- **`npm run lighthouse`:** every page meets the bar. `/` 100 and 100 (largest paint 753 ms; 303 ms on the ordinary line); the Sydney page 95 and 100 (946 ms); All regions 97 and 100; About 100 and 100. Run with VS Code's TypeScript server (pid 54328) holding one core, which can only lower the figures.
+- **The diff and the pictures read:** the code as the ticket shapes it; the fly's target is worked out for the map area the closed panel leaves, as a search result's is. Pictures looked at for eight sizes from 320 to 1,440 px wide, sideways too. No finding.
+
+## What was not verified
+
+- A real phone and real Safari: the engines here are Playwright's. Renzo's minute on his phone after the merge is the check (part d).
+- The deployed site: Fable runs `first.mjs` against the host after the merge.
+
 ## Next session
 
-- Fable's check of 6.3a-6 (with its own script, and Lighthouse); then, on Renzo's word, the push and the pull request. Renzo reviews ruling 2's sentence there.
+- On Renzo's word, the push of `p6/6.3a-6-first-minute` and its pull request; after the merge, Fable's check of the host. Renzo reviews ruling 2's sentence in the pull request.
 - Then the rest of part d (Renzo) and 6.4.
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** the four readings above (confirm or rule otherwise).
+- **Still-needs-Fable:** the check of the host after the merge.
 - **Opus-ready:** none new. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
-- **Renzo-only:** the word to push 6.3a-6 after Fable's check. Items 2 to 10 are unchanged: see `docs/handoff-archive/2026-12-06-after-6.3a-5.md`, "Renzo-only", with part d's checks listed under it.
+- **Renzo-only:** the word to push 6.3a-6. Items 2 to 10 are unchanged: see `docs/handoff-archive/2026-12-06-after-6.3a-5.md`, "Renzo-only", with part d's checks listed under it.
 
 ## Gate status (Phase 6)
 
 | Check | Result | Evidence |
 | --- | --- | --- |
 | 6.3a-5 | Merged; its tags checked on the host | Pull request 68 |
-| 6.3a-6 | **Built; awaiting Fable's check** | This file; branch `p6/6.3a-6-first-minute` |
+| 6.3a-6 | **Built and checked; awaiting Renzo's word to push** | This file; branch `p6/6.3a-6-first-minute` |
 | 6.3 part d | Begun: Renzo's minute on his phone | Archived hand-off |
 | 6.4 | Not run | |
 

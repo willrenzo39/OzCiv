@@ -126,7 +126,7 @@ Order is strict, with two exceptions:
 | 6.3a-4 The yields strip, lined up | AFK, Opus | 6.3a-2 merged | Merged 2026-12-06 (pull request 64) |
 | 6.3a-3 The Other Territories' disasters and the cyclone source's period | AFK, Opus | 6.3a-4 merged | Merged 2026-12-06 (pull request 65) |
 | 6.3a-5 A share preview for About and All regions | AFK, Opus | 6.3 part c's pull request (66) merged | Merged 2026-12-06 (pull request 68); its tags checked on the host |
-| 6.3a-6 What the site is, and the way back to the whole map | AFK, Opus | 6.3a-5 merged | Cut 2026-12-06, from Renzo's minute on his phone (part d) |
+| 6.3a-6 What the site is, and the way back to the whole map | AFK, Opus | 6.3a-5 merged | Built and checked 2026-12-06 (Fable's check: 1,355 checks in three engines, the eight contributor checks, Lighthouse); awaiting Renzo's word to push |
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name | Tightened 2026-12-05 |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
@@ -4700,6 +4700,8 @@ tests first, red before the code.
 ```
 
 **Readiness of 6.3a-6.** Checked against the ship-loop checklist on 2026-12-06 by Fable. Both faults were seen on the live site in a phone-sized browser; the places were picked from a mock at four widths; the controller's fly, its address rule and the view helpers the notes name were read in the code as it stands at `fe0f7bf`. No package is added. No independent read as the builder was made. The sentence is Fable's and waits for Renzo's review in the pull request.
+
+**Readings confirmed (Fable, 2026-12-06, at the check of the build).** Four places where the rulings were not explicit, as built and now ruled: (1) a wordmark press that does something moves the focus to the map element if it was on the link, as Whole map's does; (2) a region read from the address on load does not put the line away, so on `/?r=` the line shows once that panel is closed, as on a region page; (3) when the line is not shown, Whole map sits at the column's top; (4) while the panel is at the right, the column's right edge stops 10 px short of the panel's left edge. Two notes for later rows: WebKit does not Tab to links unless the visitor has set it to, so a row that names Tab runs in Chromium and Firefox; and Whole map follows the address by a frame or two, so a row waits for it and does not read it in the same instant.
 
 ### Session 6.4 — Launch kit · Opus · effort low
 
