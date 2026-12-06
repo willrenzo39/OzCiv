@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-06 — after the build of 6.3a-6's amendment 1 (Whole map at the map's bottom right) and Fable's check of it
+# HANDOFF — 2026-12-06 — after 6.3a-6 was merged (the intro line, Whole map at the map's bottom right) and checked on the host
 
 ## State now
 
-- **6.3a-6 and its amendment 1 are built and checked** on `p6/6.3a-6-first-minute` and committed there (not pushed; the push and the pull request wait for Renzo's word). `main` is still at `fe0f7bf`; the host serves it.
+- **6.3a-6 and its amendment 1 are merged** (pull request 69; `main` at `8790644`) and the host serves them. **Checked on the host, 2026-12-06:** `first.mjs` 1,463 checks, all pass, in three engines; part c's whole-host check 181, all pass, against a local build of `8790644` made with the host's address; 6.3a-5's tag check 28, all pass. This file's other sections describe the build as it was checked before the merge.
 - What a visitor sees: on `/`, the intro line alone in a card at the map's top left. Whole map now sits at the map's bottom right: from 900 px wide, 8 px above the zoom buttons with their right edges equal; under 900 px, 8 px above the pill with their right edges equal, whatever the pill's height. It shows whenever the address names a region or carries `v`. Pressing it, or the top bar's wordmark, clears the selection and flies to the national view with no page load.
 - **The amendment's code:** `HexMap.tsx` has a wrapper that takes the pill's place and placing classes (`follows-sheet`, left, right, bottom, `invisible` at the sheet's full height) and takes no press. Under 900 px it holds Whole map and then the pill in a column, with items at the end and an 8 px gap. From 900 px the control is placed from the wrapper by fixed offsets onto the zoom card (`right: -48px`, `bottom: 80px`).
 - **The other files:** `Pill.tsx` loses only its own `absolute z-10`. `FirstMinute.tsx` now exports `IntroLine` (the column) and `WholeMapLink`. `docs/DESIGN.md`'s Whole map bullet has A2's words. The tests are in `e2e/first-minute.spec.ts`.
@@ -69,25 +69,24 @@ Run twice with Fable's own script (`p6-check-scripts/fable-6.3a-6/first.mjs`): o
 ## What was not verified
 
 - A real phone and real Safari: the engines here are Playwright's. That check is Renzo's minute on his phone after the merge (part d).
-- The deployed site: Fable runs `first.mjs` against the host after the merge.
 
 ## Next session
 
-- On Renzo's word, the push of `p6/6.3a-6-first-minute` and its pull request. After the merge, Fable's check of the host. Renzo reviews ruling 2's sentence in the pull request.
-- Then the rest of part d (Renzo) and 6.4.
+- The rest of part d (Renzo): his minute on his phone again, now with the intro line and Whole map; then the checks listed in the archived hand-off.
+- Then 6.4, which needs Renzo's word on the name before its ticket is cut.
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** the check of the host after the merge.
+- **Still-needs-Fable:** 6.4's ticket, after Renzo's word on the name.
 - **Opus-ready:** none. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
-- **Renzo-only:** the word to push 6.3a-6. Items 2 to 10 are unchanged: see `docs/handoff-archive/2026-12-06-after-6.3a-5.md`, "Renzo-only", with part d's checks listed under it.
+- **Renzo-only:** part d's checks, and the name for 6.4. Items 2 to 10 are unchanged: see `docs/handoff-archive/2026-12-06-after-6.3a-5.md`, "Renzo-only", with part d's checks listed under it.
 
 ## Gate status (Phase 6)
 
 | Check | Result | Evidence |
 | --- | --- | --- |
 | 6.3a-5 | Merged; its tags checked on the host | Pull request 68 |
-| 6.3a-6 | **Built with amendment 1 and checked; awaiting Renzo's word to push** | This file; branch `p6/6.3a-6-first-minute` |
+| 6.3a-6 | Merged; checked on the host | Pull request 69 |
 | 6.3 part d | Begun: Renzo's minute on his phone | Archived hand-off |
 | 6.4 | Not run | |
 
