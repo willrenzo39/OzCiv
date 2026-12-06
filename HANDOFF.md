@@ -1,8 +1,8 @@
-# HANDOFF — 2026-12-06 — after the build of 6.3a-6 and Fable's check of it (the intro line, Whole map, the wordmark as a link)
+# HANDOFF — 2026-12-06 — after 6.3a-6 was built and checked, and amended on Renzo's word (Whole map moves to the bottom right; Opus-ready)
 
 ## State now
 
-- **6.3a-6 is built and checked** on `p6/6.3a-6-first-minute` and committed there (not pushed; the push and the pull request wait for Renzo's word). `main` is still at `fe0f7bf`; the host serves it.
+- **6.3a-6 is built and checked** on `p6/6.3a-6-first-minute` and committed there (not pushed). **Renzo then asked for Whole map to move** (it made the top left busy): amendment 1 in the ticket rules it to the map's bottom right, above the zoom buttons, or above the pill under 900 px. That build is next; everything below describes the build before the move. `main` is still at `fe0f7bf`; the host serves it.
 - What a visitor sees: on `/`, a card at the map's top left with ruling 2's sentence and a close button; under it a "Whole map" link whenever the address names a region or carries `v`. Pressing it, or the top bar's wordmark (now a link in the `h1`), clears the selection and flies to the national view with no page load.
 - Code: `src/components/map/FirstMinute.tsx` (new: the column, the card, the link), `HexMap.tsx` (the state and the presses), `controller.ts` (`wholeMap()`, and the `address` listener that `writeUrl` calls with its own judgment), `TopBar.tsx` (the wordmark link; `Hexagon` takes a size). Docs: `docs/DESIGN.md` §3.6 and §8, `docs/GLOSSARY.md`. Tests: `e2e/first-minute.spec.ts`.
 - The previous hand-off (6.3a-5's record, and the full Renzo-only list) is `docs/handoff-archive/2026-12-06-after-6.3a-5.md`.
@@ -76,13 +76,13 @@ Made with Fable's own script (`p6-check-scripts/fable-6.3a-6/first.mjs`), writte
 
 ## Next session
 
-- On Renzo's word, the push of `p6/6.3a-6-first-minute` and its pull request; after the merge, Fable's check of the host. Renzo reviews ruling 2's sentence in the pull request.
+- The build of amendment 1 (Opus) on `p6/6.3a-6-first-minute`; then Fable's check again (`first.mjs`, brought up to the new place), and on Renzo's word the push and the pull request. After the merge, Fable's check of the host. Renzo reviews ruling 2's sentence in the pull request.
 - Then the rest of part d (Renzo) and 6.4.
 
 ## Tier-tagged open items
 
 - **Still-needs-Fable:** the check of the host after the merge.
-- **Opus-ready:** none new. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
+- **Opus-ready:** amendment 1 of 6.3a-6. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
 - **Renzo-only:** the word to push 6.3a-6. Items 2 to 10 are unchanged: see `docs/handoff-archive/2026-12-06-after-6.3a-5.md`, "Renzo-only", with part d's checks listed under it.
 
 ## Gate status (Phase 6)
@@ -90,7 +90,7 @@ Made with Fable's own script (`p6-check-scripts/fable-6.3a-6/first.mjs`), writte
 | Check | Result | Evidence |
 | --- | --- | --- |
 | 6.3a-5 | Merged; its tags checked on the host | Pull request 68 |
-| 6.3a-6 | **Built and checked; awaiting Renzo's word to push** | This file; branch `p6/6.3a-6-first-minute` |
+| 6.3a-6 | **Built and checked; amendment 1 (the control's place) awaiting its build** | This file; branch `p6/6.3a-6-first-minute` |
 | 6.3 part d | Begun: Renzo's minute on his phone | Archived hand-off |
 | 6.4 | Not run | |
 
