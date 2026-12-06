@@ -482,3 +482,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** post 6 came out at 323 against 280 on the first count, and a plain word scan flagged "first", "only" and "most" used in their ordinary sense, so three sentences were reworded after drafting.
 - **Worked:** reading each figure from the built page's text (and the badge note's figure lines in the page's payload) before writing its sentence, then checking every trace quote against `out/` with one script.
 - **Rule change to propose:** a ticket with a character limit and a banned-word list ships its counting and scanning script with the ticket, so builder and checker run the same one.
+
+## 2026-12-07 — Fable's check of session 6.4, the launch kit — status: proposed
+- **Went wrong:** nine of my script's checks failed on a build that had one real fault. Eight were my parser: the ticket fixed the trace table's columns but not a cell's form, so a cell named two pages or quoted a source note kept in the page's data. The real one was a count: ruling 10 said "characters" without saying a link counts in full, and the build used X's 23.
+- **Worked:** trying the limits on sample posts before the build. All eight fit in 280, so the ticket was known to be one a builder could meet.
+- **Rule change to propose:** a ticket that fixes a table for a checker to read fixes each cell's form too (one page and one quote to a row), and gives every count its rule in the same sentence.
