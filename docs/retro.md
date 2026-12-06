@@ -472,3 +472,8 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the processor sample before `npm run lighthouse` was refused by the permission classifier again, so row 7's numbers carry a caveat no ticket can remove from inside a build session.
 - **Worked:** fetching the host's files with `curl` and comparing them with `cmp` against a local build of the same commit turned rows 4 and 5 into byte checks, and extended for free to all ten data files.
 - **Rule change to propose:** a ticket that needs a processor sample names Renzo to take it (or drops it), instead of asking a build session, which was refused in 6.3a-3 and here.
+
+## 2026-12-06 — session 6.3a-6, the intro line and Whole map (Opus build, Fable check) — status: proposed
+- **Went wrong:** Fable had told Renzo the yields strip does not say which scores mean pressure when the panel already says it, found only when the ticket was being cut; and Fable's check first failed 15 times in WebKit for the check's own reasons (WebKit does not Tab to links; the control follows the address by a frame).
+- **Worked:** recording 114 boxes from the host, which serves `main`, before the build handed off turned "nothing else moves" into a half-pixel comparison in three engines.
+- **Rule change to propose:** before answering Renzo about what the site says or lacks, Fable greps `src` for the words; a recalled reading of the page is not a source.

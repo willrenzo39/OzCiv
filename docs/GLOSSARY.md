@@ -387,6 +387,14 @@ A line at the head of a source note opened from a yield or from the badge: a fig
 **On-map note**:
 The note that closes the legend. It names the enlarged city in view, lists all eleven with their enlargement factors, and links to "Where the map bends the truth".
 
+**Intro line**:
+The one sentence over the map that says what OzCiv is and what to do. It shows while no region is selected, until the visitor puts it away.
+_Avoid_: welcome, onboarding, banner (a banner is a region's name on the map)
+
+**Whole map**:
+The control over the map that clears the selection and flies to the national view. The wordmark does the same.
+_Avoid_: home button, reset
+
 ## Relationships
 
 - A **Region** has exactly one **Territory**; a **Territory** has one or more **Hexes** and exactly one **Seat hex**.

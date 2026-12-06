@@ -1,82 +1,97 @@
-# HANDOFF — 2026-12-06 — after session 6.3a-5 (share tags on About and All regions; built by Opus, checked by Fable, waits for Renzo's word to push)
+# HANDOFF — 2026-12-06 — after the build of 6.3a-6's amendment 1 (Whole map at the map's bottom right) and Fable's check of it
 
 ## State now
 
-- **6.3 part c is merged:** pull requests 66 and 67; `main` is at `dc0d251`. The previous hand-off is `docs/handoff-archive/2026-12-06-after-6.3c.md`.
-- **6.3a-5 is built** on `p6/6.3a-5-share-tags` (from `main` at `dc0d251`), one commit, not pushed. Changed: `src/lib/share.ts` (`ABOUT_DESCRIPTION`, `REGIONS_DESCRIPTION`, ruling 1's sentences letter for letter, beside `HOME_DESCRIPTION`), `src/app/about/page.tsx` and `src/app/regions/page.tsx` (description, `openGraph` and `twitter` in the home page's shape), `e2e/region-pages.spec.ts` (a new test, `6.3a-5 row 1`, appended; no earlier test edited), this hand-off.
-- No dependency added; nothing under `data/frozen/` touched; the card route unchanged.
+- **6.3a-6 and its amendment 1 are built and checked** on `p6/6.3a-6-first-minute` and committed there (not pushed; the push and the pull request wait for Renzo's word). `main` is still at `fe0f7bf`; the host serves it.
+- What a visitor sees: on `/`, the intro line alone in a card at the map's top left. Whole map now sits at the map's bottom right: from 900 px wide, 8 px above the zoom buttons with their right edges equal; under 900 px, 8 px above the pill with their right edges equal, whatever the pill's height. It shows whenever the address names a region or carries `v`. Pressing it, or the top bar's wordmark, clears the selection and flies to the national view with no page load.
+- **The amendment's code:** `HexMap.tsx` has a wrapper that takes the pill's place and placing classes (`follows-sheet`, left, right, bottom, `invisible` at the sheet's full height) and takes no press. Under 900 px it holds Whole map and then the pill in a column, with items at the end and an 8 px gap. From 900 px the control is placed from the wrapper by fixed offsets onto the zoom card (`right: -48px`, `bottom: 80px`).
+- **The other files:** `Pill.tsx` loses only its own `absolute z-10`. `FirstMinute.tsx` now exports `IntroLine` (the column) and `WholeMapLink`. `docs/DESIGN.md`'s Whole map bullet has A2's words. The tests are in `e2e/first-minute.spec.ts`.
+- Under 900 px Whole map is `invisible` (not seen, not pressed, not reached by Tab) while the pill's legend card is open and until the pill shows. It is still in a region page's HTML from the first paint.
+- The previous hand-off (the build at `8dcdfc9` and Fable's check of it) is `docs/handoff-archive/2026-12-06-after-6.3a-6-check.md`. 6.3a-5's record and the full Renzo-only list are in `docs/handoff-archive/2026-12-06-after-6.3a-5.md`.
 
 ## Acceptance rows
 
+**Red first:** row 10 was written, row 5 reworded (A3) and row 9 given A2's words, then run against a build of `2ccbcc9`. Row 10 failed at all three sizes, on the placement check, and row 9 failed on the DESIGN words. Row 5's new wording passed there too: the old top-left place overlapped none of those boxes either.
+
+**Green:** `e2e/first-minute.spec.ts` 35 passed.
+
 | Row | Result | Evidence |
 | --- | --- | --- |
-| 1 | Pass | Written first and run red against a build of the unchanged pages (`about.html`: description was the layout's "A hex-grid strategy map of Australia, built from public data."). After the change: `npx playwright test e2e/region-pages.spec.ts -g "row 1\|row 5"` 2 passed |
-| 2 | Pass | 5.2c's row 5 (`acceptance row 5: title and share tags`), unedited, passed in the same run and in the full suite |
-| 3 | Pass | Finish line below; `npm run shots` 48 passed and `git status` showed no picture changed; review below |
+| 1 | Pass | Unchanged: a region page's HTML holds one `whole-map`; `/` none |
+| 2 to 8 | Pass | `6.3a-6 row N` at 390×844, 1,024×768 and 1,440×900 (desktop project; they set the window's size); row 5 with A3's list (the line, the top bar, the chip row, the pill, the zoom buttons, the panel) |
+| 9 | Pass | The finish line below; the pictures below; the docs check with A2's words; the review below |
+| 10 | Pass | `6.3a-6 row 10: where Whole map sits`. Checked on the Sydney page with the panel open and closed: the right edge within 1 px and the bottom edge 8 px above the zoom card (from 900 px) or the pill (at 390), to 1 px. At 390 it is also hidden with the legend card open and shown again when the card closes, hidden at the sheet's full height, and hidden while `first.v1.json` is held. Its box is unchanged 500 ms after it first shows. The pill's and the zoom card's boxes are checked against `main`'s placing numbers to 0.5 px |
 
 ## Finish line
 
-`npm run format:check`, `lint`, `typecheck`, `test` exit 0; `npm run build` exit 0; `npm run test:e2e` exit 0: 417 passed, 329 skipped, none failed (one more pass than part c's 416: the new row).
+From one fresh build: `format:check`, `lint` and `typecheck` exit 0; `test` 487 passed; `build` exit 0; `test:e2e` 452 passed, 364 skipped, none failed. `npm run lighthouse` was not run (Fable's).
 
-## Review (the `review` skill: code-quality, security and spec agents on the diff)
+## Earlier tests changed
 
-- Critical, Warning: none on any axis. Spec audit: no gaps, drift or mismatches; both sentences letter for letter.
-- Info, left as is: the card's `{ url, width, height }` is now written on three pages and each title twice (as the ruling shapes it; a shared constant would be a refactor beyond the ticket). Row 1's `og:url` check is "ends with `/about`", as ruling 2 words it. "340" is hard-coded in the regions sentence, as in `HOME_DESCRIPTION` (Fable's words).
+- **None by the amendment (A4).** No earlier test failed, so no press was moved.
+- **Carried from the first build:** `e2e/chips.spec.ts`, "4.2g acceptance row 3", puts the line away first, because the line lies where its drag starts.
+
+## Pictures (`npm run shots`: 48 passed)
+
+No picture of a share card, About or All regions changed. **21 changed against `2ccbcc9`**: each is one that showed the control.
+
+A pixel diff puts every change in two places: the old place at the map's top left, where the control is gone, and the new one at the bottom right. The new one is above the zoom card from 900 px, and above the pill under 900 px. On the 390 half-sheet pictures both places lie in the top half. Looked at: 390x844-sydney-half, 1024x768-sydney, 390x844-insets.
+
+- `reports/panel/`: 1024x768-compare, -sydney-money, -sydney; 1440x900-christmas-housing, -compare, -picking, -sydney-money, -sydney; 390x844-compare, -sydney-half, -sydney-peek; 888x378-compare, -sydney.
+- `reports/renderer/`: 1024x768-insets, -sydney; 1440x900-insets, -sydney; 390x844-insets, -sydney.
+
+## One number that differed from the ticket's note
+
+The builder note gives the zoom card as 38 by 73 px. On this code it measures **38 by 72**: the 1 px rule between the buttons sits inside the second 34 px button. The control is placed from the measured box, so its bottom is 94 px above the foot (14 + 72 + 8), as A1's boxes require. Row 10's furniture check expects 72. ZoomButtons is not touched.
+
+## Review (the `review` skill on the amendment's diff; security checked inline)
+
+- **Quality:** no Critical.
+  - Warning 1 (the furniture helper's comment claimed a sideways-window case): the comment is fixed. The rows' sizes have no sideways window under 900 px; the 888×378 pictures show it placed as ruled.
+  - Warning 2 (Whole map's Tab stop now comes after the legend card's controls): this is A1's "in the page's order directly before the pill". Left as ruled.
+  - Info, left as is: the breakpoint `max-[899.98px]` against `min-[900px]` is the site's existing convention (`Panel.tsx`). `FirstMinute.tsx` names neither of its two exports.
+- **Spec:** no gaps (beyond this file), no mismatches.
+  - Drift noted: row 10 checks the pill's and the zoom card's boxes against `main`'s placing numbers rather than against a render with the control absent.
+  - The spec is silent on two points. From 900 px the control shows before the first stage. From 1,280 px the wrapper stays in the page with the pill hidden. Neither changes the control's box.
+- **Security:** class names and element order only. The one `href` is the same fixed `/` link, moved. No new input, storage or dependency.
 
 ## Fable's check, 2026-12-06
 
-Made with Fable's own script (`p6-check-scripts/fable-6.3a-5/tags.mjs`), written before the build handed off and run red on `main` first (30 fails, all on the two pages). On `a5b1c46`, with no build session working:
+Run twice with Fable's own script (`p6-check-scripts/fable-6.3a-6/first.mjs`): on `8dcdfc9`, before the move (1,355 checks, all pass; its record is in `docs/handoff-archive/2026-12-06-after-6.3a-6-check.md`), and again on `f690f12`, with the script brought up to amendment 1 before the build handed off. On `f690f12`, with no build session working:
 
-- **1,088 checks, all pass.** A build of the branch against a build of `main` at `dc0d251`, both made with the host's address. The two pages carry ruling 1's sentences and ruling 2's tags, each once, the same `og:` and `twitter:` tags as the home page has, and no canonical link. The other 343 pages carry `main`'s title, metas and links; all 345 pages read as on `main`, word for word; the 353 files that are not pages or payloads (data, share images, sitemap, icon) are `main`'s byte for byte. Each sentence is in `src/lib/share.ts` once and nowhere else in `src`.
-- **The page payloads** (`.txt`) all differ from `main`'s by the build's own id and nothing else (three read side by side); the two pages' payloads carry the sentence too, so a visitor who arrives by a click inside the site gets the same description.
-- **CONTRIBUTING's eight checks, run again:** all exit 0. `test` 487 passed; `test:e2e` 417 passed; `pytest` 604 passed. `npm run shots` 48 passed and changed no picture.
-- **The diff read:** six files, the code as the ticket's notes shape it. No finding.
+- **1,463 checks, all pass**, in Chromium, Firefox and WebKit at 390×844, 1,024×768 and 1,440×900, with 888×378 and 320×568 besides. Everything the first run checked, and A1's place: the control's right edge and its 8 px gap against the zoom card (from 900 px) or the pill (under 900 px), read in one instant, with the panel open, closed, at the right in a sideways window, on `/` zoomed, and after another region is chosen. At 390: never seen before the pill, at one place from its first frame, hidden at the sheet's full height and while the legend card is open, and back where it was when the card closes. The line's corner is unchanged with the control shown.
+- **Nothing else moved:** the 114 boxes recorded from the host, which serves `main`, are within half a pixel on the branch in all three engines, with the control on the page. The pill is among them, so the wrapper changed nothing about it. After Whole map the map is the same picture as on a fresh `/`, in all nine engine and layout pairs.
+- **One thing the script learned:** the pill and the control follow the sheet together, so their boxes are read in one instant. Read a moment apart while the sheet closed, the gap came out wrong in Firefox and WebKit, by the move and not by the gap.
+- **CONTRIBUTING's eight checks, run again:** all exit 0. `test` 487 passed; `test:e2e` 452 passed; `pytest` 604 passed. `npm run shots` 48 passed and changed no picture. No picture of a share card, About or All regions changed on the branch.
+- **`npm run lighthouse`:** every page meets the bar. `/` 100 and 100 (308 ms on the ordinary line); the Sydney page 96 and 100 (949 ms); All regions 99 and 100; About 100 and 100. Run with VS Code's TypeScript server (pid 54328) holding one core, which can only lower the figures.
+- **The diff and the pictures read:** the wrapper as amendment 1's notes shape it. The zoom card is 72 px high, not the note's 73, and the build placed from the measured box. Pictures looked at from 320 to 1,440 px wide, sideways too; at 320 the pill takes three lines and the control sits 8 px above it. No finding.
 
 ## What was not verified
 
-- The tags on the deployed site: that is Fable's after-merge check (part c's row 4 on these two addresses). `host-two.mjs`, beside the script above, is written for it and fails today as it should.
+- A real phone and real Safari: the engines here are Playwright's. That check is Renzo's minute on his phone after the merge (part d).
+- The deployed site: Fable runs `first.mjs` against the host after the merge.
 
 ## Next session
 
-- On Renzo's word, the push of `p6/6.3a-5-share-tags` and its pull request; Renzo merges (a production deploy). Renzo reviews the two descriptions in that pull request.
-- Then part d (Renzo) and 6.4.
+- On Renzo's word, the push of `p6/6.3a-6-first-minute` and its pull request. After the merge, Fable's check of the host. Renzo reviews ruling 2's sentence in the pull request.
+- Then the rest of part d (Renzo) and 6.4.
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** none.
-- **Opus-ready:** none new. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
-- **Renzo-only:**
-  1. The word to push `p6/6.3a-5-share-tags` and open its pull request; its merge.
-  2. **His checks, carried to 6.3 part d:** his minute as a stranger on his phone; a real trackpad; the frame gap on his phone; a share card where Housing is 10 (A10); the screen reader if he wants it; an iPad (B2) and Safari on a Mac (B7) if he has them.
-  3. **The five architecture proposals** (`docs/AUDIT.md` §8): approve each or none. Fable's advice: none before the launch; then 3 and 2.
-  4. **Dependabot alerts are off** on the repository (C2). Fable's advice: turn them on.
-  5. **The two old commits** that hold the home-network address and the account path (C3): rewriting them is a force-push. Fable's advice: leave them; the address is a private one and says little.
-  6. **`docs/decisions/0011-data-licence-rule.md`** is still "proposed", and its one check of the cyclone data's terms is not made (C4).
-  7. **`numpy`, `shapely` and `pyproj`** are imported and not declared; PLAN §4.4 does not list `numpy` (D4).
-  8. **`DATA_AUDIT.md`'s empty Grid table** (F3): before a post links there.
-  9. **`task-progress.md`** and two prompt files under `docs/` (F6): keep or delete.
-  10. **Unchanged from earlier hand-offs:** at 6.3, the domain, the Vercel project and the share previews; before 6.4, the name; the two things Fable ruled in 6.1d that he can overrule, and 6.1d's ruling 12; the retro entries marked `proposed`; the older list in `docs/handoff-archive/2026-12-05-after-6.0-lighthouse.md`, item 6.
-  11. **The two descriptions in ticket 6.3a-5** are Fable's words; his review of them is in that ticket's pull request.
-  - Items 2 to 10 are carried unchanged from `docs/handoff-archive/2026-12-06-after-6.2-audit.md`. Two notes beside them, not edits: of item 10, the domain and the Vercel project are now done (part b) and the share previews remain; item 2's iPad check is to be made with total canvas memory in mind (6.3a-2's hand-off).
-
-### Part d's checks (carried unchanged from `docs/PHASES.md`, each to be answered done or not done)
-
-- His own minute as a stranger on his phone: is it obvious what the site is and what to do. `/` has no line saying what it is beyond the search prompt and the pill; if he wants one, that is a ticket.
-- A real trackpad on the desktop map: a two-finger scroll and a pinch.
-- The frame gap on his phone: a slow drag across the map, watching for a stutter.
-- One share card where Housing is 10: is it clear that 10 is the most pressure (AUDIT A10).
-- If he wants it: five minutes with his phone's screen reader on a region page.
-- If he has one: the site on an iPad (AUDIT B2), and Tab through Data & Sources in Safari on a Mac (AUDIT B7).
-- From the session table's row d: LinkedIn's Post Inspector and a draft post on X for `/` and three region pages; the site on his own phone; his yes before any post.
+- **Still-needs-Fable:** the check of the host after the merge.
+- **Opus-ready:** none. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
+- **Renzo-only:** the word to push 6.3a-6. Items 2 to 10 are unchanged: see `docs/handoff-archive/2026-12-06-after-6.3a-5.md`, "Renzo-only", with part d's checks listed under it.
 
 ## Gate status (Phase 6)
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| 6.3 part c | Merged | Pull requests 66 and 67; `main` at `dc0d251` |
-| 6.3a-5 | **Built and checked by Fable; rows 1 to 3 pass** | Above |
-| 6.3 part d; 6.4 | Not run | |
+| 6.3a-5 | Merged; its tags checked on the host | Pull request 68 |
+| 6.3a-6 | **Built with amendment 1 and checked; awaiting Renzo's word to push** | This file; branch `p6/6.3a-6-first-minute` |
+| 6.3 part d | Begun: Renzo's minute on his phone | Archived hand-off |
+| 6.4 | Not run | |
 
 ## Gotchas found this session
 
-- None new. Carried: the host serves `/_next/static/` under `/_next/static/immutable/chunks/`; a processor sample before Lighthouse is refused by the permission classifier.
+- Python's text mode on this PC writes CRLF; the repository is LF. Use `open(..., newline="")`.
+- A ticket's measured size can be off by the border model: check a box on the built page before placing from it (the zoom card above).

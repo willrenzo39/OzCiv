@@ -89,6 +89,11 @@ export type MapListener = {
    * pill's open legend card closed), and then the map does nothing else with it.
    */
   tap(): boolean;
+  /**
+   * Whether the address names a region or carries `v` (6.3a-6, ruling 4: Whole map shows exactly
+   * then), each time the address is written; during a fly, the address it ends at.
+   */
+  address(named: boolean): void;
 };
 
 /** One recorded frame, with `perf=1` only (ruling 8). */
@@ -423,6 +428,55 @@ export class MapController {
     this.requestFrame();
     // 5.3b, ruling 2: from the moment a result is chosen, the address is the one the fly ends at.
     this.writeUrl();
+  }
+
+  /**
+   * Whole map and the wordmark (6.3a-6, rulings 4 and 5): ends picking and the comparison, clears
+   * the selection, and flies the map to the national view for the map area the closed panel leaves,
+   * over `fly` (a cut under reduced motion). The fly takes the place of the closing panel's slide;
+   * from the press the address is the one the fly ends at. With nothing selected and the map at the
+   * national view it changes nothing. True when it did something.
+   */
+  wholeMap(): boolean {
+    // At the national view already, or flying there (a second press), with nothing selected.
+    const national = nationalView(this.viewport());
+    const fly = this.animation?.fly;
+    if (
+      this.selected < 0 &&
+      (fly
+        ? sameView(fly.end, national)
+        : !this.animation && sameView(this.view, national))
+    )
+      return false;
+    this.stopPan();
+    this.animation = null;
+    this.keepPending = false;
+    this.slideBy = 0;
+    this.select(-1, -1, false);
+    const vp = this.viewport();
+    const target = nationalView(vp);
+    if (reducedMotion()) {
+      this.setView(target);
+      this.writeUrl();
+      return true;
+    }
+    this.animation = {
+      from: this.view,
+      px: 0,
+      py: 0,
+      factor: 1,
+      fly: {
+        from: areaMiddle(vp, this.view),
+        to: areaMiddle(vp, target),
+        end: target,
+      },
+      start: null,
+      duration: MOTION.fly,
+    };
+    this.gestureMoved();
+    this.requestFrame();
+    this.writeUrl();
+    return true;
   }
 
   /** Whether the visitor is picking a second tile or comparing (5.1e). */
@@ -937,6 +991,8 @@ export class MapController {
       vs: this.compare >= 0 ? regions[this.compare].code : null,
       v: sameView(view, fallback) ? null : view,
     };
+    // 6.3a-6, ruling 4: the same judgment drives Whole map, so the control and the address agree.
+    this.listener.address(state.r !== null || state.v !== null);
     // 5.2c, ruling 2: the whole address, `/r/<slug>` or `/`, then the query.
     let address = writeAddress(state, regions);
     if (this.perf) address += `${address.includes("?") ? "&" : "?"}perf=1`;

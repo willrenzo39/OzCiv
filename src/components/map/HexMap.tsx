@@ -14,6 +14,8 @@
 // each time it settles. On a region page (5.2c, ruling 1) the first render
 // uses the props alone, on the server and in the browser: the panel shows the region's model as
 // built, with the sheet at half, until the site files are in and the browser's own model takes over.
+// 6.3a-6: the intro line over the map while no region is selected, until it is put away; Whole map
+// whenever the address names a region or a view; the top bar's wordmark does what Whole map does.
 import {
   useCallback,
   useEffect,
@@ -21,6 +23,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type MouseEvent,
 } from "react";
 import { compareModel } from "../../lib/compare";
 import {
@@ -38,6 +41,7 @@ import { NOTICE, Panel } from "../panel/Panel";
 import { ReceiptsContext, type ReceiptsTarget } from "../sources/context";
 import { ReceiptsGuard } from "../sources/Guard";
 import { MapController } from "./controller";
+import { IntroLine, WholeMapLink } from "./FirstMinute";
 import { LayerChips } from "./LayerChips";
 import { LayerRail } from "./LayerRail";
 import { MOTION } from "../../lib/tokens";
@@ -132,6 +136,18 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
   /** 6.1d, ruling 6: the rest is asked for once a page load. */
   const restAsked = useRef(false);
   const [failed, setFailed] = useState(false);
+  /**
+   * 6.3a-6, ruling 3: whether the intro line has been put away, until the page is next loaded (its
+   * close button, or the visitor's first selection while it shows). Nothing is stored.
+   */
+  const [introAway, setIntroAway] = useState(false);
+  /**
+   * Ruling 4: whether the address names a region or carries `v`, as the controller judges it when it
+   * writes the address. A region page names one from the first paint.
+   */
+  const [addressNamed, setAddressNamed] = useState(initial !== undefined);
+  /** Whether the intro line shows now, for the controller's listener, which is made once. */
+  const introShownRef = useRef(false);
   /** The first stage (6.1d, ruling 4): the map and the pill are drawn from it. */
   const [first, setFirst] = useState<FirstStage | null>(null);
   /** All nine site files, once the rest is in. */
@@ -302,6 +318,11 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
                 rootRef.current?.focus();
               // 5.1c, ruling 2: the sheet opens at half; another tile keeps the height it has.
               if (index >= 0 && selectedRef.current < 0) setSheet("half");
+              // 6.3a-6, ruling 3: a selection the visitor makes while the intro line shows (the map
+              // is awake: a press, a result, an arrow key) puts it away; the address read on load,
+              // and a selection beside the open panel, do not.
+              if (index >= 0 && controllerRef.current && introShownRef.current)
+                setIntroAway(true);
               selectedRef.current = index;
               setSelected(index);
             },
@@ -349,6 +370,7 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
               }
               return used;
             },
+            address: setAddressNamed,
           },
         );
         madeRef.current = controller;
@@ -527,6 +549,24 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
     [],
   );
   const searchEscape = useCallback(() => rootRef.current?.focus(), []);
+  // 6.3a-6, ruling 3: after the close button the focus is on the map element.
+  const closeIntro = useCallback(() => {
+    setIntroAway(true);
+    rootRef.current?.focus();
+  }, []);
+  // Rulings 4 and 5: Whole map and the wordmark. Once the map is awake a press loads no page; before,
+  // and with a modifier key held, the link is the browser's. If the press did something and the
+  // focus was on the link pressed, the focus goes to the map element.
+  const wholeMap = useCallback((e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.ctrlKey || e.shiftKey || e.altKey || e.metaKey || e.button !== 0)
+      return;
+    const c = controllerRef.current;
+    if (!c) return;
+    e.preventDefault();
+    const link = e.currentTarget;
+    if (c.wholeMap() && document.activeElement === link)
+      rootRef.current?.focus();
+  }, []);
   // 5.2a, ruling 1: opening the drawer closes the pill's legend card, the search list and (5.2b) the
   // menu; closing it gives the focus back to the control that opened it if that is still shown, else
   // to the map.
@@ -612,6 +652,20 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
   // The panel shows while a region is selected, in every layout: under 900 px as the sheet, or in a
   // sideways window at the right (5.1c, ruling 13).
   const panelShown = model !== null;
+  // 6.3a-6, ruling 3: the line shows while no region is selected and it has not been put away. A
+  // region page's first render has no line; until the map has read the address there, it waits.
+  const introShown =
+    !failed &&
+    !introAway &&
+    selected < 0 &&
+    (initial === undefined || first !== null);
+  useEffect(() => {
+    introShownRef.current = introShown;
+  }, [introShown]);
+  // 6.1d, ruling 5: the pill shows from the first stage. 6.3a-6, ruling 4: Whole map shows exactly
+  // when the address names a region or carries `v`; neither on the failed page.
+  const pillShown = first !== null && choice !== null && !failed;
+  const wholeShown = !failed && addressNamed;
   const sheetShown = panelShown && arrangement === "sheet";
   const sideShown = panelShown && arrangement === "side";
   // 5.1e, ruling 4: the compare view's model, from the same site files.
@@ -701,7 +755,10 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
   return (
     <ReceiptsContext value={openReceipts}>
       <div className="grid h-full w-full grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] min-[900px]:grid-rows-[52px_minmax(0,1fr)] min-[1280px]:grid-cols-[172px_minmax(0,1fr)]">
-        <TopBar className="col-start-1 row-start-1 self-start min-[900px]:col-span-full min-[900px]:self-stretch">
+        <TopBar
+          onHome={wholeMap}
+          className="col-start-1 row-start-1 self-start min-[900px]:col-span-full min-[900px]:self-stretch"
+        >
           <Search
             data={data}
             onChoose={chooseResult}
@@ -791,6 +848,11 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
             onChoose={chooseLayer}
             className={`sheet-chips top-[56px] min-[900px]:top-[10px] min-[1280px]:hidden ${sideShown ? "right-[344px] min-[900px]:right-[404px]" : ""}`}
           />
+          {/* 6.3a-6, ruling 1 and amendment 1: the intro line's column, in the page's order directly
+            after the chips. */}
+          {introShown && (
+            <IntroLine sideShown={sideShown} onClose={closeIntro} />
+          )}
           {data && choice && (
             <Legend
               id={LEGEND_ID}
@@ -803,18 +865,36 @@ export default function HexMap({ initial }: { initial?: BuiltRegion }) {
             />
           )}
           {/* 6.1d, ruling 5: the pill shows from the first stage; its strip's card, when the rest is in. */}
-          {first && choice && !failed && (
-            <Pill
-              data={first}
-              choice={choice}
-              seen={seen}
-              // 6.1d: the card is in the page only once the rest is in.
-              open={legendOpen && data !== null}
-              legendId={LEGEND_ID}
-              stripRef={stripRef}
-              onToggle={toggleLegend}
-              className={`follows-sheet ${sheetShown && sheet === "full" ? "invisible" : ""} ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+8px)] left-[10px] min-[900px]:bottom-[14px] min-[900px]:left-[14px] min-[1280px]:hidden ${panelShown ? "min-[900px]:right-[466px]" : "min-[900px]:right-[62px]"}`}
-            />
+          {/* 6.3a-6, amendment 1: Whole map, then the pill, in a wrapper that takes the pill's place
+            and placing classes (and no press). Under 900 px the control sits 8 px above the pill,
+            their right edges equal, whatever the pill's height; it is hidden while the pill's legend
+            card is open and until the pill shows. From 900 px it is placed from the wrapper by fixed
+            offsets onto the zoom card (38 by 72 px, 14 px from the foot, its right edge 48 px right
+            of the pill's): 8 px above the card, right edges equal. */}
+          {(pillShown || wholeShown) && (
+            <div
+              className={`follows-sheet pointer-events-none absolute z-10 flex flex-col items-end gap-2 ${sheetShown && sheet === "full" ? "invisible" : ""} ${sideShown ? "right-[354px]" : "right-[10px]"} bottom-[calc(var(--sheet-h)+8px)] left-[10px] min-[900px]:bottom-[14px] min-[900px]:left-[14px] ${panelShown ? "min-[900px]:right-[466px]" : "min-[900px]:right-[62px]"}`}
+            >
+              {wholeShown && (
+                <WholeMapLink
+                  onPress={wholeMap}
+                  className={`min-[900px]:absolute min-[900px]:right-[-48px] min-[900px]:bottom-[80px] ${!pillShown || (legendOpen && data !== null) ? "max-[899.98px]:invisible" : ""}`}
+                />
+              )}
+              {pillShown && (
+                <Pill
+                  data={first}
+                  choice={choice}
+                  seen={seen}
+                  // 6.1d: the card is in the page only once the rest is in.
+                  open={legendOpen && data !== null}
+                  legendId={LEGEND_ID}
+                  stripRef={stripRef}
+                  onToggle={toggleLegend}
+                  className="pointer-events-auto self-stretch min-[1280px]:hidden"
+                />
+              )}
+            </div>
           )}
           <ZoomButtons
             onZoom={zoom}
