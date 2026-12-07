@@ -7,7 +7,7 @@
   - **ADR 0011 is accepted** (Renzo, 2026-12-07), with IBTrACS as its one named exception. The terms NOAA states are in the record and in `docs/DATA_AUDIT.md`'s field note of that date. The cyclone layer stays.
   - **`DATA_AUDIT.md`'s Grid table has its row**, written by hand from `data/frozen/grid.v1.json` and `reports/grid/28/metrics.json`. A field note keeps the values.
   - **`numpy`, `shapely` and `pyproj` are declared** in `scripts/pyproject.toml` (Renzo approved `numpy`; PLAN §4.4). No locked version changed.
-  - **The retro is ruled**: 55 entries approved and 16 dropped, each marked in `docs/retro.md`. The approved ones are gathered into 24 rules in `docs/retro-rules-draft.md`. **None is in force yet.**
+  - **The retro is ruled**: 55 entries approved and 16 dropped, each marked in `docs/retro.md`. The approved ones are gathered into 26 rules in `docs/retro-rules-draft.md` (24 at first; Renzo's changes of 2026-12-07 are applied). **None is in force yet.**
   - **Ticket L1 is cut** in `docs/PHASES.md`: `ozciv audit` writes the Grid row.
 - **Done on GitHub and on this PC, outside the branch:** the repository's description is Renzo's wording; Dependabot alerts and security updates are on; 60 local branches whose pull requests were merged are deleted.
 - The hand-off before this one is `docs/handoff-archive/2026-12-07-after-6.4-merged.md`. It holds Phase 6's gate table.
@@ -40,7 +40,7 @@ Later work that needs its own Fable planning session: the playable game (PLAN §
   4. The five architecture proposals (`docs/AUDIT.md` §8): approve each or none. Fable's advice: none before the launch; then 3 and 2.
   5. The two old commits that hold the home-network address and the account path (AUDIT C3). Fable's advice: leave them.
   6. `task-progress.md` and two prompt files under `docs/` (AUDIT F6): keep or delete.
-  7. Two local branches were kept: `p3/3.3d-receipts` (its tip is not the head of pull request 23, so it may hold a commit that was never pushed) and `p3/3.3-remote-country-sentence` (checked out in an old scratch worktree).
+  7. Two stale local branches are left for Renzo to delete, because `git branch -D` is denied to a session on this PC: `p3/3.3-remote-country-sentence` (its tip is the head of merged pull request 19; its old worktree is removed) and `p3/3.3d-receipts` (one commit past pull request 23's head; the same work merged as pull request 24). A reminder is set for Friday 11 December 2026.
   8. The repository's monitoring, once traffic passes the trigger in `docs/MAINTAINING.md`.
 
 ## Gate status
