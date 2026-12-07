@@ -208,7 +208,7 @@ None set.
 
 ## Figure trace
 
-One row for each distinct figure in the two drafts and in the proof points. Pages were read from `out/` after `npm run build` on branch `p6/6.4-launch-kit` (from `main` at `9fe18da`). The addresses are given as served.
+One row for each distinct figure in the two drafts and in the proof points. Pages were read from `out/` after `npm run build` on branch `p6/6.4-launch-kit` (from `main` at `9fe18da`). The addresses are given as served. The LinkedIn rows were brought up to date on 2026-12-07 for the post as published.
 
 | Figure as written | Where it is used | Kind | Traced to | Period | Publisher |
 | --- | --- | --- | --- | --- | --- |
@@ -225,6 +225,9 @@ One row for each distinct figure in the two drafts and in the proof points. Page
 | 91% in five years | Thread post 4; proof points | Site | `/r/molonglo` (`out/r/molonglo.html`): "The population grew 91% in five years." Its row: "Population growth over five years", "June 2020 to June 2025" | June 2020 to June 2025 | Australian Bureau of Statistics |
 | 136 tests | Thread post 6; LinkedIn | Build | `docs/retro.md`, "2026-11-28 — session 2.1, grid generator: every check passed and the borders were wrong", Post seed: "passed 136 tests and every invariant" | — | — |
 | Up to 150 km | Thread post 6; LinkedIn | Build | The same entry, "What went wrong": "drawn as curves up to 150 km out of place" | — | — |
-| One weight | Thread post 6; LinkedIn | Build | The same entry, "What went wrong": "One term in the seating cost caused it." | — | — |
+| One weight | Thread post 6; LinkedIn (written "one setting") | Build | The same entry, "What went wrong": "One term in the seating cost caused it." | — | — |
 | A hundredfold | Thread post 6; LinkedIn | Build | The same entry, Post seed: "Fixed by cutting one weight a hundredfold"; `docs/DATA_AUDIT.md` Part 2, "The first grids bent the state borders": "the weight on that term went from 0.05 to 0.0005" | — | — |
 | Shares add up to 1 | LinkedIn | Build | `docs/retro.md`, "2026-11-28 — session 3.1a, ABS core: checks that could not fail", "What went wrong": "Each source unit's shares sum to 1" | — | — |
+| 26 draft rules | LinkedIn | Build | `docs/retro-rules-draft.md`: "they are gathered here into 26 rules" | — | — |
+| Mostly CC BY 4.0 | LinkedIn | Site | `README.md`, "Licence and data": "mostly Creative Commons Attribution 4.0"; `public/data/sources.v1.json`: 13 of its 20 sources carry CC BY 4.0 | — | — |
+| MIT licence | LinkedIn | Build | `LICENSE`: "MIT License" | — | — |
