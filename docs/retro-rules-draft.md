@@ -206,12 +206,13 @@ For the builder or the planning session, whatever the ticket.
 
 ### 25. Hand off at half the context
 
-**At each task boundary, read the context figure. At 50% used, stop and hand off; the hand-off states the figure.**
+**At each task boundary, read the context figure from the session's own gauge. At 50% used, stop and hand off; the hand-off states the figure.**
 
 - Goes to: the global `CLAUDE.md`, "Context & Handoffs", as a rewording of the line already there, and the `/handoff` command, which would write the figure into `HANDOFF.md`. No third copy of the rule.
 - From: 2026-11-28, session 4.1, visual direction, and the same session's "two layouts, checked at two sizes". Both say the session ran to about 67% of its context. Neither entry's rule change covered it.
 - The bare rule was already written twice when session 4.1 broke it: in the global `CLAUDE.md` and in `docs/PHASES.md` §1. Neither said when to look, and nothing recorded that anyone had. The moment and the figure in the hand-off are what this rule adds.
 - Checked on 2026-12-07: the limit is 50%. The status line flags a hand-off at 50% and again at 65% (`~/.claude/hooks/statusline.cjs`). It was 40% until 2026-10-03. `~/.claude/docs/PHASE1-EVAL-SET.md` still says 40% and is out of date.
+- Why "the session's own gauge": the percentage is a share of the session's window, and the window is not always the model's. On 2026-12-07 the planning session's window was 400K (the app's Context panel, and `get_usage`), while the token countdown the model sees ran down from 1M. The session read the countdown, took 360K used for 36%, and was compacted at 92% of its real window. Renzo's screenshot of the panel is what showed it.
 
 ---
 

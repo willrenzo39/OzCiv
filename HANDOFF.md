@@ -1,9 +1,10 @@
-# HANDOFF — 2026-12-07 — after the loose ends before the launch post
+# HANDOFF — 2026-12-07 — after the retro rules' second pass
 
 ## State now
 
 - **Every session of Phase 6 is on `main`** (pull request 73, `a1fa8e6`). The site is live at https://oz-civ.vercel.app. Nothing has been posted: posting is Renzo's.
-- **This branch, `p6/6.4-loose-ends`, tidies what the launch post could be asked about.** It changes documents and the pipeline's dependency list. No site file, no site data and no pipeline code changes.
+- **This branch, `p6/6.4-retro-rules-second-pass`, changes three documents and is not pushed.** It holds Renzo's changes to `docs/retro-rules-draft.md`, this file and one retro entry. Pushing it and opening its pull request wait for Renzo's word.
+- **The loose ends before the launch post are on `main`** (pull request 74, `0bf327e`). They changed documents and the pipeline's dependency list:
   - **ADR 0011 is accepted** (Renzo, 2026-12-07), with IBTrACS as its one named exception. The terms NOAA states are in the record and in `docs/DATA_AUDIT.md`'s field note of that date. The cyclone layer stays.
   - **`DATA_AUDIT.md`'s Grid table has its row**, written by hand from `data/frozen/grid.v1.json` and `reports/grid/28/metrics.json`. A field note keeps the values.
   - **`numpy`, `shapely` and `pyproj` are declared** in `scripts/pyproject.toml` (Renzo approved `numpy`; PLAN §4.4). No locked version changed.
@@ -14,15 +15,15 @@
 
 ## What was not verified
 
-- That Dependabot reads the three new packages. It reads the default branch, so that shows only after the merge.
 - WMO's list of the conditions countries have set on commercial re-export, and the Bureau of Meteorology's own terms for its cyclone database. Neither was read (the Bureau's site refuses automated requests).
 - `ozciv audit` was not run. The Grid row was checked by script against the two files it was copied from.
 - Carried: the card X draws and the picture LinkedIn uses in a real post; real Safari, an iPad and a trackpad.
 
 ## Next session
 
-There is no build session to start. In order:
+There is no build session to start. This session handed off at 50% of its context (a 400K window). In order:
 
+0. On Renzo's word, push `p6/6.4-retro-rules-second-pass` and open its pull request. Renzo merges.
 1. Renzo posts the launch drafts (`docs/launch/`) when he chooses, and looks at the card X draws and the picture LinkedIn uses. A wrong one is a ticket for Fable to cut.
 2. Renzo reviews `docs/retro-rules-draft.md`. On his word, rule by rule, the planning session writes them into the `ship-loop` skill and the global `CLAUDE.md` (read `writing-for-agents` first).
 3. Ticket L1, before or with the next data refresh.
@@ -59,3 +60,4 @@ Phase 6's gate is in the archived hand-off named above; nothing in it changed. T
 - `ozciv audit` rebuilds everything between `DATA_AUDIT.md`'s AUTO markers. A row written there by hand lasts until the next run; put what must last in a field note.
 - A branch that was squash-merged cannot be deleted with `git branch -d`. The safe test is that its tip equals the head of its merged pull request.
 - "No licence, citation requested" was a reading of a metadata record. The product page had a terms paragraph beside it.
+- In the desktop app, read the context figure from `get_usage` or the Context panel. The token countdown ran down from 1M while this session's window was 400K, and the session was compacted at 92% before it noticed.
