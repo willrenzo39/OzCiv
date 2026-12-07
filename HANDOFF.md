@@ -4,7 +4,7 @@
 
 - **Every session of Phase 6 is on `main`** (pull request 73, `a1fa8e6`). The site is live at https://oz-civ.vercel.app. **The LinkedIn post went out on 2026-12-07**, on Renzo's word, from his profile through Chrome; its text and link are in `docs/launch/linkedin-post.md`. The X thread is not posted.
 - **All 26 retro rules are in force** (Renzo, 2026-12-07 and 2026-12-08; rules 4 and 9 with a change of wording). They are written into six files under `~/.claude/`, outside this repository. `docs/retro-rules-draft.md` holds each ruling, the file it went to, and where the backups are (`<file>.bak-2026-12-08` beside each file that existed).
-- **This branch, `p6/6.4-retro-rules-in-force`, changes two documents**: the draft, with the rulings, and this file. It is committed and not pushed. On Renzo's word, push it and open a pull request; Renzo merges.
+- **This branch, `p6/6.4-retro-rules-in-force`, changes two documents**: the draft, with the rulings, and this file. It is pushed, on Renzo's word of 2026-12-08. Renzo merges its pull request.
 - **The LinkedIn post's documents are on `main`** (pull request 76, `7ed9202`).
 - **The retro rules' second pass is on `main`** (pull request 75, `9117513`).
 - **The loose ends before the launch post are on `main`** (pull request 74, `0bf327e`). They changed documents and the pipeline's dependency list:
