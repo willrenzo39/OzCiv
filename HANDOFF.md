@@ -3,7 +3,7 @@
 ## State now
 
 - **Every session of Phase 6 is on `main`** (pull request 73, `a1fa8e6`). The site is live at https://oz-civ.vercel.app. Nothing has been posted: posting is Renzo's.
-- **This branch, `p6/6.4-retro-rules-second-pass`, changes three documents and is not pushed.** It holds Renzo's changes to `docs/retro-rules-draft.md`, this file and one retro entry. Pushing it and opening its pull request wait for Renzo's word.
+- **This branch, `p6/6.4-retro-rules-second-pass`, changes three documents and is pull request 75, open.** It holds Renzo's changes to `docs/retro-rules-draft.md`, this file and one retro entry. Renzo merges it.
 - **The loose ends before the launch post are on `main`** (pull request 74, `0bf327e`). They changed documents and the pipeline's dependency list:
   - **ADR 0011 is accepted** (Renzo, 2026-12-07), with IBTrACS as its one named exception. The terms NOAA states are in the record and in `docs/DATA_AUDIT.md`'s field note of that date. The cyclone layer stays.
   - **`DATA_AUDIT.md`'s Grid table has its row**, written by hand from `data/frozen/grid.v1.json` and `reports/grid/28/metrics.json`. A field note keeps the values.
@@ -23,7 +23,7 @@
 
 There is no build session to start. This session handed off at 50% of its context (a 400K window). In order:
 
-0. On Renzo's word, push `p6/6.4-retro-rules-second-pass` and open its pull request. Renzo merges.
+0. Renzo merges pull request 75. Then pull `main` and read its CI.
 1. Renzo posts the launch drafts (`docs/launch/`) when he chooses, and looks at the card X draws and the picture LinkedIn uses. A wrong one is a ticket for Fable to cut.
 2. Renzo reviews `docs/retro-rules-draft.md`. On his word, rule by rule, the planning session writes them into the `ship-loop` skill and the global `CLAUDE.md` (read `writing-for-agents` first).
 3. Ticket L1, before or with the next data refresh.
