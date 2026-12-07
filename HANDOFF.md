@@ -1,9 +1,10 @@
-# HANDOFF — 2026-12-07 — after the retro rules' second pass
+# HANDOFF — 2026-12-07 — after the LinkedIn post
 
 ## State now
 
-- **Every session of Phase 6 is on `main`** (pull request 73, `a1fa8e6`). The site is live at https://oz-civ.vercel.app. Nothing has been posted: posting is Renzo's.
-- **This branch, `p6/6.4-retro-rules-second-pass`, changes three documents and is pull request 75, open.** It holds Renzo's changes to `docs/retro-rules-draft.md`, this file and one retro entry. Renzo merges it.
+- **Every session of Phase 6 is on `main`** (pull request 73, `a1fa8e6`). The site is live at https://oz-civ.vercel.app. **The LinkedIn post went out on 2026-12-07**, on Renzo's word, from his profile through Chrome; its text and link are in `docs/launch/linkedin-post.md`. The X thread is not posted.
+- **This branch, `p6/6.4-linkedin-posted`, changes three documents**: the LinkedIn file holds the post as published, the figure trace in `docs/launch/product-profile.md` has its three new rows, and this file. Renzo merges its pull request.
+- **The retro rules' second pass is on `main`** (pull request 75, `9117513`).
 - **The loose ends before the launch post are on `main`** (pull request 74, `0bf327e`). They changed documents and the pipeline's dependency list:
   - **ADR 0011 is accepted** (Renzo, 2026-12-07), with IBTrACS as its one named exception. The terms NOAA states are in the record and in `docs/DATA_AUDIT.md`'s field note of that date. The cyclone layer stays.
   - **`DATA_AUDIT.md`'s Grid table has its row**, written by hand from `data/frozen/grid.v1.json` and `reports/grid/28/metrics.json`. A field note keeps the values.
@@ -17,14 +18,14 @@
 
 - WMO's list of the conditions countries have set on commercial re-export, and the Bureau of Meteorology's own terms for its cyclone database. Neither was read (the Bureau's site refuses automated requests).
 - `ozciv audit` was not run. The Grid row was checked by script against the two files it was copied from.
-- Carried: the card X draws and the picture LinkedIn uses in a real post; real Safari, an iPad and a trackpad.
+- Carried: the card X draws in a real post; real Safari, an iPad and a trackpad. LinkedIn's card was seen in the live post and is right: the map picture and the page's title.
 
 ## Next session
 
-There is no build session to start. This session handed off at 50% of its context (a 400K window). In order:
+There is no build session to start. This session ended at 71% of its context (a 400K window), past the hand-off line: it went on to post to LinkedIn on Renzo's word. In order:
 
-0. Renzo merges pull request 75. Then pull `main` and read its CI.
-1. Renzo posts the launch drafts (`docs/launch/`) when he chooses, and looks at the card X draws and the picture LinkedIn uses. A wrong one is a ticket for Fable to cut.
+0. Renzo merges this branch's pull request. Then pull `main` and read its CI.
+1. The X thread (`docs/launch/x-thread.md`) is not posted, and it is still in the first draft's voice. Renzo found the LinkedIn draft did not sound like him, so ask whether the thread gets the same rewrite before it goes out. After it is posted, look at the card X draws. A wrong one is a ticket for Fable to cut.
 2. Renzo reviews `docs/retro-rules-draft.md`. On his word, rule by rule, the planning session writes them into the `ship-loop` skill and the global `CLAUDE.md` (read `writing-for-agents` first).
 3. Ticket L1, before or with the next data refresh.
 
@@ -35,13 +36,13 @@ Later work that needs its own Fable planning session: the playable game (PLAN §
 - **Still-needs-Fable:** nothing open.
 - **Opus-ready:** ticket L1 (`docs/PHASES.md`, "Later ticket L1"). The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged; so is the fixture that blocks the network in tests (rule 24 of the draft), approved to be built after the launch.
 - **Renzo-only:**
-  1. Posting the launch drafts.
+  1. Posting the X thread, or telling a session to.
   2. Before any paid version: NCEI's answer on commercial use of IBTrACS, in writing (ADR 0011).
   3. `docs/retro-rules-draft.md`: which rules go into the skill and the global file.
   4. The five architecture proposals (`docs/AUDIT.md` §8): approve each or none. Fable's advice: none before the launch; then 3 and 2.
   5. The two old commits that hold the home-network address and the account path (AUDIT C3). Fable's advice: leave them.
   6. `task-progress.md` and two prompt files under `docs/` (AUDIT F6): keep or delete.
-  7. Two stale local branches are left for Renzo to delete, because `git branch -D` is denied to a session on this PC: `p3/3.3-remote-country-sentence` (its tip is the head of merged pull request 19; its old worktree is removed) and `p3/3.3d-receipts` (one commit past pull request 23's head; the same work merged as pull request 24). A reminder is set for Friday 11 December 2026.
+  7. Stale local branches are left for Renzo to delete (the two below, and the branches of pull request 75 and of this one), because `git branch -D` is denied to a session on this PC: `p3/3.3-remote-country-sentence` (its tip is the head of merged pull request 19; its old worktree is removed) and `p3/3.3d-receipts` (one commit past pull request 23's head; the same work merged as pull request 24). A reminder is set for Friday 11 December 2026.
   8. The repository's monitoring, once traffic passes the trigger in `docs/MAINTAINING.md`.
 
 ## Gate status
