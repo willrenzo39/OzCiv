@@ -1,28 +1,29 @@
-# HANDOFF — 2026-12-07 — after the loose ends before the launch post
+# HANDOFF — 2026-12-07 — after the retro rules' second pass
 
 ## State now
 
 - **Every session of Phase 6 is on `main`** (pull request 73, `a1fa8e6`). The site is live at https://oz-civ.vercel.app. Nothing has been posted: posting is Renzo's.
-- **This branch, `p6/6.4-loose-ends`, tidies what the launch post could be asked about.** It changes documents and the pipeline's dependency list. No site file, no site data and no pipeline code changes.
+- **This branch, `p6/6.4-retro-rules-second-pass`, changes three documents and is pull request 75, open.** It holds Renzo's changes to `docs/retro-rules-draft.md`, this file and one retro entry. Renzo merges it.
+- **The loose ends before the launch post are on `main`** (pull request 74, `0bf327e`). They changed documents and the pipeline's dependency list:
   - **ADR 0011 is accepted** (Renzo, 2026-12-07), with IBTrACS as its one named exception. The terms NOAA states are in the record and in `docs/DATA_AUDIT.md`'s field note of that date. The cyclone layer stays.
   - **`DATA_AUDIT.md`'s Grid table has its row**, written by hand from `data/frozen/grid.v1.json` and `reports/grid/28/metrics.json`. A field note keeps the values.
   - **`numpy`, `shapely` and `pyproj` are declared** in `scripts/pyproject.toml` (Renzo approved `numpy`; PLAN §4.4). No locked version changed.
-  - **The retro is ruled**: 55 entries approved and 16 dropped, each marked in `docs/retro.md`. The approved ones are gathered into 24 rules in `docs/retro-rules-draft.md`. **None is in force yet.**
+  - **The retro is ruled**: 55 entries approved and 16 dropped, each marked in `docs/retro.md`. The approved ones are gathered into 26 rules in `docs/retro-rules-draft.md` (24 at first; Renzo's changes of 2026-12-07 are applied). **None is in force yet.**
   - **Ticket L1 is cut** in `docs/PHASES.md`: `ozciv audit` writes the Grid row.
 - **Done on GitHub and on this PC, outside the branch:** the repository's description is Renzo's wording; Dependabot alerts and security updates are on; 60 local branches whose pull requests were merged are deleted.
 - The hand-off before this one is `docs/handoff-archive/2026-12-07-after-6.4-merged.md`. It holds Phase 6's gate table.
 
 ## What was not verified
 
-- That Dependabot reads the three new packages. It reads the default branch, so that shows only after the merge.
 - WMO's list of the conditions countries have set on commercial re-export, and the Bureau of Meteorology's own terms for its cyclone database. Neither was read (the Bureau's site refuses automated requests).
 - `ozciv audit` was not run. The Grid row was checked by script against the two files it was copied from.
 - Carried: the card X draws and the picture LinkedIn uses in a real post; real Safari, an iPad and a trackpad.
 
 ## Next session
 
-There is no build session to start. In order:
+There is no build session to start. This session handed off at 50% of its context (a 400K window). In order:
 
+0. Renzo merges pull request 75. Then pull `main` and read its CI.
 1. Renzo posts the launch drafts (`docs/launch/`) when he chooses, and looks at the card X draws and the picture LinkedIn uses. A wrong one is a ticket for Fable to cut.
 2. Renzo reviews `docs/retro-rules-draft.md`. On his word, rule by rule, the planning session writes them into the `ship-loop` skill and the global `CLAUDE.md` (read `writing-for-agents` first).
 3. Ticket L1, before or with the next data refresh.
@@ -40,7 +41,7 @@ Later work that needs its own Fable planning session: the playable game (PLAN §
   4. The five architecture proposals (`docs/AUDIT.md` §8): approve each or none. Fable's advice: none before the launch; then 3 and 2.
   5. The two old commits that hold the home-network address and the account path (AUDIT C3). Fable's advice: leave them.
   6. `task-progress.md` and two prompt files under `docs/` (AUDIT F6): keep or delete.
-  7. Two local branches were kept: `p3/3.3d-receipts` (its tip is not the head of pull request 23, so it may hold a commit that was never pushed) and `p3/3.3-remote-country-sentence` (checked out in an old scratch worktree).
+  7. Two stale local branches are left for Renzo to delete, because `git branch -D` is denied to a session on this PC: `p3/3.3-remote-country-sentence` (its tip is the head of merged pull request 19; its old worktree is removed) and `p3/3.3d-receipts` (one commit past pull request 23's head; the same work merged as pull request 24). A reminder is set for Friday 11 December 2026.
   8. The repository's monitoring, once traffic passes the trigger in `docs/MAINTAINING.md`.
 
 ## Gate status
@@ -59,3 +60,4 @@ Phase 6's gate is in the archived hand-off named above; nothing in it changed. T
 - `ozciv audit` rebuilds everything between `DATA_AUDIT.md`'s AUTO markers. A row written there by hand lasts until the next run; put what must last in a field note.
 - A branch that was squash-merged cannot be deleted with `git branch -d`. The safe test is that its tip equals the head of its merged pull request.
 - "No licence, citation requested" was a reading of a metadata record. The product page had a terms paragraph beside it.
+- In the desktop app, read the context figure from `get_usage` or the Context panel. The token countdown ran down from 1M while this session's window was 400K, and the session was compacted at 92% before it noticed.
