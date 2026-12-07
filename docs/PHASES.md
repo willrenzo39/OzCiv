@@ -128,6 +128,7 @@ Order is strict, with two exceptions:
 | 6.3a-5 A share preview for About and All regions | AFK, Opus | 6.3 part c's pull request (66) merged | Merged 2026-12-06 (pull request 68); its tags checked on the host |
 | 6.3a-6 What the site is, and the way back to the whole map | AFK, Opus | 6.3a-5 merged | Built and checked 2026-12-06 (Fable's check: 1,355 checks in three engines, the eight contributor checks, Lighthouse); then amended on Renzo's word (amendment 1: Whole map moves to the bottom right), built and checked again (1,463 checks). Merged 2026-12-06 (pull request 69); checked on the host |
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name (given 2026-12-06: OzCiv) | Ticket cut 2026-12-06; built 2026-12-06 on `p6/6.4-launch-kit` (three drafts in `docs/launch/`, every figure traced); checked by Fable 2026-12-06 (493 checks). Merged 2026-12-07 (pull request 72). Nothing posted: posting is Renzo's |
+| L1 `ozciv audit` writes the Grid row | AFK, Opus | Nothing. To be built before, or with, the next data refresh | Ticket cut 2026-12-07. Not started |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
 
@@ -4845,6 +4846,67 @@ Build the amendment on p6/6.3a-6-first-minute, tests first, red before the code.
 **After the build.** Fable checks it with its own script (the counts, the order, the quoted sentences against the built pages and the host, each link answering on the host, ruling 7's words, the trace rows, the diff's reach). Then Renzo reads every sentence on the pull request, because they go out under his name. **Posting is Renzo's.** At the launch post he looks at the card X draws and the picture LinkedIn uses (carried from 6.3 part d).
 
 **Acceptance of the session:** three files; every figure traced; nothing posted.
+
+---
+
+### Later ticket L1 — `ozciv audit` writes the Grid row · **Opus** · effort low · not started
+
+Cut by Fable on 2026-12-07, on Renzo's word. It belongs to no phase: it is built before, or with, the next data refresh.
+
+- **Type:** AFK
+- **Blocked by:** nothing
+- **Branch:** `l1-audit-grid-row`, cut from `main`
+
+**Why.** PLAN §12 says the generated part of `DATA_AUDIT.md` carries the grid's metrics. `ozciv audit` writes the Grid table's header and no row (AUDIT F3). The row in the file was written by hand on 2026-12-07, inside the block the command rebuilds, so the next run of `ozciv audit` removes it.
+
+**User stories**
+
+- As Renzo at a data refresh, I run `ozciv audit` and the Grid table still has its row.
+- As a reader of `DATA_AUDIT.md`, I see the frozen grid's measures in Part 1, written from the files and not by hand.
+
+**Out of scope.** The grid generator, `data/frozen/grid.v1.json`, every file under `reports/grid/`, every site file, and every other table of the audit. No new package.
+
+**Rulings**
+
+1. **Where the values come from.** Two committed files: the frozen grid, `data/frozen/grid.v1.json`, which `audit.run` already loads, and that grid's metrics, `reports/grid/<width>/metrics.json`, where `<width>` is the grid's `hex_width_m` in whole kilometres (28).
+2. **One pure function**, `grid_row(grid, metrics)`, returns the row's eight cells as strings:
+   - Hex width: `hex_width_m` ÷ 1,000, then ` km`.
+   - Land hexes: the count of `hexes.kind` equal to 0, with a comma for thousands.
+   - Land overlap: `land_iou`, to three decimals.
+   - Regions seated: `{seated} of {seated + inset}; the other {inset} are inset regions`, from the lengths of `regions` and `inset_regions`.
+   - Districts: `districts`.
+   - Displaced hexes: the sum of `hexes.displaced`.
+   - Repair-pass changes: the length of `repair_changes`.
+   - Enlargement by capital: each key of `enlargement.capital_city` in alphabetical order, as `{name} {factor to one decimal}×`, joined by `, `.
+3. **The row is written by `render`**, through a new argument `grid_table` that defaults to no rows, as `hex_table` does. The eight headings do not change. With no rows, `render` writes the header alone, as today.
+4. **The line under the table** is written by `render` when there is a row, word for word: "The frozen grid, `data/frozen/grid.v1.json`, as measured in `reports/grid/28/metrics.json`. The settings and the definitions are in the field note of 2026-12-07." The width in the path comes from ruling 1.
+5. **The metrics must be this grid's.** The audit fails, naming the field, if any of these differ between the two files: `hex_width_km` against `hex_width_m` ÷ 1,000; `land_hexes` against the count of ruling 2; `displaced_hexes` against the sum of ruling 2; `seated_regions` against the length of `regions`; `land_threshold_pct`; `origin`.
+6. **A missing metrics file is a failure of the audit, not a crash.** The message names the path. The header is still written.
+7. **The expected row is this literal**, copied from `DATA_AUDIT.md` as merged on 2026-12-07, and the test takes it from the ticket:
+
+   `| 28 km | 11,329 | 0.982 | 336 of 340; the other 4 are inset regions | 230 | 187 | 2 | Australian Capital Territory 2.9×, Greater Adelaide 4.0×, Greater Brisbane 1.7×, Greater Darwin 0.9×, Greater Hobart 2.4×, Greater Melbourne 2.7×, Greater Perth 2.2×, Greater Sydney 2.6× |`
+
+**Acceptance**
+
+| # | Check | It must fail on |
+|---|---|---|
+| 1 | `grid_row` on the two committed files gives ruling 7's literal, cell for cell. Both files are committed, so the test runs in CI | The capitals in the file's own order; `land_iou` to two decimals; a count without its comma |
+| 2 | With `land_hexes` in a copy of the metrics changed by one, ruling 5's check reports a failure that names `land_hexes`. The same for each other field of ruling 5 | A check that compares the metrics with themselves |
+| 3 | With the metrics path pointing at a file that is not there, the audit's failures name the path and nothing raises | A crash; an empty list of failures |
+| 4 | `render` with no `grid_table` gives the header alone, and the five earlier tests that call `render` pass unchanged: `test_audit.py` (four calls) and `test_audit_terrain.py` (one) | A required argument |
+| 5 | On the real data, `uv run --project scripts ozciv audit` exits 0, and `git diff docs/DATA_AUDIT.md` shows no changed line between `### Grid` and `### Hexes` | A row that differs from the hand-written one by a character |
+
+**Finish line**
+
+- `uv run --project scripts pytest scripts/tests`
+- `uv run --project scripts ozciv audit`, twice; the second run leaves `docs/DATA_AUDIT.md` unchanged. It needs `data/raw/`; if that is empty, run `ozciv fetch` first.
+- The checks in `CONTRIBUTING.md`.
+
+**Notes for the builder.**
+
+- The decision space is mechanical. If the real run changes any line of `DATA_AUDIT.md` outside the Grid table, do not fix it: list the lines in `HANDOFF.md` as still-needs-Fable.
+- Every expected value in this ticket was printed by a script on 2026-12-07 from the two committed files. If either file has changed since, stop and say so.
+- Read: PLAN §12, the field note "The Grid table, filled by hand" in `docs/DATA_AUDIT.md`, and `scripts/ozciv/audit.py` from `render` to `replace_generated`.
 
 ---
 
