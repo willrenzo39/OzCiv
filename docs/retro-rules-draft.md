@@ -13,7 +13,7 @@ The files are outside this repository, under `~/.claude/`. Each one that existed
 - `commands/pre-deploy.md`: rule 11a.
 - `skills/renzo-testing/SKILL.md`: rule 24.
 
-Section D's two chores are not started.
+Section D's two chores, on 2026-12-08: the fixture's ticket is cut and not built; the skill repair is written, on Renzo's yes, and not yet seen loaded.
 
 How to read a rule: the paragraph in bold under the heading is the wording in force. "Goes to" is the file it would be written into. "From" is the retro entries it replaces, by their date and name in `docs/retro.md`.
 
@@ -275,10 +275,13 @@ For the builder or the planning session, whatever the ticket.
 
 ## D. Chores, not rules
 
-Two pieces of work that the retro approved and that no rule above does. Neither is started (2026-12-08); each waits for Renzo's word, and the fixture needs its own ticket.
+Two pieces of work that the retro approved and that no rule above does. Renzo's word to start both was given on 2026-12-08. Each one's state is in its own line.
 
 - **Repair the `grill-with-docs` skill.** It runs the interview itself, or points to `grill-me`, and takes the glossary and decision paths from the project. Checked on 2026-12-07: it still calls a `grilling` skill that is not installed, and still writes to `CONTEXT.md` and `docs/adr/`. From: 2026-11-28, session 1.0, ratify decisions.
+  - **State (2026-12-08): written, on Renzo's yes of that date.** `grill-me` had the same fault: its whole body was a call to `grilling`. That skill was moved to `~/.claude/skills-archive/grilling/` on 2026-08-23, with fourteen others that nobody had called by name. The repair puts the interview's text back into `grill-me`, word for word from the archived copy; points `grill-with-docs` at `grill-me`; and has `grill-with-docs` use the glossary and the decision folder the project already has, with `ship-loop`'s defaults in a project that has neither. Four files changed under `~/.claude/skills/`, each with a `.bak-2026-12-08` copy beside it: `grill-me/SKILL.md`, and `SKILL.md`, `CONTEXT-FORMAT.md` and `ADR-FORMAT.md` in `grill-with-docs/`.
+  - **Not verified:** the session that wrote it loaded both skills and was served the text from before the edit, so the new text has not been seen loaded. On disk, neither skill calls `grilling`, and everything they name exists.
 - **Build this project's network fixture.** One autouse fixture in `scripts/tests/conftest.py` makes any real network connection fail the test. A code change, approved to be built after the launch. `scripts/tests/conftest.py` does not exist yet. From: 2026-11-28, session 1.2, "a test reached the network".
+  - **State (2026-12-08): ticket cut, not built.** It is "Later ticket L2" in `docs/PHASES.md`. Measured for the ticket: no test opens a connection today, and all 604 pass under a prototype of the fixture.
 
 ---
 

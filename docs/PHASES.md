@@ -129,6 +129,7 @@ Order is strict, with two exceptions:
 | 6.3a-6 What the site is, and the way back to the whole map | AFK, Opus | 6.3a-5 merged | Built and checked 2026-12-06 (Fable's check: 1,355 checks in three engines, the eight contributor checks, Lighthouse); then amended on Renzo's word (amendment 1: Whole map moves to the bottom right), built and checked again (1,463 checks). Merged 2026-12-06 (pull request 69); checked on the host |
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name (given 2026-12-06: OzCiv) | Ticket cut 2026-12-06; built 2026-12-06 on `p6/6.4-launch-kit` (three drafts in `docs/launch/`, every figure traced); checked by Fable 2026-12-06 (493 checks). Merged 2026-12-07 (pull request 72). Nothing posted: posting is Renzo's |
 | L1 `ozciv audit` writes the Grid row | AFK, Opus | Nothing. To be built before, or with, the next data refresh | Ticket cut 2026-12-07. Not started |
+| L2 The pipeline's tests cannot reach the network | AFK, Opus | Nothing | Ticket cut 2026-12-08. Not started |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
 
@@ -4907,6 +4908,69 @@ Cut by Fable on 2026-12-07, on Renzo's word. It belongs to no phase: it is built
 - The decision space is mechanical. If the real run changes any line of `DATA_AUDIT.md` outside the Grid table, do not fix it: list the lines in `HANDOFF.md` as still-needs-Fable.
 - Every expected value in this ticket was printed by a script on 2026-12-07 from the two committed files. If either file has changed since, stop and say so.
 - Read: PLAN §12, the field note "The Grid table, filled by hand" in `docs/DATA_AUDIT.md`, and `scripts/ozciv/audit.py` from `render` to `replace_generated`.
+
+---
+
+### Later ticket L2 — the pipeline's tests cannot reach the network · **Opus** · effort low · not started
+
+Cut by Fable on 2026-12-08, on Renzo's word. It belongs to no phase. It is the fix of the retro entry "a test reached the network" (2026-11-28, session 1.2), approved on 2026-12-07 to be built after the launch.
+
+- **Type:** AFK
+- **Blocked by:** nothing
+- **Branch:** `l2-tests-no-network`, cut from `main`
+
+**Why.** The pipeline's tests stay offline by convention only. In session 1.2 an old test began downloading about 200 MB on every run, and it was noticed only because the suite got slower. Nothing fails when a test opens a connection, and `scripts/tests/conftest.py` does not exist.
+
+**User stories**
+
+- As a builder whose test opens a connection, I get a failed test that names the host, not a slower suite.
+- As Renzo, I run the pipeline's tests with no connection and know they needed none.
+
+**Out of scope.** Every file under `scripts/ozciv/`. Every earlier test file: none is edited. The site's tests. No new package: `pytest` and the standard library only. Connections made by compiled libraries (GDAL under `rasterio`, PROJ under `pyproj`) do not go through Python's `socket` module, and this fixture does not see them. No exception for the machine's own address (ruling 4).
+
+**Rulings**
+
+1. **One new file, one fixture.** `scripts/tests/conftest.py` holds one fixture, `no_network`, with `autouse=True` and `scope="session"`. Session scope puts it in place before any module-scoped fixture runs (`built` in `test_grid_build.py` is one).
+2. **What it replaces**, with pytest's own `MonkeyPatch`, for the whole run: `socket.socket.connect`, `socket.socket.connect_ex` and `socket.getaddrinfo`. `httpx` is the pipeline's only network client (`scripts/ozciv/fetch.py`), and it reaches a host through `getaddrinfo` and then `connect`.
+3. **Each replacement calls `pytest.fail`**, with the message `a test reached the network: {name} {target!r}`. `{name}` is `connect`, `connect_ex` or `getaddrinfo`. `{target}` is the address given to `connect` or `connect_ex`, or the host given to `getaddrinfo`. The exception `pytest.fail` raises is not an `Exception`, so an `except Exception` in the pipeline cannot hide it.
+4. **There is no way out of it**: no marker, no environment variable, no list of allowed hosts, and no exception for `127.0.0.1` or `localhost`. No test connects to anything today (ruling 5). A later test that needs a server on the machine gets a ruling of its own.
+5. **It changes no earlier test's result.** Measured on 2026-12-08, on `main` at `a8a9366`, with a prototype of rulings 1 to 3 loaded as a plugin from outside the repo: all 604 tests in the 25 test files pass, and a probe that recorded every call of the three functions saw none. The count is what `uv run --project scripts pytest scripts/tests` reports as passed.
+6. **The fixture's own tests** are in one new file, `scripts/tests/test_no_network.py`. They use only two targets, neither of which can reach a real host: the address `192.0.2.1`, which is reserved for documentation, on a socket with a timeout of 2 seconds; and the host `example.invalid`, which never resolves. So with the fixture missing they fail in seconds and download nothing.
+7. **The expected messages are these literals**, printed by the prototype on 2026-12-08, and the tests take them from the ticket:
+   - `a test reached the network: connect ('192.0.2.1', 80)`
+   - `a test reached the network: connect_ex ('192.0.2.1', 80)`
+   - `a test reached the network: getaddrinfo 'example.invalid'`
+
+**Acceptance**
+
+Rows 1 to 5 are tests in `test_no_network.py`. In each, "raises" means `pytest.raises(pytest.fail.Exception)`.
+
+| # | Check | It must fail on |
+|---|---|---|
+| 1 | `connect(("192.0.2.1", 80))` on a new socket raises, with ruling 7's first message | No `conftest.py` (the socket times out instead); the fixture without `autouse` |
+| 2 | `connect_ex(("192.0.2.1", 80))` on a new socket raises, with ruling 7's second message | A fixture that replaces `connect` alone |
+| 3 | `make_client()` from `ozciv.fetch`, then `.get("https://example.invalid/")`, raises, with ruling 7's third message | A fixture that leaves `getaddrinfo` alone (`httpx.ConnectError` instead) |
+| 4 | Row 3's call inside `try: … except Exception: pass` still raises | A fixture that raises `RuntimeError` or `OSError` |
+| 5 | A module-scoped fixture in the test file makes row 1's call and returns what was raised; a test asserts it is a `pytest.fail.Exception` | The fixture at function scope |
+| 6 | `uv run --project scripts pytest scripts/tests --ignore=scripts/tests/test_no_network.py` reports 604 passed, and `git diff --stat main -- scripts/` names two files, both new | An edited earlier test; a changed pipeline file |
+| 7 | Session 1.2's incident, by hand, once, not committed: with line 53 of `scripts/tests/test_cli.py` (`monkeypatch.setattr(cli, "SOURCES", {})`) commented out, `test_fetch_with_no_sources_writes_an_empty_manifest` fails with ruling 3's message naming a host, and the run downloads nothing. The line is put back, and `git diff scripts/tests/test_cli.py` is empty. The message goes into the hand-off | A test that passes; a download that starts |
+
+Row 7 as measured with the prototype on 2026-12-08: the message was `a test reached the network: getaddrinfo 'www.abs.gov.au'`, and the temporary folder held no file. The host may differ if the source registry has changed; the row asserts ruling 3's form, not that host.
+
+**Finish line**
+
+- `uv run --project scripts pytest scripts/tests/test_no_network.py scripts/tests/test_cli.py scripts/tests/test_fetch.py`, first: the new file, and the two earlier files nearest the change (the test of the incident, and the tests that stand a `httpx.MockTransport` in for the network).
+- `uv run --project scripts pytest scripts/tests`
+- `npm run format:check`, for this file and `HANDOFF.md`.
+
+**Notes for the builder.**
+
+- The decision space is mechanical. If an earlier test fails under the fixture, do not edit that test and do not add a way out: name the test and its message in `HANDOFF.md` as still-needs-Fable.
+- Tests first, red before the code. With `test_no_network.py` written and no `conftest.py`, its tests fail: the prototype's five failed in about 11 seconds, none of them by downloading.
+- The other files CI runs are not touched, so the site's checks in `CONTRIBUTING.md` are not part of this finish line. CI runs the pipeline's tests on Linux; the build runs them on Windows. Read CI's result on the pull request before the hand-off calls the ticket done.
+- Read: the retro entry "a test reached the network" in `docs/retro.md`, the field note "A test was downloading 200 MB" in `docs/DATA_AUDIT.md`, `scripts/tests/test_cli.py` lines 52 to 55, and `make_client` in `scripts/ozciv/fetch.py`.
+
+**Kickoff:** "Read HANDOFF.md, then 'Later ticket L2' in docs/PHASES.md. Build L2 on l2-tests-no-network, tests first, red before the code. Stop before the pull request for Renzo's word."
 
 ---
 

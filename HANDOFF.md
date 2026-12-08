@@ -1,10 +1,14 @@
-# HANDOFF — 2026-12-08 — after the retro rules went into force
+# HANDOFF — 2026-12-08 — section D's chores: one ticket cut, one repair written
 
 ## State now
 
 - **Every session of Phase 6 is on `main`** (pull request 73, `a1fa8e6`). The site is live at https://oz-civ.vercel.app. **The LinkedIn post went out on 2026-12-07**, on Renzo's word, from his profile through Chrome; its text and link are in `docs/launch/linkedin-post.md`. The X thread is not posted.
 - **All 26 retro rules are in force** (Renzo, 2026-12-07 and 2026-12-08; rules 4 and 9 with a change of wording). They are written into six files under `~/.claude/`, outside this repository. `docs/retro-rules-draft.md` holds each ruling, the file it went to, and where the backups are (`<file>.bak-2026-12-08` beside each file that existed).
-- **This branch, `p6/6.4-retro-rules-in-force`, changes two documents**: the draft, with the rulings, and this file. It is pushed, on Renzo's word of 2026-12-08. Renzo merges its pull request.
+- **The rulings are on `main`** (pull request 77, `a8a9366`).
+- **Section D's two chores were started on Renzo's word of 2026-12-08**, in the session that put the rules into force (it could not start a new one: a session started by another session cannot, while Renzo is on Remote Control).
+  - **Ticket L2 is cut** in `docs/PHASES.md`, "Later ticket L2": one session-wide fixture in `scripts/tests/conftest.py` that fails any test that reaches the network. It is not built.
+  - **The skill repair is written**, on Renzo's yes of 2026-12-08. `grill-me` was broken the same way as `grill-with-docs`: both called `grilling`, which was archived on 2026-08-23. Now `grill-me` holds the interview, `grill-with-docs` calls `grill-me` and uses the project's own glossary and decision folder. Four files changed under `~/.claude/skills/`, each with a `.bak-2026-12-08` copy beside it. The change as approved is in the shared notes folder, `grill-skills-proposal.md` (the folder is `%APPDATA%\Claude\side-session-notes\local_8e27c7c5-9d3e-4776-8c1a-77269ad5f3e4`).
+- **This branch, `p6/6.4-section-d-chores`, changes three documents**: `docs/PHASES.md` (ticket L2 and its row), the draft's section D, and this file. It is committed and not pushed. Push and pull request wait for Renzo's word.
 - **The LinkedIn post's documents are on `main`** (pull request 76, `7ed9202`).
 - **The retro rules' second pass is on `main`** (pull request 75, `9117513`).
 - **The loose ends before the launch post are on `main`** (pull request 74, `0bf327e`). They changed documents and the pipeline's dependency list:
@@ -21,31 +25,34 @@
 - WMO's list of the conditions countries have set on commercial re-export, and the Bureau of Meteorology's own terms for its cyclone database. Neither was read (the Bureau's site refuses automated requests).
 - `ozciv audit` was not run. The Grid row was checked by script against the two files it was copied from.
 - No session has run with the edited global files yet. They load at the next session's start, so nothing has shown that the `ship-loop` checklist's new line sends a planning session to `READINESS.md`.
+- Ticket L2's design was run as a prototype on this PC only (Windows). It has not run on Linux, where CI runs. Nobody has read the ticket cold as its builder.
+- The skill repair has not been seen loaded. This session loaded both skills after the edit and was served the old text, which it had read at its start. On disk, the edits match the approved text, neither skill calls `grilling`, and everything they name exists.
 - Carried: the card X draws in a real post; real Safari, an iPad and a trackpad. LinkedIn's card was seen in the live post and is right: the map picture and the page's title.
 
 ## Next session
 
-There is no build session to start. This session ended at 47% of its context (a 400K window, read from `get_usage`), just under the hand-off line. Start the next piece of work in a fresh session. In order:
+This session read 52% of its context used (a 400K window, read from `get_usage`) when this file was written, past the hand-off line, so it stopped here. Start the next piece of work in a fresh session. In order:
 
-0. Renzo merges this branch's pull request. Then pull `main` and read its CI.
-1. The X thread (`docs/launch/x-thread.md`) is not posted, and it is still in the first draft's voice. Renzo found the LinkedIn draft did not sound like him, so ask whether the thread gets the same rewrite before it goes out. After it is posted, look at the card X draws. A wrong one is a ticket for Fable to cut.
-2. The two chores in section D of `docs/retro-rules-draft.md` are not started: repairing the `grill-with-docs` skill, and this project's network fixture. Ask Renzo before either. The fixture is a code change and needs its own ticket.
-3. Ticket L1, before or with the next data refresh.
+0. Load `grill-me` and `grill-with-docs` once each and confirm the new text is what is served: `grill-me` opens with "Interview the user relentlessly", and `grill-with-docs` says to call `grill-me`. Record the result in section D of the draft and here. Do not start an interview.
+1. Ticket L2's build session (Opus 5.5, one ticket), on Renzo's word. Its kickoff line is at the end of the ticket. It must be started by Renzo or by a session he opened himself.
+2. This branch's push and pull request, on Renzo's word. Renzo merges.
+3. The X thread (`docs/launch/x-thread.md`) is not posted, and it is still in the first draft's voice. Renzo found the LinkedIn draft did not sound like him, so ask whether the thread gets the same rewrite before it goes out. After it is posted, look at the card X draws. A wrong one is a ticket for Fable to cut.
+4. Ticket L1, before or with the next data refresh.
 
 Later work that needs its own Fable planning session: the playable game (PLAN §2.2), and the refresh when the 2026 Census's first results are out (PLAN §14 names June 2027).
 
 ## Tier-tagged open items
 
 - **Still-needs-Fable:** nothing open.
-- **Opus-ready:** ticket L1 (`docs/PHASES.md`, "Later ticket L1"). The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged; so is the fixture that blocks the network in tests (rule 24 of the draft), approved to be built after the launch.
+- **Opus-ready:** ticket L2 and ticket L1 (`docs/PHASES.md`, "Later ticket L2" and "Later ticket L1"). The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
 - **Renzo-only:**
   1. Posting the X thread, or telling a session to.
   2. Before any paid version: NCEI's answer on commercial use of IBTrACS, in writing (ADR 0011).
-  3. Section D of `docs/retro-rules-draft.md`: whether and when each of the two chores is done.
+  3. Section D of `docs/retro-rules-draft.md`: the word to start ticket L2's build; the word to push this branch.
   4. The five architecture proposals (`docs/AUDIT.md` §8): approve each or none. Fable's advice: none before the launch; then 3 and 2.
   5. The two old commits that hold the home-network address and the account path (AUDIT C3). Fable's advice: leave them.
   6. `task-progress.md` and two prompt files under `docs/` (AUDIT F6): keep or delete.
-  7. Stale local branches are left for Renzo to delete (the two below, the branches of pull requests 75 and 76, and this one once it is merged), because `git branch -D` is denied to a session on this PC: `p3/3.3-remote-country-sentence` (its tip is the head of merged pull request 19; its old worktree is removed) and `p3/3.3d-receipts` (one commit past pull request 23's head; the same work merged as pull request 24). A reminder is set for Friday 11 December 2026.
+  7. Stale local branches are left for Renzo to delete (the two below, the branches of pull requests 75, 76 and 77, and this one once it is merged), because `git branch -D` is denied to a session on this PC: `p3/3.3-remote-country-sentence` (its tip is the head of merged pull request 19; its old worktree is removed) and `p3/3.3d-receipts` (one commit past pull request 23's head; the same work merged as pull request 24). A reminder is set for Friday 11 December 2026.
   8. The repository's monitoring, once traffic passes the trigger in `docs/MAINTAINING.md`.
 
 ## Gate status
@@ -54,9 +61,12 @@ Phase 6's gate is in the archived hand-off named above; nothing in it changed. T
 
 | Check | Result | Evidence |
 | --- | --- | --- |
-| A ruling on every rule in the draft | Pass: 26 inserted, 26 counted | the insert script's own assert, then `grep -c` |
-| Each global file against its backup | Pass: only the approved lines differ | `diff` of each file with its `.bak-2026-12-08` copy |
-| `READINESS.md` holds the 16 rules meant for it | Pass: 16 lines | `grep -c` |
+| The pipeline's tests as they are | Pass: 604 passed, 25 files | `uv run --project scripts pytest scripts/tests` |
+| No test opens a connection today | Pass: 0 calls seen | a probe plugin, outside the repo, recording `connect`, `connect_ex` and `getaddrinfo` |
+| Ticket L2's design, as a prototype outside the repo | Pass: its five tests pass with it and fail without it; one fails at function scope; all 604 earlier tests pass under it | the prototype's runs; the three messages in the ticket were printed by it |
+| Session 1.2's incident under the prototype | Stopped at `getaddrinfo 'www.abs.gov.au'`; no file written | a scratch test running `fetch` with the real registry |
+| The skill repair against its backups | Pass: only the approved lines differ; `grill-me`'s body equals the archived `grilling` body | `diff` of each file with its `.bak-2026-12-08` copy |
+| The edited skills, loaded | Not shown: the old text was served | the Skill tool, once for each |
 | Formatting | Pass | `npm run format:check` |
 
 ## Gotchas found this session
@@ -64,5 +74,9 @@ Phase 6's gate is in the archived hand-off named above; nothing in it changed. T
 - `ozciv audit` rebuilds everything between `DATA_AUDIT.md`'s AUTO markers. A row written there by hand lasts until the next run; put what must last in a field note.
 - A branch that was squash-merged cannot be deleted with `git branch -d`. The safe test is that its tip equals the head of its merged pull request.
 - "No licence, citation requested" was a reading of a metadata record. The product page had a terms paragraph beside it.
+- A skill that only other skills call looks "never invoked" to a clean-up that counts calls by name. Archiving `grilling` that way broke `grill-me` and `grill-with-docs` for three months. Before archiving a skill, grep the other skills for its name.
+- `socket.create_connection` calls `getaddrinfo` before `connect`, even for a numeric address. A test of `connect` itself has to call it on a socket directly.
+- An edit to a skill does not reach the session that made it: the Skill tool serves what the session read at its start. Check a skill edit from a fresh session.
+- A session started from another session cannot start a session while Renzo is on Remote Control. It can write the brief into the shared notes folder for a session he opens.
 - A session started from another session begins well into its window: this one read 34% used (of 400K) before its first edit, most of it the app's tools, connectors and the brief.
 - In the desktop app, read the context figure from `get_usage` or the Context panel. The token countdown ran down from 1M while this session's window was 400K, and the session was compacted at 92% before it noticed.
