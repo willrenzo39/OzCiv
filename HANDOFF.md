@@ -1,6 +1,11 @@
-# HANDOFF — 2026-12-08 — section D's chores: one ticket cut, one repair written
+# HANDOFF — 2026-12-08 — ticket L2 built, waiting for Renzo's word to push
 
 ## State now
+
+- **Ticket L2 is built** on the branch `l2-tests-no-network`, cut from `main` at `eadf0c7`, committed and not pushed. Two new files: `scripts/tests/conftest.py` (one session-scoped autouse fixture, `no_network`, replacing `socket.socket.connect`, `connect_ex` and `socket.getaddrinfo` with `pytest.fail`) and `scripts/tests/test_no_network.py` (acceptance rows 1 to 5). No earlier test and nothing under `scripts/ozciv/` changed. Push and pull request wait for Renzo's word.
+- **Row 7's message**, measured by hand on 2026-12-08: `a test reached the network: getaddrinfo 'www.abs.gov.au'`. The run's temporary folder held no file; line 53 of `test_cli.py` was put back and `git diff` of it is empty.
+- **Not yet done:** CI's result on the pull request (Linux). The ticket asks for it before calling L2 done; it cannot be read before the push.
+- The line below about `p6/6.4-section-d-chores` is out of date: that branch is merged as pull request 78 (`eadf0c7`).
 
 - **Every session of Phase 6 is on `main`** (pull request 73, `a1fa8e6`). The site is live at https://oz-civ.vercel.app. **The LinkedIn post went out on 2026-12-07**, on Renzo's word, from his profile through Chrome; its text and link are in `docs/launch/linkedin-post.md`. The X thread is not posted.
 - **All 26 retro rules are in force** (Renzo, 2026-12-07 and 2026-12-08; rules 4 and 9 with a change of wording). They are written into six files under `~/.claude/`, outside this repository. `docs/retro-rules-draft.md` holds each ruling, the file it went to, and where the backups are (`<file>.bak-2026-12-08` beside each file that existed).
@@ -44,7 +49,7 @@ Later work that needs its own Fable planning session: the playable game (PLAN §
 ## Tier-tagged open items
 
 - **Still-needs-Fable:** nothing open.
-- **Opus-ready:** ticket L2 and ticket L1 (`docs/PHASES.md`, "Later ticket L2" and "Later ticket L1"). The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
+- **Opus-ready:** ticket L1 (`docs/PHASES.md`, "Later ticket L1"). After the push: read CI on L2's pull request and record it here. The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
 - **Renzo-only:**
   1. Posting the X thread, or telling a session to.
   2. Before any paid version: NCEI's answer on commercial use of IBTrACS, in writing (ADR 0011).
@@ -54,6 +59,18 @@ Later work that needs its own Fable planning session: the playable game (PLAN §
   6. `task-progress.md` and two prompt files under `docs/` (AUDIT F6): keep or delete.
   7. Stale local branches are left for Renzo to delete (the two below, the branches of pull requests 75, 76 and 77, and this one once it is merged), because `git branch -D` is denied to a session on this PC: `p3/3.3-remote-country-sentence` (its tip is the head of merged pull request 19; its old worktree is removed) and `p3/3.3d-receipts` (one commit past pull request 23's head; the same work merged as pull request 24). A reminder is set for Friday 11 December 2026.
   8. The repository's monitoring, once traffic passes the trigger in `docs/MAINTAINING.md`.
+
+## Ticket L2's checks (2026-12-08, Windows)
+
+| Row | Result | Evidence |
+| --- | --- | --- |
+| Red before the code | 5 failed in 7.8 s, none by downloading | `test_no_network.py` with no `conftest.py` |
+| 1 to 5 | Pass | `uv run --project scripts pytest scripts/tests/test_no_network.py` |
+| Each row fails on its named fault | Pass: no autouse → 5 fail; no `connect_ex` → row 2; no `getaddrinfo` → rows 3, 4 (`httpx.ConnectError`); `RuntimeError` → 5 fail; function scope → row 5 | temporary edits of `conftest.py`, restored (`cmp` equal) |
+| 6 | Pass: 604 passed; `git status` shows two new files only | `--ignore=scripts/tests/test_no_network.py` |
+| 7 | Pass: message above, no file written | by hand, not committed |
+| Finish line | 41 passed (three files); 609 passed (whole suite); format check below | the ticket's commands |
+| CI on Linux | Not run | waits for the push |
 
 ## Gate status
 
