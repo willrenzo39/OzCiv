@@ -128,8 +128,10 @@ Order is strict, with two exceptions:
 | 6.3a-5 A share preview for About and All regions | AFK, Opus | 6.3 part c's pull request (66) merged | Merged 2026-12-06 (pull request 68); its tags checked on the host |
 | 6.3a-6 What the site is, and the way back to the whole map | AFK, Opus | 6.3a-5 merged | Built and checked 2026-12-06 (Fable's check: 1,355 checks in three engines, the eight contributor checks, Lighthouse); then amended on Renzo's word (amendment 1: Whole map moves to the bottom right), built and checked again (1,463 checks). Merged 2026-12-06 (pull request 69); checked on the host |
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name (given 2026-12-06: OzCiv) | Ticket cut 2026-12-06; built 2026-12-06 on `p6/6.4-launch-kit` (three drafts in `docs/launch/`, every figure traced); checked by Fable 2026-12-06 (493 checks). Merged 2026-12-07 (pull request 72). Nothing posted: posting is Renzo's |
-| L1 `ozciv audit` writes the Grid row | AFK, Opus | Nothing. To be built before, or with, the next data refresh | Ticket cut 2026-12-07. Not started |
+| L1 `ozciv audit` writes the Grid row | AFK, Opus | Nothing. To be built before, or with, the next data refresh, and before L4 | Ticket cut 2026-12-07. Not started |
 | L2 The pipeline's tests cannot reach the network | AFK, Opus | Nothing | Ticket cut 2026-12-08; built 2026-12-08 on `l2-tests-no-network`; checked by Fable 2026-12-09 on Windows (rows 1 to 7). Merged 2026-12-09 (pull request 79, `b31aa83`); CI passed on Linux on the pull request and on `main` |
+| L3 The hexes of each region, from one function | AFK, Opus | Nothing | Ticket cut 2026-12-09 (AUDIT §8, proposal 3). Not started |
+| L4 A failed audit stops the build: the pass mark | AFK, Opus | L1 merged: both edit `scripts/ozciv/audit.py`, and L4's finish line runs `ozciv audit` and commits what it writes | Ticket cut 2026-12-09 (AUDIT D1; §8, proposal 5 in part). Not started. To be built before the next data refresh |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
 
@@ -4855,7 +4857,7 @@ Build the amendment on p6/6.3a-6-first-minute, tests first, red before the code.
 Cut by Fable on 2026-12-07, on Renzo's word. It belongs to no phase: it is built before, or with, the next data refresh.
 
 - **Type:** AFK
-- **Blocked by:** nothing
+- **Blocked by:** nothing. Ticket L4 waits for this one to be merged (ruled 2026-12-09): both edit `scripts/ozciv/audit.py`, and L4's finish line runs `ozciv audit` for real, which removes the hand-written Grid row until this ticket is in.
 - **Branch:** `l1-audit-grid-row`, cut from `main`
 
 **Why.** PLAN §12 says the generated part of `DATA_AUDIT.md` carries the grid's metrics. `ozciv audit` writes the Grid table's header and no row (AUDIT F3). The row in the file was written by hand on 2026-12-07, inside the block the command rebuilds, so the next run of `ozciv audit` removes it.
@@ -4971,6 +4973,214 @@ Row 7 as measured with the prototype on 2026-12-08: the message was `a test reac
 - Read: the retro entry "a test reached the network" in `docs/retro.md`, the field note "A test was downloading 200 MB" in `docs/DATA_AUDIT.md`, `scripts/tests/test_cli.py` lines 52 to 55, and `make_client` in `scripts/ozciv/fetch.py`.
 
 **Kickoff:** "Read HANDOFF.md, then 'Later ticket L2' in docs/PHASES.md. Build L2 on l2-tests-no-network, tests first, red before the code. Stop before the pull request for Renzo's word."
+
+---
+
+### What CI holds tickets L3 and L4 to
+
+Read on 2026-12-09 from `.github/workflows/ci.yml`, `package.json`, `.prettierignore` and `scripts/pyproject.toml`, before the two tickets were cut.
+
+- **The Site job** (Ubuntu, Node 22) runs, in order: `npm ci`, `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, then `npm run test:e2e` in Chromium only. It does not run `npm run size`, `npm run perf`, `npm run lighthouse` or `npm run shots`.
+- **The Pipeline job** (Ubuntu, uv 0.9.8, Python 3.12) runs `uv sync --project scripts --locked`, `uv run --project scripts ozciv --help` and `uv run --project scripts pytest scripts/tests`. It has no raw data, so it never runs `ozciv audit` or `ozciv build`: what those two do on the real files is checked on Renzo's PC only, and what CI can check is the committed files.
+- **`npm run format:check` does not read** `docs/`, `HANDOFF.md`, `scripts/`, `reports/`, `data/` or `public/data/` (`.prettierignore`; `npx prettier --file-info docs/PHASES.md` answers `"ignored": true`). It is a check of the site's code and of the root's other files. No lint or format check runs on the pipeline's Python: its only check is its tests.
+- **Every pipeline test runs under `no_network`** (ticket L2): a test that opens a connection fails.
+- **`main` needs both jobs green and a review.**
+
+---
+
+### Later ticket L3 — the hexes of each region, from one function · **Opus** · effort low · not started
+
+Cut by Fable on 2026-12-09. It is proposal 3 of `docs/AUDIT.md` §8 (finding E3), which Renzo approved on 2026-12-09. It belongs to no phase.
+
+- **Type:** AFK
+- **Blocked by:** nothing. It touches no file that L1 or L4 touches, so it can be built before, between or after them.
+- **Branch:** `l3-region-hexes`, cut from `main`
+
+**Why.** A region's territory is worked out from `hexes.v1.json` in three places: `buildTopology` in `src/lib/topology.ts` (the outlines, and the box round a territory), `buildNameIndex` in `src/lib/names.ts` (where a city's label sits) and `buildNoteCities` in `src/components/map/legendModel.ts` (the legend's note on the enlarged cities). The three loops do not ask the same question. The first keeps every cell that has a region. The other two also ask that the cell is a land hex or an inset hex. On today's files the answers are the same (ruling 2). After a later change to one of them they need not be, and then a city's label would sit over one set of hexes while the outline is drawn round another.
+
+**User stories**
+
+- As a builder who changes which cells belong to a region, I change one function, and the outlines, the city labels and the legend's note all follow.
+- As a visitor, I see no change.
+
+**Out of scope**
+
+- Anything a visitor sees. No picture is expected to change.
+- `locatorSvg` in `src/lib/sharemap.ts` (every hex that has a region, by row) and the loop in `src/lib/receipts.ts` (the regions with a displaced hex). Neither builds a list for each region.
+- The loops over `hexes.region` in the e2e specs. A test keeps its own, so that its expected values do not come from the code under test.
+- Renaming `Topology.regionHexes`; passing the topology into the names or the legend; a cache.
+- Proposals 1, 2 and 4 of `docs/AUDIT.md` §8, which are held.
+- Every file under `scripts/`, `data/` and `public/data/`. No new package.
+
+**Rulings**
+
+1. **One function.** `src/lib/topology.ts` exports `regionHexes(data: FirstStage): number[][]`: for each region, by region index, the ids of its hexes in ascending order.
+2. **One filter: the cell has a region** (`hexes.region[id] >= 0`), with no test of `kind`. It is the right filter for all three callers:
+   - PLAN §7 says `region` is −1 for coast-ring cells and sea wonders. So a cell that has a region is a land hex or an inset hex, and the test of `kind` in the names and in the legend excludes no cell. The pipeline writes the file that way (`hexes_doc` in `scripts/ozciv/export.py`), and `test_3_3b_3_cells_without_data_carry_none` in `scripts/tests/test_site_files.py` holds it on the committed file in CI.
+   - Measured on 2026-12-09 on the committed `public/data/hexes.v1.json`, by a Node script that reads the JSON and none of the site's code: of 12,064 cells, 11,329 land hexes and 4 inset hexes have a region, and 729 coast-ring cells and 2 sea wonders have none. The two filters give the same 340 lists, id for id.
+   - The outlines and the box (`regionBoundary`, `territoryBox`) use this filter today, so they do not change.
+   - An inset hex stays in its region's list. An inset region's outline is its inset hex's six sides, which `topology.test.ts` already holds.
+3. **Three callers, no other change.** `buildTopology` fills `Topology.regionHexes` from the function. `buildNameIndex` and `buildNoteCities` call it in place of their own loops. No signature changes, and no caller of those three changes. Each call makes its own pass over the cells, as each does today: four passes at load (the topology, the names, the legend card and the pill), about 0.15 ms each (the same script, Node 22.23, mean of 200 passes).
+4. **What the names and the legend give is unchanged.** The expected values of rows 3 and 4 were printed on 2026-12-09 by the script of ruling 2, from `hexes.v1.json`, `regions.v1.json` and `map.v1.json`, with a hex's centre at x = q + r ÷ 2 and y = r × √3 ÷ 2. Its figures for Sydney equal the ones `names.test.ts` has held since 4.2c (61.25 and 132.50).
+
+   | City (in `map.v1.json`'s order) | Label's `x` | Label's `top` | Hexes | Sum of the centres' x | Sum of the centres' y |
+   |---|---|---|---|---|---|
+   | Sydney | 61.25 | 132.50 | 47 | 2867.00 | 6380.88 |
+   | Melbourne | 41.25 | 146.36 | 40 | 1651.50 | 5985.10 |
+   | Brisbane | 71.50 | 108.25 | 39 | 2782.00 | 4387.28 |
+   | Perth | −53.25 | 125.57 | 21 | −1114.00 | 2689.87 |
+   | Adelaide | 22.25 | 134.23 | 19 | 422.00 | 2605.00 |
+   | Canberra | 55.25 | 140.30 | 10 | 552.50 | 1415.95 |
+   | Hobart | 46.25 | 169.74 | 6 | 276.00 | 1021.91 |
+   | Darwin (not enlarged: it has a label and no note) | −4.00 | 46.77 | 4 | | |
+   | Gold Coast | 72.75 | 115.18 | 10 | 729.00 | 1167.40 |
+   | Sunshine Coast | 72.75 | 106.52 | 7 | 510.00 | 753.44 |
+   | Newcastle | 65.00 | 131.64 | 3 | 195.00 | 396.64 |
+   | Wollongong | 59.75 | 140.30 | 4 | 239.00 | 562.92 |
+
+   Each figure is the value's `toFixed(2)`, with a true minus sign in this table and a hyphen in the test. So 132.5019 is written 132.50.
+
+**Acceptance**
+
+Rows 1 and 2 are tests in `src/lib/topology.test.ts`, row 3 in `src/lib/names.test.ts`, row 4 in `src/components/map/legendModel.test.ts`. All four read the committed site files through `siteData()`, as those files' tests do today.
+
+| # | Check | It must fail on |
+|---|---|---|
+| 1 | `regionHexes(data)` returns 340 lists. List *i* holds as many ids as region *i*'s `hexCount`, in ascending order, and holds its `seatHex`. The lengths sum to 11,333, and 234 lists hold one id. Sydney Inner City (11703) is `[11169]`; Goldfields (51103) holds 1,056. The four inset regions 10803, 90101, 90102 and 90104 are `[12059]`, `[12060]`, `[12061]` and `[12062]`. The sha256 of `JSON.stringify` of the 340 lists is `14f85e6861ae405fb6b28fce38277e7d4664ab096b750382225de5b6777be96f` | A function that keeps land hexes only (the four inset lists come back empty and the sum is 11,329); lists in any order but the region index |
+| 2 | `buildTopology(data).regionHexes` equals `regionHexes(data)`, list for list | A topology filled by another rule |
+| 3 | `buildNameIndex(data).cities` holds the twelve cities of ruling 4's table, each with its `x` and its `top` | A label worked out from a list that misses a hex of the city |
+| 4 | `buildNoteCities(data)` holds the eleven enlarged cities in `map.v1.json`'s order, each with as many centres as ruling 4's "Hexes", whose x and y sum to the table's two sums | A note worked out from a list that misses a hex of the city; Darwin in the list |
+| 5 | One copy. `git grep -nE "hexes\.region\[" -- src/lib/names.ts src/components/map/legendModel.ts` prints nothing, and `git grep -n "regionHexes(data)" -- src/lib/topology.ts src/lib/names.ts src/components/map/legendModel.ts` prints one call in each file. The first pattern's own test: the same command with `main` before the `--` prints four lines on `main` at `11fea65` (lines 89 and 90 of `names.ts`, 217 and 218 of `legendModel.ts`) | A loop left in either file |
+| 6 | Hand-off. The finish line passes. `git diff --stat main -- src e2e tests` names six files and no other: `topology.ts`, `names.ts`, `legendModel.ts` and their three test files. The review's findings are fixed or listed by severity | An edited earlier test; a changed component |
+
+**Earlier tests that may change, and why**
+
+- None. The new tests are added to three files that exist; no test in them is edited. Any earlier test that fails is a finding, not an edit.
+- The earlier tests nearest the change: `topology.test.ts` ("acceptance row 5: a region's boundary"), `names.test.ts` ("acceptance row 3: Sydney's label"), `legendModel.test.ts` ("noteCity"), and through `territoryBox` and `regionBoundary`: `view.test.ts`, `view-resize.test.ts` and `sharemap.test.ts`.
+
+**Finish line**
+
+- `npx vitest run src/lib/topology.test.ts src/lib/names.test.ts src/components/map/legendModel.test.ts src/lib/view.test.ts src/lib/view-resize.test.ts src/lib/sharemap.test.ts`, first.
+- The Site checks of `CONTRIBUTING.md`, in its order: `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`.
+- `npm run size`, after the build. CI does not run it.
+
+The pipeline's tests are not part of this finish line: the ticket touches no file the Pipeline job reads.
+
+**Notes for the builder**
+
+- The decision space is mechanical. If a figure of ruling 4 does not come out of the code on `main` before any change, stop and say so in `HANDOFF.md` as still-needs-Fable: do not change the figure.
+- Tests first. Rows 1 and 2 are red until the function exists. Rows 3 and 4 are green on `main` before the change and must stay green: they are there to fail if the change moves a label or a note. Run each of them once against a planted fault before it counts (a `regionHexes` that drops each list's last id will do), and say in the hand-off that each went red.
+- `names.ts` and `legendModel.ts` import `KIND_LAND` and `KIND_INSET` for their loops alone; the lint fails on an import left unused.
+- The sha256 of row 1 can be made with `createHash` from `node:crypto`; Vitest runs these files in Node.
+- Read: `src/lib/topology.ts` whole, `buildNameIndex` in `src/lib/names.ts`, `buildNoteCities` in `src/components/map/legendModel.ts`, PLAN §7's `HexFile`, and finding E3 and proposal 3 in `docs/AUDIT.md`.
+
+**Kickoff:** "Read HANDOFF.md, then 'What CI holds tickets L3 and L4 to' and 'Later ticket L3' in docs/PHASES.md. Build L3 on l3-region-hexes, tests first. Stop before the pull request for Renzo's word."
+
+**Readiness of L3.** Checked against the ship-loop checklist and `READINESS.md` on 2026-12-09 by Fable. Territory, seat hex, inset hex, inset region and region index are in the glossary. The decision is proposal 3 as approved, and the filter is PLAN §7's own words. Every figure in the ticket was printed that day by a script that reads the committed JSON and none of the site's code. The ticket has no UI and no visitor-facing words, handles no source data and names no package. No independent read as the builder was made.
+
+---
+
+### Later ticket L4 — a failed audit stops the build: the pass mark · **Opus** · effort medium · not started
+
+Cut by Fable on 2026-12-09. It is finding D1 of `docs/AUDIT.md`, the part of proposal 5 that Renzo approved on 2026-12-09. It belongs to no phase: it is built before the next data refresh.
+
+- **Type:** AFK
+- **Blocked by:** L1 merged. Both tickets edit `scripts/ozciv/audit.py` (L1: `render` and `run`; this one: `run`). And this ticket's finish line runs `ozciv audit` for real and commits what it writes: before L1 is in, that run takes the hand-written Grid row out of `docs/DATA_AUDIT.md`.
+- **Branch:** `l4-pass-mark`, cut from `main` after L1's merge
+
+**Why.** Read in the code on 2026-12-09. `audit.run` writes the generated section of `docs/DATA_AUDIT.md` and both reports whatever its checks found, and only then returns its failures. `export.build_from` makes one check against the audit: that the region table it builds equals the committed `reports/region_metrics.csv` (3.3b, ruling 2). So after a refresh that the audit rejects, the rejected run has already rewritten that table, the build's table equals it, and `ozciv build` writes the site files. A refresh that changes only the per-hex hazards or the terrain is not seen at all: neither is in the region table.
+
+**User stories**
+
+- As Renzo at a data refresh, when `ozciv audit` rejects the new data, `ozciv build` writes no site file and says why.
+- As Renzo, when I have fetched new data and not run the audit on it, the build says so and writes nothing.
+- As a reviewer of a refresh's pull request, I see CI fail when the committed reports come from an audit that failed.
+
+**Out of scope**
+
+- The split of `audit.py` by stage: not approved.
+- Stopping a failed audit from writing `docs/DATA_AUDIT.md` and the two reports. They are how a failure is read, and the pass mark makes them harmless.
+- `check_region_table` and `build_from`: both stay as they are, with their tests.
+- `scripts/ozciv/cli.py`: it calls `run_audit` and `run_build` as it does today.
+- The frozen configs and the files under `data/curated/`: the mark covers what the audit works out from the raw files. A change to a frozen artifact is a ticket of its own, whose finish line runs the audit.
+- AUDIT C6 (a raw file's sha256 is recorded and never compared again), and every other item of AUDIT §10.
+- Every file under `src/` and `public/data/`. No new package: `json` and `hashlib` only.
+
+**Rulings**
+
+1. **The pass mark is one committed file, `reports/audit_pass.json`**, beside the region table. One new module, `scripts/ozciv/passmark.py`, owns its form; nothing else reads or writes the file.
+2. **Its form.** A JSON object with exactly five keys, written as `json.dumps(mark, indent=2, sort_keys=True)` and one final newline, in UTF-8 with `\n` line ends:
+   - `passed`: `true` only when the audit's result passed (`AuditResult.passed`: the reconciliation passed and no check failed).
+   - `region_table`: the sha256 of the region table's text as UTF-8, which is the sha256 of `reports/region_metrics.csv`.
+   - `hex_hazards` and `point_hexes`: the two hashes of `audit.hex_hashes`. `terrain`: the hash of `audit.terrain_hash`. These are the three hashes `docs/DATA_AUDIT.md` already prints.
+   - A hash that was not worked out is the empty string (the terrain's, when the Köppen file fails its checks).
+3. **Four functions in `passmark.py`**, and the constant `NAME = "audit_pass.json"`:
+   - `mark(passed: bool, table_text: str, hex_hashes: tuple[str, str], terrain_hash: str) -> dict` returns the five keys.
+   - `write(path, mark)` writes ruling 2's form.
+   - `read(path) -> dict | None` returns the object, or `None` when the file is missing, is not JSON or is not an object. It does not raise.
+   - `check(found: dict | None, expected: dict) -> list[str]` returns no message or one, by the first of these that holds:
+     1. `found` is `None`: "there is no pass mark (audit_pass.json): run `ozciv audit` and commit its reports first".
+     2. `found["passed"]` is not the JSON value `true`: "the last `ozciv audit` failed: fix what it reports and run it again".
+     3. Any of the four hashes differs from `expected`'s: "the pass mark is for other data (differs in: {keys}): run `ozciv audit` and commit its reports first", where `{keys}` are the differing keys in the order `region_table`, `hex_hazards`, `point_hexes`, `terrain`, joined by `, `. A key missing from `found` differs.
+4. **The audit writes it.** `audit.run` removes `reports_dir / passmark.NAME` as its first step (a missing file is no error) and writes the mark as its last, after `check_report`, with the same `passed` its result carries. So an audit that stops on an error leaves no mark, and an audit that fails leaves a mark that says so. Nothing else in `run` moves.
+5. **The build reads it.** `export.build` gains a third argument, `pass_mark: Path = DEFAULT_PASS_MARK` (`reports/audit_pass.json`). After `load` and before `build_from`, it calls `passmark.check(passmark.read(pass_mark), expected_mark(inputs))` and returns the message if there is one, so no file is written. `export.expected_mark(inputs)` is new and is the mark a passing audit would write for those inputs: `passmark.mark(True, inputs.table_text, audit.hex_hashes(inputs.hazards, inputs.placed), audit.terrain_hash(inputs.terrain))`. `export.py` imports `audit` for the two hash functions; `audit.py` does not import `export`, so there is no circle.
+6. **CI holds the committed mark** (it has no raw data, so this is all it can hold). In `scripts/tests/test_passmark.py`, on the repository's own files: the committed mark has exactly ruling 2's five keys and `passed` is `true`; its `region_table` is the sha256 of the committed `reports/region_metrics.csv`; and each of its other three hashes stands in `docs/DATA_AUDIT.md`, between backticks.
+7. **The first mark** is written by a real run in this ticket's session and committed. Its five values are expected to be these, which the builder's run must give:
+
+   | Key | Value | Where it was read on 2026-12-09 |
+   |---|---|---|
+   | `passed` | `true` | The run under "Measured" below |
+   | `region_table` | `cec36d9f85b0102dfc0b128a40b7156e83ba2e950800a1eadd2e20e5c63205b8` | `sha256sum reports/region_metrics.csv` on `main` at `11fea65` |
+   | `hex_hazards` | `5cb3abbb7c8ebfec2287596f0bae0ce5278b517ccd00454bba9574d31609e5f2` | `docs/DATA_AUDIT.md`, the Hexes table |
+   | `point_hexes` | `50e3aab066d8cf0f4fa198a11a22a2481c8ca22c60bf51bfb208bd70e69fb3f4` | `docs/DATA_AUDIT.md`, the Hexes table |
+   | `terrain` | `3f35a647bf8f2721459fad8cac9cebc494c3d2e3239da3460e6af1901b416745` | `docs/DATA_AUDIT.md`, the Terrain table |
+
+**Acceptance**
+
+Rows 1 to 6 are tests in the new file `scripts/tests/test_passmark.py`; they need no raw data and run in CI. Rows 7 and 8 are run by hand on the real files.
+
+| # | Check | It must fail on |
+|---|---|---|
+| 1 | `mark(True, "code,population\n10102,1.0\n", ("ab", "cd"), "ef")` is `passed` true, `region_table` `4618dd30dcd9dcbe5cb34ed9925eb5ebeb202d1fe929bc4de121e07c22893d8d`, `hex_hazards` `ab`, `point_hexes` `cd`, `terrain` `ef`, and no other key. The hash was printed by `printf 'code,population\n10102,1.0\n' \| sha256sum` | A hash of the text without its last newline; a sixth key |
+| 2 | `write` then `read` gives the mark back. The file's bytes start `{\n  "hex_hazards": "ab",\n  "passed": true,` and end `"terrain": "ef"\n}\n`. `read` gives `None`, and does not raise, for a path that is not there, an empty file, the text `not json` and the text `[1]` | A `read` that raises; keys in another order |
+| 3 | `check`, with `expected` row 1's mark: `None` gives message 1. Row 1's mark gives no message. The same with `passed` false gives message 2. The same with `passed` the string `"true"` gives message 2. `passed` true and another `terrain` gives message 3 with `(differs in: terrain)`. `passed` true, another `region_table` and no `point_hexes` key gives `(differs in: region_table, point_hexes)`. `passed` false and another `terrain` gives message 2. Each message is compared whole with ruling 3's words | A check that reads `passed` alone; one that takes a truthy string for a pass; one that reads the hashes first |
+| 4 | `export.build(raw, out, pass_mark)` with `export.load` replaced by one that returns a stand-in, `export.expected_mark` by one that returns row 1's mark, and `export.build_from` by one that records its call and returns `[]`. With row 1's mark written at `pass_mark`: `build` returns `[]` and `build_from` was called once. With `passed` false in the file: `build` returns message 2 alone, `build_from` was not called, and `out` does not exist. With no file: message 1, and `build_from` was not called | A build that does not read the mark; a build that reads it after `build_from` |
+| 5 | With a mark already at `reports_dir / "audit_pass.json"`, `audit.run(tmp_path, doc, rulings, reports_dir=reports_dir)` on an empty raw folder raises, and the mark is gone. Measured on 2026-12-09: on an empty folder `run` raises `pyogrio.errors.DataSourceError` in 0.04 s and writes nothing | A `run` that writes the mark at its end and does not remove it at its start |
+| 6 | Ruling 6's three checks on the committed files | A mark from a failed audit (row 8 shows this test red, once); a mark committed without its run's reports |
+| 7 | On the real files: `uv run --project scripts ozciv audit` exits 0, and `reports/audit_pass.json` holds ruling 7's five values. Then `uv run --project scripts ozciv build` exits 0. `git status --short` then names the new mark and no file under `public/data/`, and no other file under `reports/` or `docs/` | A mark with another hash; a build that refuses a passing audit |
+| 8 | D1 itself, by hand, once, not committed. In `data/curated/spot_values.csv`, change the value of the row `parramatta-rent` from 420 to 421. `ozciv audit` exits 1 and names that spot value. The mark says `passed` false, with ruling 7's four hashes. `ozciv build --out <a new temporary folder>` exits 1 with message 2 and "build: no file written", and the folder holds no file. `uv run --project scripts pytest scripts/tests/test_passmark.py` fails in row 6's test alone. Put 420 back, so that `git diff data/curated/spot_values.csv` is empty, and run `ozciv audit` again: exit 0, and `git status --short` is as in row 7. Each step's output goes into the hand-off | A build that writes its files: that is `main` today |
+
+**Measured on 2026-12-09**, on `main` at `11fea65` with the raw files on Renzo's PC, by a script that calls `audit.run` with its document and its reports sent to a temporary folder, then `export.load`, and writes nothing in the repository:
+
+- The audit passed: the reconciliation passed and no check failed. It took 490 seconds and printed nothing until it ended.
+- The region table and the distribution report it wrote equal the committed ones byte for byte, and its three hashes are ruling 7's.
+- In the generated section of `docs/DATA_AUDIT.md` it removed three lines and changed no other: the Grid row and the line under it, which were written by hand and which L1 teaches the command to write.
+- `export.load` took 418 seconds. The table text, `hex_hazards`, `point_hexes` and `terrain` of its inputs hash to ruling 7's four values, so the mark a passing audit writes is the mark the build expects.
+- Not measured: that `ozciv build` writes the committed site files byte for byte today (row 7 expects it; the audit of 2026-12-06 measured it before 6.3a-3 changed the data), and what a failed audit changes in the committed files (row 8).
+
+**Earlier tests that may change, and why**
+
+- None. `build`'s one earlier test (`test_build_reports_a_raw_file_it_cannot_read`) fails in `load`, before the mark is read. The tests of `build_from` do not reach the mark. The tests in `test_cli.py` replace `run_audit` and `run_build`. No earlier test calls `audit.run`.
+- `git diff --stat main -- scripts/tests` names one file, the new one.
+
+**Finish line**
+
+- `uv run --project scripts pytest scripts/tests/test_passmark.py scripts/tests/test_export.py scripts/tests/test_export_regions.py scripts/tests/test_export_sources.py scripts/tests/test_cli.py`, first: seconds, no raw data.
+- `uv run --project scripts pytest scripts/tests`
+- Rows 7 and 8 on the real files. One `ozciv audit` took about 8 minutes on Renzo's PC on 2026-12-09 and the build's `load` about 7, and the two rows run the audit three times and the build twice, about 40 minutes in all: start them in the background, with the code frozen. They need `data/raw/`; if it is empty, run `ozciv fetch` first.
+- The Site checks are not part of it: no file the Site job reads changes.
+
+**Notes for the builder**
+
+- The decision space is mechanical. If row 7's run changes any file but the new mark, or gives another hash, do not fix it and do not edit ruling 7: list what changed in `HANDOFF.md` as still-needs-Fable.
+- Tests first, red before the code. Rows 1 to 5 fail until `passmark.py` exists. Row 6 fails until the first mark is committed.
+- `.gitattributes` writes every text file with `\n`, and `reports/` is outside Prettier, so the mark's form is ruling 2's alone.
+- The commit holds `passmark.py`, the edits to `audit.py` and `export.py`, the new test file and `reports/audit_pass.json`. After the merge, Fable marks D1 in `docs/AUDIT.md`.
+- Read: finding D1 in `docs/AUDIT.md`; `run` in `scripts/ozciv/audit.py`; `build`, `build_from` and `check_region_table` in `scripts/ozciv/export.py`; 3.3b's ruling 2 in this file; "Pass mark" in `docs/GLOSSARY.md`.
+
+**Kickoff:** "Read HANDOFF.md, then 'What CI holds tickets L3 and L4 to' and 'Later ticket L4' in docs/PHASES.md. Check that L1 is merged. Build L4 on l4-pass-mark, tests first, red before the code. Stop before the pull request for Renzo's word."
+
+**Readiness of L4.** Checked against the ship-loop checklist and `READINESS.md` on 2026-12-09 by Fable. "Pass mark" was added to the glossary that day. The decision is Renzo's approval of D1; the design is these rulings, and no decision record is offered (it is easy to reverse). Rows 1 to 6 take their expected values from the ticket; rows 7 and 8 from the committed files. One thing is not what the checklist asks: this ticket was written when the planning session was past its hand-off line, and no independent read as the builder was made. The next planning session reads it once as the builder before it is started.
 
 ---
 

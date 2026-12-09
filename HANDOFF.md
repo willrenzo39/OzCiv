@@ -1,66 +1,67 @@
-# HANDOFF — 2026-12-09 — ticket L2 merged, and Renzo's rulings on the audit's open items
+# HANDOFF — 2026-12-09 — tickets L3 and L4 cut; the NCEI email drafted
 
 ## State now
 
-- **`main` is at `0bf7480`.** The site is live at https://oz-civ.vercel.app. Every session of Phase 6 and ticket L2 are merged. Each merge to `main` is a production deploy.
-- **Ticket L2 is merged** (pull request 79, `b31aa83`; its record, pull request 80). `scripts/tests/conftest.py` holds one session-wide fixture, `no_network`, that fails any pipeline test that reaches the network. "Pipeline" and "Site" passed on Linux, on both pull requests and on `main`.
-- **Both launch posts are out.** LinkedIn on 2026-12-07 (`docs/launch/linkedin-post.md`). Renzo said on 2026-12-09 that the X thread is posted; its date, link and text as posted are not recorded, and nobody has looked at the card X drew.
-- **All 26 retro rules are in force**, in six files under `~/.claude/`. `docs/retro-rules-draft.md` holds each ruling and where its backup is.
-- **`willrenzo39/tavrell-review` has a `CLAUDE.md`** (its pull request 46, merged as `6233291`) with the four rules that project's cloud threads could not reach.
-- **This branch, `p6/6.4-rulings-2026-12-09`**, is documents only; its push and pull request wait for Renzo's word, and the merge is his. It records the rulings below in `docs/AUDIT.md` (sections 8 and 9, and row F6), deletes `task-progress.md`, moves the two prompt files to `docs/handoff-archive/`, and rewrites this file.
-- The hand-off before this one is `docs/handoff-archive/2026-12-09-after-l2-merged.md`. It holds ticket L2's check table, that session's gate table and its gotchas.
+- **`main` is at `11fea65`** (pull request 81, Renzo's rulings of 2026-12-09). The site is live at https://oz-civ.vercel.app. Every session of Phase 6 and ticket L2 are merged. Each merge to `main` is a production deploy.
+- **This branch, `p6/6.4-two-tickets`**, is documents only. Its push and its pull request wait for Renzo's word, and the merge is his. It changes `docs/PHASES.md` (tickets L3 and L4, a note on what CI holds them to, two table rows, L1's "Blocked by"), `docs/AUDIT.md` (§8, rows D1 and E3, §10), `docs/GLOSSARY.md` ("Pass mark"), `docs/retro-rules-draft.md` (section D), `docs/retro.md` and this file.
+- **Ticket L3 is cut** ("Later ticket L3"): the hexes of each region from one function in `topology.ts`. Blocked by nothing.
+- **Ticket L4 is cut** ("Later ticket L4"): a failed `ozciv audit` stops `ozciv build`, through a pass mark, `reports/audit_pass.json`. Blocked by L1 merged.
+- **The order of the three open tickets:** L1, then L4. L3 at any time. Reasons: L1 and L4 both edit `scripts/ozciv/audit.py`; and L4's finish line runs `ozciv audit` for real, which removes the hand-written Grid row until L1 is in (measured: see below).
+- **The email to NCEI is drafted**, in the planning session's report to Renzo, not in the repository. Nothing was sent.
+- **Both launch posts are out.** LinkedIn on 2026-12-07 (`docs/launch/linkedin-post.md`). The X thread is posted, by Renzo's word of 2026-12-09; its link, date and text as posted are not recorded.
+- The hand-off before this one is in the history of this file at `11fea65`. It holds Renzo's four rulings of 2026-12-09, which are also in `docs/AUDIT.md` §8 and §9.
 
-## Renzo's rulings of 2026-12-09
+## What the two tickets rest on
 
-Each is Fable's advice of that day, which he accepted whole ("I agree with your recommendation").
+Measured on 2026-12-09 on `main` at `11fea65`. The scripts are in the session's scratchpad, outside the repository, and are not kept.
 
-1. **The five architecture proposals** (`docs/AUDIT.md` §8). Proposal 3 is approved. Proposal 5 is approved in part: the build reads a pass mark (finding D1); the split of `audit.py` is not. Proposals 1, 2 and 4 are held until the playable game's planning session.
-2. **The three leftover files** (AUDIT F6). `task-progress.md` is deleted. `fable-plan-prompt.md` and `ship-loop-retrofit-prompt.md` are kept as the record of how the project started, in `docs/handoff-archive/`.
-3. **NCEI's answer on IBTrACS** (ADR 0011). The email goes now, not when a paid version is near: it is free, a reply can take weeks, and the answer decides whether a paid game can hold cyclones. Fable drafts it; Renzo sends it.
-4. **The hardware checks.** A real trackpad, a large iPad (B2) and Safari on a Mac (B7) are accepted as known gaps. The screen reader check on his phone was his choice and is not answered.
+- **L3.** Of the 12,064 cells in `public/data/hexes.v1.json`, 11,329 land hexes and 4 inset hexes have a region; 729 coast-ring cells and 2 sea wonders have none. So the two filters of finding E3 give the same 340 lists today, and PLAN §7 says they must. The ticket rules one filter, a cell that has a region. No product decision was needed.
+- **L4.** D1 is in the code as the audit described it: `audit.run` writes its reports whatever it found, and `build_from` checks the region table alone. The design is Fable's; it needed no product decision.
+- **A real audit run, output sent to a temporary folder** (about 8 minutes): the region table and the distribution report came out byte for byte as committed, and the three hashes in `docs/DATA_AUDIT.md` came out the same. In the generated section the run removed three lines and changed no other: the Grid row and the line under it, which were written by hand. That is ticket L1's premise, seen.
+- **The same run passed** (the reconciliation passed, no check failed), and the build's inputs (`export.load`, about 7 minutes) hash to the same four values the audit checked. So the mark a passing audit writes is the mark the build expects. The figures are under "Measured" in ticket L4.
 
 ## What was not verified
 
+- **Ticket L4 was written past the hand-off line** (see "Context"). No independent read as the builder was made of L3 or L4. L4 says so in its readiness line.
+- That today's `ozciv build` gives the committed site files byte for byte. L4's row 7 expects it; the audit of 2026-12-06 measured it, before 6.3a-3 changed the data.
 - The card X drew for the thread, and the thread's text as posted.
-- The repaired `grill-me` and `grill-with-docs` skills have not been run by a fresh session. This session's skill list shows the new descriptions; no body was loaded.
-- Whether a cloud thread in `tavrell-review` loads the root `CLAUDE.md`, and which context gauge it can read.
-- That ticket L2's tests were red before `conftest.py` existed is the build session's word. Fable's check ran on Windows; Linux is CI's result alone.
-- Today's advice on the five proposals rests on the audit's own descriptions. The site's code was not read again.
-- Carried: WMO's list of countries' conditions on commercial re-export, and the Bureau of Meteorology's terms for its cyclone database, were not read. `ozciv audit` was not run.
+- `grill-me` and `grill-with-docs` are served with the repaired text (checked this session, recorded in `docs/retro-rules-draft.md` section D). Neither has run a whole interview since the repair.
+- Carried: whether a cloud thread in `tavrell-review` loads the root `CLAUDE.md`; WMO's list of countries' conditions on commercial re-export; the Bureau of Meteorology's terms for its cyclone database.
 
 ## Next session
 
 In order:
 
-0. If `p6/6.4-rulings-2026-12-09` is not yet on `main`: on Renzo's word, push it and open its pull request (documents only).
-1. Cut two tickets in `docs/PHASES.md`, after reading `READINESS.md` in the `ship-loop` skill: proposal 3 ("the hexes of each region" from one function in `topology.ts`), and the pass mark the build reads (D1). The pass mark and ticket L1 both edit `scripts/ozciv/audit.py`: order them so neither branches from a `main` the other is about to change.
-2. Draft the email to NCEI for Renzo to send. Take the contact address from NOAA's product page, not from memory. The question: may counts made from IBTrACS tracks be used in a paid product. When he has sent it, record the date in ADR 0011.
-3. Ask Renzo for the X thread's link. Record the thread as posted beside `docs/launch/x-thread.md`, and look at the card X drew. A wrong card is a ticket for Fable to cut.
-4. Load `grill-me` and `grill-with-docs` once each and confirm the new text is served: `grill-me` opens with "Interview the user relentlessly", and `grill-with-docs` says to call `grill-me`. Do not start an interview.
-5. Ticket L1's build session (Opus), on Renzo's word, before or with the next data refresh.
+1. On Renzo's word, push `p6/6.4-two-tickets` and open its pull request (documents only).
+2. A fresh planning session reads ticket L4 once as the builder would, and fixes what it finds, before L4 is started. Start with row 4 (the three stand-ins) and row 8 (does a failed spot value change any committed file?).
+3. Ticket L1's build session (Opus), on Renzo's word. Then L4's, after L1 is merged. L3's at any time; it can run beside either.
+4. When Renzo has sent the email to NCEI, record the date in `docs/decisions/0011-data-licence-rule.md`, and the address it went to.
+5. When Renzo gives the X thread's link and date, record the thread as posted in `docs/launch/x-thread.md`, the way `linkedin-post.md` records the LinkedIn post. Looking at the card X drew needs a browser, and is done only if his own message asks for one. A wrong card is a ticket for Fable to cut.
 
 Later work that needs its own Fable planning session: the playable game (PLAN §2.2), which also rules on proposals 1, 2 and 4; and the refresh when the 2026 Census's first results are out (PLAN §14 names June 2027).
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** the two tickets of step 1.
-- **Opus-ready:** ticket L1 (`docs/PHASES.md`, "Later ticket L1"). The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged apart from D1, which step 1 takes.
+- **Opus-ready:** L1 and L3. The "Opus-ready, later" list in `docs/AUDIT.md` §10, less D1.
+- **Still-needs-Fable:** one read of L4 as the builder (step 2). After it, L4 is Opus-ready once L1 is merged.
 - **Renzo-only:**
-  1. Sending the email to NCEI, once drafted.
-  2. Stale local branches, left for him because `git branch -D` is denied to a session on this PC. A reminder is set for Friday 11 December 2026; its text names only three. The list now: `p3/3.3-remote-country-sentence`, `p3/3.3d-receipts`, `p6/6.4-linkedin-posted`, `p6/6.4-retro-rules-in-force`, `p6/6.4-retro-rules-second-pass`, `p6/6.4-section-d-chores`, `l2-tests-no-network`, `p6/6.4-l2-merged`, and this branch once it is merged.
-  3. The two old commits that hold the home-network address and the account path (AUDIT C3). Fable's advice: leave them.
-  4. The `/handoff` hook (the first gotcha below): his configuration, under `~/.claude/`.
-  5. In `tavrell-review`, two tickets are not cut: one shared network fixture for the four browser checks, and runs in WebKit and Firefox. That project's own planning thread cuts them, on his word.
-  6. The repository's monitoring, once traffic passes the trigger in `docs/MAINTAINING.md`.
+  1. The word to push this branch.
+  2. Sending the email to NCEI. The address: NOAA's product page for IBTrACS names no email; its "Email by topic" link, and the dataset's own metadata record ("Dataset Point of Contact"), both give `ncei.orders@noaa.gov`.
+  3. The X thread's link and date.
+  4. Stale local branches, left for him because `git branch -D` is denied to a session on this PC: `p3/3.3-remote-country-sentence`, `p3/3.3d-receipts`, `p6/6.4-linkedin-posted`, `p6/6.4-retro-rules-in-force`, `p6/6.4-retro-rules-second-pass`, `p6/6.4-section-d-chores`, `l2-tests-no-network`, `p6/6.4-l2-merged`, `p6/6.4-rulings-2026-12-09`, and this branch once it is merged.
+  5. The two old commits that hold the home-network address and the account path (AUDIT C3). Fable's advice: leave them.
+  6. The `/handoff` hook, which measures against the 1M countdown: his configuration, under `~/.claude/`.
+  7. In `tavrell-review`, two tickets are not cut (one shared network fixture for the four browser checks; runs in WebKit and Firefox). That project's own planning thread cuts them, on his word.
+  8. The repository's monitoring, once traffic passes the trigger in `docs/MAINTAINING.md`.
 
 ## Context at hand-off
 
-This session read 54% of its context used (217,088 of a 400,000 window, from `get_usage`) when this file was written, past the 50% line.
+This session read 82% of its context used (328,036 of a 400,000 window, from `get_usage`) at its first reading, which it took only after ticket L3 was written. It was past the 50% line by then and did not know it. Ticket L4 and this file were written after that reading. `/handoff` was not tried; this file was written by hand.
 
 ## Gotchas found this session
 
-- **`/handoff` refused to run.** A hook on the skill read the context as 22% (219k of 1M) and blocked it, while `get_usage` read 54% of the 400K window. The global `CLAUDE.md` says the gauge is the figure. This file was written by hand; the mismatch is logged in `~/.claude/papercuts.md`.
-- A session started from another session cannot start a session while Renzo is on Remote Control. The session he opened himself can.
-- An approval passed to another session is quoted word for word, with the question it answered.
-- The Vercel bot's and the Codex review bot's comments arrive as Auto-fix events. Neither needs a fix when it reports no finding, and the Codex bot is never re-triggered.
-- `gh api repos/<owner>/<repo>/deployments?sha=` needs the full commit hash; the short one returns nothing. The commit's `status` and `check-runs` give Vercel's result and CI's in one read each.
+- **`npm run format:check` does not read `docs/`, `HANDOFF.md`, `scripts/` or `reports/`** (`.prettierignore`). A finish line that names it "for this file and `HANDOFF.md`", as ticket L2's did, checks nothing there. It passes on this branch because it has nothing to read.
+- **Do not run `ozciv audit` in the repository before L1 is merged** unless the Grid row is put back by hand: the run removes it. `audit.run` takes `doc_path` and `reports_dir`, so a measuring run can write to a temporary folder.
+- One `ozciv audit` takes about 8 minutes on this PC, and prints nothing until it ends.
+- Reading three long files and four modules for two tickets filled the window to 82% before any ticket was written. Read the gauge after the reading, before the writing.
+- Carried: a session started from another session cannot start a session while Renzo is on Remote Control. An approval passed to another session is quoted word for word, with the question it answered. The Codex review bot is never re-triggered.
