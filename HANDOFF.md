@@ -3,7 +3,7 @@
 ## State now
 
 - **`main` is at `11fea65`** (pull request 81, Renzo's rulings of 2026-12-09). The site is live at https://oz-civ.vercel.app. Every session of Phase 6 and ticket L2 are merged. Each merge to `main` is a production deploy.
-- **This branch, `p6/6.4-two-tickets`**, is documents only. Its push and its pull request wait for Renzo's word, and the merge is his. It changes `docs/PHASES.md` (tickets L3 and L4, a note on what CI holds them to, two table rows, L1's "Blocked by"), `docs/AUDIT.md` (§8, rows D1 and E3, §10), `docs/GLOSSARY.md` ("Pass mark"), `docs/retro-rules-draft.md` (section D), `docs/retro.md` and this file.
+- **This branch, `p6/6.4-two-tickets`**, is documents only. It is this branch's pull request, number 82; the merge is Renzo's. It changes `docs/PHASES.md` (tickets L3 and L4, a note on what CI holds them to, two table rows, L1's "Blocked by"), `docs/AUDIT.md` (§8, rows D1 and E3, §10), `docs/GLOSSARY.md` ("Pass mark"), `docs/retro-rules-draft.md` (section D), `docs/retro.md` and this file.
 - **Ticket L3 is cut** ("Later ticket L3"): the hexes of each region from one function in `topology.ts`. Blocked by nothing.
 - **Ticket L4 is cut** ("Later ticket L4"): a failed `ozciv audit` stops `ozciv build`, through a pass mark, `reports/audit_pass.json`. Blocked by L1 merged.
 - **The order of the three open tickets:** L1, then L4. L3 at any time. Reasons: L1 and L4 both edit `scripts/ozciv/audit.py`; and L4's finish line runs `ozciv audit` for real, which removes the hand-written Grid row until L1 is in (measured: see below).
@@ -32,8 +32,8 @@ Measured on 2026-12-09 on `main` at `11fea65`. The scripts are in the session's 
 
 In order:
 
-1. On Renzo's word, push `p6/6.4-two-tickets` and open its pull request (documents only).
-2. A fresh planning session reads ticket L4 once as the builder would, and fixes what it finds, before L4 is started. Start with row 4 (the three stand-ins) and row 8 (does a failed spot value change any committed file?).
+1. If pull request 82 is not merged yet, it waits for Renzo.
+2. A fresh planning session settles ticket L4's open ruling, written under its readiness line: the mark's four hashes do not cover what the audit alone reads (the review of pull request 82 found it). Then it reads L4 once as the builder would, starting with row 4 (the three stand-ins) and row 8 (does a failed spot value change any committed file?). L4 is not Opus-ready until both are done.
 3. Ticket L1's build session (Opus), on Renzo's word. Then L4's, after L1 is merged. L3's at any time; it can run beside either.
 4. When Renzo has sent the email to NCEI, record the date in `docs/decisions/0011-data-licence-rule.md`, and the address it went to.
 5. When Renzo gives the X thread's link and date, record the thread as posted in `docs/launch/x-thread.md`, the way `linkedin-post.md` records the LinkedIn post. Looking at the card X drew needs a browser, and is done only if his own message asks for one. A wrong card is a ticket for Fable to cut.
@@ -43,9 +43,9 @@ Later work that needs its own Fable planning session: the playable game (PLAN §
 ## Tier-tagged open items
 
 - **Opus-ready:** L1 and L3. The "Opus-ready, later" list in `docs/AUDIT.md` §10, less D1.
-- **Still-needs-Fable:** one read of L4 as the builder (step 2). After it, L4 is Opus-ready once L1 is merged.
+- **Still-needs-Fable:** L4's open ruling and one read of L4 as the builder (step 2). After both, L4 is Opus-ready once L1 is merged.
 - **Renzo-only:**
-  1. The word to push this branch.
+  1. The merge of pull request 82.
   2. Sending the email to NCEI. The address: NOAA's product page for IBTrACS names no email; its "Email by topic" link, and the dataset's own metadata record ("Dataset Point of Contact"), both give `ncei.orders@noaa.gov`.
   3. The X thread's link and date.
   4. Stale local branches, left for him because `git branch -D` is denied to a session on this PC: `p3/3.3-remote-country-sentence`, `p3/3.3d-receipts`, `p6/6.4-linkedin-posted`, `p6/6.4-retro-rules-in-force`, `p6/6.4-retro-rules-second-pass`, `p6/6.4-section-d-chores`, `l2-tests-no-network`, `p6/6.4-l2-merged`, `p6/6.4-rulings-2026-12-09`, and this branch once it is merged.
