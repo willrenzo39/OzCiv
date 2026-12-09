@@ -39,6 +39,7 @@ TOLERANCE_PCT = 0.05  # PHASES §3, session 1.2 acceptance
 DEFAULT_SPOTS = Path(__file__).resolve().parents[2] / "data" / "curated" / "spot_values.csv"
 DEFAULT_REPORTS = Path(__file__).resolve().parents[2] / "reports"
 DEFAULT_GRID = Path(__file__).resolve().parents[2] / "data" / "frozen" / "grid.v1.json"
+DEFAULT_GRID_REPORTS = Path(__file__).resolve().parents[2] / "reports" / "grid"
 DEFAULT_BADGES = Path(__file__).resolve().parents[2] / "data" / "frozen" / "badges.config.json"
 DEFAULT_YIELDS = Path(__file__).resolve().parents[2] / "data" / "frozen" / "yields.config.json"
 JOINED_SOURCES = (
@@ -341,6 +342,8 @@ def render(
     hex_table: Sequence[list[str]] = (),
     scoring: Sequence[str] = (),
     terrain_table: Sequence[list[str]] = (),
+    grid_table: Sequence[list[str]] = (),
+    grid_width_km: int = 28,
 ) -> str:
     lines = ["", "### Files", ""]
     lines += _table(
@@ -414,9 +417,11 @@ def render(
         *(line for note in notes for line in ("", note)),
         "",
         "### Grid",
-        "| Hex width | Land hexes | Land overlap | Regions seated | Districts | Displaced hexes "
-        "| Repair-pass changes | Enlargement by capital |",
-        "|---|---|---|---|---|---|---|---|",
+    ]
+    lines += _table(GRID_HEADINGS, list(grid_table))
+    if grid_table:
+        lines += ["", grid_line(grid_width_km)]
+    lines += [
         "",
         "### Hexes",
         "",
@@ -448,6 +453,72 @@ def render(
         [[r.source, r.ruling, r.reason, r.source_url, r.date] for r in rulings],
     )
     return "\n".join(lines) + "\n"
+
+
+# --- ticket L1: the Grid row, from the frozen grid and its metrics (PLAN §12) ---
+
+GRID_HEADINGS = [
+    "Hex width", "Land hexes", "Land overlap", "Regions seated", "Districts", "Displaced hexes",
+    "Repair-pass changes", "Enlargement by capital",
+]  # fmt: skip
+
+
+def grid_width_km(grid: Mapping) -> int:
+    """The grid's hex width in whole kilometres: the folder of its metrics under `reports/grid/` (ruling 1)."""
+    return round(grid["hex_width_m"] / 1000)
+
+
+def grid_line(width_km: int) -> str:
+    return (
+        f"The frozen grid, `data/frozen/grid.v1.json`, as measured in `reports/grid/{width_km}/metrics.json`. "
+        "The settings and the definitions are in the field note of 2026-12-07."
+    )
+
+
+def _land_hexes(grid: Mapping) -> int:
+    return sum(1 for kind in grid["hexes"]["kind"] if kind == 0)
+
+
+def grid_row(grid: Mapping, metrics: Mapping) -> list[str]:
+    """The Grid table's eight cells (ticket L1, ruling 2)."""
+    seated, inset = len(grid["regions"]), len(grid["inset_regions"])
+    capitals = metrics["enlargement"]["capital_city"]
+    return [
+        f"{grid['hex_width_m'] / 1000:g} km",
+        f"{_land_hexes(grid):,}",
+        f"{metrics['land_iou']:.3f}",
+        f"{seated} of {seated + inset}; the other {inset} are inset regions",
+        str(metrics["districts"]),
+        str(sum(grid["hexes"]["displaced"])),
+        str(len(metrics["repair_changes"])),
+        ", ".join(f"{name} {capitals[name]['factor']:.1f}×" for name in sorted(capitals)),
+    ]
+
+
+def check_grid_metrics(grid: Mapping, metrics: Mapping) -> list[str]:
+    """The metrics must be this grid's (ruling 5): one failure per field that differs."""
+    pairs = {
+        "hex_width_km": (metrics.get("hex_width_km"), grid["hex_width_m"] / 1000),
+        "land_hexes": (metrics.get("land_hexes"), _land_hexes(grid)),
+        "displaced_hexes": (metrics.get("displaced_hexes"), sum(grid["hexes"]["displaced"])),
+        "seated_regions": (metrics.get("seated_regions"), len(grid["regions"])),
+        "land_threshold_pct": (metrics.get("land_threshold_pct"), grid["land_threshold_pct"]),
+        "origin": (metrics.get("origin"), grid["origin"]),
+    }
+    return [
+        f"grid metrics: `{field}` is {got!r} in the metrics file but {want!r} in the frozen grid"
+        for field, (got, want) in pairs.items()
+        if got != want
+    ]
+
+
+def grid_audit(grid: Mapping, metrics_path: Path) -> tuple[list[list[str]], list[str]]:
+    """The Grid table's rows and the failures; a missing metrics file is a failure, not a crash (ruling 6)."""
+    if not metrics_path.is_file():
+        return [], [f"grid metrics: {metrics_path} is missing, so the Grid table has no row"]
+    metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+    failures = check_grid_metrics(grid, metrics)
+    return ([] if failures else [grid_row(grid, metrics)]), failures
 
 
 def replace_generated(doc: str, block: str) -> str:
@@ -1437,6 +1508,7 @@ def run(
     grid_path: Path = DEFAULT_GRID,
     badges_path: Path = DEFAULT_BADGES,
     yields_path: Path = DEFAULT_YIELDS,
+    grid_reports_dir: Path = DEFAULT_GRID_REPORTS,
 ) -> AuditResult:
     """Parse every registered source, run the real-data checks and rewrite the generated section."""
     manifest = Manifest.load(raw_dir / MANIFEST_NAME)
@@ -1467,6 +1539,9 @@ def run(
     grid_sha256 = hashlib.sha256(grid_path.read_bytes()).hexdigest()
     terrain_rows, terrain_digest, terrain_failures, terrain_lines = check_terrain(grid, regions, raw_dir, grid_sha256)
     failures += terrain_failures
+    width_km = grid_width_km(grid)
+    grid_rows, grid_failures = grid_audit(grid, grid_reports_dir / str(width_km) / "metrics.json")
+    failures += grid_failures
     notes = [
         f"Cyclones (`cyclones_100km`) cover {places.cyclone_period(tables)}. Declarations (`declared_*`) "
         f"cover disasters starting {places.declaration_period(tables)}. `black_summer_share` is the share of "
@@ -1496,6 +1571,8 @@ def run(
         hex_table=hex_table,
         scoring=scoring_lines(recomputed, badges_cfg, scored.rows),
         terrain_table=terrain_rows,
+        grid_table=grid_rows,
+        grid_width_km=width_km,
     )
     doc = doc_path.read_text(encoding="utf-8")
     doc_path.write_text(replace_generated(doc, block), encoding="utf-8", newline="\n")
