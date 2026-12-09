@@ -512,3 +512,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the session opened at 32% of the 400K window before it read anything of the task, and the reading the brief asked for (`fetch.py`, `audit.run`, `export.load`, the ticket, two notes) took it to 51%. It ruled the question and stopped at the line, so the ticket's fold-in needs one more session.
 - **Worked:** the gauge was read before the first edit and again before the writing; the gap was shown by a run on a copy of the raw files with one row changed, and rows 7 and 8 were measured, all in a temporary folder with the tree clean after each.
 - **Rule change to propose:** a planning brief on this repository asks for one of two things, the reading and a ruling, or the writing of a ticket from a ruling already made; a brief that asks for both names the files it may read whole. And a session's opening load (32% here) is looked at: the tools and skills a planning session never uses could be left out of it.
+
+## 2026-12-10 — ruling 8 folded into ticket L4 (Fable) — status: proposed
+
+- **Went wrong:** the session was summarised at 56% and read 33% afterwards, so it went on; the code it had to open again and one long agent report took it to 62% before the commit. And ruling 8 was written without reading ticket L1, which gives the audit one more file.
+- **Worked:** a separate reader (one Opus agent, read only, about 200,000 tokens) read the rewritten ticket against the code, found the L1 file and twelve places to guess, then read the changes again.
+- **Rule change proposed:** a ticket that depends on an earlier unbuilt ticket is read against that ticket's rulings before it is called ready; and a gauge reading taken just after a summary is not a reason to start a new piece of work.
