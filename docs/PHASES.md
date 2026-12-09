@@ -129,7 +129,7 @@ Order is strict, with two exceptions:
 | 6.3a-6 What the site is, and the way back to the whole map | AFK, Opus | 6.3a-5 merged | Built and checked 2026-12-06 (Fable's check: 1,355 checks in three engines, the eight contributor checks, Lighthouse); then amended on Renzo's word (amendment 1: Whole map moves to the bottom right), built and checked again (1,463 checks). Merged 2026-12-06 (pull request 69); checked on the host |
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name (given 2026-12-06: OzCiv) | Ticket cut 2026-12-06; built 2026-12-06 on `p6/6.4-launch-kit` (three drafts in `docs/launch/`, every figure traced); checked by Fable 2026-12-06 (493 checks). Merged 2026-12-07 (pull request 72). Nothing posted: posting is Renzo's |
 | L1 `ozciv audit` writes the Grid row | AFK, Opus | Nothing. To be built before, or with, the next data refresh | Ticket cut 2026-12-07. Not started |
-| L2 The pipeline's tests cannot reach the network | AFK, Opus | Nothing | Ticket cut 2026-12-08; built 2026-12-08 on `l2-tests-no-network`; checked by Fable 2026-12-09 on Windows (rows 1 to 7). Not merged: CI on Linux is read on the pull request |
+| L2 The pipeline's tests cannot reach the network | AFK, Opus | Nothing | Ticket cut 2026-12-08; built 2026-12-08 on `l2-tests-no-network`; checked by Fable 2026-12-09 on Windows (rows 1 to 7). Merged 2026-12-09 (pull request 79, `b31aa83`); CI passed on Linux on the pull request and on `main` |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
 
@@ -4911,7 +4911,7 @@ Cut by Fable on 2026-12-07, on Renzo's word. It belongs to no phase: it is built
 
 ---
 
-### Later ticket L2 — the pipeline's tests cannot reach the network · **Opus** · effort low · built 2026-12-08, not merged
+### Later ticket L2 — the pipeline's tests cannot reach the network · **Opus** · effort low · built 2026-12-08, merged 2026-12-09 (pull request 79)
 
 Cut by Fable on 2026-12-08, on Renzo's word. It belongs to no phase. It is the fix of the retro entry "a test reached the network" (2026-11-28, session 1.2), approved on 2026-12-07 to be built after the launch.
 
