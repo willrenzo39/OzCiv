@@ -131,7 +131,7 @@ Order is strict, with two exceptions:
 | L1 `ozciv audit` writes the Grid row | AFK, Opus | Nothing. To be built before, or with, the next data refresh, and before L4 | Ticket cut 2026-12-07. Not started |
 | L2 The pipeline's tests cannot reach the network | AFK, Opus | Nothing | Ticket cut 2026-12-08; built 2026-12-08 on `l2-tests-no-network`; checked by Fable 2026-12-09 on Windows (rows 1 to 7). Merged 2026-12-09 (pull request 79, `b31aa83`); CI passed on Linux on the pull request and on `main` |
 | L3 The hexes of each region, from one function | AFK, Opus | Nothing | Ticket cut 2026-12-09 (AUDIT §8, proposal 3). Not started |
-| L4 A failed audit stops the build: the pass mark | AFK, Opus | L1 merged: both edit `scripts/ozciv/audit.py`, and L4's finish line runs `ozciv audit` and commits what it writes | Ticket cut 2026-12-09 (AUDIT D1; §8, proposal 5 in part). **Not ready:** the open ruling is settled (ruling 8, 2026-12-09: the mark also names the manifest, the raw files on disk and seven committed files) and is not yet folded into rulings 2 to 7 and rows 1 to 8; then one read as the builder. To be built before the next data refresh |
+| L4 A failed audit stops the build: the pass mark | AFK, Opus | L1 merged: both edit `scripts/ozciv/audit.py`, and L4's finish line runs `ozciv audit` and commits what it writes | Ticket cut 2026-12-09 (AUDIT D1; §8, proposal 5 in part). Ruling 8 (2026-12-09: the mark also names the manifest, the raw files on disk and seven committed files) was folded into the rulings and rows 1 to 11 on 2026-12-10, and the ticket was read twice as the builder by a separate reader. Opus-ready once L1 is merged. Not started. To be built before the next data refresh |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
 
@@ -5082,7 +5082,7 @@ The pipeline's tests are not part of this finish line: the ticket touches no fil
 
 ### Later ticket L4 — a failed audit stops the build: the pass mark · **Opus** · effort medium · not started
 
-Cut by Fable on 2026-12-09. It is finding D1 of `docs/AUDIT.md`, the part of proposal 5 that Renzo approved on 2026-12-09. It belongs to no phase: it is built before the next data refresh.
+Cut by Fable on 2026-12-09. Ruling 8 was added the same day, after the review of pull request 82, and was folded into the rulings and the rows on 2026-12-10. It is finding D1 of `docs/AUDIT.md`, the part of proposal 5 that Renzo approved on 2026-12-09. It belongs to no phase: it is built before the next data refresh.
 
 - **Type:** AFK
 - **Blocked by:** L1 merged. Both tickets edit `scripts/ozciv/audit.py` (L1: `render` and `run`; this one: `run`). And this ticket's finish line runs `ozciv audit` for real and commits what it writes: before L1 is in, that run takes the hand-written Grid row out of `docs/DATA_AUDIT.md`.
@@ -5090,11 +5090,14 @@ Cut by Fable on 2026-12-09. It is finding D1 of `docs/AUDIT.md`, the part of pro
 
 **Why.** Read in the code on 2026-12-09. `audit.run` writes the generated section of `docs/DATA_AUDIT.md` and both reports whatever its checks found, and only then returns its failures. `export.build_from` makes one check against the audit: that the region table it builds equals the committed `reports/region_metrics.csv` (3.3b, ruling 2). So after a refresh that the audit rejects, the rejected run has already rewritten that table, the build's table equals it, and `ozciv build` writes the site files. A refresh that changes only the per-hex hazards or the terrain is not seen at all: neither is in the region table.
 
+A mark that held only the hashes of the tables would leave the same hole one step along. Shown by a run on 2026-12-09 ("Evidence for ruling 8" below): a fetch that the audit rejects can leave every table unchanged, and so can an edit to a file the audit reads from the repository. So the mark also names the files the audit judges the data from (ruling 8).
+
 **User stories**
 
 - As Renzo at a data refresh, when `ozciv audit` rejects the new data, `ozciv build` writes no site file and says why.
 - As Renzo, when I have fetched new data and not run the audit on it, the build says so and writes nothing.
-- As a reviewer of a refresh's pull request, I see CI fail when the committed reports come from an audit that failed.
+- As Renzo, when I have edited a spot value, a curated list or a frozen config and not run the audit on it, the build says so and writes nothing.
+- As a reviewer of a refresh's pull request, I see CI fail when the committed reports come from an audit that failed, or from an audit of other files than the committed ones.
 
 **Out of scope**
 
@@ -5102,162 +5105,172 @@ Cut by Fable on 2026-12-09. It is finding D1 of `docs/AUDIT.md`, the part of pro
 - Stopping a failed audit from writing `docs/DATA_AUDIT.md` and the two reports. They are how a failure is read, and the pass mark makes them harmless.
 - `check_region_table` and `build_from`: both stay as they are, with their tests.
 - `scripts/ozciv/cli.py`: it calls `run_audit` and `run_build` as it does today.
-- The frozen configs and the files under `data/curated/`: the mark covers what the audit works out from the raw files. A change to a frozen artifact is a ticket of its own, whose finish line runs the audit.
-- AUDIT C6 (a raw file's sha256 is recorded and never compared again), and every other item of AUDIT §10.
-- Every file under `src/` and `public/data/`. No new package: `json` and `hashlib` only.
+- Any change to a frozen config or to a file under `data/curated/`: this ticket edits none of them (row 8's edit is put back). The mark names seven of them (ruling 2), so a later ticket that changes one runs the audit and commits its mark.
+- `ozciv fetch`, and the manifest: this ticket runs no fetch and changes no raw file.
+- AUDIT C6 (a raw file's sha256 is recorded and never compared again), and every other item of AUDIT §10. Neither command compares a file with the manifest or stops on a difference; ruling 6's fourth test shows such a difference in CI when a mark is committed.
+- Every file under `src/` and `public/data/`. No new package: `passmark.py` uses `json`, `hashlib` and `ozciv.fetch`.
 
 **Rulings**
 
-1. **The pass mark is one committed file, `reports/audit_pass.json`**, beside the region table. One new module, `scripts/ozciv/passmark.py`, owns its form; nothing else reads or writes the file.
-2. **Its form.** A JSON object with exactly five keys, written as `json.dumps(mark, indent=2, sort_keys=True)` and one final newline, in UTF-8 with `\n` line ends:
+1. **The pass mark is one committed file, `reports/audit_pass.json`**, beside the region table. One new module, `scripts/ozciv/passmark.py`, owns its form: nothing else parses or writes the file. `audit.run` removes it by its path (ruling 4), and ruling 6's tests read it with `passmark.read`.
+2. **Its form.** A JSON object with exactly fourteen keys, written as `json.dumps(mark, indent=2, sort_keys=True)` and one final newline, in UTF-8 with `\n` line ends. `passed` is a JSON boolean; each of the other thirteen is a string: a sha256 in lower-case hex, or the empty string where this ruling says so.
    - `passed`: `true` only when the audit's result passed (`AuditResult.passed`: the reconciliation passed and no check failed).
-   - `region_table`: the sha256 of the region table's text as UTF-8, which is the sha256 of `reports/region_metrics.csv`.
-   - `hex_hazards` and `point_hexes`: the two hashes of `audit.hex_hashes`. `terrain`: the hash of `audit.terrain_hash`. These are the three hashes `docs/DATA_AUDIT.md` already prints.
-   - A hash that was not worked out is the empty string (the terrain's, when the Köppen file fails its checks).
-3. **Four functions in `passmark.py`**, and the constant `NAME = "audit_pass.json"`:
-   - `mark(passed: bool, table_text: str, hex_hashes: tuple[str, str], terrain_hash: str) -> dict` returns the five keys.
-   - `write(path, mark)` writes ruling 2's form.
-   - `read(path) -> dict | None` returns the object, or `None` when the file is missing, is not JSON or is not an object. It does not raise.
-   - `check(found: dict | None, expected: dict) -> list[str]` returns no message or one, by the first of these that holds:
+   - **Four table hashes**, of what the audit worked out:
+     - `region_table`: of the region table's text as UTF-8, which is the sha256 of `reports/region_metrics.csv`.
+     - `hex_hazards` and `point_hexes`: the two hashes of `audit.hex_hashes`. `terrain`: the hash of `audit.terrain_hash`. These are the three hashes `docs/DATA_AUDIT.md` already prints.
+     - A table hash that was not worked out is the empty string (the terrain's, when the Köppen file fails its checks).
+   - **Nine input hashes**, of the files ruling 8 names, each of a file's bytes as they are on disk:
+     - `manifest`: of `raw_dir / "manifest.json"`.
+     - `raw_files`: of the UTF-8 text that has one line for each entry of that manifest, in the manifest's order: the entry's `file`, one space, the sha256 of the bytes of `raw_dir / file`, and `\n`. The entry's own `sha256` field is not read. A manifest with no entry gives the sha256 of no bytes. Worked example: a manifest of two entries, `a/x.csv` holding the bytes `one\n` (sha256 `2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806`) and `b/y.zip` holding `two\n` (`27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a`), gives `a2db14c33df9c845fc5c71c34fa87ee702d1443ef6a837832410ced6787bb27a`.
+     - `spot_values`, `grid`, `badges`, `yields`, `wonders`, `universities`, `research_facilities`: of the seven committed files the audit reads, at the paths `audit.input_files` gives (ruling 4).
+3. **`passmark.py` has two constants and five functions.** It imports `ozciv.fetch`, and neither `audit` nor `export`.
+   - `NAME = "audit_pass.json"`.
+   - `KEYS` is a tuple of the thirteen hash keys in this order: `region_table`, `hex_hazards`, `point_hexes`, `terrain`, `manifest`, `raw_files`, `spot_values`, `grid`, `badges`, `yields`, `wonders`, `universities`, `research_facilities`. So `KEYS[:4]` are the table hashes, `KEYS[4:]` the nine input hashes and `KEYS[6:]` the seven committed files.
+   - `input_hashes(raw_dir: Path, files: Mapping[str, Path]) -> dict[str, str]` returns `manifest`, `raw_files` and one key for each item of `files`, whose value is the sha256 of that path's bytes. It hashes the manifest's bytes first, then reads its entries with `fetch.Manifest.load(raw_dir / fetch.MANIFEST_NAME)`, and hashes each file in chunks with `hashlib.file_digest`. It catches nothing: a manifest or a file that is not there raises `OSError`. (`Manifest.load` alone returns no entry for a path that is not there, which is why the bytes are hashed first.)
+   - `mark(passed: bool, table_text: str, hex_hashes: tuple[str, str], terrain_hash: str, inputs: Mapping[str, str]) -> dict` returns the fourteen keys: `passed`, the four table hashes, and from `inputs` the nine keys of `KEYS[4:]`. A key of those nine that `inputs` lacks raises `KeyError`. Any other key of `inputs` is left out.
+   - `write(path: Path, mark: Mapping) -> None` writes ruling 2's form.
+   - `read(path: Path) -> dict | None` returns the object, or `None` when the file is missing, cannot be read, is not JSON or is not an object. It catches `OSError` and `ValueError`, so it does not raise.
+   - `check(found: dict | None, expected: Mapping) -> list[str]` returns no message or one, by the first of these that holds:
      1. `found` is `None`: "there is no pass mark (audit_pass.json): run `ozciv audit` and commit its reports first".
-     2. `found["passed"]` is not the JSON value `true`: "the last `ozciv audit` failed: fix what it reports and run it again".
-     3. Any of the four hashes differs from `expected`'s: "the pass mark is for other data (differs in: {keys}): run `ozciv audit` and commit its reports first", where `{keys}` are the differing keys in the order `region_table`, `hex_hazards`, `point_hexes`, `terrain`, joined by `, `. A key missing from `found` differs.
-4. **The audit writes it.** `audit.run` removes `reports_dir / passmark.NAME` as its first step (a missing file is no error) and writes the mark as its last, after `check_report`, with the same `passed` its result carries. So an audit that stops on an error leaves no mark, and an audit that fails leaves a mark that says so. Nothing else in `run` moves.
-5. **The build reads it.** `export.build` gains a third argument, `pass_mark: Path = DEFAULT_PASS_MARK` (`reports/audit_pass.json`). After `load` and before `build_from`, it calls `passmark.check(passmark.read(pass_mark), expected_mark(inputs))` and returns the message if there is one, so no file is written. `export.expected_mark(inputs)` is new and is the mark a passing audit would write for those inputs: `passmark.mark(True, inputs.table_text, audit.hex_hashes(inputs.hazards, inputs.placed), audit.terrain_hash(inputs.terrain))`. `export.py` imports `audit` for the two hash functions; `audit.py` does not import `export`, so there is no circle.
-6. **CI holds the committed mark** (it has no raw data, so this is all it can hold). In `scripts/tests/test_passmark.py`, on the repository's own files: the committed mark has exactly ruling 2's five keys and `passed` is `true`; its `region_table` is the sha256 of the committed `reports/region_metrics.csv`; and each of its other three hashes stands in `docs/DATA_AUDIT.md`, between backticks.
-7. **The first mark** is written by a real run in this ticket's session and committed. Its five values are expected to be these, which the builder's run must give:
+     2. `found["passed"]` is not the JSON value `true` (a missing key is not `true`): "the last `ozciv audit` failed: fix what it reports and run it again".
+     3. Any of the thirteen hashes of `KEYS` differs from `expected`'s: "the pass mark is for other data (differs in: {keys}): run `ozciv audit` and commit its reports first", where `{keys}` are the differing keys in the order of `KEYS`, joined by `, `. A key missing from `found` differs.
+4. **The audit writes it.**
+   - `audit.py` gains `input_files(spots_path: Path = DEFAULT_SPOTS, grid_path: Path = DEFAULT_GRID, badges_path: Path = DEFAULT_BADGES, yields_path: Path = DEFAULT_YIELDS) -> dict[str, Path]`. It returns seven paths by their keys, in the order of `KEYS[6:]`: its four arguments under `spot_values`, `grid`, `badges` and `yields`, then `curated.CURATED_DIR / f"{name}.csv"` under each name of `CURATED_LISTS`. Those three are the files `run` reads through `curated.load(name)`.
+   - `audit.run` removes `reports_dir / passmark.NAME` as its first step (a missing file is no error).
+   - As its last step, after `check_report`, `run` works out `passmark.input_hashes(raw_dir, input_files(spots_path, grid_path, badges_path, yields_path))` and writes `passmark.mark(...)` to `reports_dir / passmark.NAME`, given: the `passed` its result carries; the region table's text that it wrote to the report (`built[0]` in today's code); the two hex hashes and the terrain hash its result carries; and those input hashes.
+   - So an audit that stops on an error leaves no mark, and an audit that fails leaves a mark that says so. `run` does not catch an `OSError` from `input_hashes` (a file the manifest names that is not on disk): the reports are written by then, and there is no mark. Nothing else in `run` moves.
+5. **The build reads it.**
+   - `export.py` gains `from ozciv import audit, passmark` and `DEFAULT_PASS_MARK = REPO_ROOT / "reports" / passmark.NAME`. `audit.py` does not import `export`, so there is no circle.
+   - `export.expected_mark(inputs: Inputs, raw_dir: Path) -> dict` is new and is the mark a passing audit would write for those inputs and those files: `passmark.mark(True, inputs.table_text, audit.hex_hashes(inputs.hazards, inputs.placed), audit.terrain_hash(inputs.terrain), passmark.input_hashes(raw_dir, audit.input_files()))`. It calls the five functions through their modules, as written here, so that a test can replace them. `audit.input_files()` takes no argument here, so it gives the audit's default paths. Six of the seven are files the build reads too, at the same paths (`export.DEFAULT_GRID`, the two configs under `export.DEFAULT_FROZEN`, and `curated.load`'s folder). The build does not read `spot_values.csv`, and hashes it all the same: the mark must be the audit's.
+   - `export.build` gains a third argument, `pass_mark: Path = DEFAULT_PASS_MARK`. Inside the `try` that holds `load`, after `load`, it calls `expected_mark(inputs, raw_dir)`, so a file that is not there is reported as "reading the raw files failed: …". After the `try` and before `build_from`, it calls `passmark.check(passmark.read(pass_mark), expected)` and returns the message if there is one, so `build_from` is not called and no file is written.
+6. **CI holds the committed mark** (it has no raw data, so this is all it can hold). Five tests in `scripts/tests/test_passmark.py`, on the repository's own files, each a test function of its own so that each fault shows alone:
+   1. The committed mark's keys are exactly `passed` and the thirteen of `KEYS`, and `passed` is `true`.
+   2. Its `region_table` is the sha256 of the committed `reports/region_metrics.csv`.
+   3. Each of `hex_hazards`, `point_hexes` and `terrain` stands in `docs/DATA_AUDIT.md`, between backticks.
+   4. Its `manifest` is the sha256 of the committed `data/raw/manifest.json`. Its `raw_files` is ruling 2's value worked out from that manifest's recorded `sha256` fields, in place of the files CI does not have: the test reads the manifest with `json` and works the value out itself, not through `passmark`. So the committed mark was written on the files the committed manifest names.
+   5. Each of the seven of `KEYS[6:]` is the sha256 of the file that `audit.input_files()` names.
 
-   | Key | Value | Where it was read on 2026-12-09 |
+   `.gitattributes` gives every one of these files `\n` line ends on every machine. Measured on 2026-12-10: for the manifest, the seven files and the region table, the committed bytes and the bytes on Renzo's PC have the same sha256.
+7. **The first mark** is written by a real run in this ticket's session and committed. Its fourteen values are expected to be these, which the builder's run must give:
+
+   | Key | Value | Where it was read |
    |---|---|---|
    | `passed` | `true` | The run under "Measured" below |
-   | `region_table` | `cec36d9f85b0102dfc0b128a40b7156e83ba2e950800a1eadd2e20e5c63205b8` | `sha256sum reports/region_metrics.csv` on `main` at `11fea65` |
+   | `region_table` | `cec36d9f85b0102dfc0b128a40b7156e83ba2e950800a1eadd2e20e5c63205b8` | `sha256sum reports/region_metrics.csv` |
    | `hex_hazards` | `5cb3abbb7c8ebfec2287596f0bae0ce5278b517ccd00454bba9574d31609e5f2` | `docs/DATA_AUDIT.md`, the Hexes table |
    | `point_hexes` | `50e3aab066d8cf0f4fa198a11a22a2481c8ca22c60bf51bfb208bd70e69fb3f4` | `docs/DATA_AUDIT.md`, the Hexes table |
    | `terrain` | `3f35a647bf8f2721459fad8cac9cebc494c3d2e3239da3460e6af1901b416745` | `docs/DATA_AUDIT.md`, the Terrain table |
+   | `manifest` | `8cc2d9ee91707186be105d533864b41f7c4ce83c1750622b79baebccc562488d` | `sha256sum data/raw/manifest.json` |
+   | `raw_files` | `e600514db6eabaad2deb4b3cc747115937de73bbf00c688b4f83732536813a53` | The 29 files on disk, hashed by a script on 2026-12-09; the same value from the manifest's recorded hashes, 2026-12-10 |
+   | `spot_values` | `f6ea455adb3572406f9be922d18c1543413f37c40c45f845beb95c01e32e8eb1` | `sha256sum data/curated/spot_values.csv` |
+   | `grid` | `b90e3f54a1ff5cda50a8516a0976d55deb3cdb3b6d9113812be2edea3ef670a3` | `sha256sum data/frozen/grid.v1.json` |
+   | `badges` | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` | `sha256sum data/frozen/badges.config.json` |
+   | `yields` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` | `sha256sum data/frozen/yields.config.json` |
+   | `wonders` | `66f3d1f4d1d2d6edb1a68b75995abc1d69abf12d1556f4bf87174fb196984f6c` | `sha256sum data/curated/wonders.csv` |
+   | `universities` | `dfdfc052094d061866f3e611640b76d0b700892d99f2ae2061c85c67898e9636` | `sha256sum data/curated/universities.csv` |
+   | `research_facilities` | `ad01da030c7cc810d363ea4cf33141f776ebac15020a015f3d4985e578f82b24` | `sha256sum data/curated/research_facilities.csv` |
+
+   The nine files' values were read again on 2026-12-10, on `main` at `067c84e`.
+8. **The mark names every file from which the audit judges the data the site is built from:** the raw files and their manifest, the spot values the data is checked against, and the committed lists, grid and configs that the audit and the build both read. Ruled by Fable on 2026-12-09; it is why rulings 2 to 7 carry the nine input hashes, and its evidence is under "Evidence for ruling 8" below. A mark can stand for an audit only if it can tell that audit's files from any others.
+   - **What it costs.** After any `ozciv fetch`, and after any edit to one of the seven committed files, `ozciv audit` is run again (about 8 minutes) and its mark committed. Until then `ozciv build` writes nothing, and CI is red where the committed mark and the committed files disagree. A later ticket that gives the audit another file to judge the data by adds that file's key to `KEYS`.
+   - **Not bound by the mark**, each with its reason:
+     - The pipeline's code: its tests hold it.
+     - `reports/grid/28/metrics.json`, which the audit reads once ticket L1 is in (L1's rulings 1, 5 and 6: the audit fails when that file is missing or disagrees with the grid on six fields). Ruled on 2026-12-10, after the read as the builder found it: it is not bound. No site file is made from it. Its check asks whether the Grid row of the document is this grid's, not whether the data is right, and the grid itself is bound (`grid`). So after an edit to that file alone the build still writes and the site files are the same. The next `ozciv audit` fails on it when the file is missing or one of the six fields differs; L1's first row holds, in CI, the four cells the row prints from that file; a field that is neither checked nor printed is read by nothing. To bind it later is one more key, once L1's code shows where the path comes from.
+     - `data/curated/source_rulings.csv`: it feeds the document's text and no check, and its path is `cli.py`'s, which this ticket does not touch.
+     - The files the build alone reads (`insets.json`, `metric_labels.csv`, `receipts.csv`, the schemas): the audit gives no verdict on them.
+     - The forest cache in `data/interim/terrain/`: its name carries the hashes it was made from.
+     - Eleven files in `data/raw/b9-forests/` that are on disk and not in the manifest (`aus_for23.tfw`, `.tif.ovr`, `.tif.aux.xml`, `.tif.vat.dbf`, `.tif.vat.cpg` and six documents). Whether GDAL reads any of them when it opens the raster was not checked.
+     - A raw file that changes while the audit runs: the nine are worked out at the audit's end.
 
 **Acceptance**
 
-Rows 1 to 6 are tests in the new file `scripts/tests/test_passmark.py`; they need no raw data and run in CI. Rows 7 and 8 are run by hand on the real files.
+Rows 1 to 6 and 9 to 11 are tests in the new file `scripts/tests/test_passmark.py`; they need no raw data and run in CI. Rows 7 and 8 are run by hand on the real files. In the rows:
+
+- `TEXT` is `"code,population\n10102,1.0\n"`. Its sha256 is `4618dd30dcd9dcbe5cb34ed9925eb5ebeb202d1fe929bc4de121e07c22893d8d`.
+- `INPUTS` holds the nine keys of `KEYS[4:]` with these values: `manifest` `m1`, `raw_files` `r1`, `spot_values` `s1`, `grid` `g1`, `badges` `b1`, `yields` `y1`, `wonders` `w1`, `universities` `u1`, `research_facilities` `f1`.
+- `MARK` is `mark(True, TEXT, ("ab", "cd"), "ef", INPUTS)`.
+- Messages 1, 2 and 3 are ruling 3's, and every row that names one compares the whole message with ruling 3's words.
 
 | # | Check | It must fail on |
 |---|---|---|
-| 1 | `mark(True, "code,population\n10102,1.0\n", ("ab", "cd"), "ef")` is `passed` true, `region_table` `4618dd30dcd9dcbe5cb34ed9925eb5ebeb202d1fe929bc4de121e07c22893d8d`, `hex_hazards` `ab`, `point_hexes` `cd`, `terrain` `ef`, and no other key. The hash was printed by `printf 'code,population\n10102,1.0\n' \| sha256sum` | A hash of the text without its last newline; a sixth key |
-| 2 | `write` then `read` gives the mark back. The file's bytes start `{\n  "hex_hazards": "ab",\n  "passed": true,` and end `"terrain": "ef"\n}\n`. `read` gives `None`, and does not raise, for a path that is not there, an empty file, the text `not json` and the text `[1]` | A `read` that raises; keys in another order |
-| 3 | `check`, with `expected` row 1's mark: `None` gives message 1. Row 1's mark gives no message. The same with `passed` false gives message 2. The same with `passed` the string `"true"` gives message 2. `passed` true and another `terrain` gives message 3 with `(differs in: terrain)`. `passed` true, another `region_table` and no `point_hexes` key gives `(differs in: region_table, point_hexes)`. `passed` false and another `terrain` gives message 2. Each message is compared whole with ruling 3's words | A check that reads `passed` alone; one that takes a truthy string for a pass; one that reads the hashes first |
-| 4 | `export.build(raw, out, pass_mark)` with `export.load` replaced by one that returns a stand-in, `export.expected_mark` by one that returns row 1's mark, and `export.build_from` by one that records its call and returns `[]`. With row 1's mark written at `pass_mark`: `build` returns `[]` and `build_from` was called once. With `passed` false in the file: `build` returns message 2 alone, `build_from` was not called, and `out` does not exist. With no file: message 1, and `build_from` was not called | A build that does not read the mark; a build that reads it after `build_from` |
-| 5 | With a mark already at `reports_dir / "audit_pass.json"`, `audit.run(tmp_path, doc, rulings, reports_dir=reports_dir)` on an empty raw folder raises, and the mark is gone. Measured on 2026-12-09: on an empty folder `run` raises `pyogrio.errors.DataSourceError` in 0.04 s and writes nothing | A `run` that writes the mark at its end and does not remove it at its start |
-| 6 | Ruling 6's three checks on the committed files | A mark from a failed audit (row 8 shows this test red, once); a mark committed without its run's reports |
-| 7 | On the real files: `uv run --project scripts ozciv audit` exits 0, and `reports/audit_pass.json` holds ruling 7's five values. Then `uv run --project scripts ozciv build` exits 0. `git status --short` then names the new mark and no file under `public/data/`, and no other file under `reports/` or `docs/` | A mark with another hash; a build that refuses a passing audit |
-| 8 | D1 itself, by hand, once, not committed. In `data/curated/spot_values.csv`, change the value of the row `parramatta-rent` from 420 to 421. `ozciv audit` exits 1 and names that spot value. The mark says `passed` false, with ruling 7's four hashes. `ozciv build --out <a new temporary folder>` exits 1 with message 2 and "build: no file written", and the folder holds no file. `uv run --project scripts pytest scripts/tests/test_passmark.py` fails in row 6's test alone. Put 420 back, so that `git diff data/curated/spot_values.csv` is empty, and run `ozciv audit` again: exit 0, and `git status --short` is as in row 7. Each step's output goes into the hand-off | A build that writes its files: that is `main` today |
+| 1 | `KEYS` is ruling 3's thirteen keys in ruling 3's order. `MARK` has `passed` true, `region_table` the sha256 of `TEXT` above, `hex_hazards` `ab`, `point_hexes` `cd`, `terrain` `ef`, the nine of `INPUTS`, and no other key. With one more key, `extra`, in `INPUTS`, `mark` gives the same fourteen. With `grid` taken out of `INPUTS`, `mark` raises `KeyError` | A hash of the text without its last newline; a fifteenth key; a mark with no input hashes |
+| 2 | `write` then `read` gives `MARK` back. The file's bytes start `{\n  "badges": "b1",\n  "grid": "g1",\n  "hex_hazards": "ab",` and end `"wonders": "w1",\n  "yields": "y1"\n}\n`. `read` gives `None`, and does not raise, for a path that is not there, an empty file, the text `not json` and the text `[1]` | A `read` that raises; keys in another order |
+| 3 | `check`, with `expected` `MARK`. `None` gives message 1. `MARK` gives no message. `MARK` with `passed` false gives message 2; so does `passed` the string `"true"`, and so does `MARK` without its `passed` key. `MARK` with another `terrain` gives message 3 with `(differs in: terrain)`; with another `manifest`, `(differs in: manifest)`; with another `research_facilities`, `(differs in: research_facilities)`. With another `raw_files`, another `region_table` and no `point_hexes` key: `(differs in: region_table, point_hexes, raw_files)`. With `passed` false and another `terrain`: message 2 | A check that reads `passed` alone; one that takes a truthy string for a pass; one that reads the hashes first; one that compares the four table hashes alone (the mark as it was first cut); keys named in another order than `KEYS` |
+| 4 | `export.build(raw, out, pass_mark)` with `export.load` replaced by one that returns a stand-in, `export.expected_mark` by one that takes `(inputs, raw_dir)` and returns `MARK`, and `export.build_from` by one that records its call and returns `[]`. With `MARK` written at `pass_mark`: `build` returns `[]`, and `build_from` was called once, with the stand-in, `out` and `manifest_path=raw / "manifest.json"`. With `passed` false in the file: `build` returns message 2 alone, `build_from` was not called, and `out` does not exist. With no file: message 1, and `build_from` was not called. With another `raw_files` in the file: message 3 with `(differs in: raw_files)`, and `build_from` was not called. With `expected_mark` replaced by one that raises `FileNotFoundError("gone")`: `build` returns `["reading the raw files failed: gone"]`, and `build_from` was not called | A build that does not read the mark; a build that reads it after `build_from`; an `expected_mark` called outside the `try` |
+| 5 | `raw` is an empty folder, and `doc`, `rulings` and `reports_dir` are paths outside it. With a mark already at `reports_dir / "audit_pass.json"`, `audit.run(raw, doc, rulings, reports_dir=reports_dir)` raises (any exception: `pytest.raises(Exception)`), and the mark is gone. Measured on 2026-12-09, twice: on an empty folder `run` raises `pyogrio.errors.DataSourceError` in under 0.1 s and writes nothing | A `run` that writes the mark at its end and does not remove it at its start |
+| 6 | Ruling 6's five tests on the committed files. Each is seen red once before it counts: the first and the fifth in row 8; the second, third and fourth by changing one character of `region_table`, of `terrain` and of `raw_files` in `reports/audit_pass.json`, one at a time, running the tests, and putting the character back | A mark from a failed audit; a mark committed without its run's reports; a mark written before an edit to one of the seven files; a mark written on raw files that the committed manifest does not name |
+| 7 | On the real files: `uv run --project scripts ozciv audit` exits 0, and `reports/audit_pass.json` holds ruling 7's fourteen values. Then `uv run --project scripts ozciv build` exits 0. `git status --short` then names the new mark and no file under `public/data/`, and no other file under `reports/` or `docs/` | A mark with another hash; a build that refuses a passing audit, which is what an `expected_mark` that hashes other files than the audit did gives |
+| 8 | D1 itself, and ruling 8's case, by hand, once, not committed. It starts from row 7's state, and each step's output goes into the hand-off. **(a)** In `data/curated/spot_values.csv`, in the row `parramatta-rent`, change the fifth field from 420 to 421 and nothing else (the row's note also holds `$420`, which stays), and do not run the audit. `ozciv build --out <a path that does not exist yet, under the session's scratch folder>` exits 1 with message 3 and `(differs in: spot_values)`, then "build: no file written", and that path still does not exist. `uv run --project scripts pytest scripts/tests/test_passmark.py` fails in one test, ruling 6's fifth. **(b)** `ozciv audit` exits 1 and names that spot value. The mark says `passed` false; its `spot_values` is `1c908df6ffe0aea371a96a3dcb67d9814b39d24da71e62fb913b6d5880318509`; its other twelve hashes are ruling 7's. **(c)** `ozciv build --out <another such path>` exits 1 with message 2 and "build: no file written", and that path still does not exist. The same `pytest` command fails in one test, ruling 6's first. **(d)** Put 420 back, so that `git diff data/curated/spot_values.csv` is empty, and run `ozciv audit` again: exit 0, and `git status --short` is as in row 7 | In (a) and in (c), a build that writes its files: in (c) that is `main` today, and in (a) it is the mark as it was first cut, without the input hashes |
+| 9 | `input_hashes` on ruling 2's worked example. Under `raw = tmp_path / "raw"`: `a/x.csv` holding the bytes `one\n`, `b/y.zip` holding `two\n`, and a manifest written by `fetch.Manifest(entries).write(raw / "manifest.json")` with one `fetch.ManifestEntry` for each file, in that order, whose `sha256` field is sixty-four zeros and whose other fields are any values of their types. `input_hashes(raw, {"spot_values": raw / "a" / "x.csv"})` has exactly three keys: `manifest`, the sha256 the test works out with `hashlib` from the manifest file's bytes; `raw_files`, `a2db14c33df9c845fc5c71c34fa87ee702d1443ef6a837832410ced6787bb27a`; `spot_values`, `2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806`. With `b/y.zip` then holding `two!\n`: `raw_files` is `f1618cd02b59fce644982fc213006c9931675ee4045996922ecbf016aef5fbba` and `manifest` is as before. With `a/x.csv` then removed: it raises `OSError`. On an empty folder: it raises `OSError` | A function that takes the manifest's recorded `sha256` for the file's (the zeros give another value); lines in another form or order; a missing file passed over; a missing manifest read as no entries |
+| 10 | `audit.input_files()` has exactly the keys of `passmark.KEYS[6:]`, in that order, and each of its seven paths is a file that exists. Its `wonders` is `curated.CURATED_DIR / "wonders.csv"`. `input_files(p, q, r, s)` gives `p` under `spot_values`, `q` under `grid`, `r` under `badges` and `s` under `yields`, and the three lists as before | A key of `KEYS` with no path; a path argument that is not used |
+| 11 | `export.expected_mark(inputs, raw)`, with `audit.hex_hashes` replaced by one that returns `("ab", "cd")`, `audit.terrain_hash` by one that returns `"ef"`, `passmark.input_hashes` by one that records its arguments and returns `INPUTS`, and `inputs` a stand-in whose `table_text` is `TEXT` and whose `hazards`, `placed` and `terrain` are any values. It equals `MARK`, and `input_hashes` was called once, with `raw` and `audit.input_files()` | An `expected_mark` that hashes another folder than `raw_dir`, or other files than the audit's seven |
 
 **Measured on 2026-12-09**, on `main` at `11fea65` with the raw files on Renzo's PC, by a script that calls `audit.run` with its document and its reports sent to a temporary folder, then `export.load`, and writes nothing in the repository:
 
 - The audit passed: the reconciliation passed and no check failed. It took 490 seconds and printed nothing until it ended.
 - The region table and the distribution report it wrote equal the committed ones byte for byte, and its three hashes are ruling 7's.
 - In the generated section of `docs/DATA_AUDIT.md` it removed three lines and changed no other: the Grid row and the line under it, which were written by hand and which L1 teaches the command to write.
-- `export.load` took 418 seconds. The table text, `hex_hazards`, `point_hexes` and `terrain` of its inputs hash to ruling 7's four values, so the mark a passing audit writes is the mark the build expects.
-- Measured later the same day, on `main` at `067c84e`, by scripts that write to a temporary folder only. Row 7's premise: `export.build` on today's raw files returned no failure and wrote nine files, each equal to its committed file under `public/data/` byte for byte (516 seconds, beside another run). Row 8's premise: `audit.run` with a copy of `spot_values.csv` in which `parramatta-rent` is 421 failed with one message, "spot value parramatta-rent: ABS page 421, pipeline 420.0 (12504)"; its four hashes are ruling 7's, both reports equal the committed ones byte for byte, and the generated section lost the three Grid lines and changed no other. So after L1 a failed audit of that kind changes one committed file, the mark.
-- Not measured: the commands themselves through `cli.py` (`ozciv audit`'s exit code 1, the build's message 2), since the code of this ticket does not exist yet.
+- `export.load` took 418 seconds. The table text, `hex_hazards`, `point_hexes` and `terrain` of its inputs hash to ruling 7's four values, so the table hashes a passing audit writes are the ones the build expects.
+- Measured later the same day, on `main` at `067c84e`, by scripts that write to a temporary folder only. Row 7's premise: `export.build` on today's raw files returned no failure and wrote nine files, each equal to its committed file under `public/data/` byte for byte (516 seconds, beside another run). Row 8's premise: `audit.run` with a copy of `spot_values.csv` in which `parramatta-rent` is 421 failed with one message, "spot value parramatta-rent: ABS page 421, pipeline 420.0 (12504)"; its four table hashes are ruling 7's, both reports equal the committed ones byte for byte, and the generated section lost the three Grid lines and changed no other. So after L1 a failed audit of that kind changes one committed file, the mark.
+- Each of the manifest's 29 files (3,360,495,432 bytes) has on disk the sha256 the manifest records. Hashing all 29 took 3.8 seconds with the files already in memory; it was not measured cold.
 
-**Earlier tests that may change, and why**
+**Measured on 2026-12-10**, on `main` at `067c84e`, by commands that write nothing:
 
-- None. `build`'s one earlier test (`test_build_reports_a_raw_file_it_cannot_read`) fails in `load`, before the mark is read. The tests of `build_from` do not reach the mark. The tests in `test_cli.py` replace `run_audit` and `run_build`. No earlier test calls `audit.run`.
-- `git diff --stat main -- scripts/tests` names one file, the new one.
+- Every hash in the rulings, in the list above the rows and in the rows that is not a file's `sha256sum` was printed by `hashlib.sha256`: `TEXT`'s, the worked example's three, `raw_files` after `two!\n`, `raw_files` from the committed manifest's recorded hashes, and `spot_values.csv` with `,420,2021` changed to `,421,2021` (the file holds that text once, and no `\r`).
+- Row 2's first and last bytes are those of `json.dumps(MARK, indent=2, sort_keys=True)`.
+- Importing `ozciv.audit` does not load `ozciv.export`. The project's Python is 3.12, which has `hashlib.file_digest`.
+- Not measured: the commands themselves through `cli.py` (`ozciv audit`'s exit code 1, the build's messages), since the code of this ticket does not exist yet.
 
-**Finish line**
-
-- `uv run --project scripts pytest scripts/tests/test_passmark.py scripts/tests/test_export.py scripts/tests/test_export_regions.py scripts/tests/test_export_sources.py scripts/tests/test_cli.py`, first: seconds, no raw data.
-- `uv run --project scripts pytest scripts/tests`
-- Rows 7 and 8 on the real files. One `ozciv audit` took about 8 minutes on Renzo's PC on 2026-12-09 and the build's `load` about 7, and the two rows run the audit three times and the build twice, about 40 minutes in all: start them in the background, with the code frozen. They need `data/raw/`; if it is empty, run `ozciv fetch` first.
-- The Site checks are not part of it: no file the Site job reads changes.
-
-**Notes for the builder**
-
-- The decision space is mechanical. If row 7's run changes any file but the new mark, or gives another hash, do not fix it and do not edit ruling 7: list what changed in `HANDOFF.md` as still-needs-Fable.
-- Tests first, red before the code. Rows 1 to 5 fail until `passmark.py` exists. Row 6 fails until the first mark is committed.
-- `.gitattributes` writes every text file with `\n`, and `reports/` is outside Prettier, so the mark's form is ruling 2's alone.
-- The commit holds `passmark.py`, the edits to `audit.py` and `export.py`, the new test file and `reports/audit_pass.json`. After the merge, Fable marks D1 in `docs/AUDIT.md`.
-- Read: finding D1 in `docs/AUDIT.md`; `run` in `scripts/ozciv/audit.py`; `build`, `build_from` and `check_region_table` in `scripts/ozciv/export.py`; 3.3b's ruling 2 in this file; "Pass mark" in `docs/GLOSSARY.md`.
-
-**Kickoff:** "Read HANDOFF.md, then 'What CI holds tickets L3 and L4 to' and 'Later ticket L4' in docs/PHASES.md. Check that L1 is merged. Build L4 on l4-pass-mark, tests first, red before the code. Stop before the pull request for Renzo's word."
-
-**Readiness of L4.** Checked against the ship-loop checklist and `READINESS.md` on 2026-12-09 by Fable. "Pass mark" was added to the glossary that day. The decision is Renzo's approval of D1; the design is these rulings, and no decision record is offered (it is easy to reverse). Rows 1 to 6 take their expected values from the ticket; rows 7 and 8 from the committed files. One thing is not what the checklist asks: this ticket was written when the planning session was past its hand-off line, and no independent read as the builder was made. The next planning session reads it once as the builder before it is started.
-
-**Ruling 8, by Fable on 2026-12-09: what binds the mark to the files the audit read. It settles the open ruling from the review of pull request 82. L4 is still not Opus-ready,** for one reason: ruling 8 is not yet folded into rulings 2 to 7, the out-of-scope list and rows 1 to 8, which still describe a mark of five keys. The session that ruled it read 51% of its context used when its reading was done, so it stopped at the hand-off line and did not rewrite the ticket. "What is left" at the end of this ruling is the whole list.
+**Evidence for ruling 8**
 
 **The gap is real: confirmed by a run on 2026-12-09**, on `main` at `067c84e`, on a copy of the raw files in a temporary folder outside the repository.
 
 - One row was changed: in the Census pack's G01 table, code 19999 (a code with no region), `Tot_P_P` from 11,371 to 31,371. The manifest's entry for the pack was rewritten as a completed `ozciv fetch a4-census-gcp` writes it (bytes, sha256, date).
 - `audit.run` on that folder failed. The Census total came out 25,442,730 against 25,422,788 published (+0.0784%, outside the 0.05% tolerance), and one check failed: "bridge: mesh blocks hold 25,418,422 people, Census total 25,442,730 (-0.0955%)".
-- The region table and the distribution report it wrote equal the committed ones byte for byte, and `hex_hazards`, `point_hexes` and `terrain` are ruling 7's. So all four hashes of ruling 2 are unchanged by a fetch the audit rejects.
-- `export.build` on the same folder returned no failure and wrote all nine site files. Eight equal the committed ones byte for byte; `sources.v1.json` differs in the pack's bytes, sha256 and date. So under rulings 1 to 7 the old mark would still match, and the build would publish Receipts that name a file the audit rejected.
+- The region table and the distribution report it wrote equal the committed ones byte for byte, and `hex_hazards`, `point_hexes` and `terrain` are ruling 7's. So all four table hashes are unchanged by a fetch the audit rejects.
+- `export.build` on the same folder returned no failure and wrote all nine site files. Eight equal the committed ones byte for byte; `sources.v1.json` differs in the pack's bytes, sha256 and date. So with the four table hashes alone the old mark would still match, and the build would publish Receipts that name a file the audit rejected.
 
-**It is wider than the review found** (read in the code, not shown by a run). The four hashes do not cover what the site is built from either. `export.Inputs` also holds every source's parse (`tables`), the SA2 rows of the A7 workbook (`sa2`) and the population-weighted centres from the population grid (`centres`), and `regions_doc`, `map_doc` and `points_doc` read them; `sources_doc` is given `tables`. A fetch that changes one of those and none of the four tables would change a site file with no fresh audit.
+**It is wider than the review found** (read in the code, not shown by a run). The four table hashes do not cover what the site is built from either. `export.Inputs` also holds every source's parse (`tables`), the SA2 rows of the A7 workbook (`sa2`) and the population-weighted centres from the population grid (`centres`), and `regions_doc`, `map_doc` and `points_doc` read them; `sources_doc` is given `tables`. A fetch that changes one of those and none of the four tables would change a site file with no fresh audit.
 
 **What `ozciv audit` reads** (`audit.run`, read on 2026-12-09):
 
 - Under `raw_dir`: `manifest.json`; every source's files, through `SOURCES[sid]().parse`; and, in `check_terrain` and `terrain.terrain`, the two Köppen grids, the ETOPO file and the forest raster and its table.
-- Committed files outside `raw_dir`: `spots_path` (`data/curated/spot_values.csv`), the three lists of `CURATED_LISTS` (`data/curated/wonders.csv`, `universities.csv`, `research_facilities.csv`), `grid_path` (`data/frozen/grid.v1.json`), `badges_path` and `yields_path` (`data/frozen/badges.config.json`, `yields.config.json`), and `rulings_path` (`data/curated/source_rulings.csv`), which feeds the document's text and no check.
+- Committed files outside `raw_dir`: `spots_path` (`data/curated/spot_values.csv`), the three lists of `CURATED_LISTS` (`data/curated/wonders.csv`, `universities.csv`, `research_facilities.csv`), `grid_path` (`data/frozen/grid.v1.json`), `badges_path` and `yields_path` (`data/frozen/badges.config.json`, `yields.config.json`), and `rulings_path` (`data/curated/source_rulings.csv`), which feeds the document's text and no check. Once ticket L1 is in, also `reports/grid/28/metrics.json` (ruling 8 says why the mark leaves it out).
 - The forest cache in `data/interim/terrain/` (not committed), whose file name carries the manifest's sha256 of the raster and of the table, the grid's sha256 and the rule's version.
 
 **What `ozciv fetch` does to the manifest** (`fetch.fetch_sources`, read on 2026-12-09):
 
 - It writes the manifest once, after every download of every source it was given has succeeded. Each download replaces its file on disk as it arrives. So a fetch that fails part way leaves new raw files beside the old manifest: raw files can change with no change to the manifest. So can a file saved by hand (the Köppen grids are) until `ozciv fetch` is run on it. This is AUDIT C6, seen from here.
 - A fetch of unchanged files on a later day changes each entry's `retrieved`, so the manifest's bytes change. On the same day it writes the same bytes. Measured: the committed manifest, read and written again by `Manifest.load` and `Manifest.write`, is the same bytes; its entries are sorted by `file`.
-- Measured: today each of the manifest's 29 files (3,360,495,432 bytes) has on disk the sha256 the manifest records. Hashing all 29 took 3.8 seconds with the files already in memory; it was not measured cold.
 
-**Why the manifest's hash alone is not the ruling.** It closes the case the review found, and it is kept (8a). It does not bind the mark to the bytes the audit read when the files and the manifest disagree, and it says nothing of the seven committed files, where the same gap is open: ticket row 8 itself fails the audit by editing `spot_values.csv` with all four hashes unchanged. A mark can only stand for an audit if it names every data file that audit's verdict rests on.
+**Why the manifest's hash alone is not the ruling.** It closes the case the review found, and it is kept (`manifest`). It does not bind the mark to the bytes the audit read when the files and the manifest disagree, which is what `raw_files` is for. And it says nothing of the seven committed files, where the same gap is open: row 8 fails the audit by editing `spot_values.csv` with all four table hashes unchanged.
 
-**8a. The mark has fourteen keys:** ruling 2's five and nine more. Each of the nine is a sha256 in hex.
+**Earlier tests that may change, and why**
 
-- `manifest`: of the bytes of `raw_dir / "manifest.json"`.
-- `raw_files`: of the UTF-8 text that has one line for each entry of that manifest, in the manifest's order: the entry's `file`, one space, the sha256 of that file's bytes as they are on disk under `raw_dir`, and `\n`. Worked example: a manifest of two entries, `a/x.csv` holding the bytes `one\n` (sha256 `2c8b08da5ce60398e1f19af0e5dccc744df274b826abe585eaba68c525434806`) and `b/y.zip` holding `two\n` (`27dd8ed44a83ff94d557f9fd0412ed5a8cbca69ea04922d88c01184a07300a5a`), gives `a2db14c33df9c845fc5c71c34fa87ee702d1443ef6a837832410ced6787bb27a`. The three hashes were printed by `hashlib.sha256` in a one-line script on 2026-12-09.
-- `spot_values`, `grid`, `badges`, `yields`, `wonders`, `universities`, `research_facilities`: of the bytes of the file the audit read: `run`'s `spots_path`, `grid_path`, `badges_path` and `yields_path`, and `curated.CURATED_DIR / f"{name}.csv"` for the three names of `audit.CURATED_LISTS`.
+- None. `build`'s one earlier test (`test_build_reports_a_raw_file_it_cannot_read`) replaces `load` with a function that raises, so `build` returns before `expected_mark` and before the mark is read. The tests of `build_from` do not reach the mark. The tests in `test_cli.py` replace `run_audit` and `run_build`, with functions of the arguments `cli.py` gives today. No earlier test calls `audit.run`.
+- `git diff --stat main -- scripts/tests` names one file, the new one.
 
-**8b. The functions.**
+**Finish line**
 
-- `passmark.KEYS` is the thirteen hash keys in this order: `region_table`, `hex_hazards`, `point_hexes`, `terrain`, `manifest`, `raw_files`, `spot_values`, `grid`, `badges`, `yields`, `wonders`, `universities`, `research_facilities`.
-- `passmark.input_hashes(raw_dir: Path, files: Mapping[str, Path]) -> dict[str, str]` returns `manifest`, `raw_files` and one key for each item of `files`. It reads the manifest with `fetch.Manifest.load` and hashes each file in chunks (`hashlib.file_digest`). A file that is not there raises `OSError`. `passmark.py` imports `fetch`; it imports neither `audit` nor `export`.
-- `audit.input_files(spots_path=DEFAULT_SPOTS, grid_path=DEFAULT_GRID, badges_path=DEFAULT_BADGES, yields_path=DEFAULT_YIELDS) -> dict[str, Path]` returns the seven paths by their keys.
-- `passmark.mark(passed, table_text, hex_hashes, terrain_hash, inputs: Mapping[str, str]) -> dict` returns the fourteen keys. `check`'s message 3 compares the thirteen keys of `KEYS`, in that order.
+- `uv run --project scripts pytest scripts/tests/test_passmark.py scripts/tests/test_export.py scripts/tests/test_export_regions.py scripts/tests/test_export_sources.py scripts/tests/test_cli.py`, first: seconds, no raw data. Until row 7's run has written the first mark, row 6's five tests are red and every other test is green.
+- The short check before the long runs, in seconds: `sha256sum data/raw/manifest.json data/curated/spot_values.csv data/frozen/grid.v1.json data/frozen/badges.config.json data/frozen/yields.config.json data/curated/wonders.csv data/curated/universities.csv data/curated/research_facilities.csv reports/region_metrics.csv` prints ruling 7's values for those nine files. If one differs, a file has changed since ruling 7 was measured: stop, as under "Notes for the builder".
+- Rows 7 and 8 on the real files. One `ozciv audit` took about 8 minutes on Renzo's PC on 2026-12-09 and the build's `load` about 7. The two rows run the audit three times and the build three times, about 45 minutes in all: start them in the background, with the code frozen.
+- They need the raw files as they are on Renzo's PC, in `data/raw/` of the checkout at `C:\Users\RenzoWill\Documents\OzCiv`. Do not run `ozciv fetch`: it rewrites the manifest, and ruling 7's `manifest` with it. A worktree has the manifest and no raw file (`data/raw/` is ignored but for the manifest): there, give `ozciv audit` and `ozciv build` that folder with `--raw-dir`. A worktree has no forest cache either (`data/interim/terrain/` is ignored), so there each command works the forest out again; how long that takes was not timed. If a raw file is missing, stop and write it into `HANDOFF.md`.
+- Then row 6's three planted faults.
+- Last, `uv run --project scripts pytest scripts/tests`: all green.
+- The Site checks are not part of it: no file the Site job reads changes.
 
-**8c. The audit** works the nine out where it writes the mark, at its end (ruling 4): `passmark.input_hashes(raw_dir, input_files(spots_path, grid_path, badges_path, yields_path))`. Nothing is added at the start of `run`, so row 5 stands: measured again on 2026-12-09, `run` on an empty folder raises `pyogrio.errors.DataSourceError` in 0.08 s and writes nothing.
+**Notes for the builder**
 
-**8d. The build.** `export.expected_mark(inputs, raw_dir)` is `passmark.mark(True, inputs.table_text, audit.hex_hashes(inputs.hazards, inputs.placed), audit.terrain_hash(inputs.terrain), passmark.input_hashes(raw_dir, audit.input_files()))`. `build` calls it inside the `try` that holds `load`, so a raw file that is not there is reported as "reading the raw files failed".
+- The decision space is mechanical. If the short check or row 7's run gives another hash, or row 7's run changes any file but the new mark, do not fix it and do not edit ruling 7: list what changed in `HANDOFF.md` as still-needs-Fable.
+- Tests first, red before the code. Rows 1 to 5 and 9 to 11 fail until the code exists. Row 6 fails until row 7's run has written the first mark.
+- `.gitattributes` writes every text file with `\n`, and `reports/` is outside Prettier, so the mark's form is ruling 2's alone.
+- The commit holds `passmark.py`, the edits to `audit.py` and `export.py`, the new test file, `reports/audit_pass.json` and `HANDOFF.md`. After the merge, Fable marks D1 in `docs/AUDIT.md`.
+- Read: finding D1 in `docs/AUDIT.md`; `run` in `scripts/ozciv/audit.py`; `build`, `build_from` and `check_region_table` in `scripts/ozciv/export.py`; `Manifest` in `scripts/ozciv/fetch.py`; 3.3b's ruling 2 in this file; "Pass mark" in `docs/GLOSSARY.md`.
 
-**8e. CI holds the nine too** (added to ruling 6, on the committed files): the committed mark's keys are exactly `passed` and the thirteen of `KEYS`; `manifest` is the sha256 of the committed `data/raw/manifest.json`; `raw_files` is the value of 8a worked out from that manifest's recorded `sha256` fields, so the committed mark was written on the files the committed manifest names; and each of the seven is the sha256 of the committed file that `audit.input_files()` names. `.gitattributes` gives every one of these files `\n` line ends on every machine, so the bytes are the same in CI.
+**Kickoff:** "Read HANDOFF.md, then 'What CI holds tickets L3 and L4 to' and 'Later ticket L4' in docs/PHASES.md. Check that L1 is merged. Build L4 on l4-pass-mark, tests first, red before the code. Stop before the pull request for Renzo's word."
 
-**8f. The first mark's nine values**, measured on 2026-12-09 on `main` at `067c84e` by a script that reads the files and writes nothing. They add to ruling 7's table, and the builder's run must give them:
-
-| Key | Value | File |
-|---|---|---|
-| `manifest` | `8cc2d9ee91707186be105d533864b41f7c4ce83c1750622b79baebccc562488d` | `data/raw/manifest.json` |
-| `raw_files` | `e600514db6eabaad2deb4b3cc747115937de73bbf00c688b4f83732536813a53` | The 29 files on disk; the same value from the manifest's recorded hashes |
-| `spot_values` | `f6ea455adb3572406f9be922d18c1543413f37c40c45f845beb95c01e32e8eb1` | `data/curated/spot_values.csv` |
-| `grid` | `b90e3f54a1ff5cda50a8516a0976d55deb3cdb3b6d9113812be2edea3ef670a3` | `data/frozen/grid.v1.json` |
-| `badges` | `337ca5a22c0283cbd10d27aa81e5dd60e1dff46b7158f28592415696623bca6d` | `data/frozen/badges.config.json` |
-| `yields` | `a45342a0f5303e7f5f7732d7d6da9e7121b50c9d24b4a5bf5dd87d324828b855` | `data/frozen/yields.config.json` |
-| `wonders` | `66f3d1f4d1d2d6edb1a68b75995abc1d69abf12d1556f4bf87174fb196984f6c` | `data/curated/wonders.csv` |
-| `universities` | `dfdfc052094d061866f3e611640b76d0b700892d99f2ae2061c85c67898e9636` | `data/curated/universities.csv` |
-| `research_facilities` | `ad01da030c7cc810d363ea4cf33141f776ebac15020a015f3d4985e578f82b24` | `data/curated/research_facilities.csv` |
-
-**8g. Not bound by the mark, each with its reason.**
-
-- The pipeline's code: its tests hold it.
-- `data/curated/source_rulings.csv`: it feeds the document's text and no check, and its path is `cli.py`'s, which this ticket does not touch.
-- The files the build alone reads (`insets.json`, `metric_labels.csv`, `receipts.csv`, the schemas): the audit gives no verdict on them.
-- The forest cache: its name carries the hashes it was made from.
-- Eleven files in `data/raw/b9-forests/` that are on disk and not in the manifest (`aus_for23.tfw`, `.tif.ovr`, `.tif.aux.xml`, `.tif.vat.dbf`, `.tif.vat.cpg` and six documents). Whether GDAL reads any of them when it opens the raster was not checked.
-- A raw file that changes while the audit runs.
-- AUDIT C6 stays out of scope: nothing compares a file with the manifest at fetch time, and neither command stops on a difference. 8e shows such a difference in CI when the mark is committed.
-
-**What ruling 8 means at a refresh.** After any fetch, and after any edit to one of the seven committed files, `ozciv audit` is run again (about 8 minutes) and its mark committed. Until then `ozciv build` writes nothing, and for the seven files CI is red.
-
-**What is left before L4 is Opus-ready**, for a fresh planning session:
-
-1. Fold ruling 8 into the ticket: ruling 2 (fourteen keys), ruling 3 (`mark`'s fifth argument, `KEYS`, message 3's order), ruling 5 (`expected_mark(inputs, raw_dir)` inside the `try`), rulings 6 and 7 (8e and 8f), the glossary's "Pass mark", and the out-of-scope line on the frozen configs and `data/curated/`, which 8a replaces.
-2. Rewrite rows 1 to 4 and 6 for fourteen keys, and add rows with a planted fault for each: `input_hashes` on 8a's worked example; `check` with another `manifest`, giving `(differs in: manifest)`; `build` with a mark whose `raw_files` differs, giving message 3 with `build_from` not called; row 6's new checks of 8e.
-3. Read the whole ticket once as the builder. Checked on 2026-12-09 and found to hold: every name the ticket uses is in the code (`AuditResult.passed`, `audit.hex_hashes`, `audit.terrain_hash`, the four fields of `export.Inputs`, `check_region_table`, `build_from`, `test_build_reports_a_raw_file_it_cannot_read`, the five test files of the finish line); `cli.py` calls `run_build(args.raw_dir, args.out)` and prints "build: no file written"; no earlier test calls `audit.run`, and one calls `export.build`, which fails in `load`; the three hashes stand in `docs/DATA_AUDIT.md`. Not read: rows 1 to 3's expected strings against ruling 3's words.
+**Readiness of L4.** Opus-ready once L1 is merged. Checked against `READINESS.md` on 2026-12-10 by Fable, after ruling 8 was folded into rulings 2 to 7 and the rows. The decision is Renzo's approval of D1; the design is these rulings, and no decision record is offered (it is easy to reverse). "Pass mark" is in the glossary. Every expected value in the rows is in the ticket and was printed by `hashlib` or `sha256sum`, not by the code under test; rows 7 and 8 take theirs from ruling 7 and the committed files. The read as the builder was made twice on 2026-12-10 by a separate reader (an Opus agent that had not seen the ticket, reading it against the code, read only). Its first read found one blocker, the metrics file that L1 gives the audit, which ruling 8 now rules on, and twelve smaller places to guess, each reworded. Its second read found no blocker and three wordings, also changed; those last three changes were not read again by it. Not verified, and the builder's own run is the first test of each: the commands through `cli.py`; hashing the raw files cold; whether GDAL reads the eleven unlisted forest files; and what L1's code looks like once built (this ticket names `built[0]` and `run`'s arguments as they are today).
 
 ---
 
