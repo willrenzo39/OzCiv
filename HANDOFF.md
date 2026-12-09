@@ -1,102 +1,66 @@
-# HANDOFF — 2026-12-09 — ticket L2 merged, CI green on Linux
+# HANDOFF — 2026-12-09 — ticket L2 merged, and Renzo's rulings on the audit's open items
 
 ## State now
 
-- **Ticket L2 is merged** (pull request 79, `b31aa83`, 2026-12-09). Two new files: `scripts/tests/conftest.py` (one session-scoped autouse fixture, `no_network`, replacing `socket.socket.connect`, `connect_ex` and `socket.getaddrinfo` with `pytest.fail`) and `scripts/tests/test_no_network.py` (acceptance rows 1 to 5). No earlier test and nothing under `scripts/ozciv/` changed.
-- **Fable checked the build on 2026-12-09** (Windows): rows 1 to 7 pass, each run again, and nothing went back to the builder. Renzo gave the word to push the same day ("Yes, push it"), and merged the pull request himself.
-- **Row 7's message**, measured by hand on 2026-12-08: `a test reached the network: getaddrinfo 'www.abs.gov.au'`. The run's temporary folder held no file; line 53 of `test_cli.py` was put back and `git diff` of it is empty.
-- **CI on Linux passed**: "Pipeline" and "Site" on the pull request, and both again on `main` at `b31aa83`. Vercel's deploy of that commit completed and the site answered 200. The merge changed tests and documents only.
-- **This branch, `p6/6.4-l2-merged`**, records the merge in `docs/PHASES.md` (L2's heading and its row) and in this file. Documents only; committed, not pushed. The push and the pull request wait for Renzo's word.
+- **`main` is at `0bf7480`.** The site is live at https://oz-civ.vercel.app. Every session of Phase 6 and ticket L2 are merged. Each merge to `main` is a production deploy.
+- **Ticket L2 is merged** (pull request 79, `b31aa83`; its record, pull request 80). `scripts/tests/conftest.py` holds one session-wide fixture, `no_network`, that fails any pipeline test that reaches the network. "Pipeline" and "Site" passed on Linux, on both pull requests and on `main`.
+- **Both launch posts are out.** LinkedIn on 2026-12-07 (`docs/launch/linkedin-post.md`). Renzo said on 2026-12-09 that the X thread is posted; its date, link and text as posted are not recorded, and nobody has looked at the card X drew.
+- **All 26 retro rules are in force**, in six files under `~/.claude/`. `docs/retro-rules-draft.md` holds each ruling and where its backup is.
+- **`willrenzo39/tavrell-review` has a `CLAUDE.md`** (its pull request 46, merged as `6233291`) with the four rules that project's cloud threads could not reach.
+- **This branch, `p6/6.4-rulings-2026-12-09`**, is documents only; its push and pull request wait for Renzo's word, and the merge is his. It records the rulings below in `docs/AUDIT.md` (sections 8 and 9, and row F6), deletes `task-progress.md`, moves the two prompt files to `docs/handoff-archive/`, and rewrites this file.
+- The hand-off before this one is `docs/handoff-archive/2026-12-09-after-l2-merged.md`. It holds ticket L2's check table, that session's gate table and its gotchas.
 
-- **Every session of Phase 6 is on `main`** (pull request 73, `a1fa8e6`). The site is live at https://oz-civ.vercel.app. **The LinkedIn post went out on 2026-12-07**, on Renzo's word, from his profile through Chrome; its text and link are in `docs/launch/linkedin-post.md`. The X thread is not posted.
-- **All 26 retro rules are in force** (Renzo, 2026-12-07 and 2026-12-08; rules 4 and 9 with a change of wording). They are written into six files under `~/.claude/`, outside this repository. `docs/retro-rules-draft.md` holds each ruling, the file it went to, and where the backups are (`<file>.bak-2026-12-08` beside each file that existed).
-- **The rulings are on `main`** (pull request 77, `a8a9366`).
-- **Section D's two chores were started on Renzo's word of 2026-12-08**, in the session that put the rules into force (it could not start a new one: a session started by another session cannot, while Renzo is on Remote Control).
-  - **Ticket L2 is cut** in `docs/PHASES.md`, "Later ticket L2": one session-wide fixture in `scripts/tests/conftest.py` that fails any test that reaches the network. It is built and merged since (the first line above).
-  - **The skill repair is written**, on Renzo's yes of 2026-12-08. `grill-me` was broken the same way as `grill-with-docs`: both called `grilling`, which was archived on 2026-08-23. Now `grill-me` holds the interview, `grill-with-docs` calls `grill-me` and uses the project's own glossary and decision folder. Four files changed under `~/.claude/skills/`, each with a `.bak-2026-12-08` copy beside it. The change as approved is in the shared notes folder, `grill-skills-proposal.md` (the folder is `%APPDATA%\Claude\side-session-notes\local_8e27c7c5-9d3e-4776-8c1a-77269ad5f3e4`).
-- **Section D's branch is on `main`** (pull request 78, `eadf0c7`). It changed three documents: `docs/PHASES.md` (ticket L2 and its row), the draft's section D, and this file.
-- **The LinkedIn post's documents are on `main`** (pull request 76, `7ed9202`).
-- **The retro rules' second pass is on `main`** (pull request 75, `9117513`).
-- **The loose ends before the launch post are on `main`** (pull request 74, `0bf327e`). They changed documents and the pipeline's dependency list:
-  - **ADR 0011 is accepted** (Renzo, 2026-12-07), with IBTrACS as its one named exception. The terms NOAA states are in the record and in `docs/DATA_AUDIT.md`'s field note of that date. The cyclone layer stays.
-  - **`DATA_AUDIT.md`'s Grid table has its row**, written by hand from `data/frozen/grid.v1.json` and `reports/grid/28/metrics.json`. A field note keeps the values.
-  - **`numpy`, `shapely` and `pyproj` are declared** in `scripts/pyproject.toml` (Renzo approved `numpy`; PLAN §4.4). No locked version changed.
-  - **The retro is ruled**: 55 entries approved and 16 dropped, each marked in `docs/retro.md`. The approved ones are gathered into 26 rules in `docs/retro-rules-draft.md` (24 at first; Renzo's changes of 2026-12-07 are applied).
-  - **Ticket L1 is cut** in `docs/PHASES.md`: `ozciv audit` writes the Grid row.
-- **Done on GitHub and on this PC, outside the branch:** the repository's description is Renzo's wording; Dependabot alerts and security updates are on; 60 local branches whose pull requests were merged are deleted.
-- The hand-off before this one is `docs/handoff-archive/2026-12-07-after-6.4-merged.md`. It holds Phase 6's gate table.
+## Renzo's rulings of 2026-12-09
+
+Each is Fable's advice of that day, which he accepted whole ("I agree with your recommendation").
+
+1. **The five architecture proposals** (`docs/AUDIT.md` §8). Proposal 3 is approved. Proposal 5 is approved in part: the build reads a pass mark (finding D1); the split of `audit.py` is not. Proposals 1, 2 and 4 are held until the playable game's planning session.
+2. **The three leftover files** (AUDIT F6). `task-progress.md` is deleted. `fable-plan-prompt.md` and `ship-loop-retrofit-prompt.md` are kept as the record of how the project started, in `docs/handoff-archive/`.
+3. **NCEI's answer on IBTrACS** (ADR 0011). The email goes now, not when a paid version is near: it is free, a reply can take weeks, and the answer decides whether a paid game can hold cyclones. Fable drafts it; Renzo sends it.
+4. **The hardware checks.** A real trackpad, a large iPad (B2) and Safari on a Mac (B7) are accepted as known gaps. The screen reader check on his phone was his choice and is not answered.
 
 ## What was not verified
 
-- WMO's list of the conditions countries have set on commercial re-export, and the Bureau of Meteorology's own terms for its cyclone database. Neither was read (the Bureau's site refuses automated requests).
-- `ozciv audit` was not run. The Grid row was checked by script against the two files it was copied from.
-- No session has run with the edited global files yet. They load at the next session's start, so nothing has shown that the `ship-loop` checklist's new line sends a planning session to `READINESS.md`.
-- That ticket L2's tests were red before `conftest.py` existed is the build session's word: one commit holds both. Fable's check ran on Windows; Linux is CI's result alone.
-- The skill repair has not been seen loaded. This session loaded both skills after the edit and was served the old text, which it had read at its start. On disk, the edits match the approved text, neither skill calls `grilling`, and everything they name exists.
-- Carried: the card X draws in a real post; real Safari, an iPad and a trackpad. LinkedIn's card was seen in the live post and is right: the map picture and the page's title.
+- The card X drew for the thread, and the thread's text as posted.
+- The repaired `grill-me` and `grill-with-docs` skills have not been run by a fresh session. This session's skill list shows the new descriptions; no body was loaded.
+- Whether a cloud thread in `tavrell-review` loads the root `CLAUDE.md`, and which context gauge it can read.
+- That ticket L2's tests were red before `conftest.py` existed is the build session's word. Fable's check ran on Windows; Linux is CI's result alone.
+- Today's advice on the five proposals rests on the audit's own descriptions. The site's code was not read again.
+- Carried: WMO's list of countries' conditions on commercial re-export, and the Bureau of Meteorology's terms for its cyclone database, were not read. `ozciv audit` was not run.
 
 ## Next session
 
 In order:
 
-0. Load `grill-me` and `grill-with-docs` once each and confirm the new text is what is served: `grill-me` opens with "Interview the user relentlessly", and `grill-with-docs` says to call `grill-me`. Record the result in section D of the draft and here. Do not start an interview.
-1. On Renzo's word, push `p6/6.4-l2-merged` and open its pull request (documents only).
-2. The X thread (`docs/launch/x-thread.md`) is not posted, and it is still in the first draft's voice. Renzo found the LinkedIn draft did not sound like him, so ask whether the thread gets the same rewrite before it goes out. After it is posted, look at the card X draws. A wrong one is a ticket for Fable to cut.
-3. Ticket L1, before or with the next data refresh.
+0. If `p6/6.4-rulings-2026-12-09` is not yet on `main`: on Renzo's word, push it and open its pull request (documents only).
+1. Cut two tickets in `docs/PHASES.md`, after reading `READINESS.md` in the `ship-loop` skill: proposal 3 ("the hexes of each region" from one function in `topology.ts`), and the pass mark the build reads (D1). The pass mark and ticket L1 both edit `scripts/ozciv/audit.py`: order them so neither branches from a `main` the other is about to change.
+2. Draft the email to NCEI for Renzo to send. Take the contact address from NOAA's product page, not from memory. The question: may counts made from IBTrACS tracks be used in a paid product. When he has sent it, record the date in ADR 0011.
+3. Ask Renzo for the X thread's link. Record the thread as posted beside `docs/launch/x-thread.md`, and look at the card X drew. A wrong card is a ticket for Fable to cut.
+4. Load `grill-me` and `grill-with-docs` once each and confirm the new text is served: `grill-me` opens with "Interview the user relentlessly", and `grill-with-docs` says to call `grill-me`. Do not start an interview.
+5. Ticket L1's build session (Opus), on Renzo's word, before or with the next data refresh.
 
-Later work that needs its own Fable planning session: the playable game (PLAN §2.2), and the refresh when the 2026 Census's first results are out (PLAN §14 names June 2027).
+Later work that needs its own Fable planning session: the playable game (PLAN §2.2), which also rules on proposals 1, 2 and 4; and the refresh when the 2026 Census's first results are out (PLAN §14 names June 2027).
 
 ## Tier-tagged open items
 
-- **Still-needs-Fable:** nothing open.
-- **Opus-ready:** ticket L1 (`docs/PHASES.md`, "Later ticket L1"). The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged.
+- **Still-needs-Fable:** the two tickets of step 1.
+- **Opus-ready:** ticket L1 (`docs/PHASES.md`, "Later ticket L1"). The "Opus-ready, later" list in `docs/AUDIT.md` §10 is unchanged apart from D1, which step 1 takes.
 - **Renzo-only:**
-  1. Posting the X thread, or telling a session to.
-  2. Before any paid version: NCEI's answer on commercial use of IBTrACS, in writing (ADR 0011).
-  3. Merging pull request 46 on `willrenzo39/tavrell-review` (a `CLAUDE.md` holding the four retro rules that project cannot reach; open and green on 2026-12-09).
-  4. The five architecture proposals (`docs/AUDIT.md` §8): approve each or none. Fable's advice: none before the launch; then 3 and 2.
-  5. The two old commits that hold the home-network address and the account path (AUDIT C3). Fable's advice: leave them.
-  6. `task-progress.md` and two prompt files under `docs/` (AUDIT F6): keep or delete.
-  7. Stale local branches are left for Renzo to delete (the two below, the branches of pull requests 75 to 79, and this one once it is merged), because `git branch -D` is denied to a session on this PC: `p3/3.3-remote-country-sentence` (its tip is the head of merged pull request 19; its old worktree is removed) and `p3/3.3d-receipts` (one commit past pull request 23's head; the same work merged as pull request 24). A reminder is set for Friday 11 December 2026.
-  8. The repository's monitoring, once traffic passes the trigger in `docs/MAINTAINING.md`.
+  1. Sending the email to NCEI, once drafted.
+  2. Stale local branches, left for him because `git branch -D` is denied to a session on this PC. A reminder is set for Friday 11 December 2026; its text names only three. The list now: `p3/3.3-remote-country-sentence`, `p3/3.3d-receipts`, `p6/6.4-linkedin-posted`, `p6/6.4-retro-rules-in-force`, `p6/6.4-retro-rules-second-pass`, `p6/6.4-section-d-chores`, `l2-tests-no-network`, `p6/6.4-l2-merged`, and this branch once it is merged.
+  3. The two old commits that hold the home-network address and the account path (AUDIT C3). Fable's advice: leave them.
+  4. The `/handoff` hook (the first gotcha below): his configuration, under `~/.claude/`.
+  5. In `tavrell-review`, two tickets are not cut: one shared network fixture for the four browser checks, and runs in WebKit and Firefox. That project's own planning thread cuts them, on his word.
+  6. The repository's monitoring, once traffic passes the trigger in `docs/MAINTAINING.md`.
 
-## Ticket L2's checks (2026-12-08, Windows)
+## Context at hand-off
 
-| Row | Result | Evidence |
-| --- | --- | --- |
-| Red before the code | 5 failed in 7.8 s, none by downloading | `test_no_network.py` with no `conftest.py` |
-| 1 to 5 | Pass | `uv run --project scripts pytest scripts/tests/test_no_network.py` |
-| Each row fails on its named fault | Pass: no autouse → 5 fail; no `connect_ex` → row 2; no `getaddrinfo` → rows 3, 4 (`httpx.ConnectError`); `RuntimeError` → 5 fail; function scope → row 5 | temporary edits of `conftest.py`, restored (`cmp` equal) |
-| 6 | Pass: 604 passed; `git status` shows two new files only | `--ignore=scripts/tests/test_no_network.py` |
-| 7 | Pass: message above, no file written | by hand, not committed |
-| Finish line | 41 passed (three files); 609 passed (whole suite); format check below | the ticket's commands |
-| Fable's check, 2026-12-09 | Pass: every row above run again with the same results (the red run took 11.3 s); row 7's message the same; 16 attack tests | the faults in scratch copies outside the repo; the tree clean afterwards |
-| CI on Linux | Pass: "Pipeline" and "Site" | pull request 79, and `main` at `b31aa83` |
-
-## Gate status
-
-Phase 6's gate is in the archived hand-off named above; nothing in it changed. This session's own checks:
-
-| Check | Result | Evidence |
-| --- | --- | --- |
-| The pipeline's tests as they are | Pass: 604 passed, 25 files | `uv run --project scripts pytest scripts/tests` |
-| No test opens a connection today | Pass: 0 calls seen | a probe plugin, outside the repo, recording `connect`, `connect_ex` and `getaddrinfo` |
-| Ticket L2's design, as a prototype outside the repo | Pass: its five tests pass with it and fail without it; one fails at function scope; all 604 earlier tests pass under it | the prototype's runs; the three messages in the ticket were printed by it |
-| Session 1.2's incident under the prototype | Stopped at `getaddrinfo 'www.abs.gov.au'`; no file written | a scratch test running `fetch` with the real registry |
-| The skill repair against its backups | Pass: only the approved lines differ; `grill-me`'s body equals the archived `grilling` body | `diff` of each file with its `.bak-2026-12-08` copy |
-| The edited skills, loaded | Not shown: the old text was served | the Skill tool, once for each |
-| Formatting | Pass | `npm run format:check` |
+This session read 54% of its context used (217,088 of a 400,000 window, from `get_usage`) when this file was written, past the 50% line.
 
 ## Gotchas found this session
 
-- `ozciv audit` rebuilds everything between `DATA_AUDIT.md`'s AUTO markers. A row written there by hand lasts until the next run; put what must last in a field note.
-- A branch that was squash-merged cannot be deleted with `git branch -d`. The safe test is that its tip equals the head of its merged pull request.
-- "No licence, citation requested" was a reading of a metadata record. The product page had a terms paragraph beside it.
-- A skill that only other skills call looks "never invoked" to a clean-up that counts calls by name. Archiving `grilling` that way broke `grill-me` and `grill-with-docs` for three months. Before archiving a skill, grep the other skills for its name.
-- `socket.create_connection` calls `getaddrinfo` before `connect`, even for a numeric address. A test of `connect` itself has to call it on a socket directly.
-- Under `no_network`, a test that starts an asyncio event loop fails on Windows with `connect ('127.0.0.1', <port>)` and passes on Linux: Python on Windows builds `socket.socketpair()` from a local `connect`. No test does this today; one that needs it gets a ruling (ticket L2, ruling 4).
-- `no_network` does not see `socket.gethostbyname`, UDP `sendto`, `_socket.socket` used directly, a child process, or a call made when a test module is imported. `socket.getaddrinfo(host=...)` by keyword is stopped, but with an `IndexError` that names no host.
-- An edit to a skill does not reach the session that made it: the Skill tool serves what the session read at its start. Check a skill edit from a fresh session.
-- A session started from another session cannot start a session while Renzo is on Remote Control. It can write the brief into the shared notes folder for a session he opens.
-- A session started from another session begins well into its window: this one read 34% used (of 400K) before its first edit, most of it the app's tools, connectors and the brief.
-- In the desktop app, read the context figure from `get_usage` or the Context panel. The token countdown ran down from 1M while this session's window was 400K, and the session was compacted at 92% before it noticed.
+- **`/handoff` refused to run.** A hook on the skill read the context as 22% (219k of 1M) and blocked it, while `get_usage` read 54% of the 400K window. The global `CLAUDE.md` says the gauge is the figure. This file was written by hand; the mismatch is logged in `~/.claude/papercuts.md`.
+- A session started from another session cannot start a session while Renzo is on Remote Control. The session he opened himself can.
+- An approval passed to another session is quoted word for word, with the question it answered.
+- The Vercel bot's and the Codex review bot's comments arrive as Auto-fix events. Neither needs a fix when it reports no finding, and the Codex bot is never re-triggered.
+- `gh api repos/<owner>/<repo>/deployments?sha=` needs the full commit hash; the short one returns nothing. The commit's `status` and `check-runs` give Vercel's result and CI's in one read each.
