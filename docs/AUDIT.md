@@ -114,7 +114,7 @@ Made on 2026-12-05 and 2026-12-06 by Fable, with fresh eyes, on `main` at `91f53
 | F3 | `DATA_AUDIT.md`'s Grid table is still empty (PLAN §12). Fable's view is unchanged: fill it before the first post that links there. **Closed 2026-12-07:** the row is filled by hand; ticket L1 in `docs/PHASES.md` teaches `ozciv audit` to write it | Low | Done; L1 open |
 | F4 | The README says the map "is not live yet" and asks for Node 22; `npm run lighthouse` needs 22.19 | Low | Opus-ready: 6.3a-1 (Node), 6.3 part c (the status line, once live) |
 | F5 | About names three of PLAN §2.3's four restored names; Purnululu is on the map and not in the sentence | Note | Opus-ready, 6.3a-1 |
-| F6 | `task-progress.md` at the root is stale since 2026-11-29; `docs/fable-plan-prompt.md` and `docs/ship-loop-retrofit-prompt.md` are prompts, not documents of the project | Low | Renzo-only: keep or delete |
+| F6 | `task-progress.md` at the root is stale since 2026-11-29; `docs/fable-plan-prompt.md` and `docs/ship-loop-retrofit-prompt.md` are prompts, not documents of the project | Low | **Ruled 2026-12-09 (Renzo):** `task-progress.md` is deleted; the two prompts are moved to `docs/handoff-archive/` as the record of how the project started |
 | F7 | `/regions` drops the "summed from smaller areas" chip. It is a sum of published figures, not an estimate, and the panel carries the chip | Note | Ruled: left |
 | F8 | PLAN §11.1 wants every number without the map. The per-hex values of Population, Cyclones and Black Summer are colour only. **Ruled:** "every number" is every number the site prints; the region's figure for each is in the panel and `/regions` | Note | Ruled: left |
 | F9 | Three stale lines in `HANDOFF.md` and the session table | Low | Done |
@@ -185,6 +185,12 @@ Nothing here is in 6.3a. Renzo approves each or none. Fable's advice: none befor
 | 4 | **The site files' types from the zod schemas** (`z.infer`, a type-only import, so zod stays out of the bundle) | The shape is stated three times: JSON Schema, zod and hand-written types | Half a session. 4.2a's ruling 1 kept zod to the tests; a type-only import honours it |
 | 5 | **Split `audit.py` by pipeline stage, and have the build read a pass mark** | 1,540 lines of per-ticket checks in one file; D1 | One session, before the next data refresh |
 
+**Ruled by Renzo on 2026-12-09**, on Fable's advice of that day:
+
+- **Proposal 3 is approved.** Its ticket is not cut yet.
+- **Proposal 5 is approved in part:** the build reads a pass mark (finding D1). The split of `audit.py` by stage is not approved. Its ticket is not cut yet; it and ticket L1 both edit `audit.py`, so they are built one after the other, before the next data refresh.
+- **Proposals 1, 2 and 4 are held** until the playable game's planning session (PLAN §2.2), which decides how much of the map's code stays. Proposal 2's one named fault, B4, was fixed in 6.3a-2. Proposal 4 can ride with the next change to a schema.
+
 ## 9. Renzo's own checks
 
 Asked on 2026-12-05; he answered "none now". Each is carried to 6.3 part d.
@@ -195,6 +201,8 @@ Asked on 2026-12-05; he answered "none now". Each is carried to 6.3 part d.
 | A real trackpad on the desktop map | **Not done** |
 | Five minutes with his phone's screen reader on a region page (his choice) | **Not done** |
 | The frame gap on his phone (section 7) | **Not done** |
+
+**Ruled by Renzo on 2026-12-09.** Part d of 6.3 has his answers of 2026-12-06 (`docs/PHASES.md`). Three checks need a device he does not have, and are accepted as known gaps: a real trackpad on the desktop map; the map on a large iPad (B2); Tab leaving the open Data & Sources drawer in Safari on a Mac (B7). Each stays written up here, the WebKit runs on Windows cover the same code, and the risk is a worse view for some Apple visitors, not a wrong figure. Five minutes on someone else's Mac or iPad would close B2 and B7. The screen reader check on his phone was offered as his choice and is not answered.
 
 ## 10. Opus-ready, later
 
