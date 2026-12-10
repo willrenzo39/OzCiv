@@ -5082,7 +5082,7 @@ The pipeline's tests are not part of this finish line: the ticket touches no fil
 
 1. Row 3 cannot see a missing hex that is not on a city's edge: a label's `x` and `top` come from the extremes of the city's hexes. With hex 11169 (Sydney Inner City) dropped from the names' list alone, every test passed. Row 4 counts every centre, so it catches the same fault for the eleven enlarged cities. Darwin has no note, so its four hexes are held by row 3 alone.
 2. Row 2 cannot tell ruling 2's two filters apart on today's files, where they give the same lists. It fails only on a topology whose lists differ.
-3. Row 5's first pattern is `hexes.region[`. A loop written with a destructured `region[id]` would pass it. No such loop exists in `names.ts` or `legendModel.ts`.
+3. Row 5's first pattern is `hexes\.region\[`. A loop written with a destructured `region[id]` would pass it. No such loop exists in `names.ts` or `legendModel.ts`.
 
 ---
 
