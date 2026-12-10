@@ -99,7 +99,7 @@ Made on 2026-12-05 and 2026-12-06 by Fable, with fresh eyes, on `main` at `91f53
 | --- | --- | --- | --- |
 | E1 | `MetricRow` and `CompareView` decide a value is missing by matching its words ("no data"), which `panel.ts` writes elsewhere | Low | Opus-ready, later |
 | E2 | `tests/size.mjs` keeps its own copy of which files are the first stage | Low | Opus-ready, later |
-| E3 | "The hexes of each region" is built in three modules, and the three filters already differ | Low | Opus-ready: ticket L3 in `docs/PHASES.md`, cut 2026-12-09 (section 8, proposal 3) |
+| E3 | "The hexes of each region" is built in three modules, and the three filters already differ. **Closed 2026-12-10:** ticket L3 in `docs/PHASES.md` (pull request 88). `regionHexes` in `src/lib/topology.ts` is the one place a region's hexes are worked out, with one filter (the cell has a region); the outlines, the city labels and the legend's note call it. No visible change. Three gaps in its tests are listed at the end of the ticket | Low | Done |
 | E4 | `controller.ts` is 1,361 lines and `HexMap.tsx` 866, with about twenty refs that mirror state; B4 came from one going out of step | Low | Section 8, proposals 1 and 2 |
 | E5 | Five comments point at the wrong file or an old session (`camera.ts:3`, `TopBar.tsx:9`, `size-lib.mjs:2`, `urlstate.ts:20`, `draw.ts:223`) | Low | Opus-ready, later |
 
@@ -187,7 +187,7 @@ Nothing here is in 6.3a. Renzo approves each or none. Fable's advice: none befor
 
 **Ruled by Renzo on 2026-12-09**, on Fable's advice of that day:
 
-- **Proposal 3 is approved.** Its ticket was cut on 2026-12-09: "Later ticket L3" in `docs/PHASES.md`. It rules one filter for all three callers, a cell that has a region, because PLAN §7 gives a region to land hexes and inset hexes only; on the committed files the two filters of E3 give the same 340 lists.
+- **Proposal 3 is approved.** Its ticket was cut on 2026-12-09: "Later ticket L3" in `docs/PHASES.md`. It rules one filter for all three callers, a cell that has a region, because PLAN §7 gives a region to land hexes and inset hexes only; on the committed files the two filters of E3 give the same 340 lists. It was merged on 2026-12-10 (pull request 88).
 - **Proposal 5 is approved in part:** the build reads a pass mark (finding D1). The split of `audit.py` by stage is not approved. Its ticket was cut on 2026-12-09: "Later ticket L4" in `docs/PHASES.md`. It and ticket L1 both edit `audit.py`, so they are built one after the other, L1 first, both before the next data refresh. Both were merged on 2026-12-10 (pull requests 85 and 86).
 - **Proposals 1, 2 and 4 are held** until the playable game's planning session (PLAN §2.2), which decides how much of the map's code stays. Proposal 2's one named fault, B4, was fixed in 6.3a-2. Proposal 4 can ride with the next change to a schema.
 
