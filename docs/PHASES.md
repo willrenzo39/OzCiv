@@ -130,7 +130,7 @@ Order is strict, with two exceptions:
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name (given 2026-12-06: OzCiv) | Ticket cut 2026-12-06; built 2026-12-06 on `p6/6.4-launch-kit` (three drafts in `docs/launch/`, every figure traced); checked by Fable 2026-12-06 (493 checks). Merged 2026-12-07 (pull request 72). Nothing posted: posting is Renzo's |
 | L1 `ozciv audit` writes the Grid row | AFK, Opus | Nothing. To be built before, or with, the next data refresh, and before L4 | Ticket cut 2026-12-07; built 2026-12-10 on `l1-audit-grid-row`; checked by Fable 2026-12-10 (620 pipeline tests; `ozciv audit` on the real files exits 0 and changes no committed file). Merged 2026-12-10 (pull request 85, `591ea67`); CI passed on `main` |
 | L2 The pipeline's tests cannot reach the network | AFK, Opus | Nothing | Ticket cut 2026-12-08; built 2026-12-08 on `l2-tests-no-network`; checked by Fable 2026-12-09 on Windows (rows 1 to 7). Merged 2026-12-09 (pull request 79, `b31aa83`); CI passed on Linux on the pull request and on `main` |
-| L3 The hexes of each region, from one function | AFK, Opus | Nothing | Ticket cut 2026-12-09 (AUDIT §8, proposal 3). Not started |
+| L3 The hexes of each region, from one function | AFK, Opus | Nothing | Ticket cut 2026-12-09 (AUDIT §8, proposal 3); built 2026-12-10 on `l3-region-hexes`; checked by Fable 2026-12-10 (the diff against rulings 1 to 4; the finish line run again: 491 unit tests and 452 e2e tests; ten planted faults; on the committed site files `main`'s code and the branch's give the same names, note and topology). Merged 2026-12-10 (pull request 88, `bbc759f`); CI passed on `main` |
 | L4 A failed audit stops the build: the pass mark | AFK, Opus | L1 merged: both edit `scripts/ozciv/audit.py`, and L4's finish line runs `ozciv audit` and commits what it writes | Ticket cut 2026-12-09 (AUDIT D1; §8, proposal 5 in part). Ruling 8 (2026-12-09: the mark also names the manifest, the raw files on disk and seven committed files) was folded into the rulings and rows 1 to 11 on 2026-12-10, and the ticket was read twice as the builder by a separate reader. Built 2026-12-10 on `l4-pass-mark`; checked by Fable 2026-12-10 (the diff against rulings 1 to 5; 657 pipeline tests; `ozciv audit` and `ozciv build` run again on the real files: the same mark byte for byte, and nine site files equal to `public/data/`). Merged 2026-12-10 (pull request 86, `e9bf3c6`); CI passed on `main` |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
@@ -4988,7 +4988,7 @@ Read on 2026-12-09 from `.github/workflows/ci.yml`, `package.json`, `.prettierig
 
 ---
 
-### Later ticket L3 — the hexes of each region, from one function · **Opus** · effort low · not started
+### Later ticket L3 — the hexes of each region, from one function · **Opus** · effort low · built and merged 2026-12-10 (pull request 88)
 
 Cut by Fable on 2026-12-09. It is proposal 3 of `docs/AUDIT.md` §8 (finding E3), which Renzo approved on 2026-12-09. It belongs to no phase.
 
@@ -5077,6 +5077,12 @@ The pipeline's tests are not part of this finish line: the ticket touches no fil
 **Kickoff:** "Read HANDOFF.md, then 'What CI holds tickets L3 and L4 to' and 'Later ticket L3' in docs/PHASES.md. Build L3 on l3-region-hexes, tests first. Stop before the pull request for Renzo's word."
 
 **Readiness of L3.** Checked against the ship-loop checklist and `READINESS.md` on 2026-12-09 by Fable. Territory, seat hex, inset hex, inset region and region index are in the glossary. The decision is proposal 3 as approved, and the filter is PLAN §7's own words. Every figure in the ticket was printed that day by a script that reads the committed JSON and none of the site's code. The ticket has no UI and no visitor-facing words, handles no source data and names no package. No independent read as the builder was made.
+
+**What the rows cannot see (Fable's check of the build, 2026-12-10).** Three gaps in the tests, none a fault in the build. Each is proposed and needs Renzo's word before a ticket is cut.
+
+1. Row 3 cannot see a missing hex that is not on a city's edge: a label's `x` and `top` come from the extremes of the city's hexes. With hex 11169 (Sydney Inner City) dropped from the names' list alone, every test passed. Row 4 counts every centre, so it catches the same fault for the eleven enlarged cities. Darwin has no note, so its four hexes are held by row 3 alone.
+2. Row 2 cannot tell ruling 2's two filters apart on today's files, where they give the same lists. It fails only on a topology whose lists differ.
+3. Row 5's first pattern is `hexes\.region\[`. A loop written with a destructured `region[id]` would pass it. No such loop exists in `names.ts` or `legendModel.ts`.
 
 ---
 

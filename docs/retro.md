@@ -542,3 +542,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the first planted-fault runs piped through `head -8`, which cut row 1's result from two of them; each had to be run again alone to see row 1 go red.
 - **Worked:** ruling 4's literal figures and row 1's sha256 made acceptance mechanical; every figure came out of `main`'s code unchanged, and each planted fault reddened the row meant to catch it.
 - **Rule change to propose:** a planted-fault check is run with `-t` on the row it is meant to redden, not read off a truncated full-suite log.
+
+## 2026-12-10 — ticket L3 checked and recorded as merged (Fable) — status: proposed
+
+- **Went wrong:** the check session opened at 37% of its window before any work, so the check and this documents pass ended at 47%, with no room for a look at the running site.
+- **Worked:** a scratch test that put `main`'s three files beside the branch's showed "no visible change" on the whole name index, not only the twelve figures the ticket rules; and a planted fault at each caller, not in the shared function, found what row 3 cannot see.
+- **Rule change to propose:** a row's "it must fail on" is tried with the smallest fault of its kind (one hex, not every list) before the ticket is called ready.
