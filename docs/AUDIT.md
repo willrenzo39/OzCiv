@@ -85,7 +85,7 @@ Made on 2026-12-05 and 2026-12-06 by Fable, with fresh eyes, on `main` at `91f53
 
 | # | Finding | Severity | Tier |
 | --- | --- | --- | --- |
-| D1 | A failed `ozciv audit` still rewrites its reports, and `ozciv build` checks only that its table equals the committed one. After a refresh the audit rejects, the build would still publish | Low | Opus-ready: ticket L4 in `docs/PHASES.md`, cut 2026-12-09 (before the next data refresh) |
+| D1 | A failed `ozciv audit` still rewrites its reports, and `ozciv build` checks only that its table equals the committed one. After a refresh the audit rejects, the build would still publish. **Closed 2026-12-10:** ticket L4 in `docs/PHASES.md` (pull request 86). `ozciv audit` writes a pass mark, `reports/audit_pass.json`, and `ozciv build` writes no site file unless the mark says passed for the same tables and the same files | Low | Done |
 | D2 | A source's period in the drawer is a constant in its module, copied at fetch time; only the metric labels are checked against the data | Low | Opus-ready, later |
 | D3 | "The newest year a measure has" is written twice, and the check tests its own copy | Low | Opus-ready, later |
 | D4 | `numpy`, `shapely` and `pyproj` are imported directly and arrive only through other packages. PLAN §4.4 approves the last two and does not list `numpy`. **Closed 2026-12-07:** Renzo approved `numpy`, and all three are declared in `scripts/pyproject.toml` | Low | Done |
@@ -111,7 +111,7 @@ Made on 2026-12-05 and 2026-12-06 by Fable, with fresh eyes, on `main` at `91f53
 | --- | --- | --- | --- |
 | F1 | PLAN §10 asks for a one-line description of each wonder. None was written and no surface shows one. **Ruled and fixed here:** PLAN §10 is amended; the line is dropped | Low | Done |
 | F2 | The carried question from 6.1c: what the tests that read `out/` should do under `OZCIV_E2E_URL`. **Ruled and fixed here:** they stay as they are and read the local build; 6.3 part c builds that commit with the host's address first, and compares the host's sitemap and `robots.txt` with it byte for byte | Low | Done |
-| F3 | `DATA_AUDIT.md`'s Grid table is still empty (PLAN §12). Fable's view is unchanged: fill it before the first post that links there. **Closed 2026-12-07:** the row is filled by hand; ticket L1 in `docs/PHASES.md` teaches `ozciv audit` to write it | Low | Done; L1 open |
+| F3 | `DATA_AUDIT.md`'s Grid table is still empty (PLAN §12). Fable's view is unchanged: fill it before the first post that links there. **Closed 2026-12-07:** the row is filled by hand; ticket L1 in `docs/PHASES.md` teaches `ozciv audit` to write it (merged 2026-12-10, pull request 85) | Low | Done |
 | F4 | The README says the map "is not live yet" and asks for Node 22; `npm run lighthouse` needs 22.19 | Low | Opus-ready: 6.3a-1 (Node), 6.3 part c (the status line, once live) |
 | F5 | About names three of PLAN §2.3's four restored names; Purnululu is on the map and not in the sentence | Note | Opus-ready, 6.3a-1 |
 | F6 | `task-progress.md` at the root is stale since 2026-11-29; `docs/fable-plan-prompt.md` and `docs/ship-loop-retrofit-prompt.md` are prompts, not documents of the project | Low | **Ruled 2026-12-09 (Renzo):** `task-progress.md` is deleted; the two prompts are moved to `docs/handoff-archive/` as the record of how the project started |
@@ -188,7 +188,7 @@ Nothing here is in 6.3a. Renzo approves each or none. Fable's advice: none befor
 **Ruled by Renzo on 2026-12-09**, on Fable's advice of that day:
 
 - **Proposal 3 is approved.** Its ticket was cut on 2026-12-09: "Later ticket L3" in `docs/PHASES.md`. It rules one filter for all three callers, a cell that has a region, because PLAN §7 gives a region to land hexes and inset hexes only; on the committed files the two filters of E3 give the same 340 lists.
-- **Proposal 5 is approved in part:** the build reads a pass mark (finding D1). The split of `audit.py` by stage is not approved. Its ticket was cut on 2026-12-09: "Later ticket L4" in `docs/PHASES.md`. It and ticket L1 both edit `audit.py`, so they are built one after the other, L1 first, both before the next data refresh.
+- **Proposal 5 is approved in part:** the build reads a pass mark (finding D1). The split of `audit.py` by stage is not approved. Its ticket was cut on 2026-12-09: "Later ticket L4" in `docs/PHASES.md`. It and ticket L1 both edit `audit.py`, so they are built one after the other, L1 first, both before the next data refresh. Both were merged on 2026-12-10 (pull requests 85 and 86).
 - **Proposals 1, 2 and 4 are held** until the playable game's planning session (PLAN §2.2), which decides how much of the map's code stays. Proposal 2's one named fault, B4, was fixed in 6.3a-2. Proposal 4 can ride with the next change to a schema.
 
 ## 9. Renzo's own checks
@@ -206,7 +206,7 @@ Asked on 2026-12-05; he answered "none now". Each is carried to 6.3 part d.
 
 ## 10. Opus-ready, later
 
-Small, real, and not in 6.3a, so that 6.3a stays what a visitor is told and what Safari does. One ticket after the launch could take them all: C5, C6, D2, D3, D5, E1, E2, E5 (D1 has its own ticket, L4, since 2026-12-09), and from the build's own review of 6.1d: `loadRest` does not check the rest against the first file; the rest's timers are not cancelled on unmount; `npm run lighthouse` has no SIGTERM handler.
+Small, real, and not in 6.3a, so that 6.3a stays what a visitor is told and what Safari does. One ticket after the launch could take them all: C5, C6, D2, D3, D5, E1, E2, E5 (D1 had its own ticket, L4, and was closed on 2026-12-10), and from the build's own review of 6.1d: `loadRest` does not check the rest against the first file; the rest's timers are not cancelled on unmount; `npm run lighthouse` has no SIGTERM handler.
 
 ## 11. What was not verified
 
