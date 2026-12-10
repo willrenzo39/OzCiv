@@ -524,3 +524,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the ticket said how the line under the table gets its width (ruling 1) but not how `render`, which never sees the grid, learns it; a second argument was added, and the row on a failed metrics check was left out, both choices noted for Fable.
 - **Worked:** the ticket's literal row and the two-runs-unchanged check made acceptance mechanical; the audit run left `docs/DATA_AUDIT.md` byte for byte the same.
 - **Rule change to propose:** a ticket that adds an argument to a function names every argument it adds, and says what is written when its own check fails.
+
+## 2026-12-10 — ticket L4 built (Opus) — status: proposed
+
+- **Went wrong:** the long-run script kept only the last lines of each command, which cut off the line where row 8(b)'s audit names the spot value; one more 8-minute audit run outside the repository was needed to see it.
+- **Worked:** ruling 7's fourteen literal hashes and row 6's planted faults made acceptance mechanical; the real audit wrote exactly ruling 7's mark first time, and each planted fault reddened exactly one test.
+- **Rule change to propose:** a ticket row that says a command "names" something gives the literal line to grep for, so the builder's log captures it rather than a tail.

@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ozciv import bridge, curated, hexes, places, report, score
+from ozciv import bridge, curated, hexes, passmark, places, report, score
 from ozciv import hexmath as hm
 from ozciv import terrain as terrain_mod
 from ozciv.fetch import MANIFEST_NAME, Manifest
@@ -1499,6 +1499,22 @@ def scoring_lines(recomputed: Mapping[str, float], badges: Mapping, rows: Sequen
     return [*lines, "", f"{badge} {held} a badge and {fallback} a fallback badge."]
 
 
+def input_files(
+    spots_path: Path = DEFAULT_SPOTS,
+    grid_path: Path = DEFAULT_GRID,
+    badges_path: Path = DEFAULT_BADGES,
+    yields_path: Path = DEFAULT_YIELDS,
+) -> dict[str, Path]:
+    """The seven committed files the audit judges the data from, by their pass-mark keys (ticket L4, ruling 4)."""
+    return {
+        "spot_values": spots_path,
+        "grid": grid_path,
+        "badges": badges_path,
+        "yields": yields_path,
+        **{name: curated.CURATED_DIR / f"{name}.csv" for name in CURATED_LISTS},
+    }
+
+
 def run(
     raw_dir: Path,
     doc_path: Path,
@@ -1510,7 +1526,11 @@ def run(
     yields_path: Path = DEFAULT_YIELDS,
     grid_reports_dir: Path = DEFAULT_GRID_REPORTS,
 ) -> AuditResult:
-    """Parse every registered source, run the real-data checks and rewrite the generated section."""
+    """Parse every registered source, run the real-data checks and rewrite the generated section.
+
+    The pass mark is removed first and written last (ticket L4, ruling 4): a run that stops on an
+    error leaves none, and a run that fails leaves one that says so."""
+    (reports_dir / passmark.NAME).unlink(missing_ok=True)
     manifest = Manifest.load(raw_dir / MANIFEST_NAME)
     parsed = {sid: SOURCES[sid]().parse(raw_dir / sid) for sid in sorted(SOURCES)}
     boundaries = parsed["a1-sa3-boundaries"]
@@ -1585,7 +1605,13 @@ def run(
         path.write_text(text, encoding="utf-8", newline="\n")
     written = tuple(path.read_bytes().decode("utf-8") for path in paths)
     failures += check_report(combined, written, again)
-    return AuditResult(recon, failures, hashes, terrain_digest, terrain_lines)
+    result = AuditResult(recon, failures, hashes, terrain_digest, terrain_lines)
+    inputs = passmark.input_hashes(raw_dir, input_files(spots_path, grid_path, badges_path, yields_path))
+    passmark.write(
+        reports_dir / passmark.NAME,
+        passmark.mark(result.passed, built[0], result.hex_hashes, result.terrain_hash, inputs),
+    )
+    return result
 
 
 def _table(header: list[str], rows: list[list[str]]) -> list[str]:
