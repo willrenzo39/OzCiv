@@ -4,10 +4,11 @@
 // Positions are CSS px of the map element; anything drawn on the sea or in a hex is placed even
 // when it falls in the names canvas's margin, but city labels and banners are placed against the
 // map element's own edges.
-import { KIND_INSET, KIND_LAND, type Inset, type FirstStage } from "./data";
+import type { Inset, FirstStage } from "./data";
 import { mix, parseHex, textColourOn } from "./colour";
 import { coreOpacity, hexFill } from "./fills";
 import { hexCentre } from "./hex";
+import { regionHexes } from "./topology";
 import type { LayerChoice } from "./layers";
 import { CORE, INSET_RING, MAP, MAP_TYPE, ZOOM } from "./tokens";
 import {
@@ -83,12 +84,7 @@ export function buildNameIndex(data: FirstStage): NameIndex {
   const regions = data.regions.regions;
   const byCode = new Map(regions.map((r, i) => [r.code, i]));
 
-  const regionHexes: number[][] = regions.map(() => []);
-  for (let id = 0; id < hexes.count; id++) {
-    const k = hexes.kind[id];
-    if ((k === KIND_LAND || k === KIND_INSET) && hexes.region[id] >= 0)
-      regionHexes[hexes.region[id]].push(id);
-  }
+  const hexesOf = regionHexes(data);
 
   const cityRegions = new Set<number>();
   const cities: CityName[] = map.cities.map((c) => {
@@ -99,7 +95,7 @@ export function buildNameIndex(data: FirstStage): NameIndex {
       const ri = byCode.get(code);
       if (ri === undefined) continue;
       cityRegions.add(ri);
-      for (const id of regionHexes[ri]) {
+      for (const id of hexesOf[ri]) {
         const p = hexCentre(hexes.q[id], hexes.r[id]);
         minX = Math.min(minX, p.x);
         maxX = Math.max(maxX, p.x);

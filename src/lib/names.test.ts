@@ -292,3 +292,31 @@ describe("5.1d, ruling 9: the names inside hexes shaped at load", () => {
     expect(lines).toEqual(["Ab Cd", "Ef", "Ab Cd Ef"]);
   });
 });
+
+describe("ticket L3, acceptance row 3: the city labels do not move", () => {
+  it("holds the twelve cities, each with its x and its top", () => {
+    const expected: [string, string, string][] = [
+      ["Sydney", "61.25", "132.50"],
+      ["Melbourne", "41.25", "146.36"],
+      ["Brisbane", "71.50", "108.25"],
+      ["Perth", "-53.25", "125.57"],
+      ["Adelaide", "22.25", "134.23"],
+      ["Canberra", "55.25", "140.30"],
+      ["Hobart", "46.25", "169.74"],
+      ["Darwin", "-4.00", "46.77"],
+      ["Gold Coast", "72.75", "115.18"],
+      ["Sunshine Coast", "72.75", "106.52"],
+      ["Newcastle", "65.00", "131.64"],
+      ["Wollongong", "59.75", "140.30"],
+    ];
+    expect(index.cities).toHaveLength(12);
+    for (const [name, x, top] of expected) {
+      const city = index.cities.find((c) => c.shortName === name);
+      expect(city, name).toBeDefined();
+      expect([city!.x.toFixed(2), city!.top.toFixed(2)], name).toEqual([
+        x,
+        top,
+      ]);
+    }
+  });
+});

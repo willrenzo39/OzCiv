@@ -536,3 +536,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the pull request template's first box ("The checks in CONTRIBUTING.md pass locally") could not be ticked for L4: the ticket leaves the Site checks out, since no file the Site job reads changed, and the box asks for every check. It was left unticked with a note. And the session was summarised at 51% of its window, read 36% afterwards and did this documents pass itself, against the rule it had proposed the same day.
 - **Worked (and the log of what was done):** L1 and L4 each checked before their push (the diff against the rulings, the pipeline's tests, `ozciv audit` run again on the real files); both pushed on Renzo's word and merged by him (pull requests 85 and 86); CI on `main` and the live site read once after each merge. Ruling 7's fourteen literal hashes made L4's build and its check mechanical: the checker's own run of the real commands took 16 minutes and no reading. Then this branch: both merges recorded in `docs/PHASES.md`, D1 and F3 closed in `docs/AUDIT.md`, the hand-off rewritten.
 - **Rule change to propose:** a ticket whose finish line leaves out a check that CONTRIBUTING.md names says so in the words the pull request body will use.
+
+## 2026-12-10 — ticket L3 built (Opus) — status: proposed
+
+- **Went wrong:** the first planted-fault runs piped through `head -8`, which cut row 1's result from two of them; each had to be run again alone to see row 1 go red.
+- **Worked:** ruling 4's literal figures and row 1's sha256 made acceptance mechanical; every figure came out of `main`'s code unchanged, and each planted fault reddened the row meant to catch it.
+- **Rule change to propose:** a planted-fault check is run with `-t` on the row it is meant to redden, not read off a truncated full-suite log.

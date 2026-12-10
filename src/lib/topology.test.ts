@@ -1,9 +1,11 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { KIND_INSET, KIND_LAND } from "./data";
 import { HEX_DIRECTIONS } from "./hex";
 import {
   buildTopology,
   regionBoundary,
+  regionHexes,
   regionIndexOf,
   type Edge,
 } from "./topology";
@@ -159,5 +161,36 @@ describe("acceptance row 5: a region's boundary", () => {
 
   it("returns -1 for a code that is no region", () => {
     expect(regionIndexOf(topo, "99999")).toBe(-1);
+  });
+});
+
+describe("ticket L3: the hexes of each region, from one function", () => {
+  const lists = regionHexes(data);
+  const regions = data.regions.regions;
+  const listOf = (code: string) => lists[regionIndexOf(topo, code)];
+
+  it("acceptance row 1: one list a region, by region index, ids ascending, every cell with a region", () => {
+    expect(lists).toHaveLength(340);
+    lists.forEach((list, i) => {
+      expect(list).toHaveLength(regions[i].hexCount);
+      for (let j = 1; j < list.length; j++)
+        expect(list[j]).toBeGreaterThan(list[j - 1]);
+      expect(list).toContain(regions[i].seatHex);
+    });
+    expect(lists.reduce((n, list) => n + list.length, 0)).toBe(11333);
+    expect(lists.filter((list) => list.length === 1)).toHaveLength(234);
+    expect(listOf("11703")).toEqual([11169]);
+    expect(listOf("51103")).toHaveLength(1056);
+    expect(listOf("10803")).toEqual([12059]);
+    expect(listOf("90101")).toEqual([12060]);
+    expect(listOf("90102")).toEqual([12061]);
+    expect(listOf("90104")).toEqual([12062]);
+    expect(
+      createHash("sha256").update(JSON.stringify(lists)).digest("hex"),
+    ).toBe("14f85e6861ae405fb6b28fce38277e7d4664ab096b750382225de5b6777be96f");
+  });
+
+  it("acceptance row 2: the topology's regionHexes is the function's, list for list", () => {
+    expect(topo.regionHexes).toEqual(lists);
   });
 });
