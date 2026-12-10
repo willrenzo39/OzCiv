@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 from pyproj import Geod, Transformer
 
-from ozciv import curated, hexes, places, report, score
+from ozciv import audit, curated, hexes, passmark, places, report, score
 from ozciv import terrain as terrain_mod
 from ozciv import hexmath as hm
 from ozciv.grid.inputs import POP_YEAR as POP_COLUMN
@@ -38,6 +38,7 @@ DEFAULT_INSETS = Path(__file__).resolve().parent / "grid" / "insets.json"
 DEFAULT_LABELS = curated.CURATED_DIR / "metric_labels.csv"
 DEFAULT_RECEIPTS = curated.CURATED_DIR / "receipts.csv"
 DEFAULT_MANIFEST = REPO_ROOT / "data" / "raw" / "manifest.json"
+DEFAULT_PASS_MARK = REPO_ROOT / "reports" / passmark.NAME
 SCHEMA_DIR = Path(__file__).resolve().parent / "schemas"
 CURATED_LISTS = ("wonders", "universities", "research_facilities")
 CONFIGS = {"badges.v1.json": "badges.config.json", "yields.v1.json": "yields.config.json"}
@@ -931,11 +932,27 @@ def _failure(exc: Exception) -> str:
     return str(exc)
 
 
-def build(raw_dir: Path, out_dir: Path) -> list[str]:
+def expected_mark(inputs: Inputs, raw_dir: Path) -> dict:
+    """The pass mark a passing `ozciv audit` would write for these inputs and these files (ticket L4, ruling 5)."""
+    return passmark.mark(
+        True,
+        inputs.table_text,
+        audit.hex_hashes(inputs.hazards, inputs.placed),
+        audit.terrain_hash(inputs.terrain),
+        passmark.input_hashes(raw_dir, audit.input_files()),
+    )
+
+
+def build(raw_dir: Path, out_dir: Path, pass_mark: Path = DEFAULT_PASS_MARK) -> list[str]:
+    """Write the site files, only when the pass mark says the audit passed on the same data (ticket L4)."""
     try:
         inputs = load(raw_dir)
+        expected = expected_mark(inputs, raw_dir)
     except (ValueError, KeyError, TypeError, OSError) as exc:
         return [f"reading the raw files failed: {_failure(exc)}"]
+    failures = passmark.check(passmark.read(pass_mark), expected)
+    if failures:
+        return failures
     return build_from(inputs, out_dir, manifest_path=raw_dir / "manifest.json")
 
 
