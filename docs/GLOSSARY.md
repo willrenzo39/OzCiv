@@ -310,7 +310,7 @@ A dated, hand-written entry in `DATA_AUDIT.md` about something surprising in the
 The part of `DATA_AUDIT.md` between the `AUTO` markers, which `ozciv audit` rewrites.
 
 **Pass mark**:
-The file `reports/audit_pass.json`, which `ozciv audit` writes at the end of every run that does not stop on an error: whether the audit passed, the sha256 of each of the four tables it checked, and the sha256 of the files it judged the data from (the manifest, the raw files, and seven committed files). `ozciv build` writes no site file unless the mark says passed for the same tables and the same files. Ruled in ticket L4 of `docs/PHASES.md` on 2026-12-09 (rulings 1 to 8); the file exists once that ticket is built.
+The file `reports/audit_pass.json`, which `ozciv audit` writes at the end of every run that does not stop on an error: whether the audit passed, the sha256 of each of the four tables it checked, and the sha256 of the files it judged the data from (the manifest, the raw files, and seven committed files). `ozciv build` writes no site file unless the mark says passed for the same tables and the same files. Ruled in ticket L4 of `docs/PHASES.md` on 2026-12-09 (rulings 1 to 8); the file exists since that ticket was merged on 2026-12-10 (pull request 86).
 
 **Site**:
 The OzCiv website itself.

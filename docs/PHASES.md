@@ -128,10 +128,10 @@ Order is strict, with two exceptions:
 | 6.3a-5 A share preview for About and All regions | AFK, Opus | 6.3 part c's pull request (66) merged | Merged 2026-12-06 (pull request 68); its tags checked on the host |
 | 6.3a-6 What the site is, and the way back to the whole map | AFK, Opus | 6.3a-5 merged | Built and checked 2026-12-06 (Fable's check: 1,355 checks in three engines, the eight contributor checks, Lighthouse); then amended on Renzo's word (amendment 1: Whole map moves to the bottom right), built and checked again (1,463 checks). Merged 2026-12-06 (pull request 69); checked on the host |
 | 6.4 Launch kit | AFK, Opus | 6.3 done; Renzo's word on the name (given 2026-12-06: OzCiv) | Ticket cut 2026-12-06; built 2026-12-06 on `p6/6.4-launch-kit` (three drafts in `docs/launch/`, every figure traced); checked by Fable 2026-12-06 (493 checks). Merged 2026-12-07 (pull request 72). Nothing posted: posting is Renzo's |
-| L1 `ozciv audit` writes the Grid row | AFK, Opus | Nothing. To be built before, or with, the next data refresh, and before L4 | Ticket cut 2026-12-07. Not started |
+| L1 `ozciv audit` writes the Grid row | AFK, Opus | Nothing. To be built before, or with, the next data refresh, and before L4 | Ticket cut 2026-12-07; built 2026-12-10 on `l1-audit-grid-row`; checked by Fable 2026-12-10 (620 pipeline tests; `ozciv audit` on the real files exits 0 and changes no committed file). Merged 2026-12-10 (pull request 85, `591ea67`); CI passed on `main` |
 | L2 The pipeline's tests cannot reach the network | AFK, Opus | Nothing | Ticket cut 2026-12-08; built 2026-12-08 on `l2-tests-no-network`; checked by Fable 2026-12-09 on Windows (rows 1 to 7). Merged 2026-12-09 (pull request 79, `b31aa83`); CI passed on Linux on the pull request and on `main` |
 | L3 The hexes of each region, from one function | AFK, Opus | Nothing | Ticket cut 2026-12-09 (AUDIT §8, proposal 3). Not started |
-| L4 A failed audit stops the build: the pass mark | AFK, Opus | L1 merged: both edit `scripts/ozciv/audit.py`, and L4's finish line runs `ozciv audit` and commits what it writes | Ticket cut 2026-12-09 (AUDIT D1; §8, proposal 5 in part). Ruling 8 (2026-12-09: the mark also names the manifest, the raw files on disk and seven committed files) was folded into the rulings and rows 1 to 11 on 2026-12-10, and the ticket was read twice as the builder by a separate reader. Opus-ready once L1 is merged. Not started. To be built before the next data refresh |
+| L4 A failed audit stops the build: the pass mark | AFK, Opus | L1 merged: both edit `scripts/ozciv/audit.py`, and L4's finish line runs `ozciv audit` and commits what it writes | Ticket cut 2026-12-09 (AUDIT D1; §8, proposal 5 in part). Ruling 8 (2026-12-09: the mark also names the manifest, the raw files on disk and seven committed files) was folded into the rulings and rows 1 to 11 on 2026-12-10, and the ticket was read twice as the builder by a separate reader. Built 2026-12-10 on `l4-pass-mark`; checked by Fable 2026-12-10 (the diff against rulings 1 to 5; 657 pipeline tests; `ozciv audit` and `ozciv build` run again on the real files: the same mark byte for byte, and nine site files equal to `public/data/`). Merged 2026-12-10 (pull request 86, `e9bf3c6`); CI passed on `main` |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
 
@@ -4852,7 +4852,7 @@ Build the amendment on p6/6.3a-6-first-minute, tests first, red before the code.
 
 ---
 
-### Later ticket L1 — `ozciv audit` writes the Grid row · **Opus** · effort low · not started
+### Later ticket L1 — `ozciv audit` writes the Grid row · **Opus** · effort low · built and merged 2026-12-10 (pull request 85)
 
 Cut by Fable on 2026-12-07, on Renzo's word. It belongs to no phase: it is built before, or with, the next data refresh.
 
@@ -5080,7 +5080,7 @@ The pipeline's tests are not part of this finish line: the ticket touches no fil
 
 ---
 
-### Later ticket L4 — a failed audit stops the build: the pass mark · **Opus** · effort medium · not started
+### Later ticket L4 — a failed audit stops the build: the pass mark · **Opus** · effort medium · built and merged 2026-12-10 (pull request 86)
 
 Cut by Fable on 2026-12-09. Ruling 8 was added the same day, after the review of pull request 82, and was folded into the rulings and the rows on 2026-12-10. It is finding D1 of `docs/AUDIT.md`, the part of proposal 5 that Renzo approved on 2026-12-09. It belongs to no phase: it is built before the next data refresh.
 
