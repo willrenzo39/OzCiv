@@ -1,12 +1,7 @@
 // What the legend card says (session 4.2d, rulings 3 to 5; DESIGN.md §3.6 and §6 item 2), worked
 // out from the site files. Pure: Legend.tsx draws it. The colours, breaks and formats are 4.2a's.
 import { mix, parseHex, rgbCss } from "../../lib/colour";
-import {
-  KIND_INSET,
-  KIND_LAND,
-  type FirstStage,
-  type SiteData,
-} from "../../lib/data";
+import type { FirstStage, SiteData } from "../../lib/data";
 import { formatValue } from "../../lib/format";
 import { hexCentre } from "../../lib/hex";
 import type { IconName } from "../../lib/icons";
@@ -17,6 +12,7 @@ import {
   type LayerChoice,
 } from "../../lib/layers";
 import { MAP, TERRAIN_CLASSES, TERRAIN_FEATURES } from "../../lib/tokens";
+import { regionHexes } from "../../lib/topology";
 import {
   mapToScreen,
   zoomTier,
@@ -211,12 +207,7 @@ export type NoteCity = {
 export function buildNoteCities(data: FirstStage): NoteCity[] {
   const { hexes } = data;
   const byCode = new Map(data.regions.regions.map((r, i) => [r.code, i]));
-  const hexesOf: number[][] = data.regions.regions.map(() => []);
-  for (let id = 0; id < hexes.count; id++) {
-    const k = hexes.kind[id];
-    if ((k === KIND_LAND || k === KIND_INSET) && hexes.region[id] >= 0)
-      hexesOf[hexes.region[id]].push(id);
-  }
+  const hexesOf = regionHexes(data);
   return data.map.cities
     .filter((c) => c.enlarged)
     .map((c) => {

@@ -94,20 +94,29 @@ export function buildTopology(data: FirstStage): Topology {
     }
   }
 
-  const regionHexes: number[][] = regions.map(() => []);
-  for (let id = 0; id < count; id++)
-    if (region[id] >= 0) regionHexes[region[id]].push(id);
-
   const regionIndex = new Map(regions.map((reg, i) => [reg.code, i]));
 
   return {
     neighbours,
     edges,
-    regionHexes,
+    regionHexes: regionHexes(data),
     cellAt,
     regionIndex,
     boundaries: new Map(),
   };
+}
+
+/**
+ * The hex ids of each region, by region index, in ascending order: every cell that has a region
+ * (a land hex or an inset hex; PLAN §7 gives coast-ring cells and sea wonders region −1).
+ * The one place a region's territory is worked out (ticket L3).
+ */
+export function regionHexes(data: FirstStage): number[][] {
+  const { region, count } = data.hexes;
+  const lists: number[][] = data.regions.regions.map(() => []);
+  for (let id = 0; id < count; id++)
+    if (region[id] >= 0) lists[region[id]].push(id);
+  return lists;
 }
 
 /** The region index of a code, or −1. */

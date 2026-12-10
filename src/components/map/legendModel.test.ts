@@ -135,3 +135,32 @@ describe("pillStrip (4.2e, ruling 2)", () => {
     ]);
   });
 });
+
+describe("ticket L3, acceptance row 4: the note's cities do not move", () => {
+  it("holds the eleven enlarged cities in map.v1.json's order, each with its centres", () => {
+    const expected: [string, number, string, string][] = [
+      ["Sydney", 47, "2867.00", "6380.88"],
+      ["Melbourne", 40, "1651.50", "5985.10"],
+      ["Brisbane", 39, "2782.00", "4387.28"],
+      ["Perth", 21, "-1114.00", "2689.87"],
+      ["Adelaide", 19, "422.00", "2605.00"],
+      ["Canberra", 10, "552.50", "1415.95"],
+      ["Hobart", 6, "276.00", "1021.91"],
+      ["Gold Coast", 10, "729.00", "1167.40"],
+      ["Sunshine Coast", 7, "510.00", "753.44"],
+      ["Newcastle", 3, "195.00", "396.64"],
+      ["Wollongong", 4, "239.00", "562.92"],
+    ];
+    const cities = buildNoteCities(data);
+    expect(cities.map((c) => c.shortName)).toEqual(expected.map((e) => e[0]));
+    cities.forEach((c, i) => {
+      const [, n, sx, sy] = expected[i];
+      const sum = (f: (p: { x: number; y: number }) => number) =>
+        c.centres.reduce((t, p) => t + f(p), 0).toFixed(2);
+      expect(
+        [c.centres.length, sum((p) => p.x), sum((p) => p.y)],
+        c.shortName,
+      ).toEqual([n, sx, sy]);
+    });
+  });
+});
