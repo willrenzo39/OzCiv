@@ -1,5 +1,7 @@
 # OzCiv launch thread for X
 
+Posted on 2026-12-08 (Brisbane time; 2026-12-07 UTC) from the RaisolutionsA account: https://x.com/RaisolutionsA/status/2130029169358585978
+
 Paste each block as one post of the thread, in order; each `Characters:` line is the post's length by X's count (a link counts 23).
 
 ## Post 1
