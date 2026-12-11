@@ -30,7 +30,7 @@
 ## Next session
 
 1. On Renzo's word, push this branch and open its pull request; Renzo merges.
-2. When Renzo has sent the email to NCEI, record the date in `docs/decisions/0011-data-licence-rule.md`.
+2. ~~When Renzo has sent the email to NCEI, record the date in `docs/decisions/0011-data-licence-rule.md`.~~ Done: sent and answered on 2026-12-11; recorded in ADR 0011, "NCEI's answer".
 3. When Renzo gives the X thread's link and date, record them in `docs/launch/x-thread.md`.
 
 Later, in its own Fable planning session: the playable game (PLAN §2.2) and the 2027 Census refresh (PLAN §14).
@@ -50,7 +50,7 @@ Later, in its own Fable planning session: the playable game (PLAN §2.2) and the
   Items 5 to 7 are set out at the end of ticket L3 in `docs/PHASES.md`.
 - **Renzo-only:**
   1. A ruling he can still overturn: `reports/grid/28/metrics.json` is not bound by the pass mark.
-  2. Sending the email to NCEI (the draft is in the shared notes folder, `two-tickets-handover.md`).
+  2. ~~Sending the email to NCEI (the draft is in the shared notes folder, `two-tickets-handover.md`).~~ Done: sent and answered on 2026-12-11.
   3. The X thread's link and date.
   4. Stale local branches (sessions are not allowed `git branch -D`): `p3/3.3-remote-country-sentence`, `p3/3.3d-receipts`, `p6/6.4-linkedin-posted`, `p6/6.4-retro-rules-in-force`, `p6/6.4-retro-rules-second-pass`, `p6/6.4-section-d-chores`, `l2-tests-no-network`, `p6/6.4-l2-merged`, `p6/6.4-rulings-2026-12-09`, `p6/6.4-two-tickets`, `p6/6.4-l4-ruling`, `p6/6.4-l4-fold`, `l1-audit-grid-row`, `l4-pass-mark`, `p6/6.4-l1-l4-merged`, `l3-region-hexes`, and this branch once merged.
   5. A 4.1 GB copy of the raw files in an old planning scratchpad (`...\Temp\claude\s\533306691579\scratchpad\out\raw_mod`). It can be deleted.
