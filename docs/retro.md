@@ -560,3 +560,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** nothing failed; but the build was close to a copy of the ticket's own prototype, so it adds no independent read of the rulings, which the readiness note had named as missing.
 - **Worked:** one planted line reading the hex id from an environment variable served all five of row 2's drops (11169, 188, 120, 153, 154) in one loop, and every fault went red exactly as the ticket's table says.
 - **Rule change to propose:** when a ticket ships with a prototype, the Fable check compares the build with the rulings, not with the prototype.
+
+## 2026-12-12 — ticket L5 checked (Fable) — status: proposed
+
+- **Went wrong:** the check read 49% of its 400K window at the documents pass (18 points of that were tools, skills, memory and the system prompt), so the record was written at the hand-off line; and one fault of the story's own kind (a `kind` test that drops sea wonders alone) passes all 59 tests, which the ticket's readiness note could not see because every fault it tried was the one rejected filter.
+- **Worked:** faults the ticket did not name, planted one at a time by a script that restores the file and prints the tree's state after each, found the sea-wonder gap in a few minutes; and row 1's fault, never planted before, went red in three forms.
+- **Rule change to propose:** when a story says "a test of X put back gives a red test", the ticket's fixture is tried against each value of X the code names, not only the one filter that was rejected.
