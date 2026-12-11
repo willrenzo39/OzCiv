@@ -33,9 +33,19 @@ Why it is kept:
 - OzCiv ships no track. It ships counts made from the tracks: storms at cyclone strength within 100 km of each region and each hex since 1980.
 - The two citations NOAA asks for are carried with the source in `sources.v1.json`, which the Data & Sources drawer shows.
 
-The condition: **before any paid version, Renzo gets NCEI's answer on commercial use in writing.** Until then the cyclone layer stays as it is.
+The condition: **before any paid version, Renzo gets NCEI's answer on commercial use in writing.** Until then the cyclone layer stays as it is. Met on 2026-12-11: see "NCEI's answer" below.
 
 No other source has an exception.
+
+## NCEI's answer (added 2026-12-11)
+
+On 2026-12-11 Renzo asked NCEI in writing whether the derived cyclone counts can be used in a paid product, and whether any contributing centre sets conditions, the Bureau of Meteorology in particular. J. Eric Freeman (Physical Scientist, User Engagement Services, NCEI) replied the same day: "There are no restrictions on using this data. Our only request is that you cite it properly as the source for your work using the citation options listed on the dataset information page."
+
+- What it allows: use with no restrictions, as long as the data is cited. This covers a paid version.
+- What it asks: citation as listed on the IBTrACS product page. The two citations are already in `sources.v1.json`.
+- What it doesn't say: it doesn't answer the Bureau of Meteorology question separately.
+
+The paid-version condition is met. The reply is kept in Renzo's mail.
 
 ## Had Renzo decided otherwise
 
