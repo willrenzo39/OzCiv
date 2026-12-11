@@ -132,6 +132,7 @@ Order is strict, with two exceptions:
 | L2 The pipeline's tests cannot reach the network | AFK, Opus | Nothing | Ticket cut 2026-12-08; built 2026-12-08 on `l2-tests-no-network`; checked by Fable 2026-12-09 on Windows (rows 1 to 7). Merged 2026-12-09 (pull request 79, `b31aa83`); CI passed on Linux on the pull request and on `main` |
 | L3 The hexes of each region, from one function | AFK, Opus | Nothing | Ticket cut 2026-12-09 (AUDIT §8, proposal 3); built 2026-12-10 on `l3-region-hexes`; checked by Fable 2026-12-10 (the diff against rulings 1 to 4; the finish line run again: 491 unit tests and 452 e2e tests; ten planted faults; on the committed site files `main`'s code and the branch's give the same names, note and topology). Merged 2026-12-10 (pull request 88, `bbc759f`); CI passed on `main` |
 | L4 A failed audit stops the build: the pass mark | AFK, Opus | L1 merged: both edit `scripts/ozciv/audit.py`, and L4's finish line runs `ozciv audit` and commits what it writes | Ticket cut 2026-12-09 (AUDIT D1; §8, proposal 5 in part). Ruling 8 (2026-12-09: the mark also names the manifest, the raw files on disk and seven committed files) was folded into the rulings and rows 1 to 11 on 2026-12-10, and the ticket was read twice as the builder by a separate reader. Built 2026-12-10 on `l4-pass-mark`; checked by Fable 2026-12-10 (the diff against rulings 1 to 5; 657 pipeline tests; `ozciv audit` and `ozciv build` run again on the real files: the same mark byte for byte, and nine site files equal to `public/data/`). Merged 2026-12-10 (pull request 86, `e9bf3c6`); CI passed on `main` |
+| L5 Every hex of a city reaches its label, and a grid where the two filters differ | AFK, Opus | Nothing | Ticket cut 2026-12-12, on Renzo's ruling of that day on L3's three test gaps (gaps 1 and 2; gap 3 left). Tests only, in two files. Opus-ready; not built |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
 
@@ -5078,11 +5079,11 @@ The pipeline's tests are not part of this finish line: the ticket touches no fil
 
 **Readiness of L3.** Checked against the ship-loop checklist and `READINESS.md` on 2026-12-09 by Fable. Territory, seat hex, inset hex, inset region and region index are in the glossary. The decision is proposal 3 as approved, and the filter is PLAN §7's own words. Every figure in the ticket was printed that day by a script that reads the committed JSON and none of the site's code. The ticket has no UI and no visitor-facing words, handles no source data and names no package. No independent read as the builder was made.
 
-**What the rows cannot see (Fable's check of the build, 2026-12-10).** Three gaps in the tests, none a fault in the build. Each is proposed and needs Renzo's word before a ticket is cut.
+**What the rows cannot see (Fable's check of the build, 2026-12-10).** Three gaps in the tests, none a fault in the build. **Ruled by Renzo on 2026-12-12:** gaps 1 and 2 are fixed together in one small ticket, "Later ticket L5" below; gap 3 is left as it is.
 
-1. Row 3 cannot see a missing hex that is not on a city's edge: a label's `x` and `top` come from the extremes of the city's hexes. With hex 11169 (Sydney Inner City) dropped from the names' list alone, every test passed. Row 4 counts every centre, so it catches the same fault for the eleven enlarged cities. Darwin has no note, so its four hexes are held by row 3 alone.
-2. Row 2 cannot tell ruling 2's two filters apart on today's files, where they give the same lists. It fails only on a topology whose lists differ.
-3. Row 5's first pattern is `hexes\.region\[`. A loop written with a destructured `region[id]` would pass it. No such loop exists in `names.ts` or `legendModel.ts`.
+1. Row 3 cannot see a missing hex that is not on a city's edge: a label's `x` and `top` come from the extremes of the city's hexes. With hex 11169 (Sydney Inner City) dropped from the names' list alone, every test passed. Row 4 counts every centre, so it catches the same fault for the eleven enlarged cities. Darwin has no note, so its four hexes are held by row 3 alone. **To ticket L5** (rows 1 and 2).
+2. Row 2 cannot tell ruling 2's two filters apart on today's files, where they give the same lists. It fails only on a topology whose lists differ. **To ticket L5** (rows 3 and 4).
+3. Row 5's first pattern is `hexes\.region\[`. A loop written with a destructured `region[id]` would pass it. No such loop exists in `names.ts` or `legendModel.ts`. **Left as it is** (Renzo, 2026-12-12).
 
 ---
 
@@ -5278,6 +5279,120 @@ Rows 1 to 6 and 9 to 11 are tests in the new file `scripts/tests/test_passmark.p
 
 **Readiness of L4.** Opus-ready once L1 is merged. Checked against `READINESS.md` on 2026-12-10 by Fable, after ruling 8 was folded into rulings 2 to 7 and the rows. The decision is Renzo's approval of D1; the design is these rulings, and no decision record is offered (it is easy to reverse). "Pass mark" is in the glossary. Every expected value in the rows is in the ticket and was printed by `hashlib` or `sha256sum`, not by the code under test; rows 7 and 8 take theirs from ruling 7 and the committed files. The read as the builder was made twice on 2026-12-10 by a separate reader (an Opus agent that had not seen the ticket, reading it against the code, read only). Its first read found one blocker, the metrics file that L1 gives the audit, which ruling 8 now rules on, and twelve smaller places to guess, each reworded. Its second read found no blocker and three wordings, also changed; those last three changes were not read again by it. Not verified, and the builder's own run is the first test of each: the commands through `cli.py`; hashing the raw files cold; whether GDAL reads the eleven unlisted forest files; and what L1's code looks like once built (this ticket names `built[0]` and `run`'s arguments as they are today).
 
+---
+
+### Later ticket L5 — every hex of a city reaches its label, and a grid where the two filters differ · **Opus** · effort low
+
+Cut by Fable on 2026-12-12, on Renzo's ruling of that day on the three gaps listed at the end of ticket L3: gaps 1 and 2 are fixed together in this ticket, and gap 3 is left. It belongs to no phase. It adds tests only.
+
+- **Type:** AFK
+- **Blocked by:** none
+- **Branch:** `l5-city-hex-tests`, cut from `main`
+
+**Why.** Ticket L3 put the hexes of each region behind `regionHexes(data)` in `src/lib/topology.ts`. Two faults at its callers pass every test on `main` today (both planted on 2026-12-10 and again on 2026-12-12):
+
+- With one hex that is not on a city's edge dropped from the list `buildNameIndex` uses, nothing fails. A city label's `x` and `top` come from the extremes of the city's hexes, so L3's row 3 sees a missing hex only when it is the westmost, the eastmost or in the top row. For Darwin, which has no note, that leaves hex 188 held by no test.
+- With the filter L3's ruling 2 rejected (the cell has a region and is a land hex or an inset hex) put into `regionHexes`, or into a loop of `buildTopology`'s own, nothing fails: on the committed files the two filters give the same 340 lists, and L3's row 2 compares the function with itself.
+
+**User stories**
+
+- As a builder who changes how the names get a city's hexes, I get a red test if any one hex of any of the twelve cities is lost, Darwin's included.
+- As a builder who puts a test of `kind` back into `regionHexes` or `buildTopology`, I get a red test.
+- As a visitor, I see no change.
+
+**Out of scope**
+
+- Every file that is not a test. No site code, no data, no pipeline file, no e2e spec, no new package. `src/components/map/legendModel.test.ts` is not edited (ruling 4).
+- Gap 3 of ticket L3 (row 5's grep pattern), left as it is by Renzo's word on 2026-12-12.
+- A test of `kind` put back in `names.ts` or `legendModel.ts`, over the lists the function returns. On today's files it would drop no cell, and no row of this ticket sees it. It is proposed in `HANDOFF.md` and has no ruling.
+- Editing or removing any earlier test, L3's rows included.
+
+**Rulings**
+
+1. **Two files, tests added at the end of each.** `src/lib/names.test.ts` gets one `describe` with two tests (rows 1 and 2). `src/lib/topology.test.ts` gets one `describe` with two tests (rows 3 and 4), and its import from `./data` gains `KIND_COAST_RING` and `type FirstStage`. No other line of either file changes.
+2. **The names are tested by moving one hex, because they give no list.** `buildNameIndex(data).cities` holds each city's `x` and `top` and nothing else about its hexes, so two lists cannot be compared there. For each hex of each city, the test builds a copy of the data in which that hex alone is 1,000 rows further north, and the city's `top` must be that hex's new y:
+   - The copy is `{ ...data, hexes: { ...data.hexes, r: moved } }`, where `moved` is `data.hexes.r.slice()` with `moved[id] = r[id] - 1000`. `siteData()` returns one shared object: the test never writes to it.
+   - The expected value is `((r[id] - 1000) * Math.sqrt(3)) / 2`, worked in the test from `hexes.r` and not through `hexCentre`. It is compared with `toBe`, and the message names the city and the hex.
+   - `x` is not asserted. One hex missing from the names' list leaves `top` at the city's true top row, which is at least 800 map units from the expected value.
+3. **The test's own list of a city's hexes** comes from a loop of its own over `hexes.region`, not from `regionHexes`: every cell whose region index is the position in `regions.v1.json` of one of the city's region codes in `map.v1.json`. Row 1 holds that list to the counts below, so a fault in the test's loop cannot hide a fault in the names.
+4. **The legend's note needs no new test.** L3's row 4 counts every centre of the eleven enlarged cities. Tried on 2026-12-12: with hex 11169 dropped from the list `buildNoteCities` uses, and from nothing else, that row is red (`[46, '2804.00', '6244.04']` against `[47, '2867.00', '6380.88']`). Darwin has no note.
+5. **The made-up grid** is four cells in one row and two regions. It is typed with `as unknown as FirstStage`, as `src/lib/data.ts` does once, and holds only the fields below: `regionHexes` and `buildTopology` read no other.
+
+   | Cell id | `q` | `r` | `kind` | `region` | `landmass` |
+   |---|---|---|---|---|---|
+   | 0 | 0 | 0 | `KIND_LAND` | 0 | 0 |
+   | 1 | 1 | 0 | `KIND_COAST_RING` | 0 | −1 |
+   | 2 | 2 | 0 | `KIND_COAST_RING` | −1 | −1 |
+   | 3 | 3 | 0 | `KIND_INSET` | 1 | −1 |
+
+   `hexes.count` is 4. `regions.regions` is `[{ code: "A", state: "NSW" }, { code: "B", state: "OT" }]`. Cell 1 is a coast-ring cell that has a region, which PLAN §7 never writes: ruling 2 of L3 keeps it and the rejected filter drops it. Cells 0, 2 and 3 are the same under both. The expected lists are `[[0, 1], [3]]`; the rejected filter gives `[[0], [3]]`.
+6. **The names of the tests**, word for word:
+   - `describe("ticket L5, acceptance rows 1 and 2: every hex of a city reaches its label")`, with `it("counts 210 hexes in the twelve cities, Darwin's four among them")` and `it("moves a city's label to any one of its hexes, when that hex alone is moved 1,000 rows north")`.
+   - `describe("ticket L5, acceptance rows 3 and 4: a made-up grid where the two filters differ")`, with `it("regionHexes keeps the coast-ring cell that has a region")` and `it("buildTopology's regionHexes keeps it too")`.
+7. **The figures.** Printed on 2026-12-12 by a Node script that reads `public/data/hexes.v1.json`, `regions.v1.json` and `map.v1.json` and none of the site's code. Each of the 210 regions in a city has one hex.
+
+   | City (in `map.v1.json`'s order) | Hexes |
+   |---|---|
+   | Sydney | 47 |
+   | Melbourne | 40 |
+   | Brisbane | 39 |
+   | Perth | 21 |
+   | Adelaide | 19 |
+   | Canberra | 10 |
+   | Hobart | 6 |
+   | Darwin | 4 |
+   | Gold Coast | 10 |
+   | Sunshine Coast | 7 |
+   | Newcastle | 3 |
+   | Wollongong | 4 |
+
+   Darwin's regions are 70101 to 70104 and its hexes are 120, 153, 154 and 188, at (q, r) = (−31, 54), (−32, 55), (−31, 55) and (−32, 56). Hex 120 is its top row, 153 its westmost and 154 its eastmost; 188 is none of the three. Sydney Inner City's hex 11169 is at x = 63 in row 158; Sydney's hexes run from x = 57.5 to 65 and its top row is 153.
+
+**Acceptance**
+
+Rows 1 and 2 are tests in `src/lib/names.test.ts`, rows 3 and 4 in `src/lib/topology.test.ts`. Rows 1 and 2 read the committed site files through `siteData()`. Each fault in the last column was planted on 2026-12-12 with a prototype of the four tests in place, one fault at a time, and each file was restored afterwards. Each run was the finish line's first command, so "every other test" means every other test of those three files.
+
+| # | Check | It must fail on |
+|---|---|---|
+| 1 | The test's own list (ruling 3) gives ruling 7's twelve counts, in `map.v1.json`'s order, by `shortName`, and for regions 70101 to 70104 gives `[120, 153, 154, 188]` | A loop that skips a cell of a city (true by the literals; not planted) |
+| 2 | For each of the 210 hexes of the twelve cities, `buildNameIndex` on ruling 2's copy gives that city a `top` equal to ruling 2's expected value | In `names.ts`, `regionHexes(data)` with one id filtered out of every list, and nothing else changed. Tried with 11169 and with 188: row 2 red, and every other test green, L3's row 3 included. Tried with 120, 153 and 154: row 2 red (L3's row 3 red too) |
+| 3 | `regionHexes` on ruling 5's grid returns `[[0, 1], [3]]` | In `regionHexes`, the condition `region[id] >= 0` joined with "and `kind[id]` is `KIND_LAND` or `KIND_INSET`". Tried: rows 3 and 4 red (`[[0], [3]]`), every other test green, L3's rows 1 and 2 included |
+| 4 | `buildTopology` on ruling 5's grid has `regionHexes` equal to `[[0, 1], [3]]` | `buildTopology` filling `regionHexes` from a loop of its own with the rejected filter, `regionHexes` untouched. Tried: row 4 red alone |
+| 5 | Hand-off. The finish line passes. `git diff --stat main -- src e2e tests scripts public data` names `src/lib/names.test.ts` and `src/lib/topology.test.ts` and no other. `git diff main -- src` has one removed line, the old import from `./data` in `topology.test.ts`. The hand-off says that the faults of rows 2, 3 and 4 were planted again on the built tests, that each went red, and that `git status --short` was clean of them afterwards | An edited earlier test; a changed site file; a fault left in the tree |
+
+**Earlier tests that may change, and why**
+
+- None. Any earlier test that fails is a finding, not an edit.
+- The earlier tests nearest the change: "ticket L3, acceptance row 3" in `names.test.ts`, "ticket L3: the hexes of each region, from one function" in `topology.test.ts`, and "ticket L3, acceptance row 4" in `legendModel.test.ts`.
+
+**Finish line**
+
+- `npx vitest run src/lib/names.test.ts src/lib/topology.test.ts src/components/map/legendModel.test.ts`, first: 59 tests pass (55 on `main` at `57acb53`).
+- `npx prettier --check src/lib/names.test.ts src/lib/topology.test.ts`
+- `npx eslint src/lib/names.test.ts src/lib/topology.test.ts`
+- `npm run typecheck`
+- `npm test`: 495 tests pass in 44 files (491 on `main`).
+
+Measured on 2026-12-12 with the prototype, Vitest 5.1.2, Windows: row 2 builds the names 210 times in about 0.6 seconds.
+
+**What this finish line leaves out of `CONTRIBUTING.md`'s checks**, in words the pull request body can use: "Of the checks in CONTRIBUTING.md, `npm run format:check` and `npm run lint` were run on the two changed files only (`npx prettier --check` and `npx eslint`), and `npm run build`, `npm run test:e2e` and the pipeline's tests were not run locally. The change adds tests to two unit-test files and touches nothing those three read. CI runs every one of them on this pull request." The template's first box stays unticked, with that note.
+
+**Notes for the builder**
+
+- The decision space is mechanical: the rulings give the files, the names, the fixture and every expected value. If a figure of ruling 7 does not come out of the committed files, stop and say so in `HANDOFF.md` as still-needs-Fable: do not change the figure.
+- These four tests are green on `main` the moment they are written: the code they hold is already there. So "red first" is the planted faults of rows 2, 3 and 4. Plant each one alone, run the first command of the finish line whole (not through `head`), see the row red, and restore the file with `git restore <file>` before the next. Row 2's fault can take the id from an environment variable, so one planted line serves 11169 and 188.
+- In the main checkout on Renzo's PC, `npm run format:check` and `npm run lint` fail today for two causes outside the repository: an untracked file in the root (`datacentre-layer-datasets-corrected-2026-12-11.md`) and another session's worktree under `.claude/worktrees/`, whose Python packages hold JavaScript that ESLint reads. Neither is this ticket's to fix. That is why the finish line names the two files.
+- A prototype of the four tests, written from these rulings and run against the faults above, is `l5-prototype.patch` in the shared notes folder (`C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_8e27c7c5-9d3e-4776-8c1a-77269ad5f3e4`). The ticket stands without it. If it is there, the built tests may be compared with it.
+- Read: the paragraph "What the rows cannot see" at the end of ticket L3; `regionHexes` and `buildTopology` in `src/lib/topology.ts`; `buildNameIndex` in `src/lib/names.ts` to its `cities`; the last `describe` of `names.test.ts` and of `topology.test.ts`.
+
+**Kickoff:** "Read HANDOFF.md, then 'What CI holds tickets L3 and L4 to' and 'Later ticket L5' in docs/PHASES.md. Build L5 on l5-city-hex-tests. Stop before the pull request for Renzo's word."
+
+**Readiness of L5.** Opus-ready. Checked against the ship-loop checklist and `READINESS.md` on 2026-12-12 by Fable.
+
+- Terms: city label, land hex, inset hex, coast-ring cell and region index are in the glossary. The decision is Renzo's ruling of 2026-12-12, recorded at the end of ticket L3; no decision record is offered (tests only, easy to reverse).
+- Stories and rows are behaviour; out of scope is explicit; the finish line is five commands; blocked by none; type AFK; no UI, so no prototype pick; no visitor-facing words; no source data. The only tool named is Vitest, at the version the run printed (5.1.2); no package is added.
+- Each check can fail: rows 2, 3 and 4 were each tried with the smallest fault of its kind (one hex; one cell), and row 1's is true by its literals and was not planted. Every figure was printed that day from the committed JSON. No search with a "no lines found" pass is in the ticket.
+- Not done: no independent read as the builder. The prototype was written by the session that wrote the rulings, so "a fresh agent could build it without asking" rests on that and on the rulings leaving no choice of file, name, fixture or value.
 ---
 
 ## 9. `HANDOFF.md` template
