@@ -31,8 +31,7 @@
 1. On Renzo's word, push this branch and open its pull request; Renzo merges.
 2. Build L5 (Opus, effort low). Kickoff: "Read HANDOFF.md, then 'What CI holds tickets L3 and L4 to' and 'Later ticket L5' in docs/PHASES.md. Build L5 on l5-city-hex-tests. Stop before the pull request for Renzo's word." It does not wait for item 1: the ticket is in this branch, so the build reads it here or after the merge.
 3. A fresh Fable session checks the build before its push.
-4. When Renzo has sent the email to NCEI, record the date in `docs/decisions/0011-data-licence-rule.md`.
-5. When Renzo gives the X thread's link and date, record them in `docs/launch/x-thread.md`.
+4. When Renzo gives the X thread's link and date, record them in `docs/launch/x-thread.md`.
 
 Later, in its own Fable planning session: the playable game (PLAN §2.2) and the 2027 Census refresh (PLAN §14).
 
@@ -51,15 +50,14 @@ Later, in its own Fable planning session: the playable game (PLAN §2.2) and the
   2. `datacentre-layer-datasets-corrected-2026-12-11.md`, an untracked file in the repository's root: `npm run format:check` fails on it in the main checkout. Move it out, or say where it belongs. No session has touched it.
   3. The worktree `.claude/worktrees/dazzling-shamir-be8c00` (branch `claude/dazzling-shamir-be8c00`): keep it or remove it. See item 6 above.
   4. A ruling he can still overturn: `reports/grid/28/metrics.json` is not bound by the pass mark.
-  5. Sending the email to NCEI (the draft is in the shared notes folder, `two-tickets-handover.md`).
-  6. The X thread's link and date.
-  7. Stale local branches (sessions are not allowed `git branch -D`): `p3/3.3-remote-country-sentence`, `p3/3.3d-receipts`, `p6/6.4-linkedin-posted`, `p6/6.4-retro-rules-in-force`, `p6/6.4-retro-rules-second-pass`, `p6/6.4-section-d-chores`, `l2-tests-no-network`, `p6/6.4-l2-merged`, `p6/6.4-rulings-2026-12-09`, `p6/6.4-two-tickets`, `p6/6.4-l4-ruling`, `p6/6.4-l4-fold`, `l1-audit-grid-row`, `l4-pass-mark`, `p6/6.4-l1-l4-merged`, `l3-region-hexes`, `p6/6.4-l3-merged`, and this branch once merged.
-  8. A 4.1 GB copy of the raw files in an old planning scratchpad (`...\Temp\claude\s\533306691579\scratchpad\out\raw_mod`). It can be deleted.
-  9. The two old commits holding the home-network address and account path (AUDIT C3). Fable's advice is to leave them.
-  10. The `/handoff` hook measures against the 1M countdown, so it refuses a hand-off the gauge calls due. The fix is in his config under `~/.claude/`.
-  11. Eleven retro entries are still "proposed" in `docs/retro.md` (this session's included).
-  12. `tavrell-review`: two uncut tickets, for that project's planning thread.
-  13. Repository monitoring, once traffic passes the trigger in `docs/MAINTAINING.md`.
+  5. The X thread's link and date.
+  6. Stale local branches (sessions are not allowed `git branch -D`): `p3/3.3-remote-country-sentence`, `p3/3.3d-receipts`, `p6/6.4-linkedin-posted`, `p6/6.4-retro-rules-in-force`, `p6/6.4-retro-rules-second-pass`, `p6/6.4-section-d-chores`, `l2-tests-no-network`, `p6/6.4-l2-merged`, `p6/6.4-rulings-2026-12-09`, `p6/6.4-two-tickets`, `p6/6.4-l4-ruling`, `p6/6.4-l4-fold`, `l1-audit-grid-row`, `l4-pass-mark`, `p6/6.4-l1-l4-merged`, `l3-region-hexes`, `p6/6.4-l3-merged`, and this branch once merged.
+  7. A 4.1 GB copy of the raw files in an old planning scratchpad (`...\Temp\claude\s\533306691579\scratchpad\out\raw_mod`). It can be deleted.
+  8. The two old commits holding the home-network address and account path (AUDIT C3). Fable's advice is to leave them.
+  9. The `/handoff` hook measures against the 1M countdown, so it refuses a hand-off the gauge calls due. The fix is in his config under `~/.claude/`.
+  10. Eleven retro entries are still "proposed" in `docs/retro.md` (this session's included).
+  11. `tavrell-review`: two uncut tickets, for that project's planning thread.
+  12. Repository monitoring, once traffic passes the trigger in `docs/MAINTAINING.md`.
 
 ## Context at hand-off
 
