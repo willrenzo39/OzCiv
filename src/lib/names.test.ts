@@ -320,3 +320,56 @@ describe("ticket L3, acceptance row 3: the city labels do not move", () => {
     }
   });
 });
+
+describe("ticket L5, acceptance rows 1 and 2: every hex of a city reaches its label", () => {
+  const { r, region, count } = data.hexes;
+  const regions = data.regions.regions;
+  /** The test's own list: the cells whose region is one of the city's, by a loop of its own. */
+  const hexesOfCity = (codes: readonly string[]) => {
+    const own = new Set(
+      codes.map((c) => regions.findIndex((x) => x.code === c)),
+    );
+    const ids: number[] = [];
+    for (let id = 0; id < count; id++) if (own.has(region[id])) ids.push(id);
+    return ids;
+  };
+
+  it("counts 210 hexes in the twelve cities, Darwin's four among them", () => {
+    expect(
+      data.map.cities.map((c) => [c.shortName, hexesOfCity(c.regions).length]),
+    ).toEqual([
+      ["Sydney", 47],
+      ["Melbourne", 40],
+      ["Brisbane", 39],
+      ["Perth", 21],
+      ["Adelaide", 19],
+      ["Canberra", 10],
+      ["Hobart", 6],
+      ["Darwin", 4],
+      ["Gold Coast", 10],
+      ["Sunshine Coast", 7],
+      ["Newcastle", 3],
+      ["Wollongong", 4],
+    ]);
+    expect(hexesOfCity(["70101", "70102", "70103", "70104"])).toEqual([
+      120, 153, 154, 188,
+    ]);
+  });
+
+  it("moves a city's label to any one of its hexes, when that hex alone is moved 1,000 rows north", () => {
+    for (const c of data.map.cities) {
+      for (const id of hexesOfCity(c.regions)) {
+        const moved = r.slice();
+        moved[id] = r[id] - 1000;
+        const index = buildNameIndex({
+          ...data,
+          hexes: { ...data.hexes, r: moved },
+        });
+        const city = index.cities.find((x) => x.shortName === c.shortName)!;
+        expect(city.top, `${c.shortName}, hex ${id}`).toBe(
+          ((r[id] - 1000) * Math.sqrt(3)) / 2,
+        );
+      }
+    }
+  });
+});

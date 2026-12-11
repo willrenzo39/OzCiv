@@ -554,3 +554,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the session read 47% of its 400K window after its reading and before its first write (21 points of that were tools, skills, memory and the system prompt, there before any work), so the ticket, the hand-off and this entry were written past the 50% line (55% at the hand-off), and no separate reader read the ticket as the builder. And the brief's fix for gap 1, "compare full hex lists", could not be built as worded: the names give a city's `x` and `top` and no list, which showed only when the code was open.
 - **Worked:** a prototype of the four tests, written into the real test files and taken out again, let each row's "it must fail on" be tried with one hex or one cell before the ticket was called ready, and turned up two things a builder would have hit cold: `npm run lint` and `npm run format:check` both fail in the main checkout for causes outside the repository (another session's worktree, an untracked file in the root).
 - **Rule change to propose:** a fix proposed for a test gap names what the code under test returns, read from the code, before the proposal goes to Renzo. And a ticket's finish line is run once, whole, in the checkout the builder will use, when the ticket is cut.
+
+## 2026-12-12 — ticket L5 built (Opus) — status: proposed
+
+- **Went wrong:** nothing failed; but the build was close to a copy of the ticket's own prototype, so it adds no independent read of the rulings, which the readiness note had named as missing.
+- **Worked:** one planted line reading the hex id from an environment variable served all five of row 2's drops (11169, 188, 120, 153, 154) in one loop, and every fault went red exactly as the ticket's table says.
+- **Rule change to propose:** when a ticket ships with a prototype, the Fable check compares the build with the rulings, not with the prototype.

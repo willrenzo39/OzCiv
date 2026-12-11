@@ -1,6 +1,11 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { KIND_INSET, KIND_LAND } from "./data";
+import {
+  KIND_COAST_RING,
+  KIND_INSET,
+  KIND_LAND,
+  type FirstStage,
+} from "./data";
 import { HEX_DIRECTIONS } from "./hex";
 import {
   buildTopology,
@@ -192,5 +197,34 @@ describe("ticket L3: the hexes of each region, from one function", () => {
 
   it("acceptance row 2: the topology's regionHexes is the function's, list for list", () => {
     expect(topo.regionHexes).toEqual(lists);
+  });
+});
+
+describe("ticket L5, acceptance rows 3 and 4: a made-up grid where the two filters differ", () => {
+  // Four cells in one row. Cell 1 is a coast-ring cell that has a region, which PLAN §7 never
+  // writes: "the cell has a region" keeps it, "a land hex or an inset hex" drops it.
+  const made = {
+    hexes: {
+      count: 4,
+      q: [0, 1, 2, 3],
+      r: [0, 0, 0, 0],
+      kind: [KIND_LAND, KIND_COAST_RING, KIND_COAST_RING, KIND_INSET],
+      region: [0, 0, -1, 1],
+      landmass: [0, -1, -1, -1],
+    },
+    regions: {
+      regions: [
+        { code: "A", state: "NSW" },
+        { code: "B", state: "OT" },
+      ],
+    },
+  } as unknown as FirstStage;
+
+  it("regionHexes keeps the coast-ring cell that has a region", () => {
+    expect(regionHexes(made)).toEqual([[0, 1], [3]]);
+  });
+
+  it("buildTopology's regionHexes keeps it too", () => {
+    expect(buildTopology(made).regionHexes).toEqual([[0, 1], [3]]);
   });
 });
