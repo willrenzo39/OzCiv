@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     "scripts/**",
     "playwright-report/**",
     "test-results/**",
+    // Other sessions' worktrees: each holds a copy of the repo and its own Python packages.
+    ".claude/worktrees/**",
   ]),
 ]);
 
