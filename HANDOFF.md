@@ -1,63 +1,42 @@
-# HANDOFF — 2026-12-12 — session 7.0 (data-centre layer, planning): reading done, grill at question 1, nothing decided
+# HANDOFF — 2026-12-12 — session 7.0 (data-centre layer, planning): Renzo ruled "Don't build it"; recorded in PLAN §2.2
 
 ## State now
 
 - **`main` is at `edc86e4`** (pull request 102). Tickets L1 to L8 are merged; no ticket is open.
-- **This branch, `p7/7.0-datacentre-plan`,** cut from `main` at `edc86e4`: one commit, documents only (this hand-off, the archived one, one retro entry). Not pushed.
-- **Nothing is decided about the data-centre layer.** PLAN, GLOSSARY, `docs/decisions/` and the tickets in PHASES are untouched. No code was written.
-- The session read the hand-off, PLAN, GLOSSARY, decision 0011, the research note, `ci.yml`, `package.json`, the points schema, `passmark.py` and the shipped points file, then stopped: the context gauge (`get_usage`) read **51% of 400K** before the first question was asked.
-- **What was checked is in the shared notes folder**, outside the repo: `C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_8e27c7c5-9d3e-4776-8c1a-77269ad5f3e4\p7.0-datacentre-findings.md`. It holds the note's repo claims checked against the files, what the layer meets in the product, what CI and the pass mark hold a new slice to, the figures that could not be checked, and the grill agenda of nine questions with a recommendation for each.
+- **This branch, `p7/7.0-datacentre-plan`,** cut from `main` at `edc86e4`: two commits, documents only. Not pushed.
+- **Renzo's ruling of 2026-12-12 on the data-centre layer: "Don't build it".** It is recorded with its reasons, and what would reopen it, in `docs/PLAN.md` §2.2. No decision record, glossary term or ticket was written: nothing was built or locked. No source was ruled on under decision 0011.
+- What the session checked before the ruling is outside the repo, in `C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_8e27c7c5-9d3e-4776-8c1a-77269ad5f3e4\p7.0-datacentre-findings.md`.
 - The hand-off before this one is `docs/handoff-archive/2026-12-12-l8-gaps-ruled.md`.
-
-## Question 1, asked of Renzo on 2026-12-12, not answered
-
-Who is the layer for, and what one true thing should a visitor learn from it? The planning session's recommendation is **not to build it as the note scopes it**, for five reasons read from the repo:
-
-1. Markers show at city zoom only (DESIGN §3.1), and the note's sources place projects in NSW only: at national and state zoom the layer shows nothing, and at city zoom seven states are blank.
-2. Every facility kind today is something that exists. An approved project may never be built (the note's own AEMO figure: 36% of developing projects cancelled in the 2025 ESOO).
-3. A planning register changes weekly; PLAN §2.2 puts live data out of scope and nobody is named to refresh a stage.
-4. Sydney's districts are one hex each and a hex shows three markers then "+n": Ryde would read "+8".
-5. AEMO's figures attach to no region, and the product has no national or state panel; PLAN §6.6 already turned AEMO down as eastern-market only.
-
-The three answers offered: don't build it (write the finding up as a post); build the NSW planning layer anyway, named as a NSW planning pipeline; or wait for a national list of operating sites under a licence that passes 0011.
 
 ## What this session ran
 
 - `git switch -c p7/7.0-datacentre-plan` from `main` at `edc86e4`.
 - A read of `public/data/points.v1.json` and `regions.v1.json`: 863 points; 34 hexes hold more than three markers, the most 14; Greater Sydney is 47 regions on 47 hexes; Ryde – Hunters Hill (12602) is one hex with a campus and a research facility.
-- `get_usage`: 203,308 of 400,000 tokens, 51%.
+- `get_usage`: 203,308 of 400,000 tokens, 51%, before question 1.
+- `npx prettier --check docs/PLAN.md`: see the commit (docs/ is ignored by the format check).
 
 ## Not run / not verified
 
 - No test, build, audit or format check: documents only.
 - Nothing outside the repo was fetched. Every external figure in the research note is unchecked: the NSW counts (58 records, 42 base projects, 20 approved), the licence pages' wording, AEMO's figures and which PDF each is from, the NABERS unit, and whether the NSW register downloads with the honest client.
 - `yields.config.json`'s rule for `campuses_and_facilities` was not read line by line. A new facility kind is believed to leave the frozen artifacts alone only if it is kept out of that quantity, out of installed generation and out of every badge and trait.
-- The stage-2 readiness lines (ship-loop `READINESS.md`) were read but no ticket exists to hold to them.
 
 ## Next session
 
-Session 7.0 continued, **Fable**, effort high, fresh session:
+1. On Renzo's word, push `p7/7.0-datacentre-plan` and open its pull request; Renzo merges.
+2. Nothing else is queued. New work starts from Renzo.
 
-```
-Read HANDOFF.md, then the findings note it names, docs/PHASES.md §1 and docs/decisions/0011.
-Renzo's answer to question 1 is: <paste>. Carry on the grill from question 2 of the note's agenda
-(skip the questions his answer closes), one question at a time, then ship-loop stage 2.
-Read PLAN §2, §4, §6 and §7 only, GLOSSARY "Sources" and "Points" only. Branch p7/7.0-datacentre-plan exists.
-```
-
-If the answer is "don't build it", stage 2 is short: one line in PLAN §2.2 or §14 recording the ruling with its date and reasons, rulings for the sources Renzo wants on record, and where the research note goes.
+Later, in its own Fable planning session: the playable game (PLAN §2.2) and the 2027 Census refresh (PLAN §14).
 
 ## Tier-tagged open items
 
-- **Opus-ready:** the "Opus-ready, later" list in `docs/AUDIT.md` §10. Nothing from this session.
-- **Still-needs-Fable:**
-  1. The rest of the grill and stage 2 for the data-centre layer, once Renzo answers question 1.
+- **Opus-ready:** the "Opus-ready, later" list in `docs/AUDIT.md` §10.
+- **Still-needs-Fable:** nothing open.
 - **Renzo-only:**
-  1. The answer to question 1 above.
-  2. If the layer goes ahead: a ruling under decision 0011 for each source (NSW register, AEMO, NABERS, OpenStreetMap, Data Center Atlas), and whether a session may fetch the NSW and AEMO copyright pages and the register with the honest client to check them.
-  3. Where `datacentre-layer-datasets-corrected-2026-12-11.md` lives. It is untracked in the root and fails `npm run format:check` there. Untouched.
-  4. The word to push `p7/7.0-datacentre-plan`, when there is something on it worth a pull request.
-  5. Carried from the last hand-off, unchanged: whether a folder at the grid metrics path is "missing" or "malformed"; the worktree `.claude/worktrees/dazzling-shamir-be8c00`; stale local branches (only `main` and this branch exist locally now); the 4.1 GB raw copy in an old scratchpad; AUDIT C3's two old commits; the `/handoff` hook's 1M countdown; twenty-two retro entries "proposed"; `tavrell-review`'s two uncut tickets; repository monitoring past the trigger in `docs/MAINTAINING.md`.
+  1. The word to push `p7/7.0-datacentre-plan` and open its pull request; and the merge.
+  2. Where `datacentre-layer-datasets-corrected-2026-12-11.md` lives: keep it outside the repo, move it under `docs/`, or delete it. It is untracked in the root and fails `npm run format:check` there. Untouched.
+  3. Whether the research becomes a post. Nothing was drafted or posted.
+  4. Carried from the last hand-off, unchanged: whether a folder at the grid metrics path is "missing" or "malformed"; the worktree `.claude/worktrees/dazzling-shamir-be8c00`; the 4.1 GB raw copy in an old scratchpad; AUDIT C3's two old commits; the `/handoff` hook's 1M countdown; twenty-two retro entries "proposed"; `tavrell-review`'s two uncut tickets; repository monitoring past the trigger in `docs/MAINTAINING.md`.
 
 ## Gotchas
 
