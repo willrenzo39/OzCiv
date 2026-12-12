@@ -3,7 +3,7 @@
 ## State now
 
 - **`main` is at `edc86e4`** (pull request 102). Tickets L1 to L8 are merged; no ticket is open.
-- **This branch, `p7/7.0-datacentre-plan`,** cut from `main` at `edc86e4`: two commits, documents only. Not pushed.
+- **This branch, `p7/7.0-datacentre-plan`,** cut from `main` at `edc86e4`: three commits, documents only. Not pushed.
 - **Renzo's ruling of 2026-12-12 on the data-centre layer: "Don't build it".** It is recorded with its reasons, and what would reopen it, in `docs/PLAN.md` §2.2. No decision record, glossary term or ticket was written: nothing was built or locked. No source was ruled on under decision 0011.
 - What the session checked before the ruling is outside the repo, in `C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_8e27c7c5-9d3e-4776-8c1a-77269ad5f3e4\p7.0-datacentre-findings.md`.
 - The hand-off before this one is `docs/handoff-archive/2026-12-12-l8-gaps-ruled.md`.
@@ -13,7 +13,6 @@
 - `git switch -c p7/7.0-datacentre-plan` from `main` at `edc86e4`.
 - A read of `public/data/points.v1.json` and `regions.v1.json`: 863 points; 34 hexes hold more than three markers, the most 14; Greater Sydney is 47 regions on 47 hexes; Ryde – Hunters Hill (12602) is one hex with a campus and a research facility.
 - `get_usage`: 203,308 of 400,000 tokens, 51%, before question 1.
-- `npx prettier --check docs/PLAN.md`: see the commit (docs/ is ignored by the format check).
 
 ## Not run / not verified
 
