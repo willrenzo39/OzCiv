@@ -516,9 +516,24 @@ def grid_audit(grid: Mapping, metrics_path: Path) -> tuple[list[list[str]], list
     """The Grid table's rows and the failures; a missing metrics file is a failure, not a crash (ruling 6)."""
     if not metrics_path.is_file():
         return [], [f"grid metrics: {metrics_path} is missing, so the Grid table has no row"]
-    metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+    try:
+        metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        return [], [_malformed(metrics_path, f"{type(error).__name__}: {error}")]
+    if not isinstance(metrics, dict):
+        return [], [_malformed(metrics_path, "not a JSON object")]
     failures = check_grid_metrics(grid, metrics)
-    return ([] if failures else [grid_row(grid, metrics)]), failures
+    if failures:
+        return [], failures
+    try:
+        return [grid_row(grid, metrics)], []
+    except (KeyError, TypeError, ValueError) as error:
+        return [], [_malformed(metrics_path, f"{type(error).__name__}: {error}")]
+
+
+def _malformed(metrics_path: Path, detail: str) -> str:
+    """A metrics file that is there but cannot be used (ticket L7, ruling 3)."""
+    return f"grid metrics: {metrics_path} is malformed ({detail}), so the Grid table has no row"
 
 
 def replace_generated(doc: str, block: str) -> str:
