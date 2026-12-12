@@ -590,3 +590,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the fault script restored `audit.py` with Python's `write_text`, which on Windows writes CRLF; git's warning caught it and the file was put back to LF before any test counted, but a restore that changes line endings could have shipped as a whole-file diff.
 - **Worked:** ruling 7's table gave each case's change and expected `{fixed}`, so the fifteen cases were written once and matched on the first run; one script planted the six faults of rows 1 to 4 and printed the red test names, which read straight against the acceptance table.
 - **Rule change to propose:** a fault script restores the file byte for byte (`read_bytes` / `write_bytes`), and checks `git diff --stat` after the last restore.
+
+## 2026-12-12 — ticket L7 checked (Fable) — status: proposed
+
+- **Went wrong:** nothing in the build. The ticket ruled "no other exception is caught" and gave no row for it, so widening either `except` passes every test; and its new `OSError` arm quietly took the teeth out of an L1 test that had asserted only the path. The builder's carriage-return check (`grep -c $'\r'`) prints the line count in Git Bash here and proves nothing.
+- **Worked:** faults the ticket does not name, planted against the earlier tests as well as the new ones, found the weakened L1 test; `grid_audit` run on made-up files in a temporary folder found the two inputs that still give a traceback without a real audit run.
+- **Rule change to propose:** a ticket that adds a `try` gives one row for what must still be raised, and names the earlier tests whose planted faults the new handler could now hide; the planning session plants those faults again with the prototype in place.
