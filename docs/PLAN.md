@@ -41,6 +41,8 @@ Turns, units or any game mechanic; accounts; a server, database or API; any LLM 
 
 **Longer-term intent (Renzo, 2026-11-28):** grow OzCiv into a playable game, as Karpathy suggested, once version 1 has shipped. Version 1 stays a map with no game mechanics. Its data model (hexes, territories, yields) is the base a game would build on. A game design needs its own Fable planning session.
 
+**A data-centre layer: not built (Renzo, 2026-12-12, session 7.0).** A research note of 2026-12-11 proposed NSW planning-register projects as a new facility kind, with a panel of AEMO demand figures. Renzo's ruling: "Don't build it". The reasons put to him, read from the repo: markers show at city zoom only and the note's sources place projects in NSW only, so seven of eight states would be blank; every facility kind is something that exists, and an approved project may never be built; a planning register changes weekly and live data is out of scope above; a Sydney district is one hex, which shows three markers and then "+n"; AEMO's figures attach to no region and the product has no national or state panel (§6.6 already turned AEMO down as eastern-market only). No source was ruled on under [ADR-0011](decisions/0011-data-licence-rule.md), and none of the note's figures from outside the repo was checked. What would reopen it: a national list of operating data centres under a licence that passes ADR-0011. None was found; OpenStreetMap's is share-alike.
+
 ### 2.3 Guardrails
 
 - **Nothing invented.** A missing value is shown as missing with its reason. No modelled or interpolated number appears without the word "estimate" next to it.

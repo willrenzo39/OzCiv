@@ -614,3 +614,11 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** nothing in the build. The ticket's rule "an exception the probes did not raise is not caught" rested on probes that tried one list for `capital_city` (names); a list of numbers raises `IndexError` in the row, which ruling 8 then pins as one that must come through. The check's gauge read 48% with the documents still to write: the diff, both hand-offs and the fixed load took most of it.
 - **Worked:** a probe that walks each field through each JSON kind (true, null, list, object, empty string) and each depth, printing only row, failure or traceback, found the one traceback in a table of fifty lines; reading red test ids from pytest's JUnit file, not from its printed lines, made ids with spaces a non-issue.
 - **Rule change to propose:** a ticket that rules "not caught" for an exception names the probe that looked for it; where a field is indexed or iterated, the probe tries a list of numbers as well as a list of names.
+
+## 2026-12-12 — session 7.0, data-centre layer planning (Fable) — status: proposed
+
+- **Went wrong:** the gauge read 51% before the first question to Renzo. The brief named six documents to read whole (PLAN is 694 lines, GLOSSARY 443), the app's fixed load was already about 67K of 400K, and the gauge was first read after all of it. The grill and stage 2 go to a fresh session.
+- **Worked:** checking the research note's repo claims against the schema, `passmark.py` and the shipped points file found what it left out (a new curated list is unbound by the pass mark; Sydney's districts are one hex and show three markers then "+n"); the findings went to a note outside the repo, so the next session reads one page, not six documents.
+- **Rule change to propose:** a planning brief names the sections to read, not the files, and the session reads the gauge after its first batch of reads, before the second.
+- **Evidence:** `HANDOFF.md` of this date ("State now"); `get_usage` printed 203,308 of 400,000.
+- **Post seed:** Tried to plan a new map layer in one sitting. Broke: reading the whole spec ate half the window before the first question. Fixed by parking the findings in one page. Would name sections, not files, in the brief.
