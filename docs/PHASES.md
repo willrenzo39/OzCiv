@@ -5809,7 +5809,7 @@ A fresh session, on Renzo's word of 2026-12-12 ("Yes, start the check"), in the 
 
 Also seen, outside `grid_audit` and not tried on a real run: a capital's name holding a lone surrogate (`"\ud800"`) comes back as a row, and that row cannot be encoded as UTF-8, so the write of `docs/DATA_AUDIT.md` in `audit.run` would raise `UnicodeEncodeError` if it writes UTF-8. It belongs with "checking the kind of each value", which both tickets leave out.
 
-Not run: `ozciv audit`, `ozciv build`, `ozciv fetch` (ruling 10); any `npm` check (the change is two Python files and this check's documents; `npx prettier --check` on the four documents passed); anything on Linux, so CI's Pipeline job is still the first run there of the `RecursionError` cases and of the depths above; the `review` and `renzo-security` skills.
+Not run: `ozciv audit`, `ozciv build`, `ozciv fetch` (ruling 10); any `npm` check (the change is two Python files and this check's documents; `npx prettier --check` on the four documents passed); anything on Linux at the time of this check (the `RecursionError` tests have since run there on CI, as "Merged" below records; the depths above have not); the `review` and `renzo-security` skills.
 
 **Merged 2026-12-12** as pull request 100 (`b61b1df` on `main`, a squash of the build and this check; `git diff --stat l8-grid-audit-excepts main` prints nothing). CI on `main` at `b61b1df` succeeded, so the two `RecursionError` tests have now run on Linux; the depths of this check's probe have not. The planning session reports Vercel's success and a 200 from the site. The three gaps above stay proposals, awaiting Renzo's ruling.
 
