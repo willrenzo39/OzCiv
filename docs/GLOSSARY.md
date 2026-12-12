@@ -28,6 +28,9 @@ A lattice cell that passes the land rule, or that an override forces to be land.
 **Coast ring**:
 The single ring of sea cells next to land, kept for appearance. A coast-ring cell has no region and carries no data.
 
+**Sea wonder**:
+A sea cell where a wonder is drawn: a coast-ring cell that holds a wonder, or a cell added beyond the coast ring for one. It has no region and carries no data. PLAN §7 gives it `kind` 2 in the site's hex file.
+
 **Landmass**:
 A body of land on true geography: the mainland, Tasmania or an island. Each land hex belongs to one landmass. The frozen grid has fifteen landmasses, each with a name.
 
