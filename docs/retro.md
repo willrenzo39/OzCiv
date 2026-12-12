@@ -608,3 +608,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the first fault script's regex for failed test ids stopped at the first space, and four of the ticket's ids have spaces ("lists, never closed"); caught before any fault ran, but a parser that drops ids would have read as "no unexpected reds".
 - **Worked:** the rulings gave every name, case and assertion, so the tests were written once and red on exactly row 8's four cases; one script planted the twelve faults of rows 1 to 7 and compared each run's red set with the table's, then wrote `audit.py` back byte for byte.
 - **Rule change to propose:** a fault script compares the set of red test ids with the expected set (not a count), so a dropped or extra red shows as a miss.
+
+## 2026-12-12 — ticket L8 checked (Fable) — status: proposed
+
+- **Went wrong:** nothing in the build. The ticket's rule "an exception the probes did not raise is not caught" rested on probes that tried one list for `capital_city` (names); a list of numbers raises `IndexError` in the row, which ruling 8 then pins as one that must come through. The check's gauge read 48% with the documents still to write: the diff, both hand-offs and the fixed load took most of it.
+- **Worked:** a probe that walks each field through each JSON kind (true, null, list, object, empty string) and each depth, printing only row, failure or traceback, found the one traceback in a table of fifty lines; reading red test ids from pytest's JUnit file, not from its printed lines, made ids with spaces a non-issue.
+- **Rule change to propose:** a ticket that rules "not caught" for an exception names the probe that looked for it; where a field is indexed or iterated, the probe tries a list of numbers as well as a list of names.
