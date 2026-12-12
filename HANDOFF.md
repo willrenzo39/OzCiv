@@ -56,7 +56,7 @@ Later, in its own Fable planning session: the playable game (PLAN §2.2) and the
   7. A 4.1 GB copy of raw files in an old planning scratchpad (`...\Temp\claude\s\533306691579\scratchpad\out\raw_mod`). Deletable.
   8. The two old commits holding the home-network address and account path (AUDIT C3). Fable's advice is to leave them.
   9. The `/handoff` hook measures against the 1M countdown; the fix is in his `~/.claude/` config.
-  10. Twenty retro entries are "proposed" in `docs/retro.md`.
+  10. Nineteen retro entries are "proposed" in `docs/retro.md`.
   11. `tavrell-review`: two uncut tickets.
   12. Repository monitoring, once traffic passes the trigger in `docs/MAINTAINING.md`.
 
