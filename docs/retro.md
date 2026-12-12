@@ -596,3 +596,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** nothing in the build. The ticket ruled "no other exception is caught" and gave no row for it, so widening either `except` passes every test; and its new `OSError` arm quietly took the teeth out of an L1 test that had asserted only the path. The builder's carriage-return check (`grep -c $'\r'`) prints the line count in Git Bash here and proves nothing.
 - **Worked:** faults the ticket does not name, planted against the earlier tests as well as the new ones, found the weakened L1 test; `grid_audit` run on made-up files in a temporary folder found the two inputs that still give a traceback without a real audit run.
 - **Rule change to propose:** a ticket that adds a `try` gives one row for what must still be raised, and names the earlier tests whose planted faults the new handler could now hide; the planning session plants those faults again with the prototype in place.
+
+## 2026-12-12 — ticket L8 cut: L7's four gaps (Fable) — status: proposed
+
+- **Went wrong:** the session's fixed load (tools, skills, memory, prompts) and the reading of L6 and L7 as models left little room: the gauge read 47% when the prototype was done, so the ticket and the hand-off were written across the 50% line, and there was no read as the builder. One planted fault stayed green (`is_file` replaced by `exists`) and is a question for Renzo, not a row.
+- **Worked:** probing `grid_audit` on made-up files before ruling showed where each exception is raised (the parse, never the row, for deep nesting), so each `except` got one name and not both; the fault script was saved beside the patch, with the faults named as the ticket's table names them.
+- **Rule change to propose:** a planning session that cuts one small ticket reads the one earlier ticket it amends, not two as models, and reads the gauge before the prototype, not after.

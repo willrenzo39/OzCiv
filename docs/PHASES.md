@@ -135,6 +135,7 @@ Order is strict, with two exceptions:
 | L5 Every hex of a city reaches its label, and a grid where the two filters differ | AFK, Opus | Nothing | Ticket cut 2026-12-12, on Renzo's ruling of that day on L3's three test gaps (gaps 1 and 2; gap 3 left). Tests only, in two files. Built 2026-12-12 on `l5-city-hex-tests` (`479800f`); checked by Fable 2026-12-12 (the diff against rulings 1 to 7; the finish line run again: 59 and 495 unit tests; `npm run build` and 452 e2e tests; fifteen planted faults, row 1's among them; ruling 7's figures printed again from the JSON; one gap in the ticket found: a `kind` test that drops sea wonders alone stays green). Merged 2026-12-12 (pull request 93, `497b220`); CI passed on `main` |
 | L6 A test of `kind` put back goes red, at the function and at its two callers | AFK, Opus | Nothing | Ticket cut 2026-12-12, on Renzo's ruling of that day on the seven proposals (5 and 7). Tests and one test helper, in four files. Built 2026-12-12 on `l6-kind-tests` (`5f31302`); checked by Fable 2026-12-12 (the diff against rulings 1 to 6; the finish line run again: 61 and 497 unit tests; `npm run build` and 452 e2e tests; the ticket's thirteen planted faults and eleven more, each received value equal to ruling 7's; no fault in the build and no new gap in the ticket). Merged 2026-12-12 (pull request 96, `6f19f69`); CI passed on `main` |
 | L7 The Grid row's sort has a test, a malformed grid metrics file fails the audit, and the lint skips other sessions' worktrees | AFK, Opus | Nothing | Ticket cut 2026-12-12, on the same ruling (proposals 2, 3 and 6). Three files; the pass mark is not disturbed and no audit is rerun. Built 2026-12-12 on `l7-grid-row-and-lint` (Opus): the five finish-line commands pass (28 and 674 pipeline tests; `npm run lint` exit 0 with the worktree there); the faults of rows 1 to 4 and row 6 planted again on the built tests, each red where the ticket says. Checked by Fable 2026-12-12 at `1394aa7` (the diff against rulings 1 to 9; the finish line run again: 28 and 674 pipeline tests, the lint exit 0 with the worktree there; typecheck, 497 unit tests, `npm run build` and 452 e2e tests; the ticket's eight planted faults and twenty-two more; no fault in the build; four gaps in the ticket, recorded as proposals under the ticket and awaiting Renzo's ruling). Merged 2026-12-12 (pull request 97, `c192e3f`); CI passed on `main` |
+| L8 Two more malformed grid metrics files fail the audit, and each `except` of `grid_audit` is held to what it names | AFK, Opus | Nothing | Ticket cut 2026-12-12, on Renzo's word of that day ("Yes, cut it") to take all four gaps of L7. Two files; the one change of code is two exception names; the pass mark is not disturbed and no audit is rerun. Not built |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
 
@@ -5674,7 +5675,9 @@ All five were run on the prototype on 2026-12-12, in the main checkout on Renzo'
 - Security and quality, read inline: the path is `audit.run`'s own, not input; the message holds the path, the exception's name and the interpreter's words, which for these exceptions are a position, a byte or a key's name, never the file's text (tried with a value in a file cut short: the message gives line and column only); no secret, no dependency, no network. The `review` and `renzo-security` skills were not run.
 - `git status --short` afterwards names only the untracked root file (and this check's documents).
 
-**Gaps in the ticket, as proposals (2026-12-12, none acted on)**
+**Gaps in the ticket, as proposals (2026-12-12; all four taken into ticket L8 below)**
+
+On 2026-12-12 Renzo was asked "Want me to start a fresh Fable planning session to cut one ticket covering all four L7 gaps?" and answered, word for word: "Yes, cut it". Each of the four is ruled in "Later ticket L8"; where a proposal below offers "leave it", the other half was taken.
 
 1. **Two malformed files still stop the audit with a traceback.** An integer of a few hundred digits where the row formats a number (`OverflowError`, tried with 400 digits for `land_iou`), and JSON nested too deep (`RecursionError`, tried with 100,000 `[`). Ruling 3 says no other exception is caught, so the build is as ruled. Neither file comes from the grid generator. Proposal: leave it, or add `OverflowError` to the row's `except` and `RecursionError` to the read's, with a case each.
 2. **L1's missing-file test can no longer see its own check removed.** `test_a_missing_metrics_file_is_a_failure_naming_the_path` asserts only that the path is in the failure. Before L7, taking the `is_file` check out gave a crash and a red test; now the read's `OSError` arm turns it into "is malformed (FileNotFoundError: …)", the test stays green, and L1's ruling 6 message is lost. Proposal: one assertion added to that test, that the failure ends `is missing, so the Grid table has no row`.
@@ -5682,6 +5685,109 @@ All five were run on the prototype on 2026-12-12, in the main checkout on Renzo'
 4. **The `OSError` arm has no case.** Taken out, all 28 pass. A file that is there and cannot be read is hard to make on Windows without a lock. Proposal: leave it, said here.
 
 Not run: `ozciv audit` (ruling 9), on the repository's files or on a copy, so the whole run on a malformed file is still unexercised, as "What the rows cannot see" says: ruling 5 rests on reading `run`, where `failures += grid_failures` is unchanged. `ozciv build`, `ozciv fetch`, the whole-tree `npm run format:check` (it fails here on the untracked root file) and the two review skills.
+
+---
+
+### Later ticket L8 — two more malformed grid metrics files fail the audit, and each `except` of `grid_audit` is held to what it names · **Opus** · effort low
+
+Cut by Fable on 2026-12-12, on Renzo's word of that day to take all four gaps of ticket L7 (quoted under "Gaps in the ticket" above). It belongs to no phase. One change of code, two exception names in `grid_audit`, for gap 1; the rest is tests.
+
+- **Type:** AFK
+- **Blocked by:** none
+- **Branch:** `l8-grid-audit-excepts`, cut from `main`
+
+**Why.** On `main` at `c5a8f26`, each tried on 2026-12-12:
+
+- **Gap 1.** Two malformed grid metrics files still stop `ozciv audit` with a traceback and leave no pass mark. An integer of 309 digits or more where the row formats a number (`land_iou`, or a capital's `factor`) raises `OverflowError` in `grid_row`; 308 digits formats. JSON nested about 3,000 deep or more raises `RecursionError` in the parse; 2,996 deep parses.
+- **Gap 2.** `test_a_missing_metrics_file_is_a_failure_naming_the_path` asserts only the path. With the `is_file` check taken out, the read's `OSError` arm gives "is malformed (FileNotFoundError: …)" and all 28 tests of the file pass: L1's ruling 6 message can be lost unseen.
+- **Gap 3.** L7's ruling 3 says no other exception is caught, and no test holds it: either `except` widened to `Exception` passes all 28.
+- **Gap 4.** The `OSError` arm of the read has no case: taken out, all 28 pass.
+
+**User stories**
+
+- As Renzo at a data refresh, when the grid metrics file holds a number too large to format, or is nested too deep to parse, `ozciv audit` finishes, exits 1 and prints L7's one line naming the file and the exception.
+- As a builder who removes or rewords the missing-file check, who widens or narrows either `except` of `grid_audit`, or who moves an exception from one to the other, I get a red test.
+- As a visitor, I see no change.
+
+**Out of scope**
+
+- Everything in `scripts/ozciv/audit.py` but the two `except` lines of `grid_audit`: `grid_row`, `check_grid_metrics`, `_malformed`, the message, the order of L7's ruling 4, `render`, `run`. `cli.py`, `passmark.py`. Every file under `reports/`, `data/` and `public/data/`, `docs/DATA_AUDIT.md`, every site file, `eslint.config.mjs`, the CI workflow. No new package.
+- `MemoryError`, and any exception the probes below did not raise: not caught.
+- Checking the kind of each value (L7's out of scope, unchanged). `1e400` for `land_iou` parses to infinity and gives a wrong row, not a failure.
+- A folder at the metrics path. Today it is "missing" (`is_file` is false); no test is added for it (see "What the rows cannot see").
+- A real run of `ozciv audit` on a malformed file.
+
+**Rulings**
+
+1. **Two files.** `scripts/ozciv/audit.py`: two lines. `scripts/tests/test_audit_grid.py`: one line added to one earlier test, and tests added at the end under the comment `# --- Ticket L8: two more malformed files are failures, and each `except` catches what it names and no more ---`.
+2. **Gap 1, the one change of code.** The read's line becomes `except (OSError, ValueError, RecursionError) as error:` and the row's becomes `except (KeyError, TypeError, ValueError, OverflowError) as error:`, in those orders. The message and its `{detail}`, `{type(error).__name__}: {error}`, are L7's ruling 3, unchanged. `RecursionError` is not added to the row's and `OverflowError` is not added to the read's: probed at every depth from 2,940 to 3,004, a file either parses and gives a row, or raises in the parse; and the parse turns `1e400` into infinity and raises `ValueError`, already caught, for an integer over 4,300 digits.
+3. **Gap 1's four cases**, each asserted with L7's `_assert_one_malformed_failure`:
+   - `test_a_number_too_large_for_the_row_is_a_failure`, parametrised over two changes to a deep copy of the committed metrics, written with `json.dumps`: `land_iou` set to `10**399` (id `land_iou of 400 digits`); Greater Sydney's `factor` set to `10**399` (id `a factor of 400 digits`). `{fixed}` is `OverflowError: `.
+   - `test_a_metrics_file_nested_too_deep_is_a_failure`, parametrised over two files of bytes: `b"[" * 100_000` (id `lists, never closed`); `b'{"districts": ' + b"[" * 100_000 + b"]" * 100_000 + b"}"` (id `lists inside an object, closed`). `{fixed}` is `RecursionError: `.
+4. **Gap 2.** One line is added at the end of `test_a_missing_metrics_file_is_a_failure_naming_the_path`, and none of its lines is removed: `assert failures == [f"grid metrics: {missing} is missing, so the Grid table has no row"]`. The whole of L1's ruling 6 message, and that it is the only failure.
+5. **Two helpers for gaps 3 and 4**, in the test file: `class _NotTheFiles(Exception)`, an exception neither `except` names; and `_raises(error)`, which returns a function taking any arguments and raising `error`. Every patch below is made inside `with monkeypatch.context() as patch:` around the one call of `grid_audit`, so that nothing pytest does afterwards meets the patch. Each test calls `grid_audit(grid, METRICS)`: the committed file, which is there and is never written.
+6. **Gap 4.** `test_a_metrics_file_that_cannot_be_read_is_a_failure` patches `Path.read_text` (`patch.setattr(Path, "read_text", _raises(PermissionError(13, "Permission denied")))`) and asserts `rows == []` and `failures == [f"grid metrics: {METRICS} is malformed (PermissionError: [Errno 13] Permission denied), so the Grid table has no row"]`. The words after the name are the test's own exception, so the whole message is asserted. No file is locked and no permission is changed: neither works the same on Windows and on CI's Ubuntu.
+7. **Gap 3, the read.** `test_the_read_lets_any_other_exception_through`, parametrised over five exceptions, ids their class names: `RuntimeError("x")`, `KeyError("x")`, `TypeError("x")`, `OverflowError("x")`, `_NotTheFiles("x")`. `Path.read_text` is patched to raise it; the call is made inside `pytest.raises(type(error)) as caught`; then `assert caught.value is error`.
+8. **Gap 3, the row.** `test_the_row_lets_any_other_exception_through`, parametrised over seven: `RuntimeError("x")`, `RecursionError("x")`, `OSError("x")`, `IndexError("x")`, `ZeroDivisionError("x")`, `AttributeError("x")`, `_NotTheFiles("x")`. `grid_row` is patched by name (`patch.setattr("ozciv.audit.grid_row", _raises(error))`); the same two assertions.
+9. **Why those twelve.** `RuntimeError` is the parent of `RecursionError`, `ZeroDivisionError` shares `ArithmeticError` with `OverflowError`, and `IndexError` shares `LookupError` with `KeyError`: each holds a name against its parent's. `KeyError`, `TypeError` and `OverflowError` at the read, and `RecursionError` and `OSError` at the row, hold the two lists apart. `_NotTheFiles` and `AttributeError` hold `Exception`.
+10. **The pass mark is not disturbed, and the builder does not run `ozciv audit`, `ozciv build` or `ozciv fetch`:** L7's ruling 9, unchanged. No file the mark's thirteen hashes name is touched. `reports/audit_pass.json` keeps the blob `feae4b4a6d91c0d5d1f52ea8c8b592d118aff3f8` (`git hash-object reports/audit_pass.json`).
+
+**Acceptance**
+
+Rows 1 to 6 are tests of `scripts/tests/test_audit_grid.py`. Each fault in the last column was planted on 2026-12-12 on `main` at `c5a8f26` with the prototype in place, one at a time, by `l8-faults.py` (see the notes), which wrote `audit.py` back byte for byte after each. Each run was the finish line's first command (45 tests); "alone" means the other tests of the file were green.
+
+| # | Check | It must fail on |
+|---|---|---|
+| 1 | Ruling 3's first test, two cases | `OverflowError` out of the row's `except`. Tried: the two cases red alone |
+| 2 | Ruling 3's second test, two cases | `RecursionError` out of the read's `except`. Tried: the two cases red alone |
+| 3 | Ruling 4's line in L1's test | The `is_file` check removed. Tried: that test red alone. The words "is missing" changed to "was not found". Tried: red alone |
+| 4 | Ruling 7's test, five cases | The read's `except` widened to `Exception`. Tried: all five red alone. `RuntimeError` in `RecursionError`'s place. Tried: the `RuntimeError` case red alone |
+| 5 | Ruling 8's test, seven cases | The row's `except` widened to `Exception`. Tried: all seven red alone. `ArithmeticError` in `OverflowError`'s place. Tried: the `ZeroDivisionError` case red alone. `LookupError` in `KeyError`'s place. Tried: the `IndexError` case red alone |
+| 6 | Ruling 6's test | `OSError` out of the read's `except`. Tried: that test red alone |
+| 7 | The two lists stay apart (rows 4 and 5 together) | One tuple of all six names in both. Tried: `KeyError`, `TypeError` and `OverflowError` red at the read, `RecursionError` and `OSError` at the row, five in all. The two new names swapped. Tried: rows 1 and 2 red (four cases), with `OverflowError` at the read and `RecursionError` at the row, six in all |
+| 8 | Red first. With the tests written and `audit.py` as on `main`, rows 1 and 2 are red (four cases) and every other test is green: the code those hold is already there. Tried: 4 failed, 41 passed | Tests of gap 1 that pass before the change |
+| 9 | Hand-off. The finish line passes. `git diff --stat main` names two files and no other: `scripts/ozciv/audit.py` (2 lines added, 2 removed) and `scripts/tests/test_audit_grid.py`. `git diff main -- scripts/tests/test_audit_grid.py` removes no line. `git diff --stat main -- reports data public docs/DATA_AUDIT.md` prints nothing, and `git hash-object reports/audit_pass.json` prints ruling 10's blob. The hand-off says that the faults of rows 1 to 7 were planted again on the built tests, that each went red, and that `git status --short` was clean of them afterwards | A removed line in an earlier test; a changed report; a real run of the audit; a fault left in the tree |
+
+**Earlier tests that change, and why**
+
+- `test_a_missing_metrics_file_is_a_failure_naming_the_path` (L1): one line added, by ruling 4. This is gap 2 itself.
+- No other. Any other earlier test that fails is a finding, not an edit.
+- The earlier tests nearest the change: the other 27 tests of `test_audit_grid.py`, first among them L7's fifteen cases and `test_grid_audit_on_the_committed_files_passes`; and `test_passmark.py`.
+
+**Finish line**
+
+- `uv run --project scripts pytest scripts/tests/test_audit_grid.py`, first: 45 tests pass (28 on `main` at `c5a8f26`), in about 2 seconds.
+- `uv run --project scripts pytest scripts/tests`: 691 tests pass (674 on `main`), in about 25 seconds.
+- `git ls-files --eol scripts/ozciv/audit.py scripts/tests/test_audit_grid.py`: each line starts `i/lf    w/lf`.
+
+The three were run on the prototype on 2026-12-12, in the main checkout on Renzo's PC (Python 3.12.10, pytest 9.2.0, Windows), and gave those counts. Not run on Linux: CI's Pipeline job (Ubuntu, Python 3.12) is the first run there of the `RecursionError` cases.
+
+**What this finish line leaves out of `CONTRIBUTING.md`'s checks**, in words the pull request body can use: "Of the checks in CONTRIBUTING.md, only the pipeline's tests were run locally. `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e` were not: the change is two Python files, which none of them reads. CI runs every one of them on this pull request." The template's first box stays unticked, with that note. No lint or format check runs on the pipeline's Python.
+
+**Notes for the builder**
+
+- The decision space is mechanical: the rulings give the two lines, the tests' names, their cases and every assertion. If a case of ruling 3 raises another exception on the builder's Python, or a case of rulings 7 and 8 does not come through, stop and say so in `HANDOFF.md` as still-needs-Fable: do not widen what is caught.
+- Tests first. Rows 1 and 2 are red before the change (row 8). Rows 3 to 7 are green before it, so each is run once against its planted fault before it counts.
+- A fault script writes `audit.py` back byte for byte (`read_bytes` and `write_bytes`), or restores it with `git restore`; Python's `write_text` writes CRLF on Windows.
+- The prototype, written from these rulings, is `l8-prototype.patch`, and the script that planted the faults is `l8-faults.py`, both in the shared notes folder (`C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_8e27c7c5-9d3e-4776-8c1a-77269ad5f3e4`). `git apply --check` passed for the patch on `main` at `c5a8f26`. The script expects the two `except` lines of ruling 2 and is run from the repo root. The ticket stands without either. The check of the build compares the build with these rulings, not with the patch, and writes its own faults.
+- Read: L7's rulings 3, 4, 6 and 9, and L1's ruling 6; `grid_audit` and `_malformed` in `scripts/ozciv/audit.py`; `scripts/tests/test_audit_grid.py` whole.
+
+**Kickoff:** "Read HANDOFF.md, then 'What CI holds tickets L3 and L4 to' and 'Later ticket L8' in docs/PHASES.md. Build L8 on l8-grid-audit-excepts, tests first. Stop before the pull request for Renzo's word."
+
+**Readiness of L8.** Opus-ready. Checked against the ship-loop checklist and `READINESS.md` on 2026-12-12 by Fable.
+
+- Terms: pass mark and frozen artifact are in the glossary; "Grid row" and "grid metrics" are ticket L1's words. The decision is Renzo's word of 2026-12-12 on L7's four gaps; where gaps 1 and 4 offered "leave it", this ticket takes the other half, as "covering all four" asks. No decision record is offered (two names in two lines, easy to reverse).
+- Stories and rows are behaviour; out of scope is explicit; the finish line is three commands, each run that day in the checkout the builder will use; blocked by none; type AFK; no UI; no visitor-facing words; no data and no figure changes. The tools named are pytest 9.2.0 on Python 3.12.10, at the versions the run printed; `monkeypatch.context` and `setattr` by dotted name were run, not recalled. No package is added.
+- Each check can fail: thirteen faults were planted and each went red on the row meant to catch it, on the tests the table names and no other. The numbers in "Why" (308 and 309 digits; 2,996 and about 3,000 deep) were printed by a probe that day on Windows; the depth is the interpreter's and may differ on Linux, which is why the cases use 100,000.
+- Not done: no independent read as the builder. No run on Linux. `ozciv audit` was not run.
+
+**What the rows cannot see**
+
+- A folder at the metrics path. With `is_file` replaced by `exists`, all 45 tests pass (tried), and a folder would then be reported as malformed, not missing. No ruling says which it should be.
+- How the file is read. Rulings 6 and 7 patch `Path.read_text`. A build that reads the file another way makes those six tests red, not green, so the tie shows; it is still a tie to the code.
+- An exception outside the twelve, caught by name: `except (…, MemoryError)` passes.
+- The depth and the digits at which the interpreter raises, on CI's Linux.
+- The whole of `ozciv audit` on a malformed file, as under L7.
 
 ---
 
