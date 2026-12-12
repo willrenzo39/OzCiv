@@ -20,6 +20,7 @@ import {
   zoomTier,
   type View,
 } from "./view";
+import { madeUpGrid } from "../test/made-up-grid";
 import { siteData } from "../test/site-files";
 
 const data = siteData();
@@ -371,5 +372,15 @@ describe("ticket L5, acceptance rows 1 and 2: every hex of a city reaches its la
         );
       }
     }
+  });
+});
+
+describe("ticket L6, acceptance row 3: the names on the made-up grid", () => {
+  it("puts the city's label over every cell that has a region, whatever its kind", () => {
+    // Worked by hand: region A's centres are (0, 0), (1, 0) and (-0.5, -√3 / 2).
+    const cities = buildNameIndex(madeUpGrid).cities;
+    expect(cities.map((c) => [c.shortName, c.x, c.top])).toEqual([
+      ["Alpha", 0.25, -Math.sqrt(3) / 2],
+    ]);
   });
 });
