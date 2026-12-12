@@ -572,3 +572,15 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the session read 64% of its 400K window before the hand-off (17 points of that were tools, skills, memory and the system prompt), so the hand-off and this entry were written past the 50% line, and neither ticket had a read as the builder. And proposal 6's fix as worded, `.claude/` in ESLint's ignore list, would have stopped the lint of a committed hook (`.claude/hooks/triage-reminder.mjs`), which showed only when `git ls-files .claude` was run.
 - **Worked:** each ticket's prototype was written into the tree, run against planted faults by a script that restores the file after each (thirteen for L6, seven for L7), saved as a patch that passes `git apply --check`, and taken out again; the finish lines were run whole in the checkout the builder will use, so the counts in the tickets are measured.
 - **Rule change to propose:** a proposal to ignore a path names what is committed under that path (`git ls-files <path>`) before it goes to Renzo. And two tickets are cut in two planning sessions, or the second is cut only if the gauge reads under 40% when the first is done.
+
+## 2026-12-12 — ticket L6 built (Opus) — status: proposed
+
+- **Went wrong:** the last hand-off still said its own branch was unpushed after pull request 95 had merged it, so the build started from a stale "State now"; nothing broke, but the session had to reconcile `main`'s log against the hand-off before trusting it.
+- **Worked:** the ticket gave every file, name, grid cell and expected literal, so the build was written from the rulings alone and every value came out on the first run; one script planted all thirteen faults, ran the finish line's first command whole, restored the file and printed the tree, so the red rows were read off one output.
+- **Rule change to propose:** a ticket that lists planted faults ships its fault script beside the prototype patch in the notes folder, so the builder and the checker run the same faults rather than retyping them.
+
+## 2026-12-12 — ticket L6 checked (Fable) — status: proposed
+
+- **Went wrong:** nothing in the build. The check's e2e run and the wait for it were the long part, for a change that touches nothing the e2e suite reads; and the builder's retro proposal (ship the fault script beside the patch) would have the checker run the builder's faults, where this check found its value in writing them again in another shape.
+- **Worked:** the ticket's table of what each fault gives (ruling 7) let the check read "red for the right reason" off the received values, not only off the names of the failing tests; a second script, with the callers' faults placed on the list and not in the loop, gave the same rows red.
+- **Rule change to propose:** a ticket whose rows are planted faults carries a table of the value each fault gives, as L6's ruling 7 does, and the check compares received values with it. The checker writes its own fault script and reads the builder's only afterwards.

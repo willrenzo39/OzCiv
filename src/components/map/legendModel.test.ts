@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { madeUpGrid } from "../../test/made-up-grid";
 import { siteData } from "../../test/site-files";
 import { regionView, territoryBox, nationalView } from "../../lib/view";
 import { buildTopology, regionIndexOf } from "../../lib/topology";
@@ -162,5 +163,22 @@ describe("ticket L3, acceptance row 4: the note's cities do not move", () => {
         c.shortName,
       ).toEqual([n, sx, sy]);
     });
+  });
+});
+
+describe("ticket L6, acceptance row 4: the note's cities on the made-up grid", () => {
+  it("gives the city a centre for every cell that has a region, whatever its kind", () => {
+    expect(
+      buildNoteCities(madeUpGrid).map((c) => [c.shortName, c.centres]),
+    ).toEqual([
+      [
+        "Alpha",
+        [
+          { x: 0, y: 0 },
+          { x: 1, y: 0 },
+          { x: -0.5, y: -Math.sqrt(3) / 2 },
+        ],
+      ],
+    ]);
   });
 });
