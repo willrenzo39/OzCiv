@@ -518,7 +518,7 @@ def grid_audit(grid: Mapping, metrics_path: Path) -> tuple[list[list[str]], list
         return [], [f"grid metrics: {metrics_path} is missing, so the Grid table has no row"]
     try:
         metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RecursionError) as error:
         return [], [_malformed(metrics_path, f"{type(error).__name__}: {error}")]
     if not isinstance(metrics, dict):
         return [], [_malformed(metrics_path, "not a JSON object")]
@@ -527,7 +527,7 @@ def grid_audit(grid: Mapping, metrics_path: Path) -> tuple[list[list[str]], list
         return [], failures
     try:
         return [grid_row(grid, metrics)], []
-    except (KeyError, TypeError, ValueError) as error:
+    except (KeyError, TypeError, ValueError, OverflowError) as error:
         return [], [_malformed(metrics_path, f"{type(error).__name__}: {error}")]
 
 

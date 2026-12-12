@@ -602,3 +602,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the session's fixed load (tools, skills, memory, prompts) and the reading of L6 and L7 as models left little room: the gauge read 47% when the prototype was done, so the ticket and the hand-off were written across the 50% line, and there was no read as the builder. One planted fault stayed green (`is_file` replaced by `exists`) and is a question for Renzo, not a row.
 - **Worked:** probing `grid_audit` on made-up files before ruling showed where each exception is raised (the parse, never the row, for deep nesting), so each `except` got one name and not both; the fault script was saved beside the patch, with the faults named as the ticket's table names them.
 - **Rule change to propose:** a planning session that cuts one small ticket reads the one earlier ticket it amends, not two as models, and reads the gauge before the prototype, not after.
+
+## 2026-12-12 — ticket L8 built (Opus) — status: proposed
+
+- **Went wrong:** the first fault script's regex for failed test ids stopped at the first space, and four of the ticket's ids have spaces ("lists, never closed"); caught before any fault ran, but a parser that drops ids would have read as "no unexpected reds".
+- **Worked:** the rulings gave every name, case and assertion, so the tests were written once and red on exactly row 8's four cases; one script planted the twelve faults of rows 1 to 7 and compared each run's red set with the table's, then wrote `audit.py` back byte for byte.
+- **Rule change to propose:** a fault script compares the set of red test ids with the expected set (not a count), so a dropped or extra red shows as a miss.
