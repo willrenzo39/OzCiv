@@ -133,6 +133,8 @@ Order is strict, with two exceptions:
 | L3 The hexes of each region, from one function | AFK, Opus | Nothing | Ticket cut 2026-12-09 (AUDIT §8, proposal 3); built 2026-12-10 on `l3-region-hexes`; checked by Fable 2026-12-10 (the diff against rulings 1 to 4; the finish line run again: 491 unit tests and 452 e2e tests; ten planted faults; on the committed site files `main`'s code and the branch's give the same names, note and topology). Merged 2026-12-10 (pull request 88, `bbc759f`); CI passed on `main` |
 | L4 A failed audit stops the build: the pass mark | AFK, Opus | L1 merged: both edit `scripts/ozciv/audit.py`, and L4's finish line runs `ozciv audit` and commits what it writes | Ticket cut 2026-12-09 (AUDIT D1; §8, proposal 5 in part). Ruling 8 (2026-12-09: the mark also names the manifest, the raw files on disk and seven committed files) was folded into the rulings and rows 1 to 11 on 2026-12-10, and the ticket was read twice as the builder by a separate reader. Built 2026-12-10 on `l4-pass-mark`; checked by Fable 2026-12-10 (the diff against rulings 1 to 5; 657 pipeline tests; `ozciv audit` and `ozciv build` run again on the real files: the same mark byte for byte, and nine site files equal to `public/data/`). Merged 2026-12-10 (pull request 86, `e9bf3c6`); CI passed on `main` |
 | L5 Every hex of a city reaches its label, and a grid where the two filters differ | AFK, Opus | Nothing | Ticket cut 2026-12-12, on Renzo's ruling of that day on L3's three test gaps (gaps 1 and 2; gap 3 left). Tests only, in two files. Built 2026-12-12 on `l5-city-hex-tests` (`479800f`); checked by Fable 2026-12-12 (the diff against rulings 1 to 7; the finish line run again: 59 and 495 unit tests; `npm run build` and 452 e2e tests; fifteen planted faults, row 1's among them; ruling 7's figures printed again from the JSON; one gap in the ticket found: a `kind` test that drops sea wonders alone stays green). Merged 2026-12-12 (pull request 93, `497b220`); CI passed on `main` |
+| L6 A test of `kind` put back goes red, at the function and at its two callers | AFK, Opus | Nothing | Ticket cut 2026-12-12, on Renzo's ruling of that day on the seven proposals (5 and 7). Tests and one test helper, in four files. Opus-ready; not built |
+| L7 The Grid row's sort has a test, a malformed grid metrics file fails the audit, and the lint skips other sessions' worktrees | AFK, Opus | Nothing | Ticket cut 2026-12-12, on the same ruling (proposals 2, 3 and 6). Three files; the pass mark is not disturbed and no audit is rerun. Opus-ready; not built |
 
 The five 3.3 tickets were checked against the ship-loop pre-build checklist on 2026-11-29. All ten boxes hold for each: the terms are in the glossary (site file, region index and golden file were added); the locked decisions are in ADR-0014, PLAN §7 and the rulings; stories and acceptance are written as behaviour; out of scope is explicit; the finish line is a list of commands; blocked-by is named; the choices left to the builder are mechanical; none has UI; all are AFK. "A fresh agent could build it without asking" was tested by an independent read as the builder, whose result is in `HANDOFF.md`. Two things in these tickets are taste and are not handed to Opus: the public wording in 3.3c's ruling 7 and 3.3d's ruling 3 was written by Fable and waits for Renzo's review, and one frozen sentence that reads wrongly is with Renzo (`HANDOFF.md`).
 
@@ -5394,7 +5396,263 @@ Measured on 2026-12-12 with the prototype, Vitest 5.1.2, Windows: row 2 builds t
 - Each check can fail: rows 2, 3 and 4 were each tried with the smallest fault of its kind (one hex; one cell), and row 1's is true by its literals and was not planted. Every figure was printed that day from the committed JSON. No search with a "no lines found" pass is in the ticket.
 - Not done: no independent read as the builder. The prototype was written by the session that wrote the rulings, so "a fresh agent could build it without asking" rests on that and on the rulings leaving no choice of file, name, fixture or value.
 
-**What the rows cannot see (Fable's check of the build, 2026-12-12).** The build passed: no fault in it. One gap in the ticket. With `&& kind[id] !== KIND_SEA_WONDER` added to the condition in `regionHexes`, all 59 tests of the three nearest files pass: ruling 5's grid has no sea wonder that has a region, so story 2 ("a test of `kind` put back gives a red test") holds for coast-ring cells and inset hexes and not for sea wonders. The committed grid has two sea wonders, both with region −1. It has no ruling; it is proposed in `HANDOFF.md`. Two more faults stay green and are explained by the data, not by the tests: `names.ts` keeping only the first hex of each region (each of the 210 regions in a city has one hex), and the `kind` test over the lists that "Out of scope" already names. Row 2 sees a hex lost from a city and not a hex added to one; L3's row 3 holds the figures against that.
+**What the rows cannot see (Fable's check of the build, 2026-12-12).** The build passed: no fault in it. One gap in the ticket. With `&& kind[id] !== KIND_SEA_WONDER` added to the condition in `regionHexes`, all 59 tests of the three nearest files pass: ruling 5's grid has no sea wonder that has a region, so story 2 ("a test of `kind` put back gives a red test") holds for coast-ring cells and inset hexes and not for sea wonders. The committed grid has two sea wonders, both with region −1. It has no ruling; it is proposed in `HANDOFF.md`. Two more faults stay green and are explained by the data, not by the tests: `names.ts` keeping only the first hex of each region (each of the 210 regions in a city has one hex), and the `kind` test over the lists that "Out of scope" already names. Row 2 sees a hex lost from a city and not a hex added to one; L3's row 3 holds the figures against that. **Ruled by Renzo on 2026-12-12:** the sea-wonder gap and the `kind` test over the lists go together to "Later ticket L6" below.
+
+---
+
+### Renzo's ruling of 2026-12-12 on the seven still-needs-Fable proposals
+
+`HANDOFF.md` listed seven proposals, each waiting for Renzo's word. On 2026-12-12 he was shown them with the planning session's recommendation and answered, word for word: "I'll go with your recommendation". The recommendation, as ruled:
+
+| Proposal | Ruling |
+|---|---|
+| 1. CI: cache the Playwright browsers or raise the Site job's 15-minute limit | **Left.** To be done only if the Site job runs close to its limit. The planning session read the last eight Site jobs on `main` with `gh` on 2026-12-12: each took 8 to 9.5 minutes |
+| 2. A test that exercises the capitals' sort in the Grid row | **Ticket L7** |
+| 3. A malformed grid metrics file should fail the audit, not crash it | **Ticket L7** |
+| 4. A Python lint gate | **Left for now** |
+| 5. A test of `kind` put back in `names.ts` or `legendModel.ts` | **Ticket L6** |
+| 6. `npm run lint` fails in the main checkout on another session's worktree | **Ticket L7** |
+| 7. A sea wonder that has a region, added to L5's made-up grid | **Ticket L6** |
+
+The two tickets touch no file in common, so either can be built first.
+
+---
+
+### Later ticket L6 — a test of `kind` put back goes red, at the function and at its two callers · **Opus** · effort low
+
+Cut by Fable on 2026-12-12, on Renzo's ruling above (proposals 5 and 7). It belongs to no phase. It adds tests and one test helper; no site code changes.
+
+- **Type:** AFK
+- **Blocked by:** none
+- **Branch:** `l6-kind-tests`, cut from `main`
+
+**Why.** Ticket L3 ruled one filter for a region's hexes: the cell has a region, with no test of `kind`. Ticket L5 gave that ruling a made-up grid on which the rejected filter shows. Three faults of the same family still pass every test on `main` at `3523d83`:
+
+- `&& kind[id] !== KIND_SEA_WONDER` added to the condition in `regionHexes`. L5's grid has no sea wonder that has a region (Fable's check of L5, 2026-12-12).
+- A test of `kind` in `buildNameIndex` (`src/lib/names.ts`), over the lists `regionHexes` returns. On the committed files it drops no cell.
+- The same in `buildNoteCities` (`src/components/map/legendModel.ts`).
+
+A sea wonder is PLAN §7's word for a cell of `kind` 2: a sea cell where a wonder is drawn. PLAN §7 gives it region −1, as it does a coast-ring cell, so on the committed files none of these faults changes anything. They would after a change to the pipeline that gives such a cell a region.
+
+**User stories**
+
+- As a builder who puts any test of `kind` back into `regionHexes`, into a loop of `buildTopology`'s own, into `buildNameIndex` or into `buildNoteCities`, I get a red test, whichever kind the test drops: coast-ring cells, sea wonders or both.
+- As a visitor, I see no change.
+
+**Out of scope**
+
+- Every file that is not a test or the new test helper. No site code, no data, no pipeline file, no e2e spec, no new package.
+- The loops over `kind` in `buildTopology`'s borders, and every other reader of `hexes.kind` (`fills.ts`, `sharemap.ts`, `receipts.ts`): they decide what is drawn, not which hexes a region has.
+- The rest of what `buildNameIndex` returns on the made-up grid (`others`, `inHex`, `cityTierBanners`, `islands`, `insets`): not asserted.
+- L5's rows 1 and 2, and every earlier test but the two named under "Earlier tests that change".
+- Ticket L7's three files.
+
+**Rulings**
+
+1. **L5's made-up grid moves to one new file and gains a fifth cell.** `src/test/made-up-grid.ts` exports `madeUpGrid`, typed with `as unknown as FirstStage` as L5's was. It stands beside `src/test/site-files.ts` and, like it, is never imported by the site. Three test files import it. One grid, so that the function and its two callers are held to the same cells.
+
+   | Cell id | `q` | `r` | `kind` | `region` | `landmass` |
+   |---|---|---|---|---|---|
+   | 0 | 0 | 0 | `KIND_LAND` | 0 | 0 |
+   | 1 | 1 | 0 | `KIND_COAST_RING` | 0 | −1 |
+   | 2 | 2 | 0 | `KIND_COAST_RING` | −1 | −1 |
+   | 3 | 3 | 0 | `KIND_INSET` | 1 | −1 |
+   | 4 | 0 | −1 | `KIND_SEA_WONDER` | 0 | −1 |
+
+   `hexes.count` is 5. Cells 0 to 3 are L5's, unchanged. Cell 4 is the sea wonder that has a region.
+2. **Where cell 4 sits, and why.** A city label's `x` and `top` come from the extremes of the city's hexes (L5, ruling 2), so a cell the names lose shows only if it is an extreme. With a hex's centre at x = q + r ÷ 2 and y = r × √3 ÷ 2, region A's three centres are (0, 0), (1, 0) and (−0.5, −√3 ÷ 2). Cell 1 is the eastmost; cell 4 is the westmost and the only one in the top row. So losing cell 1 alone, cell 4 alone, or both, each moves the label.
+3. **The grid's regions and its one city**, holding only the fields the four functions read:
+   - `regions.regions`: `{ code: "A", name: "Region A", state: "NSW", seatHex: 0, hexCount: 3, inset: false, metrics: { population: 2 } }` and `{ code: "B", name: "Region B", state: "OT", seatHex: 3, hexCount: 1, inset: true, metrics: { population: 1 } }`.
+   - `map`: `{ landmasses: ["Mainland"], cities: [{ shortName: "Alpha", regions: ["A"], population: 2, enlarged: true, factor: 2 }], insets: [] }`.
+4. **`src/lib/topology.test.ts`.** L5's `describe` keeps its name. Its local grid goes, and its two tests read `madeUpGrid`. The expected lists are `[[0, 1, 4], [3]]` in both. The two tests are renamed, word for word: `it("regionHexes keeps the coast-ring cell and the sea wonder that have a region")` and `it("buildTopology's regionHexes keeps them too")`. The import from `./data` goes back to `{ KIND_INSET, KIND_LAND }`, and `import { madeUpGrid } from "../test/made-up-grid";` is added above the import of `siteData`.
+5. **`src/lib/names.test.ts`** gets one `describe` at its end, `describe("ticket L6, acceptance row 3: the names on the made-up grid")`, with `it("puts the city's label over every cell that has a region, whatever its kind")`. It asserts that `buildNameIndex(madeUpGrid).cities`, mapped to `[shortName, x, top]`, equals `[["Alpha", 0.25, -Math.sqrt(3) / 2]]`. The 0.25 is (−0.5 + 1) ÷ 2, worked by hand from ruling 2 and not through `hexCentre`.
+6. **`src/components/map/legendModel.test.ts`** gets one `describe` at its end, `describe("ticket L6, acceptance row 4: the note's cities on the made-up grid")`, with `it("gives the city a centre for every cell that has a region, whatever its kind")`. It asserts that `buildNoteCities(madeUpGrid)`, mapped to `[shortName, centres]`, equals `[["Alpha", [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: -0.5, y: -Math.sqrt(3) / 2 }]]]`: one centre for each of cells 0, 1 and 4, in that order.
+7. **What each fault gives**, worked by hand from the table (the runs below showed each row red; they did not print these values):
+
+   | Filter | `regionHexes` | Label's `x`, `top` | Centres |
+   |---|---|---|---|
+   | The cell has a region (L3, ruling 2) | `[[0, 1, 4], [3]]` | 0.25, −√3 ÷ 2 | 3 |
+   | and is not a sea wonder | `[[0, 1], [3]]` | 0.5, 0 | 2 |
+   | and is not a coast-ring cell | `[[0, 4], [3]]` | −0.25, −√3 ÷ 2 | 2 |
+   | and is a land hex or an inset hex | `[[0], [3]]` | 0, 0 | 1 |
+
+**Acceptance**
+
+Rows 1 and 2 are L5's two tests in `src/lib/topology.test.ts`, changed by ruling 4. Row 3 is the new test in `src/lib/names.test.ts`, row 4 the new test in `src/components/map/legendModel.test.ts`. Each fault in the last column was planted on 2026-12-12 on `main` at `3523d83` with a prototype of the tests in place, one fault at a time, by a script that restored the file after each. Each run was the finish line's first command, so "every other test" means every other test of those three files (61 in all).
+
+| # | Check | It must fail on |
+|---|---|---|
+| 1 | `regionHexes(madeUpGrid)` returns `[[0, 1, 4], [3]]` | In `regionHexes`, the condition `region[id] >= 0` joined with each of: `kind[id] !== KIND_SEA_WONDER`; `kind[id] !== KIND_COAST_RING`; "`kind[id]` is `KIND_LAND` or `KIND_INSET`". Tried, each alone: rows 1, 2, 3 and 4 red, the other 57 tests green |
+| 2 | `buildTopology(madeUpGrid).regionHexes` equals `[[0, 1, 4], [3]]` | `buildTopology` filling `regionHexes` from a loop of its own that drops sea wonders alone, or keeps land hexes and inset hexes only, `regionHexes` untouched. Tried, each alone: row 2 red alone |
+| 3 | Ruling 5's assertion | In `buildNameIndex`'s loop over a region's hexes, a hex skipped when it is a sea wonder; when it is a coast-ring cell; when it is neither a land hex nor an inset hex; and the loop taking only each region's first hex. Tried, each alone: row 3 red alone |
+| 4 | Ruling 6's assertion | In `buildNoteCities`, the same four faults on the list it maps to centres. Tried, each alone: row 4 red alone |
+| 5 | Hand-off. The finish line passes. `git diff --stat main -- src e2e tests scripts public data` names four files and no other: `src/test/made-up-grid.ts` (new), `src/lib/topology.test.ts`, `src/lib/names.test.ts` and `src/components/map/legendModel.test.ts`. `git diff main -- src/lib/names.test.ts src/components/map/legendModel.test.ts` removes no line. The hand-off says that one fault of each of rows 1 to 4 was planted again on the built tests, that each went red, and that `git status --short` was clean of them afterwards | An edited earlier test other than the two named below; a changed site file; a fault left in the tree |
+
+**Earlier tests that change, and why**
+
+- L5's rows 3 and 4, the two tests of "ticket L5, acceptance rows 3 and 4: a made-up grid where the two filters differ" in `topology.test.ts`: their grid, their names and their expected lists, by ruling 4. This is the one edit to an earlier test, and Renzo's ruling asks for it ("added to L5's made-up grid").
+- No other. Any other earlier test that fails is a finding, not an edit.
+- The earlier tests nearest the change: L3's rows 1 to 4 and L5's rows 1 and 2, in the same three files.
+
+**Finish line**
+
+- `npx vitest run src/lib/names.test.ts src/lib/topology.test.ts src/components/map/legendModel.test.ts`, first: 61 tests pass (59 on `main` at `3523d83`).
+- `npx prettier --check src/test/made-up-grid.ts src/lib/names.test.ts src/lib/topology.test.ts src/components/map/legendModel.test.ts`
+- `npx eslint src/test/made-up-grid.ts src/lib/names.test.ts src/lib/topology.test.ts src/components/map/legendModel.test.ts`
+- `npm run typecheck`
+- `npm test`: 497 tests pass in 44 files (495 on `main`).
+
+All five were run on the prototype on 2026-12-12, in the main checkout on Renzo's PC, Vitest 5.1.2 and ESLint 9.39.5 on Windows, and passed with those counts.
+
+**What this finish line leaves out of `CONTRIBUTING.md`'s checks**, in words the pull request body can use: "Of the checks in CONTRIBUTING.md, `npm run format:check` and `npm run lint` were run on the four changed files only (`npx prettier --check` and `npx eslint`), and `npm run build`, `npm run test:e2e` and the pipeline's tests were not run locally. The change adds tests and one test helper and touches nothing those three read. CI runs every one of them on this pull request." The template's first box stays unticked, with that note.
+
+**Notes for the builder**
+
+- The decision space is mechanical: the rulings give the files, the names, the grid and every expected value. If an expected value of rulings 4 to 6 does not come out of the code on `main`, stop and say so in `HANDOFF.md` as still-needs-Fable: do not change the value.
+- The new tests are green on `main` the moment they are written: the code they hold is already there. So "red first" is the planted faults. Plant one fault of each row alone, run the first command of the finish line whole (not through `head`), see the row red, and restore the file with `git restore <file>` before the next.
+- In the main checkout on Renzo's PC, the whole-tree `npm run format:check` and `npm run lint` fail for two causes outside this ticket: an untracked file in the root, and another session's worktree under `.claude/worktrees/` (ticket L7 fixes the second). That is why the finish line names the four files.
+- A prototype, written from these rulings and run against the faults above, is `l6-prototype.patch` in the shared notes folder (`C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_8e27c7c5-9d3e-4776-8c1a-77269ad5f3e4`). `git apply --check` passed for it on `main` at `3523d83`. The ticket stands without it. The check of the build compares the build with these rulings, not with the patch.
+- Read: "What the rows cannot see" at the end of tickets L3 and L5; `regionHexes` and `buildTopology` in `src/lib/topology.ts`; `buildNameIndex` in `src/lib/names.ts` to its `cities`; `buildNoteCities` in `src/components/map/legendModel.ts`; `src/test/site-files.ts`; the last `describe` of each of the three test files.
+
+**Kickoff:** "Read HANDOFF.md, then 'What CI holds tickets L3 and L4 to' and 'Later ticket L6' in docs/PHASES.md. Build L6 on l6-kind-tests. Stop before the pull request for Renzo's word."
+
+**Readiness of L6.** Opus-ready. Checked against the ship-loop checklist and `READINESS.md` on 2026-12-12 by Fable.
+
+- Terms: land hex, inset hex, coast ring, city label, on-map note and region index are in the glossary. "Sea wonder" was added to it in the commit that cut this ticket, in PLAN §7's sense. The decision is Renzo's ruling of 2026-12-12, recorded above; no decision record is offered (tests only, easy to reverse).
+- Stories and rows are behaviour; out of scope is explicit; the finish line is five commands, each run that day in the checkout the builder will use; blocked by none; type AFK; no UI, so no prototype pick; no visitor-facing words; no source data. The tools named are Vitest 5.1.2 and ESLint 9.39.5, at the versions the runs printed; no package is added.
+- Each check can fail: thirteen faults were planted, covering each value of `kind` the story names (sea wonders alone, coast-ring cells alone, both) at each of the four places, and each went red on the row meant to catch it. The expected values are literals worked by hand from the grid's table.
+- Not done: no independent read as the builder. The prototype was written by the session that wrote the rulings.
+
+**What the rows cannot see**
+
+- Row 3 sees `x` and `top` only. On this grid cell 0, the land hex, is not an extreme, so a fault in the names that loses land hexes alone passes row 3. L5's row 2 holds every hex of the twelve cities against that on the committed files, and row 4 here counts every centre.
+- Region B, the inset region, is in no city, so rows 3 and 4 do not see an inset hex lost from a city. Rows 1 and 2 hold the inset hex in the lists.
+- A hex added to a city, as opposed to one lost: as under L5.
+- Anything drawn. The rows hold lists and figures; no picture is taken.
+
+---
+
+### Later ticket L7 — the Grid row's sort has a test, a malformed grid metrics file fails the audit, and the lint skips other sessions' worktrees · **Opus** · effort low
+
+Cut by Fable on 2026-12-12, on Renzo's ruling above (proposals 2, 3 and 6). It belongs to no phase. Three small things in three files, in one ticket because none is worth a session of its own.
+
+- **Type:** AFK
+- **Blocked by:** none
+- **Branch:** `l7-grid-row-and-lint`, cut from `main`
+
+**Why.**
+
+- **The sort.** L1's ruling 2 puts the capitals of the Grid row in alphabetical order, and L1's row 1 names "the capitals in the file's own order" as a fault it must fail on. `reports/grid/28/metrics.json` already lists them alphabetically, so with `sorted` taken out of `grid_row` the 11 tests of `test_audit_grid.py` stay green (tried 2026-12-12; the other pipeline tests were not run with that fault).
+- **A malformed metrics file.** L1's ruling 6 made a missing metrics file a failure of the audit. A file that is there but cannot be used still stops `ozciv audit` with a traceback: one that is not JSON, one that is not a JSON object, or one that lacks a field the row needs. `audit.run` removes the pass mark first and writes it last, so such a run leaves no mark and no message that names the file.
+- **The lint.** In the main checkout on Renzo's PC, `npm run lint` fails with 5 errors and 17 warnings, all in three JavaScript files of matplotlib inside another session's worktree (`.claude/worktrees/dazzling-shamir-be8c00/scripts/.venv/`). ESLint's ignore list names `scripts/**` at the root only. CI has no such folder and passes.
+
+**User stories**
+
+- As a builder who takes the sort out of the Grid row, I get a red test.
+- As Renzo at a data refresh, when the grid metrics file is cut short or lacks a field, `ozciv audit` finishes, exits 1 and prints one line that names the file and what is wrong with it.
+- As a builder in the main checkout while another session has a worktree open, `npm run lint` passes.
+
+**Out of scope**
+
+- `grid_row`, `check_grid_metrics`, `render`, `audit.run`, `scripts/ozciv/cli.py` and `scripts/ozciv/passmark.py`: not edited. Every file under `reports/`, `data/` and `public/data/`, and `docs/DATA_AUDIT.md`.
+- Checking the kind of each value in the metrics file. A value of the wrong kind that still formats gives a wrong row, not a crash (see "What the rows cannot see").
+- Removing the worktree, or the untracked file in the root that fails `npm run format:check`: both are Renzo's.
+- `.prettierignore`. Prettier already skips the worktree (`npm run format:check` names only the root file).
+- A Python lint gate (proposal 4, left) and the CI workflow (proposal 1, left).
+- Ticket L6's four files. No new package.
+
+**Rulings**
+
+1. **Three files.** `scripts/ozciv/audit.py`: `grid_audit` and one small helper beside it, nothing else. `scripts/tests/test_audit_grid.py`: tests added at the end; no earlier test is edited. `eslint.config.mjs`: one entry and its comment.
+2. **The sort gets a test and no change of code.** The test takes a deep copy of the committed metrics, puts `enlargement.capital_city` in the reverse of the file's order, asserts that this order is not the sorted one, and asserts that `grid_row` on the copy gives L1's ruling 7 literal (`EXPECTED` in the test file), cell for cell.
+3. **A malformed metrics file is a failure of the audit, with one message.** `grid_audit` returns no rows and one failure, word for word: `grid metrics: {metrics_path} is malformed ({detail}), so the Grid table has no row`. There are three ways in, and `{detail}` says which:
+   - Reading the file or parsing it raises `OSError` or `ValueError` (`json.JSONDecodeError` and `UnicodeDecodeError` are both `ValueError`s): `{detail}` is `{type(error).__name__}: {error}`.
+   - The parsed value is not a `dict`: `{detail}` is `not a JSON object`.
+   - `grid_row` raises `KeyError`, `TypeError` or `ValueError`: `{detail}` is `{type(error).__name__}: {error}`. No other exception is caught.
+4. **The order inside `grid_audit`:** the file is missing (L1's ruling 6 and its message, unchanged); the file is read and parsed; the value is an object; L1's ruling 5 compares the six fields, and if any differs those failures are returned as they are today and the row is not tried; the row is built.
+5. **Nothing after `grid_audit` changes.** `audit.run` already adds its failures to the audit's. So on a malformed file the run goes on to its end, `render` writes the Grid table's header alone (L1, ruling 3), the pass mark is written with `passed` false, each failure is printed as `audit: FAILED …` and the command exits 1.
+6. **The tests hold the message to its fixed parts**: that it starts with `grid metrics: {path} is malformed ({fixed}` and ends with `), so the Grid table has no row`, where `{fixed}` is the third column of ruling 7's table. The words after `ValueError: `, `TypeError: ` and `JSONDecodeError: ` are the interpreter's and are not asserted. A `KeyError`'s are the key, so they are.
+7. **The fifteen cases.** Each is written to a file under `tmp_path` and given to `grid_audit` with the frozen grid. The first ten are a deep copy of the committed metrics with one change, written with `json.dumps`; the last five are bytes.
+
+   | Case | The change, or the bytes | `{fixed}` |
+   |---|---|---|
+   | no enlargement | `enlargement` deleted | `KeyError: 'enlargement'` |
+   | no capital_city | `enlargement.capital_city` deleted | `KeyError: 'capital_city'` |
+   | a capital with no factor | `factor` deleted from Greater Sydney | `KeyError: 'factor'` |
+   | a factor in words | Greater Sydney's `factor` set to `"2.6"` | `ValueError: ` |
+   | the capitals as a list | `enlargement.capital_city` set to `["Greater Sydney"]` | `TypeError: ` |
+   | no land_iou | `land_iou` deleted | `KeyError: 'land_iou'` |
+   | land_iou in words | `land_iou` set to `"0.982"` | `ValueError: ` |
+   | no districts | `districts` deleted | `KeyError: 'districts'` |
+   | no repair_changes | `repair_changes` deleted | `KeyError: 'repair_changes'` |
+   | repair_changes as a count | `repair_changes` set to `2` | `TypeError: ` |
+   | empty | no bytes | `JSONDecodeError: ` |
+   | cut short | `{"land_hexes": 11329` | `JSONDecodeError: ` |
+   | not UTF-8 | the two bytes `FF FE` | `UnicodeDecodeError: ` |
+   | a list | `[]` | `not a JSON object` |
+   | null | `null` | `not a JSON object` |
+
+   Each `{fixed}` was printed by the prototype's passing run on 2026-12-12 (Python 3.12.10, pytest 9.2.0, Windows): the assertion is the ruling 6 prefix, and all fifteen passed.
+8. **The lint's entry is `.claude/worktrees/**`, not `.claude/**`.** It goes at the end of `globalIgnores` in `eslint.config.mjs`, under the comment `// Other sessions' worktrees: each holds a copy of the repo and its own Python packages.` The proposal said `.claude/`. Read on 2026-12-12: `.claude/hooks/triage-reminder.mjs` is a committed file, ESLint reads it today and it passes, and `.claude/**` would stop that. The narrower entry fixes the failure and keeps the hook linted.
+9. **The pass mark is not disturbed, and the builder does not run `ozciv audit`, `ozciv build` or `ozciv fetch`.** `reports/audit_pass.json` holds `passed` and thirteen hashes (`KEYS` in `scripts/ozciv/passmark.py`): four tables the audit works out, the manifest, the raw files, and seven committed files (the spot values, the frozen grid, the badge and yield configs and three curated lists). None is a hash of `audit.py`, of a test, of `eslint.config.mjs` or of `reports/grid/28/metrics.json`, and this ticket changes none of the files the thirteen name. On the committed files `grid_audit` returns what it returns today, which `test_grid_audit_on_the_committed_files_passes` holds in CI: that test makes the same call the real run makes, on the same two files. So nothing has to be rerun, and a real run would only spend 8 minutes and remove the mark while it runs.
+
+**Acceptance**
+
+Rows 1 to 4 are tests added to `scripts/tests/test_audit_grid.py`. Each fault in the last column was planted on 2026-12-12 on `main` at `3523d83` with the prototype in place, one at a time, and the file was restored after each. Each run was the finish line's first command (28 tests).
+
+| # | Check | It must fail on |
+|---|---|---|
+| 1 | Ruling 2's test, `test_grid_row_sorts_the_capitals_whatever_the_files_order` | `grid_row` joining the capitals in the file's order (`sorted` taken out). Tried: row 1 red alone |
+| 2 | The first ten cases of ruling 7, one parametrised test, `test_a_metrics_file_the_row_cannot_be_made_from_is_a_failure`: no rows, one failure, ruling 6's two assertions | The row built outside a `try`. Tried: all ten red. `KeyError` alone caught. Tried: the four `ValueError` and `TypeError` cases red |
+| 3 | The last five cases of ruling 7, one parametrised test, `test_a_metrics_file_that_is_not_a_json_object_is_a_failure`: the same four assertions | The file read outside a `try`. Tried: "empty", "cut short" and "not UTF-8" red. No test that the value is an object. Tried: "a list" and "null" red |
+| 4 | `test_metrics_of_another_grid_still_fail_by_field_before_the_row_is_tried`: a copy of the metrics with `land_hexes` one higher and `enlargement` deleted gives no rows and one failure, which holds `` `land_hexes` `` | The row tried before ruling 5's fields are compared (the failure then says "malformed"). Tried: row 4 red alone |
+| 5 | Red first. With the tests of rows 1 to 4 written and `audit.py` as on `main`, rows 2 and 3 are red (fifteen cases) and rows 1 and 4 are green: the code they hold is already there. Tried on 2026-12-12: 15 failed, 13 passed | Tests that pass before the change |
+| 6 | The lint. `npm run lint` exits 0 in the main checkout. And this command prints `true`, `false`, `false`, one to a line: `node -e "import('eslint').then(async ({ ESLint }) => { const e = new ESLint(); for (const p of ['.claude/worktrees/x/scripts/.venv/a.js', '.claude/hooks/triage-reminder.mjs', 'src/lib/hex.ts']) console.log(await e.isPathIgnored(p)); })"` | No entry (the command prints `false`, `false`, `false`, which is what `main` prints; with the worktree there, `npm run lint` exits 1). `.claude/**` in its place (the second line is `true`) |
+| 7 | Hand-off. The finish line passes. `git diff --stat main` names three files and no other: `scripts/ozciv/audit.py`, `scripts/tests/test_audit_grid.py` and `eslint.config.mjs`. `git diff --stat main -- reports data public docs/DATA_AUDIT.md` prints nothing. `git diff main -- scripts/tests/test_audit_grid.py` removes no line. The hand-off says that the faults of rows 1 to 4 were planted again on the built tests and that each went red | An edited earlier test; a changed report; a real run of the audit |
+
+**Earlier tests that may change, and why**
+
+- None. Any earlier test that fails is a finding, not an edit.
+- The earlier tests nearest the change: the 11 tests of `test_audit_grid.py`, first among them `test_a_missing_metrics_file_is_a_failure_naming_the_path` and `test_grid_audit_on_the_committed_files_passes`; and `test_passmark.py`, whose last tests hold the committed mark.
+
+**Finish line**
+
+- `uv run --project scripts pytest scripts/tests/test_audit_grid.py`, first: 28 tests pass (11 on `main` at `3523d83`).
+- `uv run --project scripts pytest scripts/tests`: 674 tests pass (657 on `main`), in about 20 seconds.
+- `npx prettier --check eslint.config.mjs`
+- `npm run lint`, whole: exit 0.
+- Row 6's `node -e` command.
+
+All five were run on the prototype on 2026-12-12, in the main checkout on Renzo's PC with the worktree `dazzling-shamir-be8c00` there, ESLint 9.39.5, and passed with those counts.
+
+**What this finish line leaves out of `CONTRIBUTING.md`'s checks**, in words the pull request body can use: "Of the checks in CONTRIBUTING.md, `npm run format:check` was run on the one changed file it reads (`npx prettier --check eslint.config.mjs`), and `npm run typecheck`, `npm test`, `npm run build` and `npm run test:e2e` were not run locally: the change to the site is one entry in ESLint's ignore list, which none of them reads. CI runs every one of them on this pull request." The template's first box stays unticked, with that note. No lint or format check runs on the pipeline's Python.
+
+**Notes for the builder**
+
+- The decision space is mechanical: the rulings give the files, the message, the order, the cases and the entry. If a case of ruling 7 gives another exception on the builder's Python, stop and say so in `HANDOFF.md` as still-needs-Fable: do not widen what is caught.
+- Tests first. Rows 2 and 3 are red before the change (row 5). Rows 1 and 4 are green before it, so each is run once against its planted fault before it counts.
+- The ticket edits nothing under `.claude/`. The entry is in `eslint.config.mjs`.
+- If the worktree is gone when the ticket is built, `npm run lint` passes with or without the entry, and row 6's `node -e` command is then the only check of it. Say so in the hand-off.
+- A prototype, written from these rulings and run against the faults above, is `l7-prototype.patch` in the shared notes folder (the same folder as L6's). `git apply --check` passed for it on `main` at `3523d83`. The ticket stands without it. The check of the build compares the build with these rulings, not with the patch.
+- Read: ticket L1's rulings 2, 5 and 6; `grid_row`, `check_grid_metrics` and `grid_audit` in `scripts/ozciv/audit.py`, and the lines of `run` from `grid_audit`'s call to `render`; `scripts/tests/test_audit_grid.py` whole; `eslint.config.mjs`.
+
+**Kickoff:** "Read HANDOFF.md, then 'What CI holds tickets L3 and L4 to' and 'Later ticket L7' in docs/PHASES.md. Build L7 on l7-grid-row-and-lint, tests first. Stop before the pull request for Renzo's word."
+
+**Readiness of L7.** Opus-ready. Checked against the ship-loop checklist and `READINESS.md` on 2026-12-12 by Fable.
+
+- Terms: pass mark, frozen artifact and capital city are in the glossary; "Grid row" and "grid metrics" are ticket L1's words for one row of `DATA_AUDIT.md` and one committed file. The decision is Renzo's ruling of 2026-12-12, recorded above; ruling 8 narrows proposal 6's entry and says why. No decision record is offered (each part is easy to reverse).
+- Stories and rows are behaviour; out of scope is explicit; the finish line is five commands, each run that day in the checkout the builder will use; blocked by none; type AFK; no UI; no visitor-facing words. The message of ruling 3 is read by Renzo in a terminal, and is fixed word for word. The tools named are pytest 9.2.0 on Python 3.12.10 and ESLint 9.39.5, at the versions the runs printed; `ESLint.isPathIgnored` and `globalIgnores` were run, not recalled. No package is added.
+- Each check can fail: seven faults were planted and each went red on the row meant to catch it. Row 6's command has its own test: it prints `false` for the worktree path on `main`.
+- Data: the ticket changes no data and no figure. Ruling 9 was checked by reading `passmark.py`, `audit.run` and the mark's fourteen keys, and by `git diff --stat main -- reports data public docs/DATA_AUDIT.md` printing nothing with the prototype in place.
+- Not done: no independent read as the builder. `ozciv audit` was not run on a malformed file (ruling 5 rests on reading `run`, and on L1's row 3, which took the same path for a missing file).
+
+**What the rows cannot see**
+
+- A value of the wrong kind that still formats. `land_iou: true` gives `1.000`; `districts: "many"` gives the word. The audit passes with a wrong row, which shows as a changed line in `git diff docs/DATA_AUDIT.md`. Not planted; read from `grid_row`.
+- The whole of `ozciv audit` on a malformed file: that it exits 1, writes the header alone and writes a failed mark. The rows hold what `grid_audit` returns.
+- Whose fault a `KeyError` is. `grid_row` reads the frozen grid too, so a field missing from the grid would be reported as a malformed metrics file. Whether `gridfile.load` rules that out was not checked.
+- The lint in CI. CI has no `.claude/worktrees/`, so nothing there fails if the entry is lost; row 6's command is run by the builder and the checker only.
+
 ---
 
 ## 9. `HANDOFF.md` template
