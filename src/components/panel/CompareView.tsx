@@ -18,7 +18,6 @@ import { SourceNote } from "./SourceNote";
 const DISPLAY = "font-[family-name:var(--font-display)]";
 const CAPS = `${DISPLAY} uppercase tracking-[0.09em] [font-stretch:82%]`;
 const H3 = `${CAPS} m-0 border-b-2 border-ink pb-1 text-[11px] font-bold`;
-const MISSING = new Set(["no data", "not applicable"]);
 
 type Letter = "A" | "B";
 
@@ -87,7 +86,6 @@ function Value({
   value: CompareValue;
   block?: boolean;
 }) {
-  const missing = MISSING.has(value.value);
   return (
     <span
       data-testid={`value-${letter.toLowerCase()}`}
@@ -96,7 +94,7 @@ function Value({
       <span className="mr-1.5 text-[11px] font-normal text-muted">
         {letter}
       </span>
-      <span className={missing ? "text-muted" : block ? "" : "font-bold"}>
+      <span className={value.missing ? "text-muted" : block ? "" : "font-bold"}>
         {value.value}
       </span>
       {value.chip && (

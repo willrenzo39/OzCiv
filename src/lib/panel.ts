@@ -49,6 +49,8 @@ export type PanelRow = {
   period: string;
   /** The value in the row's format, "no data" or "not applicable". */
   value: string;
+  /** Whether the value is missing: `value` is then "no data" or "not applicable". */
+  missing: boolean;
   /** "estimate" or "summed from smaller areas", or null. */
   chip: string | null;
   /** Why the value is missing, or null. */
@@ -396,6 +398,7 @@ function partsLine(
 }
 
 const emptyRow = {
+  missing: false,
   chip: null,
   reason: null,
   standing: null,
@@ -424,6 +427,7 @@ function topIndustriesRow(
     return {
       ...base,
       value: NO_DATA,
+      missing: true,
       reason: "too few local jobs here for a share",
     };
   }
@@ -462,6 +466,7 @@ function metricRow(
       return {
         ...base,
         value: "not applicable",
+        missing: true,
         reason: "no power station here",
       };
     }
@@ -470,7 +475,7 @@ function metricRow(
       throw new Error(
         `${region.code}: ${spec.id} is missing with flag ${flag}`,
       );
-    return { ...base, value: NO_DATA, reason };
+    return { ...base, value: NO_DATA, missing: true, reason };
   }
   const chip = (flag && CHIPS[flag]) || null;
   const text = formatAs(value, spec.format);

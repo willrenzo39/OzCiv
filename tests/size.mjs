@@ -10,7 +10,13 @@ import { readFileSync } from "node:fs";
 import { join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { dataReport, firstLoad, report } from "./size-lib.mjs";
+import {
+  dataReport,
+  FIRST_STAGE,
+  firstLoad,
+  report,
+  REST,
+} from "./size-lib.mjs";
 
 const out = fileURLToPath(new URL("../out", import.meta.url));
 const gz = (buf) => gzipSync(buf, { level: 9 }).length;
@@ -40,16 +46,6 @@ for (const page of PAGES) {
   );
   pass &&= result.pass;
 }
-const FIRST_STAGE = [
-  "first",
-  "hexes",
-  "terrain",
-  "map",
-  "points",
-  "badges",
-  "yields",
-];
-const REST = ["regions", "national", "sources"];
 const dataFile = (name) => ({
   name: `${name}.v1.json`,
   bytes: gz(readFileSync(join(out, "data", `${name}.v1.json`))),

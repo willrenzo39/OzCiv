@@ -22,9 +22,13 @@ export type CompareSide = {
   badge: string;
 };
 
-/** One region's figure in a row: its value, chip and position on the track (null for none). */
+/**
+ * One region's figure in a row: its value, whether that is missing, its chip and its position on the
+ * track (null for none).
+ */
 export type CompareValue = {
   value: string;
+  missing: boolean;
   chip: string | null;
   position: number | null;
 };
@@ -75,7 +79,12 @@ function side(m: PanelModel): CompareSide {
 }
 
 function value(r: PanelRow): CompareValue {
-  return { value: r.value, chip: r.chip, position: r.position };
+  return {
+    value: r.value,
+    missing: r.missing,
+    chip: r.chip,
+    position: r.position,
+  };
 }
 
 /** The compare view for regions `a` and `b` (indexes into regions.v1.json). */

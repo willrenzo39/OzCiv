@@ -1,6 +1,12 @@
 // PHASES 6.1d, ruling 1 and acceptance row 1: the gate on the data for first paint, on made-up sizes.
 import { describe, expect, it } from "vitest";
-import { DATA_LIMIT, dataReport } from "../../tests/size-lib.mjs";
+import {
+  DATA_LIMIT,
+  dataReport,
+  FIRST_STAGE,
+  REST,
+} from "../../tests/size-lib.mjs";
+import * as site from "./data";
 
 const files = (...bytes: number[]) =>
   bytes.map((b, i) => ({ name: `file${i}.v1.json`, bytes: b }));
@@ -45,5 +51,17 @@ describe("acceptance row 1: the data gate", () => {
     expect(text).toContain("175.6 KB"); // the rest
     expect(text).toContain("226.2 KB"); // the ten
     expect(text).toContain("500.0 KB"); // the limit
+  });
+});
+
+describe("L9: the size check's lists are the site's own", () => {
+  it("the first list is data.ts's FIRST_STAGE", () => {
+    expect(FIRST_STAGE).toEqual([...site.FIRST_STAGE]);
+  });
+
+  it('both together are "first" and every site file, none repeated', () => {
+    expect([...FIRST_STAGE, ...REST].sort()).toEqual(
+      ["first", ...site.SITE_FILES].sort(),
+    );
   });
 });

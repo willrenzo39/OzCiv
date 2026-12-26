@@ -182,6 +182,21 @@ describe("acceptance row 7", () => {
       ),
     ).toBe(0);
   });
+
+  it("L9: every row of the 340 regions says whether its value is missing", () => {
+    const rows = all.flatMap((m) =>
+      rowsOf(m).map((r) => ({
+        where: `${m.code} ${r.id}`,
+        value: r.value,
+        missing: r.missing,
+      })),
+    );
+    expect(rows).toHaveLength(340 * 29);
+    const wrong = rows.filter(
+      (r) => r.missing !== ["no data", "not applicable"].includes(r.value),
+    );
+    expect(wrong).toEqual([]);
+  });
 });
 
 describe("acceptance row 8", () => {
