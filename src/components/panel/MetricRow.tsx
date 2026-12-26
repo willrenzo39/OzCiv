@@ -6,8 +6,6 @@ import { useId, useState } from "react";
 import type { PanelRow } from "../../lib/panel";
 import { SourceNote } from "./SourceNote";
 
-const MISSING = new Set(["no data", "not applicable"]);
-
 function Chip({ text }: { text: string }) {
   return (
     <span className="ml-1.5 inline-block rounded-[99px] border border-ink px-1.5 align-[1px] text-[10.5px] leading-[1.35] font-normal">
@@ -19,8 +17,7 @@ function Chip({ text }: { text: string }) {
 export function MetricRow({ row }: { row: PanelRow }) {
   const [open, setOpen] = useState(false);
   const noteId = useId();
-  const missing = MISSING.has(row.value);
-  const text = row.kind === "text" && !missing;
+  const text = row.kind === "text" && !row.missing;
   return (
     <div data-metric={row.id} className="border-b border-rule">
       <button
@@ -36,7 +33,7 @@ export function MetricRow({ row }: { row: PanelRow }) {
         </span>
         {!text && (
           <span
-            className={`text-right text-[15px] leading-[1.2] ${missing ? "text-muted" : "font-bold"}`}
+            className={`text-right text-[15px] leading-[1.2] ${row.missing ? "text-muted" : "font-bold"}`}
           >
             {row.value}
             {row.chip && <Chip text={row.chip} />}

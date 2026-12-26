@@ -123,6 +123,24 @@ describe("acceptance row 2: what is left out", () => {
     expect(r.b.position).toBeNull();
   });
 
+  it("L9: each side carries its own panel's missing field", () => {
+    // Christmas Island (90101) has missing values where Sydney Inner City has none.
+    const [a, b] = [at("11703"), at("90101")];
+    const missingOf = (i: number) =>
+      new Map(
+        panelModel(data, i).groups.flatMap((g) =>
+          g.rows.map((r) => [r.id, r.missing] as const),
+        ),
+      );
+    const [ofA, ofB] = [missingOf(a), missingOf(b)];
+    const rows = rowsOf(compareModel(data, a, b));
+    expect(rows.some((r) => r.a.missing !== r.b.missing)).toBe(true);
+    for (const r of rows) {
+      expect(r.a.missing, r.id).toBe(ofA.get(r.id));
+      expect(r.b.missing, r.id).toBe(ofB.get(r.id));
+    }
+  });
+
   it("review: the median shows when A has no value and B has one", () => {
     const m = compareModel(data, at("90101"), at("11703"));
     const r = row(m, "price_to_income");

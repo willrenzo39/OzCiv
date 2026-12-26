@@ -55,6 +55,22 @@ export function report({ modern, withNomodule, files }) {
 // The data gate (PHASES 6.1d, ruling 1): the first stage's seven files, each gzipped at level 9, add
 // up to no more than 500 KB (PLAN §13.4's "data for first paint"). The rest is printed, not gated.
 
+/**
+ * The first stage's files by name: a copy of FIRST_STAGE in src/lib/data.ts, which plain Node cannot
+ * import. src/lib/size-data.test.ts fails if this list or REST goes out of step with data.ts.
+ */
+export const FIRST_STAGE = [
+  "first",
+  "hexes",
+  "terrain",
+  "map",
+  "points",
+  "badges",
+  "yields",
+];
+/** The other site files by name, printed and not gated. */
+export const REST = ["regions", "national", "sources"];
+
 /** At most 500 KB gzipped for the first stage. */
 export const DATA_LIMIT = 500_000;
 
