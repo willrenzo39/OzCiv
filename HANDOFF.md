@@ -2,8 +2,7 @@
 
 ## State now
 
-- **`main` is at `9c0f26a`** (pull request 103, session 7.0). Tickets L1 to L8 are merged.
-- **This branch, `l9-missing-and-first-stage`,** cut from `main` at `9c0f26a`: ticket L9, committed locally. Not pushed; no pull request.
+- **`main` holds ticket L9** (pull request 104, branch `l9-missing-and-first-stage`, cut from `main` at `9c0f26a`). Tickets L1 to L9 are merged; no ticket is open.
 - L9 is not in `docs/PHASES.md`. Its spec is outside the repo: `C:\Users\RenzoWill\Documents\spikes\OzCiv-L9-spec.md`.
 - **E1:** `panel.ts` sets `missing` (true or false) on every row; `compare.ts` carries it to each side; `MetricRow` and `CompareView` read it and compare no words.
 - **E2:** `FIRST_STAGE` and `REST` are in `tests/size-lib.mjs`, and `tests/size.mjs` imports them. They are still a copy of `src/lib/data.ts`'s lists, because plain Node cannot run that file; a unit test fails if they differ.
@@ -25,9 +24,7 @@
 
 ## Next session
 
-1. On Renzo's word, push `l9-missing-and-first-stage` and open its pull request; Renzo merges.
-2. After the merge, the two "not yet merged" notes in `docs/AUDIT.md` (E1, E2) take the pull request's number.
-3. Nothing else is queued. New work starts from Renzo.
+Nothing is queued. New work starts from Renzo.
 
 Later, in its own Fable planning session: the playable game (PLAN §2.2) and the 2027 Census refresh (PLAN §14).
 
@@ -36,9 +33,8 @@ Later, in its own Fable planning session: the playable game (PLAN §2.2) and the
 - **Opus-ready:** the "Opus-ready, later" list in `docs/AUDIT.md` §10, now without E1 and E2.
 - **Still-needs-Fable:** nothing open.
 - **Renzo-only:**
-  1. The word to push this branch and open its pull request; and the merge.
-  2. Whether the data-centre research becomes a post. Nothing was drafted or posted.
-  3. Carried from the last hand-off and not re-checked, except where noted: whether a folder at the grid metrics path is "missing" or "malformed"; the 4.1 GB raw copy in an old scratchpad; AUDIT C3's two old commits; the `/handoff` hook's 1M countdown; twenty-three retro entries "proposed" (counted today, with L9's); `tavrell-review`'s two uncut tickets; repository monitoring past the trigger in `docs/MAINTAINING.md`. The worktree `dazzling-shamir-be8c00` is no longer in `git worktree list`.
+  1. Whether the data-centre research becomes a post. Nothing was drafted or posted.
+  2. Carried from the last hand-off and not re-checked, except where noted: whether a folder at the grid metrics path is "missing" or "malformed"; the 4.1 GB raw copy in an old scratchpad; AUDIT C3's two old commits; the `/handoff` hook's 1M countdown; twenty-three retro entries "proposed" (counted today, with L9's); `tavrell-review`'s two uncut tickets; repository monitoring past the trigger in `docs/MAINTAINING.md`. The worktree `dazzling-shamir-be8c00` is no longer in `git worktree list`.
 
 ## Gotchas
 
