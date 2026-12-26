@@ -3,7 +3,7 @@
 ## State now
 
 - **`main` holds ticket L9** (pull request 104, branch `l9-missing-and-first-stage`, cut from `main` at `9c0f26a`). Tickets L1 to L9 are merged; no ticket is open.
-- **The current branch is `p8/8.0-game-grill`,** cut from `main` at `9c0f26a`, with `main` at `2ec0fa2` merged in on 2026-12-27. Session 8.0, the grill for the playable game, has started; its settled and open questions are under "Next session". Documents only. Not pushed.
+- **The current branch is `p8/8.0-game-grill`,** cut from `main` at `9c0f26a`, with `main` at `2ec0fa2` merged in on 2026-12-27. Session 8.0, the grill for the playable game, has started; its settled and open questions are under "Next session". Documents only. Pushed on 2026-12-27; no pull request yet.
 - L9 is not in `docs/PHASES.md`. Its spec is outside the repo: `C:\Users\RenzoWill\Documents\spikes\OzCiv-L9-spec.md`.
 - **E1:** `panel.ts` sets `missing` (true or false) on every row; `compare.ts` carries it to each side; `MetricRow` and `CompareView` read it and compare no words.
 - **E2:** `FIRST_STAGE` and `REST` are in `tests/size-lib.mjs`, and `tests/size.mjs` imports them. They are still a copy of `src/lib/data.ts`'s lists, because plain Node cannot run that file; a unit test fails if they differ.
