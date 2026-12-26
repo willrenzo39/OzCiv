@@ -31,10 +31,11 @@
      - Q2 session: a strategy challenge of 20 to 30 minutes with an end, built so it can run longer or lean towards learning later.
      - Q3 loop: Connect. Invest in regions or link them, with hex distance as the cost.
      - Q4 winning: beat a par score, no computer opponent.
-   - **Still open, waiting on Renzo:**
-     - Q5: keep it static, with no accounts and no LLM at runtime? Recommended: yes.
-     - Q6: the player's role. Recommended: a national planner.
-     - Q7: what changes between games. Recommended: a seed.
+   - **Settled 2026-12-27:**
+     - Q5 static: yes. No accounts and no LLM at runtime.
+     - Q6 role: a national planner.
+     - Q7 what changes between games: a seed.
+   - **Next:** no question is waiting on Renzo. The grill goes on from Q8, which is not written yet.
 
 Later, in its own Fable planning session: the 2027 Census refresh (PLAN §14).
 
