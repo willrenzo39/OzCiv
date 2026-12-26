@@ -97,8 +97,8 @@ Made on 2026-12-05 and 2026-12-06 by Fable, with fresh eyes, on `main` at `91f53
 
 | # | Finding | Severity | Tier |
 | --- | --- | --- | --- |
-| E1 | `MetricRow` and `CompareView` decide a value is missing by matching its words ("no data"), which `panel.ts` writes elsewhere | Low | Opus-ready, later |
-| E2 | `tests/size.mjs` keeps its own copy of which files are the first stage | Low | Opus-ready, later |
+| E1 | `MetricRow` and `CompareView` decide a value is missing by matching its words ("no data"), which `panel.ts` writes elsewhere. **Closed 2026-12-27:** ticket L9 (its spec is outside the repo; not yet merged). `panel.ts` sets `missing` on every row, `compare.ts` carries it to each side, and both components read it. A test holds it to the words on every row of the 340 regions. No visible change | Low | Done |
+| E2 | `tests/size.mjs` keeps its own copy of which files are the first stage. **Closed 2026-12-27:** ticket L9 (not yet merged). The two lists are in `tests/size-lib.mjs`, which `size.mjs` imports; plain Node cannot run `data.ts`, so they are still a copy, and a unit test fails if they differ from `FIRST_STAGE` and `SITE_FILES` in `src/lib/data.ts` | Low | Done |
 | E3 | "The hexes of each region" is built in three modules, and the three filters already differ. **Closed 2026-12-10:** ticket L3 in `docs/PHASES.md` (pull request 88). `regionHexes` in `src/lib/topology.ts` is the one place a region's hexes are worked out, with one filter (the cell has a region); the outlines, the city labels and the legend's note call it. No visible change. Three gaps in its tests are listed at the end of the ticket | Low | Done |
 | E4 | `controller.ts` is 1,361 lines and `HexMap.tsx` 866, with about twenty refs that mirror state; B4 came from one going out of step | Low | Section 8, proposals 1 and 2 |
 | E5 | Five comments point at the wrong file or an old session (`camera.ts:3`, `TopBar.tsx:9`, `size-lib.mjs:2`, `urlstate.ts:20`, `draw.ts:223`) | Low | Opus-ready, later |
@@ -206,7 +206,7 @@ Asked on 2026-12-05; he answered "none now". Each is carried to 6.3 part d.
 
 ## 10. Opus-ready, later
 
-Small, real, and not in 6.3a, so that 6.3a stays what a visitor is told and what Safari does. One ticket after the launch could take them all: C5, C6, D2, D3, D5, E1, E2, E5 (D1 had its own ticket, L4, and was closed on 2026-12-10), and from the build's own review of 6.1d: `loadRest` does not check the rest against the first file; the rest's timers are not cancelled on unmount; `npm run lighthouse` has no SIGTERM handler.
+Small, real, and not in 6.3a, so that 6.3a stays what a visitor is told and what Safari does. One ticket after the launch could take them all: C5, C6, D2, D3, D5, E5 (D1 had its own ticket, L4, and was closed on 2026-12-10; E1 and E2 had theirs, L9, and were closed on 2026-12-27), and from the build's own review of 6.1d: `loadRest` does not check the rest against the first file; the rest's timers are not cancelled on unmount; `npm run lighthouse` has no SIGTERM handler.
 
 ## 11. What was not verified
 

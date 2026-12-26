@@ -622,3 +622,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Rule change to propose:** a planning brief names the sections to read, not the files, and the session reads the gauge after its first batch of reads, before the second.
 - **Evidence:** `HANDOFF.md` of this date ("State now"); `get_usage` printed 203,308 of 400,000.
 - **Post seed:** Tried to plan a new map layer in one sitting. Broke: reading the whole spec ate half the window before the first question. Fixed by parking the findings in one page. Would name sections, not files, in the brief.
+
+## 2026-12-27 — ticket L9 built (Opus) — status: proposed
+
+- **Went wrong:** the first review brief went out before the documents were written, so the reviewers saw the code only; the audit, hand-off and retro text had no second reader.
+- **Worked:** one sha256 over the markup of all 9,860 rows and 340 compare bodies, taken before the first edit, proved "no visible change" in four seconds a run; the fault script restored each file byte for byte and compared the set of red tests with the expected set.
+- **Rule change to propose:** a ticket that says "visitors see no change" gives the before-and-after render hash as its check, taken before the first edit.
