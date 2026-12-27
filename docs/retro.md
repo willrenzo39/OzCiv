@@ -628,3 +628,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the first review brief went out before the documents were written, so the reviewers saw the code only; the audit, hand-off and retro text had no second reader.
 - **Worked:** one sha256 over the markup of all 9,860 rows and 340 compare bodies, taken before the first edit, proved "no visible change" in four seconds a run; the fault script restored each file byte for byte and compared the set of red tests with the expected set.
 - **Rule change to propose:** a ticket that says "visitors see no change" gives the before-and-after render hash as its check, taken before the first edit.
+
+## 2026-12-27 — Fable review of the game design (session 8.0) — status: proposed
+
+- **Went wrong:** the design's board figures were measured from a stand-in hex for each capital, so two of them moved (717 to 722 hexes, Melbourne's suppliers from 2 hexes to 3) once the centre hexes were chosen; and the grill settled "par is a score at turn 20" without asking what then rewards an early move.
+- **Worked:** measuring the start before arguing about the rules: 117 of 157 places are fully served before any move, which showed that income is nearly fixed and that turn order hardly matters under a last-turn score.
+- **Rule change to propose:** a game or scoring design names, for each rule, what the player loses by doing the same thing one turn later; a rule with no answer goes back to the grill.
