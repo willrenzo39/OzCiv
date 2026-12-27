@@ -401,6 +401,43 @@ _Avoid_: welcome, onboarding, banner (a banner is a region's name on the map)
 The control over the map that clears the selection and flies to the national view. The wordmark does the same.
 _Avoid_: home button, reset
 
+## Game
+
+The words for the playable game ([GAME.md](GAME.md)). They are not used for the map.
+
+**Place**:
+One of the 157 units on the game's board: a region outside the capital cities, or a whole capital city.
+_Avoid_: region (for a unit of the game), city, node
+
+**Route**:
+What the player builds between two places so that they can share supply.
+_Avoid_: link (a web or source link), road, connection
+
+**Supply**:
+The limited amount of Food, Production or Science that a place gives each turn, set by its game yields.
+
+**Need**:
+The amount of Food, Production or Science that a place uses each turn. It grows with population.
+_Avoid_: demand
+
+**Served**:
+Having needs met. A place is served to the level of its scarcest supply, and the score is the share of the board's people who are served.
+
+**Game yield**:
+The game's own copy of a yield. It starts from the real one and changes as the player invests. Always labelled as the game's.
+_Avoid_: yield (alone, that is always the sourced figure)
+
+**Seed**:
+The value that sets a game's starting position and its disruptions. The same seed gives the same game.
+
+**Disruption**:
+An event from the seed that cuts a place's supply and routes for two turns. It has no type and is never presented as a real event.
+_Avoid_: disaster, flood, fire, cyclone
+
+**Par**:
+The final score of the built-in planner on the same seed. The player wins by beating it.
+_Avoid_: opponent, target
+
 ## Relationships
 
 - A **Region** has exactly one **Territory**; a **Territory** has one or more **Hexes** and exactly one **Seat hex**.
@@ -413,6 +450,8 @@ _Avoid_: home button, reset
 - Every **Region** is a **Seated region** or an **Inset region**, never both.
 - A **Lattice cell** that passes the **Land rule** is a **Land hex**; each **Land hex** belongs to one **Landmass**.
 - Every **Source** has one **Source tier** and one **Ruling**. Every raw file of a **Source** has one **Manifest** entry, and **Receipts** are generated from the **Manifest**.
+- A **Place** is one **Region** outside the capital cities or one whole **Capital city**; a **Route** joins two **Places**.
+- A **Game yield** starts from a **Yield** and never changes it.
 - A **Session** ends at its **Finish line**; a phase ends at its **Phase gate**.
 
 ## Example dialogue

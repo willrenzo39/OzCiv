@@ -1,9 +1,9 @@
-# HANDOFF — 2026-12-27 — ticket L9 built (Opus): audit findings E1 and E2 closed; session 8.0 (the playable game) open on this branch
+# HANDOFF — 2026-12-27 — session 8.0's grill finished (Opus): the playable game is designed in docs/GAME.md; its Fable review is next
 
 ## State now
 
 - **`main` holds ticket L9** (pull request 104, branch `l9-missing-and-first-stage`, cut from `main` at `9c0f26a`). Tickets L1 to L9 are merged; no ticket is open.
-- **The current branch is `p8/8.0-game-grill`,** cut from `main` at `9c0f26a`, with `main` at `2ec0fa2` merged in on 2026-12-27. Session 8.0, the grill for the playable game, has started; its settled and open questions are under "Next session". Documents only. Pushed on 2026-12-27; no pull request yet.
+- **The current branch is `p8/8.0-game-grill`,** cut from `main` at `9c0f26a`, with `main` at `2ec0fa2` merged in on 2026-12-27. Session 8.0, the grill for the playable game, is finished: Renzo answered Q1 to Q31 and confirmed `docs/GAME.md`. Documents only. The commit that adds GAME.md is not pushed; no pull request yet.
 - L9 is not in `docs/PHASES.md`. Its spec is outside the repo: `C:\Users\RenzoWill\Documents\spikes\OzCiv-L9-spec.md`.
 - **E1:** `panel.ts` sets `missing` (true or false) on every row; `compare.ts` carries it to each side; `MetricRow` and `CompareView` read it and compare no words.
 - **E2:** `FIRST_STAGE` and `REST` are in `tests/size-lib.mjs`, and `tests/size.mjs` imports them. They are still a copy of `src/lib/data.ts`'s lists, because plain Node cannot run that file; a unit test fails if they differ.
@@ -25,7 +25,7 @@
 
 ## Next session
 
-1. Carry on session 8.0 on `p8/8.0-game-grill`: the planning grill for the playable game (PLAN §2.2). It started on 2026-12-12, in the archived session "OzCiv planning: the playable game, first grill".
+1. In a Fable session, on `p8/8.0-game-grill`: review `docs/GAME.md` and rule on the eight gaps in its §10, or put them to Renzo. Read GAME.md and ADR-0016; the answers below are the record of the grill.
    - **Settled 2026-12-12:**
      - Q1 player: Renzo.
      - Q2 session: a strategy challenge of 20 to 30 minutes with an end, built so it can run longer or lean towards learning later.
@@ -35,14 +35,38 @@
      - Q5 static: yes. No accounts and no LLM at runtime.
      - Q6 role: a national planner.
      - Q7 what changes between games: a seed.
-   - **Next:** no question is waiting on Renzo. The grill goes on from Q8, which is not written yet.
+     - Q8 score: people served. The share of Australians whose place can reach enough Food, Production and Science through links.
+     - Q9 board: 162 places, the 154 regions outside the capitals plus each of the eight capitals as one place. Needs a new rule for combining a capital's regional yields.
+     - Q10 real figures: they set each place's starting position. The game changes its own copy, marked as game values; the sourced figures never change.
+     - Q11 end: a fixed 20 turns. Par is a score at turn 20.
+     - Q12 home: this repo and site, on its own page such as `/play`, with game code kept out of the map's first load.
+     - Q13 supply: used up. Each place supplies a limited amount, and needs grow with population. Reason, measured 2026-12-27: the eight capitals hold 67.9% of the people and most have strong suppliers within a few hexes, so reach alone wins in a few turns.
+     - Q14 links: a network; supply flows along any chain. Paid once, cost equal to hex distance, a sea crossing costs extra.
+     - Q15 money: a fixed amount each turn plus income from fully served places, based on their Gold yield. The fixed part stays the larger share for most of the game.
+     - Q16 investing: raises one yield at one place by 1, up to 10; each step costs more than the last. No named projects.
+     - Q17 seed: sets the start, and when and where disasters strike (a higher Hazard yield is hit more often). One turn's warning; a disaster cuts a place's supply and links for two turns.
+     - Q18 par: a simple built-in planner plays the same seed in the browser; its final score is par. The player sees only its score.
+     - Q19 partly served: yes. A place counts by its scarcest supply. Income (Q15) still comes only from fully served places.
+     - Q20 short supply: the game shares it out, nearest linked place first.
+     - Q21 a turn: anything the player can afford, then End turn. Unspent money carries over.
+     - Q22 left off the board, and the page says so: Lord Howe, Christmas, Cocos (Keeling) and Norfolk islands (insets, so their hex distances are false) and Illawarra Catchment Reserve (5 people, no yields). **The board is 157 places, not Q9's 162.**
+     - Q23 a capital: its regions' yields averaged by population; links measured from one fixed hex in the city centre.
+     - Q24 devices: desktop first. A phone gets a note that the game needs a bigger screen.
+     - Q25 saving: the game saves itself in the browser and the seed is in the address. No share card. The About page must mention the saved game.
+     - Q26 first version leaves out sound, a tutorial, named projects, longer games, a learning mode and share cards. A throwaway simulation tests the rules before any screen is built.
+     - Q27 words: the game gets its own (place, route, supply, need, served, game yield).
+     - Q28 disasters: a "disruption" with no type, said to come from the seed.
+     - Q29 access: a short rules panel, and a list of places where every action works by keyboard and screen reader.
+     - Q30 written down: `docs/GAME.md`, ADR-0016, the glossary's "Game" section and a pointer from PLAN §2.2. Then a Fable review.
+     - Q31 simulation: four checks over 100 seeds, listed in GAME.md §9.
+   - **After the review:** the throwaway simulation (GAME.md §9), outside the repo. No screen before it passes.
 
 Later, in its own Fable planning session: the 2027 Census refresh (PLAN §14).
 
 ## Tier-tagged open items
 
 - **Opus-ready:** the "Opus-ready, later" list in `docs/AUDIT.md` §10, now without E1 and E2.
-- **Still-needs-Fable:** nothing open.
+- **Still-needs-Fable:** the review of `docs/GAME.md`, with the eight gaps in its §10.
 - **Renzo-only:**
   1. Whether the data-centre research becomes a post. Nothing was drafted or posted.
   2. Carried from the last hand-off and not re-checked, except where noted: whether a folder at the grid metrics path is "missing" or "malformed"; the 4.1 GB raw copy in an old scratchpad; AUDIT C3's two old commits; the `/handoff` hook's 1M countdown; twenty-three retro entries "proposed" (counted today, with L9's); `tavrell-review`'s two uncut tickets; repository monitoring past the trigger in `docs/MAINTAINING.md`. The worktree `dazzling-shamir-be8c00` is no longer in `git worktree list`.
