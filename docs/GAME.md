@@ -1,12 +1,12 @@
 # OzCiv: the playable game
 
-**Status: confirmed by Renzo, 2026-12-27; reviewed by Fable the same day. Two questions wait on Renzo (section 10).** Written from session 8.0's grill (Q1 to Q31, all answered by Renzo). [PLAN.md](PLAN.md) §2.2 asked for the Fable review because the grill ran on Opus. The review argued from the rules and measured the board; it ran no simulation.
+**Status: confirmed by Renzo, 2026-12-27; reviewed by Fable the same day, and the review's two questions answered by Renzo (section 10).** Written from session 8.0's grill (Q1 to Q31, all answered by Renzo). [PLAN.md](PLAN.md) §2.2 asked for the Fable review because the grill ran on Opus. The review argued from the rules and measured the board; it ran no simulation.
 
 PLAN.md is still the spec for the map. This file is the spec for the game. The words are in [GLOSSARY.md](GLOSSARY.md), under "Game". Numbers in brackets, such as (Q13), point to the answer a rule came from; section 12 lists them. "(review)" marks a rule the Fable review added or made exact; section 11 says why.
 
 ## 1. The game in one paragraph
 
-You are a national planner with 20 turns. Each place in Australia supplies some Food, Production and Science and needs all three. You spend money on routes that let places share, and on raising what a place supplies. Your score is the share of Australians whose needs are met. You win by beating par: the score a simple built-in planner gets from the same start.
+You are a national planner with 20 turns. Each place in Australia supplies some Food, Production and Science and needs all three. You spend money on routes that let places share, and on raising what a place supplies. Your score is the share of Australians whose needs are met, averaged over the 20 turns. You win by beating par: the score a simple built-in planner gets from the same start.
 
 ## 2. Player and session
 
@@ -72,13 +72,13 @@ You are a national planner with 20 turns. Each place in Australia supplies some 
    - Each turn from 1 to 19 the seed draws places to warn. A place's chance is in proportion to its Hazard yield. A warned place is struck at the start of the next turn.
    - Jervis Bay has no Hazard yield and is never struck; the page says so (review). A place under warning or disruption is not drawn again.
    - A struck place supplies nothing and its routes carry nothing for two turns. Supply cannot pass through it, so a network may split (review). Its own people are not served for those two turns.
-9. **The end** (Q11). The game ends after turn 20. The score is the share of the board's people who are served. **Whether that is measured at turn 20 only or as the average of all 20 turns waits on Renzo** (section 10, R1).
+9. **The end and the score** (Q11, R1). The game ends after turn 20. Each End turn records the share of the board's people who are served. The score is the average of the 20 recorded shares, so every turn counts the same.
 
 Housing pressure is not used in the first version.
 
 ## 6. Par
 
-A simple built-in planner plays the same seed under the same rules in the player's browser, and its final score is par (Q4, Q18). The player is shown par and never the planner's moves, so there is no opponent on the board.
+A simple built-in planner plays the same seed under the same rules in the player's browser, and its score, the average of its 20 turns, is par (Q4, Q18, R1). The player is shown par and never the planner's moves, so there is no opponent on the board.
 
 **The planner** (review). In its turn it looks at every route and every investing step it can afford. For each it works out how many more people would be served at this End turn, disruptions already struck or warned included, and divides by the cost. It buys the best one and repeats until nothing affordable serves anyone more; then it ends its turn and keeps the rest of its money. Ties go to the cheaper action, then the lower place code. It never looks more than one action or one turn ahead. That is what the player can beat: a chain of two routes whose first leg serves nobody, a second way round a place that is often struck, and saving for a long route.
 
@@ -86,7 +86,9 @@ A simple built-in planner plays the same seed under the same rules in the player
 
 ## 7. The seed
 
-A seed sets the starting position and the disruptions (Q7, Q17). The same seed always gives the same game and the same par. It never changes a real figure. **What "the starting position" is waits on Renzo** (section 10, R2).
+A seed sets the starting position and the disruptions (Q7, Q17). The same seed always gives the same game and the same par. It never changes a real figure.
+
+**The starting position** (R2). There is no home place. Each place starts with its real figures (section 4), and some routes are already built, free. They are drawn by the seed from the cheapest network that joins all 157 places: each of its routes up to a set length starts built with a set chance. The starting money is the same in every game. The built-in planner starts from the same routes and the same money.
 
 ## 8. The page
 
@@ -112,7 +114,7 @@ No screen is built until a throwaway simulation, kept outside the repository, pa
    - shortest first: always the shortest route that joins two networks;
    - routes only: par's planner with investing forbidden;
    - investing only: par's planner with routes forbidden;
-   - hoard: spend nothing until turn 20, then play as par's planner.
+   - hoard: spend nothing until turn 11, then play as par's planner.
 4. On every seed, par's score and the stronger search's score are both between 20% and 90%.
 5. Doing nothing all game scores at least 10 points below par on every seed.
 6. In the stronger search's games, routes take at least 20% of the money spent and investing at least 20%, at the median seed.
@@ -131,14 +133,14 @@ If a check fails, change the numbers first. If that does not fix it, the rule go
 - Melbourne has a place with a yield of 7 or more within 3 hexes for each supply. This is why supply is used up (Q13): if reaching it were enough, the game would be over in a few turns.
 - **The start.** If each supply's need is set so that the whole board's supply just equals the whole board's need, then before any move 117 of the 157 places are fully served, they hold 20.5% of the people, and the score is 31.2%. Sydney alone needs a fifth of everything: about 235 levels of Food, where the 42 places within 20 hexes of it, Sydney included, supply 289 between them and hold 32% of the board's people. The game is about feeding the eight capitals.
 
-## 10. Not settled
+## 10. Renzo's answers after the review, and what is not settled
 
-**Waits on Renzo.** Each changes what the game is, so the review did not rule.
+**Answered by Renzo after the review, 2026-12-27.**
 
-- **R1. When the score is measured.** Q11 says par is a score at turn 20. Under the rules as written almost nothing rewards serving people sooner: the fixed money is the larger share (Q15), and most of the income arrives whatever the player does, because 117 of 157 places are fully served before the first move. A disruption that ends before turn 19 never touches the score. A player who saves everything and builds on turn 20 sees the last disruptions first and loses only some income. Turns 1 to 18 are then instalments of one budget, and the order of play means little. *Recommended:* the score is the average over the 20 turns of the share served, and par is the planner's average. Every turn then counts, so do all the disruptions, and saving has a price. *The other choice:* keep turn 20 only and rely on check 3's hoard tactic to show whether it matters.
-- **R2. What the start is** (gap 1). *Recommended:* no home place, and a route may join any two places. The seed lays down some routes already built, drawn from the short routes of the cheapest network, so each game opens on a different half-joined country; the starting money is the same in every game. *The other choices:* the seed sets disruptions only and every game opens on the same empty board, so the best opening can be learnt once; or the seed picks a home place and routes must grow out from the player's own network, which is a different and narrower game than a national planner's.
+- **R1. When the score is measured: the average of the 20 turns.** This changes Q11's "par is a score at turn 20". Under a last-turn score almost nothing rewarded serving people sooner: the fixed money is the larger share (Q15), most of the income arrives whatever the player does because 117 of 157 places are fully served before the first move, a disruption that ended before turn 19 never touched the score, and saving everything for turn 20 cost only some income. *Turned down:* turn 20 only, with the hoard tactic in check 3 as the only guard.
+- **R2. What the start is: some routes already built** (gap 1). *Turned down:* the seed sets disruptions only, so every game opens on the same empty board and the best opening can be learnt once; and a home place that routes must grow out from, a narrower game than a national planner's.
 
-**For the simulation to set:** the fixed money per turn, income per Gold level, need per person (one figure per supply; start them equal), supply per yield level, the extra cost of a sea crossing, the cost of each investing step, how many places are warned each turn, and under R2 how many routes start built. It may also leave long routes out of the planner's search to keep it quick.
+**For the simulation to set:** the fixed money per turn, income per Gold level, need per person (one figure per supply; start them equal), supply per yield level, the extra cost of a sea crossing, the cost of each investing step, how many places are warned each turn, the starting money, and for the starting routes the longest length and the chance. It may also leave long routes out of the planner's search to keep it quick.
 
 **Later:** the game's look, in its own design session after the simulation passes.
 
@@ -148,7 +150,7 @@ If a check fails, change the numbers first. If that does not fix it, the rule go
 
 | Gap | Ruling | Why |
 | --- | --- | --- |
-| 1. What the start is | Waits on Renzo (R2) | It decides whether games differ at the opening |
+| 1. What the start is | Put to Renzo (R2): some routes already built, no home place | It decides whether games differ at the opening |
 | 2. Which yields can be raised | Food, Production and Science only | Raising Gold would buy income and lowering Hazard would buy safety; neither is joining places (Q3) |
 | 3. Own needs first | Yes | The nearest place to a supply is the place itself (Q20). Otherwise joining a served town to a city would unserve the town and cut its income |
 | 4. Passing through a disrupted place | Stopped | Q17 cuts the place's routes. It makes the shape of a network matter: a second way round is worth paying for |
@@ -167,7 +169,7 @@ If a check fails, change the numbers first. If that does not fix it, the rule go
 - Income may be nearly a second fixed amount, because most places are fully served from the start. If so, Q15's income rewards nothing, and the number to change is the income per Gold level.
 - Sharing by nearest first, one supply at a time, can send Food to one city and Science to another so that neither is served. Whether the player can see and steer that is a question for the design session.
 
-**Would Renzo's four checks catch a bad game?** Not alone. They pass a game where par is so weak that any thought wins, where doing nothing nearly matches par, where one of the two kinds of action is never worth buying, where a game takes five minutes or two hours, or where disruptions change nothing. Checks 5 to 8 and the lead limit in check 1 cover those. Hoarding is now a named tactic in check 3.
+**Would Renzo's four checks catch a bad game?** Not alone. They pass a game where par is so weak that any thought wins, where doing nothing nearly matches par, where one of the two kinds of action is never worth buying, where a game takes five minutes or two hours, or where disruptions change nothing. Checks 5 to 8 and the lead limit in check 1 cover those. Hoarding is a named tactic in check 3; with the score averaged over the turns (R1) it should lose, and the check shows whether it does.
 
 ## 12. The answers
 
@@ -183,7 +185,7 @@ If a check fails, change the numbers first. If that does not fix it, the rule go
 | 8 | Score | People served |
 | 9 | Board | Regions outside the capitals, plus each capital as one place (162, cut to 157 by Q22) |
 | 10 | Real figures | Set the start; the game changes its own copy |
-| 11 | End | 20 turns |
+| 11 | End | 20 turns. "Par is a score at turn 20" was changed by R1 |
 | 12 | Home | This repository, on its own page |
 | 13 | Supply | Used up; needs grow with population |
 | 14 | Routes | A network, paid once, sea crossings cost extra |
@@ -204,5 +206,7 @@ If a check fails, change the numbers first. If that does not fix it, the rule go
 | 29 | Access | A rules panel and a keyboard list of places |
 | 30 | Where it is written | This file, ADR-0016, the glossary and a pointer from PLAN §2.2; then a Fable review |
 | 31 | Simulation | Four checks over 100 seeds |
+| R1 | When the score is measured | The average of the 20 turns |
+| R2 | The start | Some routes already built; no home place |
 
 The recommendations and the options turned down are in [ADR-0016](decisions/0016-playable-game.md).

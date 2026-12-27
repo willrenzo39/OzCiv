@@ -427,21 +427,21 @@ The amount of Food, Production or Science that a place uses each turn: its popul
 _Avoid_: demand
 
 **Served**:
-Having needs met. A place meets its own need first and is served to the level of its scarcest supply; at 100% it is fully served. The score is the share of the board's people who are served.
+Having needs met. A place meets its own need first and is served to the level of its scarcest supply; at 100% it is fully served. The score is the share of the board's people who are served, averaged over the 20 turns.
 
 **Game yield**:
 The game's own copy of a Food, Production or Science yield. It starts from the real one and changes as the player invests. Always labelled as the game's.
 _Avoid_: yield (alone, that is always the sourced figure)
 
 **Seed**:
-The value that sets a game's starting position and its disruptions. The same seed gives the same game.
+The value that sets a game's starting routes and its disruptions. The same seed gives the same game.
 
 **Disruption**:
 An event from the seed, warned one turn ahead. For two turns the place supplies nothing, its routes carry nothing and supply cannot pass through it. It has no type and is never presented as a real event.
 _Avoid_: disaster, flood, fire, cyclone
 
 **Par**:
-The final score of the built-in planner on the same seed. The player wins with a shown score above it; an equal score is not a win.
+The score of the built-in planner on the same seed. The player wins with a shown score above it; an equal score is not a win.
 _Avoid_: opponent, target
 
 ## Relationships
