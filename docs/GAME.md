@@ -1,8 +1,8 @@
 # OzCiv: the playable game
 
-**Status: confirmed by Renzo, 2026-12-27; reviewed by Fable the same day, and the review's two questions answered by Renzo (section 10).** Written from session 8.0's grill (Q1 to Q31, all answered by Renzo). [PLAN.md](PLAN.md) §2.2 asked for the Fable review because the grill ran on Opus. The review argued from the rules and measured the board; it ran no simulation.
+**Status: confirmed by Renzo, 2026-12-27; reviewed by Fable the same day, and the review's two questions answered by Renzo (section 10). Eight more fixes, from a second review on Opus, were approved by Renzo the same day (section 12).** Written from session 8.0's grill (Q1 to Q31, all answered by Renzo). [PLAN.md](PLAN.md) §2.2 asked for the Fable review because the grill ran on Opus. Both reviews argued from the rules and measured the board; neither ran a simulation.
 
-PLAN.md is still the spec for the map. This file is the spec for the game. The words are in [GLOSSARY.md](GLOSSARY.md), under "Game". Numbers in brackets, such as (Q13), point to the answer a rule came from; section 12 lists them. "(review)" marks a rule the Fable review added or made exact; section 11 says why.
+PLAN.md is still the spec for the map. This file is the spec for the game. The words are in [GLOSSARY.md](GLOSSARY.md), under "Game". Numbers in brackets, such as (Q13), point to the answer a rule came from; section 13 lists them. "(review)" marks a rule the Fable review added or made exact; section 11 says why. "(second review)" marks one of the eight later fixes; section 12 says why.
 
 ## 1. The game in one paragraph
 
@@ -46,13 +46,13 @@ You are a national planner with 20 turns. Each place in Australia supplies some 
 
 1. **Supply and need** (Q8, Q13).
    - Each turn a place supplies an amount of Food, Production and Science set by its game yield alone: every yield level gives the same amount at every place, whatever its population (review). Supply is per turn. It is shared out afresh each turn and is not a stock that runs down (review).
-   - A place's need for each supply is its population times a need per person.
+   - A place's need for each supply is its population times that supply's need per person. The three needs per person differ (second review): each is one **scarcity figure**, the same for all three, times the board's starting total of that supply, divided by the board's population. At a scarcity figure of 1 the board supplies exactly what it needs of each; above 1 it is short of all three in the same proportion.
    - Supply sent to one place is not there for another.
 2. **Routes** (Q3, Q14).
-   - A route joins any two places. It is paid for once, there is at most one between two places, and it cannot be removed (review).
+   - A route joins any two places. It is paid for once, there is at most one between two places, and it cannot be removed (review). A new route can lower the number of people served, by drawing supply away from a place that was using it, so the page shows the effect before the player pays (section 8).
    - Its cost is the hex distance between the two places. Money is counted in hexes of route.
-   - A **sea crossing** is a route whose two ends are on different landmasses, read from the `landmass` field of each end's measuring hex (review). It costs a fixed extra amount. Eleven places are off the mainland: Hobart and nine other Tasmanian places on one landmass, and Fleurieu - Kangaroo Island on another. A route between two mainland places pays the ordinary price even where a straight line between them passes over water.
-   - Places joined by routes, directly or through other places, form a **network**. Supply flows anywhere in a network.
+   - A **sea crossing** is a route whose two ends are on different landmasses, read from the `landmass` field of each end's measuring hex (review). It costs a fixed extra amount. There is one exception: Fleurieu - Kangaroo Island counts as mainland (second review), because the Fleurieu Peninsula is part of it, although the grid draws the whole place on the island's landmass. So a sea crossing is always a route between the mainland and one of ten places: Hobart and nine other Tasmanian places. A route between two mainland places pays the ordinary price even where a straight line between them passes over water.
+   - Places joined by routes, directly or through other places, form a **network**. Supply flows anywhere in a network. A place with no routes is a network of one.
 3. **Sharing** (Q20). Worked out at End turn, for each supply on its own (review):
    - A place meets its own need first.
    - A place with supply left over has a surplus; a place still in need has a shortfall. In each network, every pair of a surplus place and a shortfall place has a distance: the shortest way between them along routes, in hexes.
@@ -60,7 +60,7 @@ You are a national planner with 20 turns. Each place in Australia supplies some 
    - Ties go to the shortfall place with more people, then to the lower place code, then to the surplus place with the lower code.
    - The player steers this by choosing where routes go, not by setting priorities.
 4. **Served** (Q19). A place is served to the level of its scarcest supply. With 60% of its Food and all of the rest, 60% of its people count. It is fully served at 100%.
-5. **Money** (Q15). Each turn brings a fixed amount, plus income from every place that was fully served at the last End turn: an amount per level of its real Gold yield (review). The fixed part is the larger share for most of the game. Before turn 1 the starting position is worked out once, so turn 1 has income too (review).
+5. **Money** (Q15). Each turn brings a fixed amount, plus income from every **newly served** place: one that was fully served at the last End turn and was not fully served in the starting position (second review). It pays an amount per level of its real Gold yield (review). The fixed part is the larger share for most of the game. Before turn 1 the starting position is worked out once, starting routes included, to find which places can ever pay. Turn 1 has no income.
 6. **Investing** (Q16). Money raises one game yield at one place by 1, up to 10. Only Food, Production and Science can be raised; Gold and Hazard cannot (review). The cost of a step depends on the level it starts from, and each step costs more than the last. Each place and each supply is counted separately (review).
 7. **A turn** (Q21), in this order (review):
    1. Disruptions warned last turn strike. Disruptions that have run two turns end. New warnings are shown.
@@ -71,7 +71,7 @@ You are a national planner with 20 turns. Each place in Australia supplies some 
    - The seed fixes the whole list of disruptions before the game starts. Nothing the player does changes it (review).
    - Each turn from 1 to 19 the seed draws places to warn. A place's chance is in proportion to its Hazard yield. A warned place is struck at the start of the next turn.
    - Jervis Bay has no Hazard yield and is never struck; the page says so (review). A place under warning or disruption is not drawn again.
-   - A struck place supplies nothing and its routes carry nothing for two turns. Supply cannot pass through it, so a network may split (review). Its own people are not served for those two turns.
+   - A struck place supplies nothing and its routes carry nothing for two turns. Supply cannot pass through it, so a network may split (review). Its own people are not served for those two turns, and nothing the player does can prevent that; the warning is for protecting the places that depend on it. A struck capital city is therefore a loss the player has to take: Sydney holds 20.4% of the board's people, so two turns cost up to 2 points of the 20-turn average. Par takes the same hit, and the rules panel says so (second review).
 9. **The end and the score** (Q11, R1). The game ends after turn 20. Each End turn records the share of the board's people who are served. The score is the average of the 20 recorded shares, so every turn counts the same.
 
 Housing pressure is not used in the first version.
@@ -80,13 +80,19 @@ Housing pressure is not used in the first version.
 
 A simple built-in planner plays the same seed under the same rules in the player's browser, and its score, the average of its 20 turns, is par (Q4, Q18, R1). The player is shown par and never the planner's moves, so there is no opponent on the board.
 
-**The planner** (review). In its turn it looks at every route and every investing step it can afford. For each it works out how many more people would be served at this End turn, disruptions already struck or warned included, and divides by the cost. It buys the best one and repeats until nothing affordable serves anyone more; then it ends its turn and keeps the rest of its money. Ties go to the cheaper action, then the lower place code. It never looks more than one action or one turn ahead. That is what the player can beat: a chain of two routes whose first leg serves nobody, a second way round a place that is often struck, and saving for a long route.
+**The planner** (review). In its turn it looks at a **shortlist**: every investing step it can afford, and every route it can afford that is no longer than 15 hexes (second review). There are 1,830 such pairs of places, of 12,246. For each it works out how many more people would be served at this End turn, disruptions already struck or warned included, and divides by the cost. It buys the best one and repeats until nothing affordable serves anyone more; then it ends its turn and keeps the rest of its money. Ties go to the cheaper action, then the lower place code. It never looks more than one action or one turn ahead. That is what the player can beat: a chain of two routes whose first leg serves nobody, a second way round a place that is often struck, and saving for a long route.
+
+**Time limit** (second review). Par is ready within 10 seconds on Renzo's desktop, and is worked out without freezing the page. If the planner cannot meet that, shorten the longest route on its shortlist, never the rules it plays by.
+
+**When par is shown** (second review). From turn 1, beside the player's running average. Until it is ready the page says that it is being worked out; the player can start without it.
 
 **Beating par** (review). Scores are shown to one decimal place. The player wins with a shown score above par's. An equal score matches par and is not a win.
 
 ## 7. The seed
 
-A seed sets the starting position and the disruptions (Q7, Q17). The same seed always gives the same game and the same par. It never changes a real figure.
+A seed sets the starting position and the disruptions (Q7, Q17). The same seed and **game version** always give the same game and the same par. It never changes a real figure.
+
+**The game version** (second review). A short mark that changes whenever the rules, the numbers or the figures the game reads change, such as at the 2027 Census refresh. The address and the saved game both carry it. A link from an older version opens the same seed under the current version and says that the game has changed since. A saved game from an older version cannot be carried on; the page says so and offers a new game.
 
 **The starting position** (R2). There is no home place. Each place starts with its real figures (section 4), and some routes are already built, free. They are drawn by the seed from the cheapest network that joins all 157 places: each of its routes up to a set length starts built with a set chance. The starting money is the same in every game. The built-in planner starts from the same routes and the same money.
 
@@ -94,10 +100,11 @@ A seed sets the starting position and the disruptions (Q7, Q17). The same seed a
 
 - The game is in this repository, on its own page such as `/play` (Q12). Its code stays out of the map's first load, and the map gets no game mechanics.
 - Desktop first (Q24). On a phone the page says the game needs a bigger screen.
-- The game saves itself in the browser, and the seed is in the address, so a link gives someone else the same game (Q25). The About page must then mention the saved game.
+- The game saves itself in the browser, and the seed and the game version are in the address, so a link gives someone else the same game (Q25; section 7). The About page must then mention the saved game.
 - A short rules panel explains the game. A list of places beside the map lets every action be done by keyboard and screen reader (Q29).
+- **The effect before paying** (second review). Before the player buys a route or an investing step, the page shows how the share of people served at this End turn would change, up or down, and which places gain and lose. It is worked out by the same rules as the planner's choice, so the player sees what the planner sees.
 - **Disruption wording** (Q28). A disruption has no type: never a flood, a fire or a cyclone. The page says that it comes from the seed and is not a real event. PLAN §2.3's "Nothing invented" is the reason.
-- **The rules panel says two things plainly** (review): that a yield level supplies the same amount in a small place as in a large one, which is the game's rule and not a real figure; and which regions are left off the board.
+- **The rules panel says four things plainly** (review, second review): that a new route can lower the share served; that a struck place's own people go unserved whatever the player does; that a yield level supplies the same amount in a small place as in a large one, which is the game's rule and not a real figure; and which regions are left off the board.
 
 **Not in the first version** (Q26): sound, a tutorial, named projects, longer games, a learning mode and share cards.
 
@@ -105,7 +112,7 @@ A seed sets the starting position and the disruptions (Q7, Q17). The same seed a
 
 No screen is built until a throwaway simulation, kept outside the repository, passes the checks below over 100 seeds (Q26, Q31). Checks 1 to 4 are Renzo's (Q31), made exact by the review. Checks 5 to 8 were added by the review, because the first four would pass some bad games (section 11).
 
-**Words used in the checks.** A score beats another when it is at least 1 percentage point higher. The **stronger search** is par's planner with two changes: it weighs each action by looking two actions ahead, and it may hold money back for a turn. **Random play** spends each turn on affordable actions picked at random until it can afford none.
+**Words used in the checks.** A score beats another when it is at least 1 percentage point higher. The **stronger search** is par's planner with two changes. It weighs pairs of actions as well as single ones, taking both from 30 candidates: the 15 best single actions by the planner's own measure, and the 15 shortest routes of any length that join two networks (second review). And it may hold money back for a turn. **Random play** spends each turn on affordable actions picked at random until it can afford none.
 
 1. The stronger search beats par on at least 80 of the 100 seeds. Its median lead over par is no more than 15 points, or par is too weak to be a challenge.
 2. Random play scores below par on at least 95 of the 100.
@@ -140,7 +147,7 @@ If a check fails, change the numbers first. If that does not fix it, the rule go
 - **R1. When the score is measured: the average of the 20 turns.** This changes Q11's "par is a score at turn 20". Under a last-turn score almost nothing rewarded serving people sooner: the fixed money is the larger share (Q15), most of the income arrives whatever the player does because 117 of 157 places are fully served before the first move, a disruption that ended before turn 19 never touched the score, and saving everything for turn 20 cost only some income. *Turned down:* turn 20 only, with the hoard tactic in check 3 as the only guard.
 - **R2. What the start is: some routes already built** (gap 1). *Turned down:* the seed sets disruptions only, so every game opens on the same empty board and the best opening can be learnt once; and a home place that routes must grow out from, a narrower game than a national planner's.
 
-**For the simulation to set:** the fixed money per turn, income per Gold level, need per person (one figure per supply; start them equal), supply per yield level, the extra cost of a sea crossing, the cost of each investing step, how many places are warned each turn, the starting money, and for the starting routes the longest length and the chance. It may also leave long routes out of the planner's search to keep it quick.
+**For the simulation to set:** the fixed money per turn, income per Gold level, the scarcity figure (start at 1), supply per yield level, the extra cost of a sea crossing, the cost of each investing step, how many places are warned each turn, the starting money, and for the starting routes the longest length and the chance. It may also change the shortlist's 15 hexes and the stronger search's 30 candidates.
 
 **Later:** the game's look, in its own design session after the simulation passes.
 
@@ -154,7 +161,7 @@ If a check fails, change the numbers first. If that does not fix it, the rule go
 | 2. Which yields can be raised | Food, Production and Science only | Raising Gold would buy income and lowering Hazard would buy safety; neither is joining places (Q3) |
 | 3. Own needs first | Yes | The nearest place to a supply is the place itself (Q20). Otherwise joining a served town to a city would unserve the town and cut its income |
 | 4. Passing through a disrupted place | Stopped | Q17 cuts the place's routes. It makes the shape of a network matter: a second way round is worth paying for |
-| 5. Sea crossings | Two ends on different landmasses, from the data's `landmass` field. Mainland to mainland is the ordinary price | Exact and needs no drawing of lines over water |
+| 5. Sea crossings | Two ends on different landmasses, from the data's `landmass` field (one exception since: section 12). Mainland to mainland is the ordinary price | Exact and needs no drawing of lines over water |
 | 6. Centre hex of each capital | The seat hex of the city-centre region, table in section 3 | The regions are named for the centres; North Canberra holds Civic |
 | 7. Jervis Bay | Never struck | It has no Hazard yield, and giving it one would invent a figure (PLAN §2.3). It has 305 people |
 | 8. Whether supply renews | Yes, each turn | A stock that ran down would make the last turn's score depend on what was left, not on what was built |
@@ -166,12 +173,29 @@ If a check fails, change the numbers first. If that does not fix it, the rule go
 **What the review could not settle without the simulation.**
 
 - Where to invest may be a dull choice. A step adds the same supply anywhere, so the cheapest step in the right network is always best. Check 6 shows whether investing is used at all; if it is used but never chosen with thought, that goes back to Renzo.
-- Income may be nearly a second fixed amount, because most places are fully served from the start. If so, Q15's income rewards nothing, and the number to change is the income per Gold level.
+- Whether income is nearly a second fixed amount. Answered since: section 12, fix 2.
 - Sharing by nearest first, one supply at a time, can send Food to one city and Science to another so that neither is served. Whether the player can see and steer that is a question for the design session.
 
 **Would Renzo's four checks catch a bad game?** Not alone. They pass a game where par is so weak that any thought wins, where doing nothing nearly matches par, where one of the two kinds of action is never worth buying, where a game takes five minutes or two hours, or where disruptions change nothing. Checks 5 to 8 and the lead limit in check 1 cover those. Hoarding is a named tactic in check 3; with the score averaged over the turns (R1) it should lose, and the check shows whether it does.
 
-## 12. The answers
+## 12. The second review, 2026-12-27
+
+Run on Opus after Fable's, by the session that wrote the first draft, so it was not a fresh reader. Renzo approved all eight fixes. It measured the board and played no games.
+
+| Fix | What was wrong | Now |
+| --- | --- | --- |
+| 1. Needs per person | They were to start equal. Science totals 576 levels against 1,153 of Food, so with every place joined all the shortage left was in Science, and Food and Production stopped mattering | Each need follows its supply's total, through one scarcity figure (section 5, rule 1) |
+| 2. Income | The places fully served before the first move hold 398 of the board's 587 Gold levels, so income could grow by at most 47%, whatever the amount per level | Only newly served places pay. **This changes Q15** (rule 5) |
+| 3. The planners' speed | Par's planner weighed about 12,700 actions before each purchase, and the stronger search every pair of them. An unoptimised test took 0.6 ms an action: about 8 seconds a purchase for the first, many hours for the second | Fixed shortlists and a time limit for par (sections 6 and 9) |
+| 4. Harmful routes | A route can lower the share served and cannot be removed. Adding the cheapest network's routes shortest first, 3 of 156 did, the worst by 0.74 points. The planner saw this and the player did not | The page shows the effect before the player pays (section 8) |
+| 5. Seeds over time | New figures would change the game and par behind an old link | A game version in the address and the saved game (section 7) |
+| 6. When par is shown | Not said | From turn 1, beside the running average (section 6) |
+| 7. A struck capital | The player cannot prevent the loss, though the warning suggests otherwise | Accepted, and said in the rules panel (rule 8) |
+| 8. Fleurieu - Kangaroo Island | Its 60,395 people always paid for a sea crossing, though the Fleurieu Peninsula is mainland | Counts as mainland (rule 2) |
+
+The figures in fixes 2 and 4 assume a scarcity figure of 1 and leave out the starting routes, so the simulation measures both again.
+
+## 13. The answers
 
 | Q | Subject | Answer |
 | --- | --- | --- |
@@ -189,7 +213,7 @@ If a check fails, change the numbers first. If that does not fix it, the rule go
 | 12 | Home | This repository, on its own page |
 | 13 | Supply | Used up; needs grow with population |
 | 14 | Routes | A network, paid once, sea crossings cost extra |
-| 15 | Money | Fixed amount plus income from fully served places |
+| 15 | Money | Fixed amount plus income from fully served places. Changed by section 12, fix 2: only from newly served places |
 | 16 | Investing | One yield at one place by 1, up to 10, at a rising cost |
 | 17 | Seed | The start and the disruptions, with one turn's warning |
 | 18 | Par | A simple planner plays the same seed in the browser |

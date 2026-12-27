@@ -417,24 +417,27 @@ _Avoid_: link (a web or source link), road, connection
 Places joined by routes, directly or through other places. Supply flows anywhere in a network.
 
 **Sea crossing**:
-A route whose two ends are on different landmasses. It costs extra.
+A route between the mainland and a Tasmanian place. It costs extra. Fleurieu - Kangaroo Island counts as mainland.
 
 **Supply**:
 The limited amount of Food, Production or Science that a place gives each turn, set by its game yield alone and not by its population. It is shared out afresh each turn.
 
 **Need**:
-The amount of Food, Production or Science that a place uses each turn: its population times a need per person.
+The amount of Food, Production or Science that a place uses each turn: its population times that supply's need per person.
 _Avoid_: demand
 
 **Served**:
-Having needs met. A place meets its own need first and is served to the level of its scarcest supply; at 100% it is fully served. The score is the share of the board's people who are served, averaged over the 20 turns.
+Having needs met. A place meets its own need first and is served to the level of its scarcest supply; at 100% it is fully served. A **newly served** place is fully served now and was not at the start; only these pay income. The score is the share of the board's people who are served, averaged over the 20 turns.
 
 **Game yield**:
 The game's own copy of a Food, Production or Science yield. It starts from the real one and changes as the player invests. Always labelled as the game's.
 _Avoid_: yield (alone, that is always the sourced figure)
 
 **Seed**:
-The value that sets a game's starting routes and its disruptions. The same seed gives the same game.
+The value that sets a game's starting routes and its disruptions. The same seed and game version give the same game.
+
+**Game version**:
+The mark in a game's address and saved game that changes whenever the rules, the numbers or the figures the game reads change.
 
 **Disruption**:
 An event from the seed, warned one turn ahead. For two turns the place supplies nothing, its routes carry nothing and supply cannot pass through it. It has no type and is never presented as a real event.

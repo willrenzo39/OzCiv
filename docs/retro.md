@@ -634,3 +634,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the design's board figures were measured from a stand-in hex for each capital, so two of them moved (717 to 722 hexes, Melbourne's suppliers from 2 hexes to 3) once the centre hexes were chosen; and the grill settled "par is a score at turn 20" without asking what then rewards an early move.
 - **Worked:** measuring the start before arguing about the rules: 117 of 157 places are fully served before any move, which showed that income is nearly fixed and that turn order hardly matters under a last-turn score.
 - **Rule change to propose:** a game or scoring design names, for each rule, what the player loses by doing the same thing one turn later; a rule with no answer goes back to the grill.
+
+## 2026-12-27 — second review of the game design (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** the grill settled "income from served places" before anyone measured who is served at the start, so income was nearly fixed (398 of 587 Gold levels paid before the first move) through two write-ups.
+- **Worked:** a small script that runs the sharing rule on the real board. In under a second it found three of the eight gaps: Science as the only shortage, routes that lower the score, and planners too slow to run.
+- **Rule change to propose:** a design that names a search or a planner gives its number of candidates and the time for one evaluation before it is confirmed.

@@ -1,7 +1,7 @@
 ---
 status: accepted
 date: 2026-12-27
-decided-in: session 8.0 (Opus). Renzo answered Q1 to Q31 and confirmed GAME.md on 2026-12-27. Reviewed by Fable the same day; Renzo answered the review's two questions (GAME.md section 10)
+decided-in: session 8.0 (Opus). Renzo answered Q1 to Q31 and confirmed GAME.md on 2026-12-27. Reviewed by Fable the same day; Renzo answered the review's two questions (GAME.md section 10) and approved eight fixes from a second review on Opus (GAME.md section 12)
 ---
 
 # The game is about joining places, on its own page, with its own figures
@@ -36,4 +36,6 @@ PLAN §2.2 records the intent to grow OzCiv into a playable game. [GAME.md](../G
 - The map's size limits still hold, so the game's code must stay out of its first load.
 - The About page must mention the saved game once there is one.
 - The Fable review ruled on seven of the first draft's eight gaps and on what else a builder would have had to guess (GAME.md section 11). It made the four simulation checks exact and added four.
+- The second review's fix 2 changes Q15: only places that were not fully served at the start pay income, because the places served from the start already hold 398 of 587 Gold levels.
+- A game link carries a version as well as a seed. A change to the rules, the numbers or the figures the game reads needs a new version.
 - Nothing in the design waits on Renzo. The numbers are for the simulation to set.
