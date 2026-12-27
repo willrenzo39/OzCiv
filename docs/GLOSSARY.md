@@ -406,36 +406,42 @@ _Avoid_: home button, reset
 The words for the playable game ([GAME.md](GAME.md)). They are not used for the map.
 
 **Place**:
-One of the 157 units on the game's board: a region outside the capital cities, or a whole capital city.
+One of the 157 units on the game's board: a region outside the capital cities, or a whole capital city. A region is measured from its seat hex and a capital city from the seat hex of its city-centre region.
 _Avoid_: region (for a unit of the game), city, node
 
 **Route**:
-What the player builds between two places so that they can share supply.
+What the player builds between two places so that they can share supply. It is paid for once and cannot be removed.
 _Avoid_: link (a web or source link), road, connection
 
+**Network**:
+Places joined by routes, directly or through other places. Supply flows anywhere in a network.
+
+**Sea crossing**:
+A route whose two ends are on different landmasses. It costs extra.
+
 **Supply**:
-The limited amount of Food, Production or Science that a place gives each turn, set by its game yields.
+The limited amount of Food, Production or Science that a place gives each turn, set by its game yield alone and not by its population. It is shared out afresh each turn.
 
 **Need**:
-The amount of Food, Production or Science that a place uses each turn. It grows with population.
+The amount of Food, Production or Science that a place uses each turn: its population times a need per person.
 _Avoid_: demand
 
 **Served**:
-Having needs met. A place is served to the level of its scarcest supply, and the score is the share of the board's people who are served.
+Having needs met. A place meets its own need first and is served to the level of its scarcest supply; at 100% it is fully served. The score is the share of the board's people who are served.
 
 **Game yield**:
-The game's own copy of a yield. It starts from the real one and changes as the player invests. Always labelled as the game's.
+The game's own copy of a Food, Production or Science yield. It starts from the real one and changes as the player invests. Always labelled as the game's.
 _Avoid_: yield (alone, that is always the sourced figure)
 
 **Seed**:
 The value that sets a game's starting position and its disruptions. The same seed gives the same game.
 
 **Disruption**:
-An event from the seed that cuts a place's supply and routes for two turns. It has no type and is never presented as a real event.
+An event from the seed, warned one turn ahead. For two turns the place supplies nothing, its routes carry nothing and supply cannot pass through it. It has no type and is never presented as a real event.
 _Avoid_: disaster, flood, fire, cyclone
 
 **Par**:
-The final score of the built-in planner on the same seed. The player wins by beating it.
+The final score of the built-in planner on the same seed. The player wins with a shown score above it; an equal score is not a win.
 _Avoid_: opponent, target
 
 ## Relationships
