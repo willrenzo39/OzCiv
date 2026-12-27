@@ -1,84 +1,59 @@
-# HANDOFF — 2026-12-27 — the Fable review of docs/GAME.md is done and Renzo answered its two questions; the throwaway simulation is next, when he starts it
+# HANDOFF — 2026-12-27 — the playable game's design is finished and reviewed twice; the throwaway simulation is next, when Renzo starts it
 
-## State now
+## Goal
 
-- **`main` holds ticket L9** (pull request 104, branch `l9-missing-and-first-stage`, cut from `main` at `9c0f26a`). Tickets L1 to L9 are merged; no ticket is open.
-- **The current branch is `p8/8.0-game-grill`,** cut from `main` at `9c0f26a`, with `main` at `2ec0fa2` merged in on 2026-12-27. Session 8.0, the grill for the playable game, is finished: Renzo answered Q1 to Q31 and confirmed `docs/GAME.md`. Documents only. The commit that adds GAME.md is not pushed; no pull request yet.
-- **The Fable review of GAME.md ran on 2026-12-27,** on the same branch, documents only, not pushed. It ruled on seven of the eight gaps and on what else a builder would have had to guess, made the four simulation checks exact and added four (GAME.md sections 9 and 11). It argued from the rules and measured the board from `public/data/`; it ran no simulation, so every claim about how the game plays is unproven until the simulation runs.
-- **Renzo answered the review's two questions on 2026-12-27** (GAME.md section 10). R1: the score is the average of the 20 turns, which changes Q11's "par is a score at turn 20". R2: the seed lays down some routes already built; there is no home place. Nothing in the design waits on Renzo.
-- L9 is not in `docs/PHASES.md`. Its spec is outside the repo: `C:\Users\RenzoWill\Documents\spikes\OzCiv-L9-spec.md`.
-- **E1:** `panel.ts` sets `missing` (true or false) on every row; `compare.ts` carries it to each side; `MetricRow` and `CompareView` read it and compare no words.
-- **E2:** `FIRST_STAGE` and `REST` are in `tests/size-lib.mjs`, and `tests/size.mjs` imports them. They are still a copy of `src/lib/data.ts`'s lists, because plain Node cannot run that file; a unit test fails if they differ.
-- The hand-off before this one is `docs/handoff-archive/2026-12-12-after-7.0-datacentre-ruled.md`.
+OzCiv is a static hex-grid map of Australia with sourced public statistics for each region. The map (version 1) is built. The next thing is a playable game on its own page, designed in `docs/GAME.md`: a national planner joins places so that more Australians have their needs met, over 20 turns, against a par score. Its player is Renzo.
 
-## What the L9 session ran
+## Status
 
-- A throwaway test (deleted, never committed) rendered `MetricRow` for all 9,860 rows and `CompareBody` for each of the 340 regions against the next, before and after the change: the same sha256, `6b935e2d…e3b5`.
-- Seven planted faults, each restored byte for byte: three missing rows set to false, one present row set to true, `compare.ts` always false, `"map"` dropped from `data.ts`'s first stage, `"map"` repeated in `REST`. Each turned its own new test red and no other new test.
-- Three review agents on the code commit `4b40e36` (standards, security, spec): no Critical or Warning, no spec gap or mismatch. One comment in `size-lib.mjs` was made clearer.
-- On `4b40e36`, in this order, each exit 0: `format:check`, `lint`, `typecheck`, `npm test` (501 passed), `build`, `size` (first load 179.7 KB, first stage 67.5 KB), `test:e2e` (452 passed, 364 skipped). The only code change after that is the comment in `size-lib.mjs`; the rerun on the final commit is printed in the session, not here.
+- **`main` holds ticket L9** (pull request 104). Tickets L1 to L9 are merged; no ticket is open.
+- **The current branch is `p8/8.0-game-grill`,** with `main` at `2ec0fa2` merged in. Documents only. `db58009` is the last pushed commit; everything after it is local. No pull request.
+- **Done, 2026-12-27:** Renzo answered Q1 to Q31 and confirmed `docs/GAME.md`. A Fable session reviewed it (section 11) and Renzo answered its two questions (section 10). A second review on Opus found eight gaps; Renzo approved all eight fixes and they are in (`4200c23`, section 12).
+- **In progress:** nothing. Nothing in the design waits on Renzo.
+- **NEXT:** the throwaway simulation of GAME.md section 9, outside this repo, when Renzo starts it. No screen before it passes its eight checks.
+- Context at hand-off: 56% used (222,803 of 400,000), read from `get_usage`.
 
-## Not run / not verified
+## Key files and commands
 
-- The reviewers read the code, not the documents written after it.
-- Beyond the spec: one more test, in `compare.test.ts`, that each side carries its own panel's field.
-- The render hash covers closed rows only: a row's open source note was not rendered. L9 did not touch that code.
-- `npm run perf`, `npm run lighthouse`, `npm run shots` and the Python tests: not run; nothing they measure was meant to change.
+- `docs/GAME.md`: the spec for the game. Read it whole. `docs/PLAN.md` stays the spec for the map.
+- `docs/decisions/0016-playable-game.md`: why, and what was turned down. `docs/GLOSSARY.md`, "Game": the words.
+- `C:\Users\RenzoWill\Documents\spikes\ozciv-game-sim\board-measure.cjs`: outside the repo. It builds the 157 places from `public/data/`, applies the sharing rule (GAME.md section 5, rule 3) and prints the figures of the second review. Run it from the repo root with `node`. It is a start for the simulation, not a tested library: it has no turns, money, planner or sea-crossing charge.
+- The answers to Q1 to Q31 are the table in GAME.md section 13.
+- The hand-off before this one, with the L9 session's test record and the full wording of each answer: `docs/handoff-archive/HANDOFF-2026-12-27-1034.md`.
+- L9's spec is outside the repo: `C:\Users\RenzoWill\Documents\spikes\OzCiv-L9-spec.md`.
 
-## Next session
+## Decisions and constraints
 
-1. When Renzo starts it: the throwaway simulation, outside the repo, against the eight checks in GAME.md section 9. No screen before it passes. Read GAME.md whole; the answers below are the record of the grill.
-   - **Measured by the review, 2026-12-27** (scripts not kept): with capital yields rounded and distances from the city-centre hexes, the cheapest network is 722 hexes, not 717, and its longest route is 35. If each supply's need equals the board's supply, 117 of 157 places are fully served before any move and the score starts at 31.2%.
-   - **Settled 2026-12-12:**
-     - Q1 player: Renzo.
-     - Q2 session: a strategy challenge of 20 to 30 minutes with an end, built so it can run longer or lean towards learning later.
-     - Q3 loop: Connect. Invest in regions or link them, with hex distance as the cost.
-     - Q4 winning: beat a par score, no computer opponent.
-   - **Settled 2026-12-27:**
-     - Q5 static: yes. No accounts and no LLM at runtime.
-     - Q6 role: a national planner.
-     - Q7 what changes between games: a seed.
-     - Q8 score: people served. The share of Australians whose place can reach enough Food, Production and Science through links.
-     - Q9 board: 162 places, the 154 regions outside the capitals plus each of the eight capitals as one place. Needs a new rule for combining a capital's regional yields.
-     - Q10 real figures: they set each place's starting position. The game changes its own copy, marked as game values; the sourced figures never change.
-     - Q11 end: a fixed 20 turns. Par is a score at turn 20 (changed by R1: the average of the 20 turns).
-     - Q12 home: this repo and site, on its own page such as `/play`, with game code kept out of the map's first load.
-     - Q13 supply: used up. Each place supplies a limited amount, and needs grow with population. Reason, measured 2026-12-27: the eight capitals hold 67.9% of the people and most have strong suppliers within a few hexes, so reach alone wins in a few turns.
-     - Q14 links: a network; supply flows along any chain. Paid once, cost equal to hex distance, a sea crossing costs extra.
-     - Q15 money: a fixed amount each turn plus income from fully served places, based on their Gold yield. The fixed part stays the larger share for most of the game.
-     - Q16 investing: raises one yield at one place by 1, up to 10; each step costs more than the last. No named projects.
-     - Q17 seed: sets the start, and when and where disasters strike (a higher Hazard yield is hit more often). One turn's warning; a disaster cuts a place's supply and links for two turns.
-     - Q18 par: a simple built-in planner plays the same seed in the browser; its final score is par. The player sees only its score.
-     - Q19 partly served: yes. A place counts by its scarcest supply. Income (Q15) still comes only from fully served places.
-     - Q20 short supply: the game shares it out, nearest linked place first.
-     - Q21 a turn: anything the player can afford, then End turn. Unspent money carries over.
-     - Q22 left off the board, and the page says so: Lord Howe, Christmas, Cocos (Keeling) and Norfolk islands (insets, so their hex distances are false) and Illawarra Catchment Reserve (5 people, no yields). **The board is 157 places, not Q9's 162.**
-     - Q23 a capital: its regions' yields averaged by population; links measured from one fixed hex in the city centre.
-     - Q24 devices: desktop first. A phone gets a note that the game needs a bigger screen.
-     - Q25 saving: the game saves itself in the browser and the seed is in the address. No share card. The About page must mention the saved game.
-     - Q26 first version leaves out sound, a tutorial, named projects, longer games, a learning mode and share cards. A throwaway simulation tests the rules before any screen is built.
-     - Q27 words: the game gets its own (place, route, supply, need, served, game yield).
-     - Q28 disasters: a "disruption" with no type, said to come from the seed.
-     - Q29 access: a short rules panel, and a list of places where every action works by keyboard and screen reader.
-     - Q30 written down: `docs/GAME.md`, ADR-0016, the glossary's "Game" section and a pointer from PLAN §2.2. Then a Fable review.
-     - Q31 simulation: four checks over 100 seeds, listed in GAME.md §9.
+- **Simulation limits:** throwaway, outside the repo, 100 seeds, the eight checks as written. If a check fails, change the numbers first; if that does not fix it, the rule goes back to Renzo.
+- **What it sets:** the list in GAME.md section 10, "For the simulation to set". Start the scarcity figure at 1.
+- **Changed from the grill, so do not go back to the old reading:** the score is the average of the 20 turns (R1, was turn 20 only); only newly served places pay income (section 12, fix 2, changes Q15); needs per person follow each supply's total (fix 1).
+- **Speed is a constraint:** one sharing evaluation took about 0.6 ms unoptimised. The shortlists in sections 6 and 9 exist because of that; par has 10 seconds in the browser.
+- Not proven: how the game plays. Both reviews argued from the rules and measured the board. The second was run by the session that wrote the first draft.
+- Pushing, a pull request, merging and any new dependency wait for Renzo.
 
-Later, in its own Fable planning session: the 2027 Census refresh (PLAN §14).
+## Open threads
 
-## Tier-tagged open items
-
-- **Opus-ready:** the "Opus-ready, later" list in `docs/AUDIT.md` §10, now without E1 and E2.
-- **Still-needs-Fable:** nothing open. If a simulation check still fails after the numbers are changed, the rule goes back to Renzo (GAME.md section 9).
+- **Opus-ready:** the simulation, once Renzo starts it. Also the "Opus-ready, later" list in `docs/AUDIT.md` §10, now without E1 and E2.
+- **Still-needs-Fable:** nothing open now. The 2027 Census refresh (PLAN §14) gets its own Fable planning session later; it must also change the game version (GAME.md section 7).
 - **Renzo-only:**
-  0. Starting the simulation (GAME.md section 9).
-  1. Whether the data-centre research becomes a post. Nothing was drafted or posted.
-  2. Carried from the last hand-off and not re-checked, except where noted: whether a folder at the grid metrics path is "missing" or "malformed"; the 4.1 GB raw copy in an old scratchpad; AUDIT C3's two old commits; the `/handoff` hook's 1M countdown; twenty-three retro entries "proposed" (counted today, with L9's); `tavrell-review`'s two uncut tickets; repository monitoring past the trigger in `docs/MAINTAINING.md`. The worktree `dazzling-shamir-be8c00` is no longer in `git worktree list`.
+  1. Starting the simulation.
+  2. Whether to push this branch and open a pull request.
+  3. Whether the data-centre research becomes a post. Nothing was drafted or posted.
+  4. Carried and not re-checked: whether a folder at the grid metrics path is "missing" or "malformed"; the 4.1 GB raw copy in an old scratchpad; AUDIT C3's two old commits; the `/handoff` hook's 1M countdown; the retro entries still "proposed" (twenty-three with L9's, then two more on 2026-12-27); `tavrell-review`'s two uncut tickets; repository monitoring past the trigger in `docs/MAINTAINING.md`.
+- **After the simulation passes:** the game's look, in its own design session.
+- **L9, not run:** `npm run perf`, `npm run lighthouse`, `npm run shots` and the Python tests; nothing they measure was meant to change.
 
 ## Gotchas
 
 - A planning session that reads PLAN, GLOSSARY and PHASES §1 whole, on top of this app's fixed load (about 67K tokens of tools, prompt, skills and memory), is at half the window before it asks anything. Read only the PLAN sections the task needs.
+- `start_session` cannot start a session on a higher model than its own. Start it with a brief that says to wait, switch it with `set_session_model`, check that it is idle, then send the real brief.
 - Vitest hides console output here: a throwaway test that measures something writes its result to a file outside the repo.
 - `missing` defaults to false in `panel.ts`'s `emptyRow`. A new kind of missing row must set it to true; the all-regions test catches a miss only if the committed data has such a row.
+- `FIRST_STAGE` and `REST` in `tests/size-lib.mjs` are a copy of `src/lib/data.ts`'s lists, because plain Node cannot run that file; a unit test fails if they differ.
 - `ozciv build` refuses to write unless `reports/audit_pass.json` matches the data. Do not run `ozciv fetch` casually.
 - `npm run test:e2e` serves the built `out/`: run `npm run build` first.
 - A squash merge leaves the branch's commit outside `main`. Compare trees (`git diff --stat <branch> main`) to see the work is in.
+
+## Resume prompt
+
+> Build the throwaway simulation for OzCiv's playable game. Read HANDOFF.md first, then docs/GAME.md whole. Work in C:\Users\RenzoWill\Documents\spikes\ozciv-game-sim, outside the repo. Report the eight checks of section 9 over 100 seeds, with the numbers you settled on. No screen, no push.
