@@ -11,7 +11,8 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 - **Done, 2026-12-27:** Renzo answered Q1 to Q31 and confirmed `docs/GAME.md`. A Fable session reviewed it (section 11) and Renzo answered its two questions (section 10). A second review on Opus found eight gaps; Renzo approved all eight fixes and they are in (`4200c23`, section 12).
 - **Done, 2026-12-27: the throwaway simulation.** All eight checks pass on 100 seeds not used for tuning. The closest is check 1: the stronger search beats par on 84, and the limit is 80. Par takes under 1 second a game in Node on this computer; the browser is not tested.
 - **The caveat:** it passes only because par's shortlist is cut from 15 hexes to 5. Par's own planner, allowed to see 15, beats that par on 96 of the 100 seeds, by 4.2 points at the median. Seeing longer routes wins; planning ahead adds little.
-- **NEXT, Renzo's decision:** whether a par that is blind past 5 hexes is a fair opponent. Recommended: play a few games as text with these numbers before any screen is designed. `docs/GAME.md` is unchanged; the report lists the edits to propose.
+- **Done, 2026-12-27: a text version to play,** which Renzo chose before deciding about par. It is `play.cjs` in the simulation's folder; REPORT.md, "Playing it", has the commands.
+- **NEXT: Renzo plays** a few games: `node C:\Users\RenzoWill\Documents\spikes\ozciv-game-sim\play.cjs 22`, then seeds 23 and 50. Each game is logged in `games/` there, with his answers on whether the result felt earned and whether investing was interesting. After that he decides whether a par that is blind past 5 hexes is a fair opponent. No screen before then. `docs/GAME.md` is unchanged; the report lists the edits to propose.
 
 ## Key files and commands
 
@@ -32,10 +33,10 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 
 ## Open threads
 
-- **Opus-ready:** a text version to play, if Renzo wants it. Also the "Opus-ready, later" list in `docs/AUDIT.md` §10, now without E1 and E2.
+- **Opus-ready:** once Renzo has played, compare his logged games with par's. Also the "Opus-ready, later" list in `docs/AUDIT.md` §10, now without E1 and E2.
 - **Still-needs-Fable:** nothing open now. The 2027 Census refresh (PLAN §14) gets its own Fable planning session later; it must also change the game version (GAME.md section 7).
 - **Renzo-only:**
-  1. Par at 5 hexes: accept it, play it as text first (recommended), or change par or a rule.
+  1. Play the text version. Then par at 5 hexes: accept it, or change par or a rule.
   2. Whether to push this branch and open a pull request.
   3. Whether the data-centre research becomes a post. Nothing was drafted or posted.
   4. Carried and not re-checked: whether a folder at the grid metrics path is "missing" or "malformed"; the 4.1 GB raw copy in an old scratchpad; AUDIT C3's two old commits; the `/handoff` hook's 1M countdown; the retro entries still "proposed" (twenty-three with L9's, then two more on 2026-12-27); `tavrell-review`'s two uncut tickets; repository monitoring past the trigger in `docs/MAINTAINING.md`.
@@ -55,4 +56,4 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 
 ## Resume prompt
 
-> Continue OzCiv's playable game. Read HANDOFF.md, then C:\Users\RenzoWill\Documents\spikes\ozciv-game-sim\REPORT.md, then docs/GAME.md. The simulation passed its eight checks with par limited to routes of 5 hexes. Ask me what I decided about that before doing anything. No screen, no push.
+> Continue OzCiv's playable game. Read HANDOFF.md, then C:\Users\RenzoWill\Documents\spikes\ozciv-game-sim\REPORT.md, then docs/GAME.md. I have been playing the text version. Read my logged games in that folder's games/ and compare them with par's, then help me decide what happens to par. No screen, no push.
