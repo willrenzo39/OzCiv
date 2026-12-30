@@ -640,3 +640,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the grill settled "income from served places" before anyone measured who is served at the start, so income was nearly fixed (398 of 587 Gold levels paid before the first move) through two write-ups.
 - **Worked:** a small script that runs the sharing rule on the real board. In under a second it found three of the eight gaps: Science as the only shortage, routes that lower the score, and planners too slow to run.
 - **Rule change to propose:** a design that names a search or a planner gives its number of candidates and the time for one evaluation before it is confirmed.
+
+## 2026-12-30 — playing the game in chat (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** the text version went to Renzo tested by scripts only, and he stopped on turn 1; then I recommended two routes that a disruption I had just listed cut off the next turn.
+- **Worked:** showing each turn as a few priced choices. He made two choices in two turns, after none on his own.
+- **Rule change to propose:** advice in a game or a plan is priced through every event already announced, not only on today's figures.
