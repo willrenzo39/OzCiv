@@ -646,3 +646,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the text version went to Renzo tested by scripts only, and he stopped on turn 1; then I recommended two routes that a disruption I had just listed cut off the next turn.
 - **Worked:** showing each turn as a few priced choices. He made two choices in two turns, after none on his own.
 - **Rule change to propose:** advice in a game or a plan is priced through every event already announced, not only on today's figures.
+
+## 2026-12-31 — turns 3 to 6 of the chat game (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** the resume prompt had a blank to fill in and came back blank, so turn 3 needed an extra question; and on turns 4 to 6 the choice taken was the first button each time, so the order I listed them in may have steered the game.
+- **Worked:** pricing each choice on this turn, the next and three turns on; every result matched its price. It showed purchases that gain nothing today and pay next turn.
+- **Rule change to propose:** a resume prompt never has a blank; it tells the next session to ask.
