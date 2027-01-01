@@ -670,3 +670,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the turn 15 list priced the five Adelaide routes to turn 18 before turn 18's disruptions were known; on turn 16 Caloundra cut that figure, and the plan needed a detour it had not named.
 - **Worked:** pricing plans over several turns with the real money rule. It showed that the later Adelaide routes could wait two turns at no loss.
 - **Rule change to propose:** a plan over several turns is shown with its money left each turn and the first turn each purchase has any effect.
+
+## 2027-01-01 — turns 17 to 20 of the chat game, to the end (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** a stray `node play.cjs 22 --help` ran without `OZCIV_GAMES`, so it pointed at Renzo's own save in `games/`. Nothing was written. A new plan search also overstated one plan (75.11, really 74.97) because it counted a later purchase from the first turn.
+- **Worked:** every plan from the new search was priced again with the older script before it was shown, which caught that. Each turn was bought, checked in the log, then ended.
+- **Rule change to propose:** a tool that can write to more than one save takes the save's folder as a required argument, with no default.
