@@ -658,3 +658,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the route search stopped at 10 money, so it missed the 14-money way round Rockhampton that was worth 5.8 points; a second search without the limit found it.
 - **Worked:** numbered choices, cheapest first, with no buttons. His three picks were no longer the first one listed, and a script compared the log with the choice before each turn was ended.
 - **Rule change to propose:** a search with a cost limit prints the limit beside its results.
+
+## 2027-01-01 — turns 10 to 13 of the chat game (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** the choice lists stop at the money in hand, so the Tasmania link (38, about +5 points) appeared on turn 13 with no warning a turn earlier that it was worth saving for.
+- **Worked:** the save's line count was checked before each purchase and the log after it, before `end`; all four turns matched the choice and every share came out as priced.
+- **Rule change to propose:** a list limited by what can be paid for also names the next thing just out of reach, with its price.
