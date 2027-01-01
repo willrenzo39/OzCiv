@@ -25,7 +25,7 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 
 Checks: lint, typecheck, format, 630 unit tests, build, size, and the whole browser suite (468 passed, 378 skipped, none failed; not compared with the skips on `main`). After that suite only the dash of a route out of use changed; the build, typecheck and the game's 16 desktop tests were run again.
 
-**The map's first load grew by 2.3 KB, from 179.7 to 182.0 KB (limit 200).** No game code is in it: seven of the game's own strings were looked for in its files. The likely cause, not proved, is that the build now puts modules the two pages share into separate files. G2 has no row about size, and section 8 only says the game's code stays out.
+**The map's first load grew by 2.3 KB, from 179.7 to 182.0 KB (limit 200).** No game code was found in it: of seven strings from the game's files, the only one there, "no 2D canvas", is also in the map's own controller. The likely cause, not proved, is that the build now puts modules the two pages share into separate files. G2 has no row about size, and section 8 only says the game's code stays out.
 
 ## How much of the map's drawing was reused
 
