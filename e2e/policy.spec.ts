@@ -30,6 +30,7 @@ const PAGES = [
   { path: "/r/sydney-inner-city", map: true },
   { path: "/regions", map: false },
   { path: "/about", map: false },
+  { path: "/play?seed=22&v=1", map: false },
 ] as const;
 
 /** Every request the page makes, and every console message or page error that names the policy. */
