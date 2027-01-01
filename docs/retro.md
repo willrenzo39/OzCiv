@@ -700,3 +700,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the first test that the page stays free would have passed on a page that froze, and the hand-made test for R4's place code passed with the rule deleted. Two reviewers found them by breaking the rules on a copy.
 - **Worked:** the simulation's results file was made before any engine code, so the port was proved on 30 seeds at its first run.
 - **Rule change to propose:** before a ticket's review, break each rule that the ticket's finish line names and see its own test fail.
+
+## 2027-01-02 — ticket G2, the review (Opus) — status: proposed
+
+- **Went wrong:** the built ticket's tests read what the page said it drew, so four faults in pointing, picking and naming on the map went unseen. Two cases of a "refuses a bad file" test were refused for another reason than the one they name.
+- **Worked:** a reviewer drove the real map controller with stand-in canvases, and comparing canvases by pixel settled "the map did not change" in two minutes.
+- **Rule change to propose:** a ticket that adds something to point at gets a test that clicks a known point and checks what was hit, and one that checks the view afterwards.

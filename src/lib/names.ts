@@ -226,7 +226,7 @@ function chipStyleFor(label: TextStyle): TextStyle {
   };
 }
 
-function makePlate(
+export function makePlate(
   kind: Plate["kind"],
   region: number,
   text: string,
@@ -288,7 +288,7 @@ function boxOf(p: Plate): Box {
   ];
 }
 
-function shift(p: Plate, dx: number, dy: number): Plate {
+export function shift(p: Plate, dx: number, dy: number): Plate {
   const moved: Plate = {
     ...p,
     x0: p.x0 + dx,
@@ -308,8 +308,18 @@ function shift(p: Plate, dx: number, dy: number): Plate {
   return moved;
 }
 
+/** A plate moved 6 px inside the map, losing its pointer, where it would come nearer its edge. */
+export function movedInside(p: Plate, size: Size): Plate {
+  const [x0, y0, x1, y1] = p.box;
+  const dx =
+    Math.max(0, CITY_EDGE - x0) - Math.max(0, x1 - (size.width - CITY_EDGE));
+  const dy =
+    Math.max(0, CITY_EDGE - y0) - Math.max(0, y1 - (size.height - CITY_EDGE));
+  return dx || dy ? shift(p, dx, dy) : p;
+}
+
 /** Whether two boxes come nearer than `gap` px; with a gap of 0, whether they overlap. */
-function near(a: Box, b: Box, gap: number): boolean {
+export function near(a: Box, b: Box, gap: number): boolean {
   return (
     a[0] - gap < b[2] &&
     a[2] + gap > b[0] &&
@@ -356,7 +366,7 @@ type Size = { width: number; height: number };
  * map's edge.
  */
 export function placeNames(
-  index: NameIndex,
+  index: Pick<NameIndex, "cities" | "others" | "cityTierBanners">,
   view: View,
   size: Size,
   measure: Measure,
@@ -386,14 +396,7 @@ export function placeNames(
       const inside =
         at.x >= 0 && at.x <= size.width && at.y >= 0 && at.y <= size.height;
       if (!reaches && !inside) continue;
-      const [x0, y0, x1, y1] = p.box;
-      const dx =
-        Math.max(0, CITY_EDGE - x0) -
-        Math.max(0, x1 - (size.width - CITY_EDGE));
-      const dy =
-        Math.max(0, CITY_EDGE - y0) -
-        Math.max(0, y1 - (size.height - CITY_EDGE));
-      if (dx || dy) p = shift(p, dx, dy);
+      p = movedInside(p, size);
       if (placed.some((b) => near(p.box, b, 0))) continue;
       placed.push(p.box);
       cityLabels.push(p);

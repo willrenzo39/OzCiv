@@ -1,7 +1,7 @@
 // The game's board (GAME.md §3): 157 places made from the site's own data. `boardFile` runs when the
 // site is built and gives game.v1.json's content; `makeBoard` turns its places into what the rules
 // read. A place's index is its position in code order, so "the lower place code" is the lower index.
-import type { Region, SiteData } from "../lib/data";
+import type { Region, SiteData, StateCode } from "../lib/data";
 
 export const SUPPLIES = ["food", "production", "science"] as const;
 export type Supply = 0 | 1 | 2;
@@ -10,6 +10,7 @@ export type Place = {
   /** Its region's code; a capital's is its city-centre region's. */
   code: string;
   name: string;
+  state: StateCode;
   /** A capital city as one place. */
   capital: boolean;
   people: number;
@@ -23,7 +24,13 @@ export type Place = {
   r: number;
 };
 
-export type BoardFile = { version: 1; places: Place[] };
+export type BoardFile = {
+  version: 1;
+  /** In code order. */
+  places: Place[];
+  /** The place each of the map's regions belongs to, by region index; -1 off the board. */
+  placeOf: number[];
+};
 
 export type Board = {
   places: readonly Place[];
@@ -94,6 +101,7 @@ export function boardFile(
     places.push({
       code: region.code,
       name,
+      state: region.state,
       capital,
       people,
       yields: [rest.food, rest.production, rest.science],
@@ -150,7 +158,40 @@ export function boardFile(
       hazard: average("hazard"),
     });
   }
-  return { version: 1, places: places.sort(byCode) };
+  places.sort(byCode);
+  const index = new Map(places.map((place, i) => [place.code, i]));
+  const placeOf = data.regions.regions.map((region) => {
+    const city = cities.get(region.capitalCity ?? "");
+    const centre = city?.find(({ code }) => code in CAPITALS) ?? region;
+    return index.get(centre.code) ?? -1;
+  });
+  return { version: 1, places, placeOf };
+}
+
+/** game.v1.json as the page fetched it. Throws if it is not a board, so that the page can say so. */
+export function readBoardFile(raw: unknown): BoardFile {
+  const file = raw as Partial<BoardFile> | null;
+  const numbers = (values: unknown, count: number) =>
+    Array.isArray(values) &&
+    values.length === count &&
+    values.every((v) => Number.isFinite(v));
+  const isPlace = (p: Partial<Place> | null) =>
+    typeof p?.code === "string" &&
+    typeof p.name === "string" &&
+    typeof p.landmass === "string" &&
+    numbers(p.yields, 3) &&
+    numbers([p.people, p.gold, p.hazard, p.q, p.r], 5);
+  const { places, placeOf } = file ?? {};
+  if (
+    file?.version !== 1 ||
+    !Array.isArray(places) ||
+    places.length === 0 ||
+    !places.every(isPlace) ||
+    !Array.isArray(placeOf) ||
+    !placeOf.every((p) => Number.isInteger(p) && p < places.length)
+  )
+    throw new Error("game.v1.json is not a version 1 board");
+  return file as BoardFile;
 }
 
 const byCode = (a: Place, b: Place) =>

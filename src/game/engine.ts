@@ -151,6 +151,39 @@ export class Game {
     return this.shares.reduce((a, b) => a + b, 0) / this.shares.length;
   }
 
+  isStruck(place: number): boolean {
+    return this.struck[place] === 1;
+  }
+
+  /** How much of a place's need of a supply is met, 0 to 1; 0 while it is struck. */
+  needMet(place: number, supply: Supply): number {
+    return this.met[place * 3 + supply];
+  }
+
+  /** A place's game yield of a supply. */
+  level(place: number, supply: Supply): number {
+    return this.levels[place * 3 + supply];
+  }
+
+  /** The supplies as scarce as its scarcest, which its served level is; none if it is fully served or struck. */
+  holdsBack(place: number): Supply[] {
+    if (this.struck[place] || this.isFullyServed(place)) return [];
+    const least = this.served(place);
+    return SUPPLY_INDEXES.filter(
+      (k) => this.needMet(place, k) <= least + EPSILON,
+    );
+  }
+
+  /** Every built route, the lower end first, in the order of their ends. */
+  routes(): Pair[] {
+    return this.neighbours.flatMap((ends, a) =>
+      ends
+        .filter((b) => b > a)
+        .sort((x, y) => x - y)
+        .map((b): Pair => [a, b]),
+    );
+  }
+
   /** What an action costs; Infinity for a game yield already at 10. */
   cost(action: Action): number {
     return action.kind === "route"

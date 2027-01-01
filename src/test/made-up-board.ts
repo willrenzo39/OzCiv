@@ -31,6 +31,7 @@ export function madeUpBoard(places: MadeUp[]): Board {
       }): Place => ({
         code,
         name: `Place ${code}`,
+        state: "NSW",
         capital: false,
         people,
         yields: typeof yields === "number" ? [yields, yields, yields] : yields,

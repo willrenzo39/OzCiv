@@ -1,7 +1,7 @@
 // The board's known facts (GAME.md §3 and §9; GAME-TICKETS.md, G1 row 3), on the committed site files.
 import { describe, expect, it } from "vitest";
 import { siteData } from "../test/site-files";
-import { boardFile, makeBoard } from "./board";
+import { boardFile, makeBoard, readBoardFile } from "./board";
 import { Game } from "./engine";
 import { NUMBERS } from "./numbers";
 import { cheapestNetwork } from "./seed";
@@ -99,5 +99,51 @@ describe("the board from the site's own data", () => {
         if (distance(a, b) <= NUMBERS.parRouteLength) near++;
       }
     expect([near, all]).toEqual([435, 12_246]);
+  });
+});
+
+describe("the board file", () => {
+  const { regions } = siteData().regions;
+  const code = (region: number) => board.places[file.placeOf[region]]?.code;
+
+  it("gives every region's place: its own, its capital's, or none off the board", () => {
+    expect(file.placeOf).toHaveLength(regions.length);
+    const off: string[] = [];
+    regions.forEach((region, i) => {
+      if (file.placeOf[i] < 0) off.push(region.name);
+      else if (region.capitalCity === null) expect(code(i)).toBe(region.code);
+      else expect(board.places[file.placeOf[i]].capital).toBe(true);
+    });
+    expect(off.sort()).toEqual([
+      "Christmas Island",
+      "Cocos (Keeling) Islands",
+      "Illawarra Catchment Reserve",
+      "Lord Howe Island",
+      "Norfolk Island",
+    ]);
+    const parramatta = regions.findIndex((r) => r.name === "Parramatta");
+    expect(board.places[file.placeOf[parramatta]].name).toBe("Sydney");
+  });
+
+  it("is read back as it was written, and refused when it is malformed", () => {
+    const written = () => JSON.parse(JSON.stringify(file));
+    expect(readBoardFile(written())).toEqual(file);
+    const [place] = file.places;
+    expect(
+      readBoardFile({ version: 1, placeOf: [0], places: [place] }).places,
+    ).toEqual([place]);
+    for (const bad of [
+      null,
+      "<!doctype html>",
+      { version: 1 },
+      { ...written(), version: 2 },
+      { ...written(), places: [] },
+      { version: 1, placeOf: [0], places: [{ ...place, people: null }] },
+      { version: 1, placeOf: [0], places: [{ ...place, yields: [1, 2] }] },
+      { version: 1, placeOf: [0], places: [{ ...place, landmass: undefined }] },
+      { ...written(), placeOf: undefined },
+      { ...written(), placeOf: [157] },
+    ])
+      expect(() => readBoardFile(bad)).toThrow("game.v1.json");
   });
 });
