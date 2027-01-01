@@ -85,11 +85,12 @@ G4, G5 and G6 each need only G3, but they change the same files, so they are bui
 ## G5. Reading the board: the supply views and who takes the supply first
 
 - **Type:** build alone. **Needs:** G3.
-- **Covers:** S10's three views, S12's "where it comes from" and "who takes it first".
+- **Covers:** S10's three views, S12's "where it comes from" and "who takes it first", and S12's link to a place's real figures on the map (added by Renzo, 2027-01-02, after G2's review: no ticket had it).
 - **Done when:**
   1. Keys 1 to 4 switch between the main view and Food, Production and Science, each showing who has spare supply and who is short.
   2. Where a place is short of a supply, its details name the nearer places that take that supply first; checked against the engine's sharing order on the results file's boards.
-  3. Struck, warned, out of use, planned and goal can each be told apart without colour.
+  3. Struck, warned, out of use, planned and goal can each be told apart without colour. At the opening zoom too: there G2's dashed line looks solid on a route of one or two hexes, because the struck mark covers its end, and a shorter dash barely helps. How a route out of use is drawn is settled here (Renzo, 2027-01-02), and Renzo sees it before it is merged.
+  4. A place's details have a link to its real figures on the map. The spec does not say which region a capital's link opens: ask. Until G6 saves games, leaving the page loses the game.
 
 ## G6. Saved games, links and the end
 

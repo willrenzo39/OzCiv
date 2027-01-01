@@ -24,19 +24,19 @@ Three independent reviewers (standards, security, spec) read the diff against `m
 - Row 2's test could pass with the marks missing or the report's groups swapped. It now checks names under each heading, tags by row, routes out of use by number, and the marks' pixels.
 - The board file is refused if a place has no landmass. Two older cases of that test were refused for the wrong reason.
 
-**The approved look did not change:** turns 1, 5 and 20 are pixel for pixel the screenshots Renzo approved. **The map did not change:** all its canvases are the same as `main`'s, pixel for pixel, in 57 views (nine layers, six zoom steps, a pick and two regions; two desktop densities and a phone).
+**The approved look did not change:** turns 1, 5 and 20 were pixel for pixel the screenshots Renzo approved after these fixes. R9, added later, can move the report's change by 0.1. **The map did not change:** all its canvases are the same as `main`'s, pixel for pixel, in 57 views (nine layers, six zoom steps, a pick and two regions; two desktop densities and a phone).
 
 **Security:** nothing exploitable. No dependency, header or policy changed.
 
 **The map's first load, 179.7 to 182.0 KB, is explained and left alone.** On `main` the build merges all of the map's own code into one module. The game now uses 14 of those files too (camera, drawing, colours, hexes, names, tokens and so on), so the build puts them in a file both pages load. Split modules need joining code (5.7 KB more before compression, about 1.8 KB after), and two files compress a little worse than one (about 0.5 KB). None of it is game code. There is no simple fix short of copying the files, and 18 KB of room is left.
 
-**Checks on the fixed branch:** lint, typecheck, format, 635 unit tests, build, size, the whole browser suite (471 passed, 381 skipped, none failed) and `npm run perf` (12 passed, 2 skipped). Not run: `lighthouse`, `shots`, the Python tests.
+**Checks on the fixed branch:** lint, typecheck, format, 636 unit tests, build, size, the whole browser suite (471 passed, 381 skipped, none failed) and `npm run perf` (12 passed, 2 skipped). Not run: `lighthouse`, `shots`, the Python tests.
 
-## Open questions from the review, for Renzo
+## Decided by Renzo after the review, 2027-01-02
 
-1. **Routes out of use look solid when they are short.** At the opening zoom a one-hex route is a single dash, and the struck mark covers its end. The spec wants them told apart by line. A shorter dash was tried and barely helps. Recommended: settle it in G5, whose row 3 tests exactly this.
-2. **The report's change is rounded from the exact shares.** On 66 of 200 turns (seeds 22 and 1 to 9) it does not match the difference of the two shown shares: 44.7% then 44.8% reads "no change". The spec is silent. Recommended: the difference of the shown figures, as section 6 does for the win.
-3. **No ticket owns S12's last line,** "A link leads to the place's real figures on the map." Recommended: G5, with the rest of the place's details.
+1. **How a route out of use is drawn is settled in G5** (row 3). At the opening zoom a route of one or two hexes looks solid, because the struck mark covers its end.
+2. **The report's change is the difference of the two shares as shown** (R9 in `docs/GAME.md`). Done on this branch.
+3. **The link from a place to its real figures on the map is G5's** (row 4).
 
 **Listed, not fixed:**
 
@@ -101,7 +101,7 @@ Par sometimes holds a hair less than a price it can exactly afford, because inco
 - **The spec is silent, and G1 took the plain reading:** an address whose seed is not a whole number from 1 to 9,999 is treated as having no seed.
 - **For G6:** an address from another game version opens the same seed and is rewritten to `v=1` without a word.
 - **Opus-ready:** the money change before G3; the last line of ADR-0016, which is out of date; the "Opus-ready, later" list in `docs/AUDIT.md` §10, without E1 and E2.
-- **Renzo-only:** merging pull request 110; the three questions above; every sentence the player sees, in G7; seeds 23 and 50, in G8; `/triage` (107 js-yaml and 108 ws are open); whether the data-centre research becomes a post. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
+- **Renzo-only:** merging pull request 110; every sentence the player sees, in G7; seeds 23 and 50, in G8; `/triage` (107 js-yaml and 108 ws are open); whether the data-centre research becomes a post. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
 
 ## Gotchas
 
@@ -116,4 +116,4 @@ Par sometimes holds a hair less than a price it can exactly afford, because inco
 
 ## Resume prompt
 
-> Read HANDOFF.md first. If G2 is merged, sync main and do "Before G3. Money in whole twentieths" from docs/GAME-TICKETS.md on its own branch: the rule and the counts are R8 in docs/GAME.md. Run the simulation again and make the test files again as the ticket says. Nothing for seeds 23 and 50. No push without Renzo's word. If pull request 110 is not merged, ask Renzo about it. Ask Renzo the three open questions either way.
+> Read HANDOFF.md first. If G2 is merged, sync main and do "Before G3. Money in whole twentieths" from docs/GAME-TICKETS.md on its own branch: the rule and the counts are R8 in docs/GAME.md. Run the simulation again and make the test files again as the ticket says. Nothing for seeds 23 and 50. No push without Renzo's word. If pull request 110 is not merged, ask Renzo about it.

@@ -163,7 +163,7 @@ Settled with Renzo in the design session of 2027-01-01. S1 to S17 point to the a
 - **Three more views, Food, Production and Science,** show who has spare supply and who is short. Keys 1 to 4 switch between the four.
 - Struck and warned places, routes out of use, the plan and the goal each differ by shape or line as well as by colour.
 
-**End turn** (S13). No pop-up and nothing to dismiss. Planned routes turn solid, new strikes and warnings are marked once, and the right column opens with a short report: last turn's share and the change, the money that came in, who is struck and who is warned.
+**End turn** (S13). No pop-up and nothing to dismiss. Planned routes turn solid, new strikes and warnings are marked once, and the right column opens with a short report: last turn's share and the change (R9), the money that came in, who is struck and who is warned.
 
 **The end** (S14). After turn 20 the right column becomes the result: the player's score, par, and whether the player won. Under it a chart shows the share served on each of the 20 turns for the player and for par, with the turns on which places were struck marked. The finished map stays open. The buttons are new game, same seed again and copy link. Par's moves stay hidden.
 
@@ -229,6 +229,10 @@ If a check fails, change the numbers first. If that does not fix it, the rule go
 **Answered by Renzo after G1's review, 2027-01-02.**
 
 - **R8. Money is counted in whole twentieths** (section 5). Income is a count of Gold levels times 0.05, and adding such amounts as decimals leaves rounding error. The simulation and G1's engine both do that, so par can hold 2.9999999999999964 where the rules say 3, and skip a step it can exactly afford (seed 8, turn 18). `Game.buy` allows a billionth, so the player could buy what par could not, and section 6 says "the same rules". Fable counted it on seeds 101 to 300: 47 seeds have such a skip, par's purchases differ on 29, and its shown score moves by 0.1 on 6. Both engines change, and the simulation runs again, before ticket G3; until then the results in section 9 and the counts in R3 to R6 are from the old money. *Turned down:* keeping the rounding as one more of the simulation's allowances in R6.
+
+**Answered by Renzo after G2's review, 2027-01-02.**
+
+- **R9. The report's change is the difference of the two shares as they are shown** (section 8, End turn). Rounded from the exact shares it did not match them on 66 of 200 turns (seeds 22 and 1 to 9): 44.7% and then 44.8% read "no change". Section 6 decides the win by the shown scores in the same way.
 
 **Set by the simulation:** the numbers in section 5, the shortlist's 5 hexes (section 6) and the stronger search's 60 candidates (section 9). Supply per yield level is no longer a number to set: need is worked out from the board's total supply, so the amount cancels out.
 
@@ -321,6 +325,7 @@ The figures in fixes 2 and 4 assume a scarcity figure of 1 and leave out the sta
 | R6 | Rounding | A gain under one person is none; the same line for a changed place |
 | R7 | The address | `/play?seed=22&v=1`; a bare `/play` picks a random seed |
 | R8 | Money | Counted in whole twentieths; changed in both engines before G3 |
+| R9 | The report's change | The difference of the two shares as shown |
 
 **The design session, 2027-01-01.** The reasons are in section 8; S8's is in section 6.
 
