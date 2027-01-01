@@ -688,3 +688,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** shading every place by how well it is served was recommended without counting first; the sketch showed a map almost all green, and a count then gave 12 of 157 places short on turn 1 and about 5 later.
 - **Worked:** one question at a time, each with a figure measured from the simulation; one still sketch on real numbers; the spec edits as a script that shows them first and applies the same text after the yes.
 - **Rule change to propose:** before recommending what a screen colours or sorts by, count how the real values spread.
+
+## 2027-01-01 — three rules settled and the build cut into tickets (session 8.0, Fable) — status: proposed
+
+- **Went wrong:** the hand-off named the wrong tie as the open rule (a step against a route, which never happens); the one that moves par, two routes tied, was found only by counting. The first ticket list also put seeds 23 and 50, which Renzo is to play unseen, into a committed results file.
+- **Worked:** each rule question came with a count from a copy of par's planner that was first shown to match the simulation on all 100 seeds, so "keep the simulation's reading" was a measured answer.
+- **Rule change to propose:** a hand-off that lists an open rule says how often the case happens, or says that nobody has counted.
