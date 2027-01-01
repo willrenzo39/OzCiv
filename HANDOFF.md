@@ -1,4 +1,4 @@
-# HANDOFF — 2027-01-02 — Ticket G2, the board on screen, is built, reviewed and fixed on its branch. It waits for Renzo's word to push
+# HANDOFF — 2027-01-02 — Ticket G2, the board on screen, is built, reviewed and in pull request 110. It waits for Renzo to merge it
 
 ## Goal
 
@@ -7,9 +7,9 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 ## Status
 
 - **`main` holds G1** (pull request 109, `273b823`).
-- **The current branch is `p8/g2-board-on-screen`**, cut from that `main`. G2, its review and the fixes (`b62061a`) are committed on it. Not pushed, no pull request.
+- **The current branch is `p8/g2-board-on-screen`**, cut from that `main`. G2, its review and the fixes (`b62061a`) are committed on it and pushed: pull request 110, opened on Renzo's word.
 - **`/play?seed=22&v=1` is a game you can play through by pressing End turn.** Nothing can be bought yet (G3).
-- **NEXT:** on Renzo's word, push and open the pull request. Then the money change ("Before G3" below), in a fresh session.
+- **NEXT:** Renzo merges pull request 110. Then the money change ("Before G3" below), in a fresh session.
 
 ## G2's review, 2027-01-02
 
@@ -101,7 +101,7 @@ Par sometimes holds a hair less than a price it can exactly afford, because inco
 - **The spec is silent, and G1 took the plain reading:** an address whose seed is not a whole number from 1 to 9,999 is treated as having no seed.
 - **For G6:** an address from another game version opens the same seed and is rewritten to `v=1` without a word.
 - **Opus-ready:** the money change before G3; the last line of ADR-0016, which is out of date; the "Opus-ready, later" list in `docs/AUDIT.md` §10, without E1 and E2.
-- **Renzo-only:** push and pull request for G2; the three questions above; every sentence the player sees, in G7; seeds 23 and 50, in G8; `/triage` (107 js-yaml and 108 ws are open); whether the data-centre research becomes a post. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
+- **Renzo-only:** merging pull request 110; the three questions above; every sentence the player sees, in G7; seeds 23 and 50, in G8; `/triage` (107 js-yaml and 108 ws are open); whether the data-centre research becomes a post. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
 
 ## Gotchas
 
@@ -116,4 +116,4 @@ Par sometimes holds a hair less than a price it can exactly afford, because inco
 
 ## Resume prompt
 
-> Read HANDOFF.md first. If G2 is merged, sync main and do "Before G3. Money in whole twentieths" from docs/GAME-TICKETS.md on its own branch: the rule and the counts are R8 in docs/GAME.md. Run the simulation again and make the test files again as the ticket says. Nothing for seeds 23 and 50. No push without Renzo's word. If G2 is not merged, ask Renzo about the pull request and the three open questions.
+> Read HANDOFF.md first. If G2 is merged, sync main and do "Before G3. Money in whole twentieths" from docs/GAME-TICKETS.md on its own branch: the rule and the counts are R8 in docs/GAME.md. Run the simulation again and make the test files again as the ticket says. Nothing for seeds 23 and 50. No push without Renzo's word. If pull request 110 is not merged, ask Renzo about it. Ask Renzo the three open questions either way.
