@@ -1,4 +1,4 @@
-# HANDOFF — 2027-01-02 — Ticket G2, the board on screen, is built on its branch. It needs a review and Renzo's look
+# HANDOFF — 2027-01-02 — Ticket G2, the board on screen, is built on its branch and Renzo says the look is right. It needs a review
 
 ## Goal
 
@@ -10,7 +10,7 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 - **The current branch is `p8/g2-board-on-screen`**, cut from that `main`. G2 is committed on it. Not pushed, no pull request.
 - **`/play?seed=22&v=1` is a game you can play through by pressing End turn.** Nothing can be bought yet (G3).
 - **NOT DONE: no independent review.** The session that built it ran out of room (78% of 400K) and did not review its own work beyond the checks below.
-- **NEXT, in a fresh session:** (1) review the branch with `two-axis-review` and `renzo-security`, and fix what it finds; (2) Renzo's answer on the three screenshots (row 6); (3) on Renzo's word, push and open the pull request. Then the money change, before G3.
+- **NEXT, in a fresh session:** (1) review the branch with `two-axis-review` and `renzo-security`, and fix what it finds; (2) on Renzo's word, push and open the pull request. Then the money change, before G3.
 
 ## G2's finish line, as measured on 2027-01-02
 
@@ -21,7 +21,7 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 | 3. Details of all 157 places | In the built page, seed 22, on turn 1 and on turn 5 with six places struck |
 | 4. Below 1,280 pixels | The message shows at 1,279 and on the phone, and no board file is loaded |
 | 5. Keyboard alone, no pop-up | Search, list, details, back, and all 20 End turns |
-| 6. Renzo's look | **Open.** Screenshots: `g2-screens\turn-1.png`, `turn-5.png`, `turn-20.png` in the shared notes folder `C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_0ffde87b-59ed-4cfd-bdd4-9e059a2bf81a\` |
+| 6. Renzo's look | **Done, 2027-01-02: "The look is right"**, from the screenshots `g2-screens\turn-1.png`, `turn-5.png`, `turn-20.png` in the shared notes folder `C:\Users\RenzoWill\AppData\Roaming\Claude\side-session-notes\local_0ffde87b-59ed-4cfd-bdd4-9e059a2bf81a\` |
 
 Checks: lint, typecheck, format, 630 unit tests, build, size, and the whole browser suite (468 passed, 378 skipped, none failed; not compared with the skips on `main`). After that suite only the dash of a route out of use changed; the build, typecheck and the game's 16 desktop tests were run again.
 
@@ -41,7 +41,7 @@ Checks: lint, typecheck, format, 630 unit tests, build, size, and the whole brow
 - `e2e/play.spec.ts`: rows 1 to 5. `src/game/look.test.ts` and `src/components/game/board-scene.test.ts`: the rest.
 - `docs/GAME.md` is the spec, `docs/GAME-TICKETS.md` the order, `docs/GLOSSARY.md` "Game" the words.
 
-## Choices made where the spec is silent, for Renzo to confirm with the look
+## Choices made where the spec is silent, listed for Renzo with the screenshots he approved
 
 - The served colours run from apricot through crimson to plum in ten steps; a struck place is dark and hatched.
 - The list is in alphabetical order, because S1 says the page does not rank. Search knows the 157 names only, not the suburbs inside them.
@@ -81,7 +81,7 @@ Par sometimes holds a hair less than a price it can exactly afford, because inco
 - **The spec is silent, and G1 took the plain reading:** an address whose seed is not a whole number from 1 to 9,999 is treated as having no seed.
 - **For G6:** an address from another game version opens the same seed and is rewritten to `v=1` without a word.
 - **Opus-ready:** G2's review; the money change before G3; the last line of ADR-0016, which is out of date; the "Opus-ready, later" list in `docs/AUDIT.md` §10, without E1 and E2.
-- **Renzo-only:** the look (row 6); push and pull request for G2; every sentence the player sees, in G7; seeds 23 and 50, in G8; `/triage` (107 js-yaml and 108 ws are open); whether the data-centre research becomes a post. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
+- **Renzo-only:** push and pull request for G2; every sentence the player sees, in G7; seeds 23 and 50, in G8; `/triage` (107 js-yaml and 108 ws are open); whether the data-centre research becomes a post. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
 - **Not run for G2:** `npm run perf`, `npm run lighthouse`, `npm run shots` and the Python tests. `perf` is worth a run in the review, because the map's drawing files were touched.
 
 ## Gotchas
@@ -95,4 +95,4 @@ Par sometimes holds a hair less than a price it can exactly afford, because inco
 
 ## Resume prompt
 
-> Review ticket G2 of OzCiv's game on the branch p8/g2-board-on-screen. Read HANDOFF.md first, then G2 in docs/GAME-TICKETS.md. Review the diff against main with two-axis-review and renzo-security, fix what it finds, run the site's checks, and apply Renzo's answer on the screenshots. No push without Renzo's word.
+> Review ticket G2 of OzCiv's game on the branch p8/g2-board-on-screen. Read HANDOFF.md first, then G2 in docs/GAME-TICKETS.md. Review the diff against main with two-axis-review and renzo-security, fix what it finds, and run the site's checks. Renzo has approved the look, so a fix that changes it goes back to Renzo. No push without Renzo's word.
