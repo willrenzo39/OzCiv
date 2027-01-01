@@ -45,6 +45,20 @@ describe("R4: par's ties", () => {
     expect(firstTurn(board)).toEqual(["step 10001 food", "step 10002 food"]);
   });
 
+  it("the lower place code being a route's lower end, against a step elsewhere", () => {
+    // Both cost 4 and serve 1,000. Steps are looked at first, so only the code puts the route first.
+    const board = madeUpBoard([
+      { code: "10001", at: 0, people: 1000, yields: [2, 1, 1] },
+      { code: "10002", at: 4, people: 5000, yields: [4, 5, 5] },
+      { code: "10003", at: 50, people: 5000, yields: [3, 5, 5] },
+      { ...FAR, people: 1000, yields: [3, 1, 1] },
+    ]);
+    expect(firstTurn(board).slice(0, 2)).toEqual([
+      "route 10001 10002",
+      "step 10003 food",
+    ]);
+  });
+
   it("then, of two routes from the same lower end, the one whose other end has the lower code", () => {
     // 10003 has more people, which does not count here (R4's turned-down reading).
     const board = madeUpBoard([
@@ -97,6 +111,31 @@ describe("R6: a gain of less than one person counts as none", () => {
       { ...FAR, people: 1, yields: [3, 2, 2] },
     ]);
     expect(firstTurn(board)).toEqual([]);
+  });
+
+  it("draws the line at one person: 0.99 is none and 1.01 is a gain", () => {
+    // A level serves the board's people over its 100 levels. 10001 is short of Food alone; the far
+    // place is a little short too, but its levels are past 10 and it cannot be raised.
+    const board = (people: number, production: number) =>
+      madeUpBoard([
+        {
+          code: "10001",
+          at: 0,
+          people: 4,
+          yields: [1, production, production],
+        },
+        {
+          ...FAR,
+          people: people - 4,
+          yields: [99, 100 - production, 100 - production],
+        },
+      ]);
+    expect(firstTurn(board(99, 5))).toEqual([]);
+    // The third step would serve 0.97 of a person: 10001 needs a little under 4 levels.
+    expect(firstTurn(board(101, 4))).toEqual([
+      "step 10001 food",
+      "step 10001 food",
+    ]);
   });
 
   it("buys a step that serves two people more", () => {

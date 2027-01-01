@@ -6,7 +6,8 @@ import { siteData } from "../test/site-files";
 import { boardFile, makeBoard } from "./board";
 import { cheapestNetwork, disruptions, startingRoutes } from "./seed";
 
-const SEEDS = Array.from({ length: 200 }, (_, i) => i + 1);
+// From 101, because seeds 23 and 50 are to be played unseen (GAME-TICKETS.md, G8).
+const SEEDS = Array.from({ length: 200 }, (_, i) => i + 101);
 
 describe("R5: the cheapest network", () => {
   it("gives ties to the lower code of the lower end, then of the other end", () => {
@@ -25,6 +26,21 @@ describe("R5: the cheapest network", () => {
     expect(cheapestNetwork(board)).toEqual([
       [0, 1],
       [0, 2],
+    ]);
+  });
+
+  it("looks at the lower end before the other end", () => {
+    // 0-3 and 1-2 are both one hex. By the other end first, 1-2 would be taken first.
+    const board = madeUpBoard([
+      { code: "10000", at: 0, people: 1, yields: 1 },
+      { code: "10001", at: 10, people: 1, yields: 1 },
+      { code: "10002", at: 11, people: 1, yields: 1 },
+      { code: "10003", at: 1, people: 1, yields: 1 },
+    ]);
+    expect(cheapestNetwork(board)).toEqual([
+      [0, 3],
+      [1, 2],
+      [1, 3],
     ]);
   });
 
@@ -57,6 +73,23 @@ describe("R5: the cheapest network", () => {
       expect(count).toBeGreaterThan(120); // about three in four of 200
       expect(count).toBeLessThan(180);
     }
+  });
+});
+
+describe("the starting routes' draws", () => {
+  it("are one for each route, the ones over 20 hexes included", () => {
+    // The crossing is drawn second. Whether the route before it is 20 hexes or 21 must not move it.
+    const crossingBuilt = (at: number) => {
+      const board = madeUpBoard([
+        { code: "10001", at: 0, people: 1, yields: 1 },
+        { code: "10002", at, people: 1, yields: 1 },
+        { code: "60001", at: -11, people: 1, yields: 1, landmass: "Tasmania" },
+      ]);
+      return SEEDS.filter((seed) =>
+        startingRoutes(board, seed).some(([, b]) => b === 2),
+      );
+    };
+    expect(crossingBuilt(21)).toEqual(crossingBuilt(20));
   });
 });
 

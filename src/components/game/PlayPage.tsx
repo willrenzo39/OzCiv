@@ -29,23 +29,32 @@ export function PlayPage() {
     let worker: Worker | undefined;
     // R7: a bare /play picks a seed and writes it into the address at once.
     const seed = readAddress(window.location.search).seed ?? randomSeed();
+    // An address from another game version opens the same seed under this one; saying so is G6's.
     window.history.replaceState(null, "", gameAddress(seed));
 
-    const open = async () => {
-      const { places } = await loadBoard();
+    const open = (places: BoardFile["places"]) => {
       if (left) return;
       const { startingShare } = new Game(makeBoard(places), seed);
       setOpened({ seed, startingShare });
       worker = new Worker(new URL("../../game/par.worker.ts", import.meta.url));
-      worker.onmessage = (event: MessageEvent<ParAnswer>) =>
+      worker.onmessage = (event: MessageEvent<ParAnswer>) => {
         setPar({ state: "ready", score: event.data.score });
-      worker.onerror = () => setPar({ state: "failed" });
+        worker?.terminate();
+      };
+      worker.onerror = (event) => {
+        console.error(event.message);
+        setPar({ state: "failed" });
+      };
       const request: ParRequest = { places, seed };
       worker.postMessage(request);
     };
-    open().catch(() => {
-      if (!left) setOpened("failed");
-    });
+    loadBoard().then(
+      (file) => open(file.places),
+      (error: unknown) => {
+        console.error(error);
+        if (!left) setOpened("failed");
+      },
+    );
     return () => {
       left = true;
       worker?.terminate();

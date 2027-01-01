@@ -2,8 +2,8 @@
 // on a line, so the distance between two of them is the difference of their `at`.
 //
 // A place's need is its people times each supply's total over the board's people, so a board whose
-// levels of each supply add up to its people needs exactly one level a person. `FILLER` places far
-// away make the totals come out; par cannot reach them and nothing they have is shared.
+// levels of each supply add up to its people needs exactly one level a person. A filler place far
+// away makes the totals come out; par cannot reach it and nothing it has is shared.
 import { makeBoard, type Board, type Place } from "../game/board";
 
 type MadeUp = {

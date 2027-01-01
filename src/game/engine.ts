@@ -48,7 +48,8 @@ type Sides = {
 
 // Working space for `shareOut`, kept between calls because par makes tens of thousands of them.
 const bucketHead = new Int32Array(BUCKETS);
-let bucketNext = new Int32Array(1 << 16);
+/** Room for every pair: at most half the places have a surplus and half are short. */
+const bucketNext = new Int32Array((MOST_PLACES / 2) ** 2);
 const surplus = new Int32Array(MOST_PLACES);
 const surplusLeft = new Float64Array(MOST_PLACES);
 const short = new Int32Array(MOST_PLACES);
@@ -116,7 +117,7 @@ export class Game {
 
     this.startingRoutes = start.startingRoutes ?? startingRoutes(board, seed);
     this.disruptions = start.disruptions ?? disruptions(board, seed);
-    for (const [a, b] of this.startingRoutes) this.link(a, b);
+    for (const [a, b] of this.startingRoutes) this.join(a, b);
     this.workOutAll();
     this.fullAtStart = places.map((_, i) => this.isFullyServed(i));
     this.startingShare = this.share();
@@ -150,7 +151,7 @@ export class Game {
     return this.shares.reduce((a, b) => a + b, 0) / this.shares.length;
   }
 
-  /** What an action costs; Infinity for a yield already at 10. */
+  /** What an action costs; Infinity for a game yield already at 10. */
   cost(action: Action): number {
     return action.kind === "route"
       ? routeCost(this.board, action.from, action.to)
@@ -172,6 +173,7 @@ export class Game {
   /** Pays for an action and carries it out. */
   buy(action: Action): void {
     const cost = this.cost(action);
+    if (cost === Infinity) throw new Error("the game yield is already at 10");
     if (cost > this.money + EPSILON) throw new Error("not enough money");
     if (action.kind === "route") this.build(action.from, action.to);
     else this.raise(action.place, action.supply);
@@ -212,7 +214,7 @@ export class Game {
     return this;
   }
 
-  private link(a: number, b: number): void {
+  private join(a: number, b: number): void {
     this.neighbours[a].push(b);
     this.neighbours[b].push(a);
   }
@@ -220,7 +222,7 @@ export class Game {
   private build(from: number, to: number): void {
     if (from === to || this.neighbours[from].includes(to))
       throw new Error("there is already a route");
-    this.link(from, to);
+    this.join(from, to);
     if (this.struck[from] || this.struck[to]) return;
     const { along, network, board } = this;
     const { size } = board;
@@ -469,8 +471,6 @@ export class Game {
       // Every pair of a place short and a place with a surplus goes into a bucket by its distance, and
       // the buckets are emptied from the nearest. The surplus tends to run out about as far away as
       // last time (`reach`), so only nearer pairs are taken at first, and the rest if any is left.
-      if (surplusCount * shortCount > bucketNext.length)
-        bucketNext = new Int32Array(surplusCount * shortCount * 2);
       const joining = from >= 0;
       if (joining)
         for (let s = 0; s < surplusCount; s++) {

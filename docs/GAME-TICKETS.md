@@ -1,6 +1,6 @@
 # OzCiv game: the build, cut into tickets
 
-**Status: approved by Renzo, 2027-01-01, all eight tickets as written. G1 is next; no ticket has been started.**
+**Status: approved by Renzo, 2027-01-01, all eight tickets as written. G1 is built on `p8/g1-engine-and-par` and waits for its pull request; G2 is next.**
 
 [GAME.md](GAME.md) is the spec; this file only says in what order it gets built and how each piece is proved. Each ticket is sized for one build session on Opus, on its own branch (`p8/g1-...`), and ends in a pull request that Renzo merges. A ticket that finds the spec wrong or silent stops and writes the question into `HANDOFF.md`.
 

@@ -1,5 +1,5 @@
-// The rules (GAME.md §5) on hand-made boards. In each, every supply's levels add up to the board's
-// people, so a place needs one level of each supply a person (src/test/made-up-board.ts).
+// The rules (GAME.md §5) on hand-made boards. Where a test is about sharing, every supply's levels add
+// up to the board's people, so a place needs one level of each a person (src/test/made-up-board.ts).
 import { describe, expect, it } from "vitest";
 import { madeUpBoard, warnings } from "../test/made-up-board";
 import type { Board } from "./board";
@@ -156,7 +156,7 @@ describe("rules 2, 5 and 6: what things cost and what comes in", () => {
     g.buy(step(0, 0));
     expect(g.money).toBe(42 - 19);
     expect(g.cost(step(0, 0))).toBe(Infinity);
-    expect(() => g.buy(step(0, 0))).toThrow();
+    expect(() => g.buy(step(0, 0))).toThrow("already at 10");
   });
 
   it("starts turn 1 with 42, carries money over, and pays income for newly served places only", () => {

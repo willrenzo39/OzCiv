@@ -694,3 +694,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the hand-off named the wrong tie as the open rule (a step against a route, which never happens); the one that moves par, two routes tied, was found only by counting. The first ticket list also put seeds 23 and 50, which Renzo is to play unseen, into a committed results file.
 - **Worked:** each rule question came with a count from a copy of par's planner that was first shown to match the simulation on all 100 seeds, so "keep the simulation's reading" was a measured answer.
 - **Rule change to propose:** a hand-off that lists an open rule says how often the case happens, or says that nobody has counted.
+
+## 2027-01-01 — ticket G1, the engine and par (Opus) — status: proposed
+
+- **Went wrong:** the first test that the page stays free would have passed on a page that froze, and the hand-made test for R4's place code passed with the rule deleted. Two reviewers found them by breaking the rules on a copy.
+- **Worked:** the simulation's results file was made before any engine code, so the port was proved on 30 seeds at its first run.
+- **Rule change to propose:** before a ticket's review, break each rule that the ticket's finish line names and see its own test fail.

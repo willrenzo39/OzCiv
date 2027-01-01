@@ -21,7 +21,8 @@ type Priced = { candidate: Candidate; cost: number; ratio: number };
 /**
  * Every investing step, and every route up to 5 hexes (R3). In the order of R4's last ties, because
  * `better` keeps the earlier of two that it cannot tell apart: steps before routes, a step by place
- * and then Food, Production, Science, and a route by cost, its lower end and its other end.
+ * and then Food, Production, Science, and a route by cost, its lower end and its other end, which is
+ * also the simulation's order.
  */
 function shortlist(board: Board): Candidate[] {
   const steps: Candidate[] = board.places.flatMap((_, place) =>
