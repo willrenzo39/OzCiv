@@ -676,3 +676,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** a stray `node play.cjs 22 --help` ran without `OZCIV_GAMES`, so it pointed at Renzo's own save in `games/`. Nothing was written. A new plan search also overstated one plan (75.11, really 74.97) because it counted a later purchase from the first turn.
 - **Worked:** every plan from the new search was priced again with the older script before it was shown, which caught that. Each turn was bought, checked in the log, then ended.
 - **Rule change to propose:** a tool that can write to more than one save takes the save's folder as a required argument, with no default.
+
+## 2027-01-01 — the two questions and the par decision (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** a check that played 100 games one after another hit its time limit and gave nothing; split by seed across eight processes it took 30 seconds.
+- **Worked:** the answers were typed into a copy of the save first, and the spec edits were made by a script on a copy, shown to Renzo, then applied and compared with the copy shown.
+- **Rule change to propose:** a check over many seeds is split by seed from the start, and each part writes its own results.

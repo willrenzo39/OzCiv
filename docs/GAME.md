@@ -1,6 +1,6 @@
 # OzCiv: the playable game
 
-**Status: confirmed by Renzo, 2026-12-27; reviewed by Fable the same day, and the review's two questions answered by Renzo (section 10). Eight more fixes, from a second review on Opus, were approved by Renzo the same day (section 12).** Written from session 8.0's grill (Q1 to Q31, all answered by Renzo). [PLAN.md](PLAN.md) §2.2 asked for the Fable review because the grill ran on Opus. Both reviews argued from the rules and measured the board; neither ran a simulation.
+**Status: confirmed by Renzo, 2026-12-27; reviewed by Fable the same day, and the review's two questions answered by Renzo (section 10). Eight more fixes, from a second review on Opus, were approved by Renzo the same day (section 12).** Written from session 8.0's grill (Q1 to Q31, all answered by Renzo). [PLAN.md](PLAN.md) §2.2 asked for the Fable review because the grill ran on Opus. Both reviews argued from the rules and measured the board; neither ran a simulation. The simulation has run since and its checks pass (section 9), and Renzo kept par at 5 hexes on 2027-01-01 (section 10, R3).
 
 PLAN.md is still the spec for the map. This file is the spec for the game. The words are in [GLOSSARY.md](GLOSSARY.md), under "Game". Numbers in brackets, such as (Q13), point to the answer a rule came from; section 13 lists them. "(review)" marks a rule the Fable review added or made exact; section 11 says why. "(second review)" marks one of the eight later fixes; section 12 says why.
 
@@ -74,15 +74,28 @@ You are a national planner with 20 turns. Each place in Australia supplies some 
    - A struck place supplies nothing and its routes carry nothing for two turns. Supply cannot pass through it, so a network may split (review). Its own people are not served for those two turns, and nothing the player does can prevent that; the warning is for protecting the places that depend on it. A struck capital city is therefore a loss the player has to take: Sydney holds 20.4% of the board's people, so two turns cost up to 2 points of the 20-turn average. Par takes the same hit, and the rules panel says so (second review).
 9. **The end and the score** (Q11, R1). The game ends after turn 20. Each End turn records the share of the board's people who are served. The score is the average of the 20 recorded shares, so every turn counts the same.
 
+**The numbers.** Set by the simulation (section 9).
+
+| Number | Value |
+| --- | --- |
+| Scarcity figure | 1 |
+| Fixed money each turn | 12 |
+| Starting money | 30; turn 1's 12 comes on top |
+| Income per Gold level of a newly served place | 0.05 |
+| Extra cost of a sea crossing | 25 |
+| An investing step | The level it starts from, plus 1: 2 from level 1, up to 10 from level 9 |
+| Places warned each turn | 3 |
+| Starting routes (section 7) | Up to 20 hexes long, each built with a chance of 0.75 |
+
 Housing pressure is not used in the first version.
 
 ## 6. Par
 
 A simple built-in planner plays the same seed under the same rules in the player's browser, and its score, the average of its 20 turns, is par (Q4, Q18, R1). The player is shown par and never the planner's moves, so there is no opponent on the board.
 
-**The planner** (review). In its turn it looks at a **shortlist**: every investing step it can afford, and every route it can afford that is no longer than 15 hexes (second review). There are 1,830 such pairs of places, of 12,246. For each it works out how many more people would be served at this End turn, disruptions already struck or warned included, and divides by the cost. It buys the best one and repeats until nothing affordable serves anyone more; then it ends its turn and keeps the rest of its money. Ties go to the cheaper action, then the lower place code. It never looks more than one action or one turn ahead. That is what the player can beat: a chain of two routes whose first leg serves nobody, a second way round a place that is often struck, and saving for a long route.
+**The planner** (review). In its turn it looks at a **shortlist**: every investing step it can afford, and every route it can afford that is no longer than 5 hexes (R3). There are 435 such pairs of places, of 12,246. For each it works out how many more people would be served at this End turn, disruptions already struck or warned included, and divides by the cost. It buys the best one and repeats until nothing affordable serves anyone more; then it ends its turn and keeps the rest of its money. Ties go to the cheaper action, then the lower place code. It never looks more than one action or one turn ahead. **The main thing the player can see and par cannot is a route longer than 5 hexes** (R3). Par also misses a chain of two routes whose first leg serves nobody, a second way round a place that is often struck, and saving money for a later turn.
 
-**Time limit** (second review). Par is ready within 10 seconds on Renzo's desktop, and is worked out without freezing the page. If the planner cannot meet that, shorten the longest route on its shortlist, never the rules it plays by.
+**Time limit** (second review). Par is ready within 10 seconds on Renzo's desktop, and is worked out without freezing the page. In the simulation it took under 1 second a game in Node on that computer; the browser is not tested. If the planner cannot meet the limit, that goes back to Renzo. Its shortlist is not shortened to save time, because at 4 hexes check 3 fails.
 
 **When par is shown** (second review). From turn 1, beside the player's running average. Until it is ready the page says that it is being worked out; the player can start without it.
 
@@ -112,7 +125,7 @@ A seed sets the starting position and the disruptions (Q7, Q17). The same seed a
 
 No screen is built until a throwaway simulation, kept outside the repository, passes the checks below over 100 seeds (Q26, Q31). Checks 1 to 4 are Renzo's (Q31), made exact by the review. Checks 5 to 8 were added by the review, because the first four would pass some bad games (section 11).
 
-**Words used in the checks.** A score beats another when it is at least 1 percentage point higher. The **stronger search** is par's planner with two changes. It weighs pairs of actions as well as single ones, taking both from 30 candidates: the 15 best single actions by the planner's own measure, and the 15 shortest routes of any length that join two networks (second review). And it may hold money back for a turn. **Random play** spends each turn on affordable actions picked at random until it can afford none.
+**Words used in the checks.** A score beats another when it is at least 1 percentage point higher. The **stronger search** is par's planner with two changes. It weighs pairs of actions as well as single ones, taking both from 60 candidates: the 30 best single actions by the planner's own measure, and the 30 shortest routes of any length that join two networks (second review; raised from 30 by the simulation). And it may hold money back for a turn: only what a better buy would be short of next turn, when that buy is worth more over the turns left. **Random play** spends each turn on affordable actions picked at random until it can afford none.
 
 1. The stronger search beats par on at least 80 of the 100 seeds. Its median lead over par is no more than 15 points, or par is too weak to be a challenge.
 2. Random play scores below par on at least 95 of the 100.
@@ -130,6 +143,8 @@ No screen is built until a throwaway simulation, kept outside the repository, pa
 
 If a check fails, change the numbers first. If that does not fix it, the rule goes back to Renzo.
 
+**The result, 2026-12-27.** All eight checks pass on 100 seeds that were not used for tuning, with the numbers in section 5. Check 1 has the least room: the stronger search beats par on 84 seeds, and the limit is 80. Run the simulation again if a rule, a number or a figure the game reads changes. Of the shortlist lengths tried with these numbers (4, 5, 6, 8 and 15 hexes), only 5 passes both check 1 and check 3.
+
 **What the board looks like**, measured 2026-12-27 from `public/data/`, with each capital city's yields rounded and its distances taken from its city-centre hex (section 3).
 
 - The eight capital cities hold 67.9% of the board's people; Sydney and Melbourne hold 40.1%.
@@ -146,8 +161,9 @@ If a check fails, change the numbers first. If that does not fix it, the rule go
 
 - **R1. When the score is measured: the average of the 20 turns.** This changes Q11's "par is a score at turn 20". Under a last-turn score almost nothing rewarded serving people sooner: the fixed money is the larger share (Q15), most of the income arrives whatever the player does because 117 of 157 places are fully served before the first move, a disruption that ended before turn 19 never touched the score, and saving everything for turn 20 cost only some income. *Turned down:* turn 20 only, with the hoard tactic in check 3 as the only guard.
 - **R2. What the start is: some routes already built** (gap 1). *Turned down:* the seed sets disruptions only, so every game opens on the same empty board and the best opening can be learnt once; and a home place that routes must grow out from, a narrower game than a national planner's.
+- **R3. What par can see: routes up to 5 hexes** (2027-01-01). Par passes the checks at 5 hexes only because it cannot see longer routes: the same planner, allowed 15, beats it on 96 of 100 seeds, by 4.2 points at the median. Renzo finished a game on seed 22 (74.9 against par's 72.0), said that the result felt earned, and kept par as it is, as recommended: the reason to change it was a win that feels automatic. That was one seed, and a Claude session priced every choice, so look at this again once Renzo has played a few games without help. *Turned down:* a par that sees 15 hexes, because clear wins over it are rare (10% of 20 tuning seeds) and winning would need a new meaning; and a new rule that rewards planning ahead, which needs a design session and another simulation.
 
-**For the simulation to set:** the fixed money per turn, income per Gold level, the scarcity figure (start at 1), supply per yield level, the extra cost of a sea crossing, the cost of each investing step, how many places are warned each turn, the starting money, and for the starting routes the longest length and the chance. It may also change the shortlist's 15 hexes and the stronger search's 30 candidates.
+**Set by the simulation:** the numbers in section 5, the shortlist's 5 hexes (section 6) and the stronger search's 60 candidates (section 9). Supply per yield level is no longer a number to set: need is worked out from the board's total supply, so the amount cancels out.
 
 **Later:** the game's look, in its own design session after the simulation passes.
 
@@ -172,7 +188,7 @@ If a check fails, change the numbers first. If that does not fix it, the rule go
 
 **What the review could not settle without the simulation.**
 
-- Where to invest may be a dull choice. A step adds the same supply anywhere, so the cheapest step in the right network is always best. Check 6 shows whether investing is used at all; if it is used but never chosen with thought, that goes back to Renzo.
+- Where to invest may be a dull choice. A step adds the same supply anywhere, so the cheapest step in the right network is always best. Check 6 shows whether investing is used at all; if it is used but never chosen with thought, that goes back to Renzo. Answered since, by one game: check 6 passes, and after seed 22 Renzo said that choosing where to invest was interesting. That game had 11 investing steps, each priced by a Claude session.
 - Whether income is nearly a second fixed amount. Answered since: section 12, fix 2.
 - Sharing by nearest first, one supply at a time, can send Food to one city and Science to another so that neither is served. Whether the player can see and steer that is a question for the design session.
 
@@ -193,7 +209,7 @@ Run on Opus after Fable's, by the session that wrote the first draft, so it was 
 | 7. A struck capital | The player cannot prevent the loss, though the warning suggests otherwise | Accepted, and said in the rules panel (rule 8) |
 | 8. Fleurieu - Kangaroo Island | Its 60,395 people always paid for a sea crossing, though the Fleurieu Peninsula is mainland | Counts as mainland (rule 2) |
 
-The figures in fixes 2 and 4 assume a scarcity figure of 1 and leave out the starting routes, so the simulation measures both again.
+The figures in fixes 2 and 4 assume a scarcity figure of 1 and leave out the starting routes, so the simulation measured both again, with the starting routes and the numbers in section 5. Fix 4: on 20 seeds, 7 of 857 routes lowered the share served, the worst by 4.3 points. Fix 2: at the median seed the places that can ever pay hold 66 Gold levels, and no turn's income passed 3.75, against the fixed 12.
 
 ## 13. The answers
 
@@ -232,5 +248,6 @@ The figures in fixes 2 and 4 assume a scarcity figure of 1 and leave out the sta
 | 31 | Simulation | Four checks over 100 seeds |
 | R1 | When the score is measured | The average of the 20 turns |
 | R2 | The start | Some routes already built; no home place |
+| R3 | What par can see | Routes up to 5 hexes |
 
 The recommendations and the options turned down are in [ADR-0016](decisions/0016-playable-game.md).
