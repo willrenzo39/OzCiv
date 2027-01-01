@@ -94,6 +94,20 @@ describe("a place as the screen shows it", () => {
     expect(second).toMatchObject({ served: 1, full: true, holdsBack: [] });
   });
 
+  it("keeps Food, Production and Science apart", () => {
+    const uneven = madeUpBoard([
+      { code: "1", at: 0, people: 4, yields: [1, 2, 3] },
+      { code: "9", at: 500, people: 6, yields: [9, 8, 7] },
+    ]);
+    const game = new Game(uneven, 1, { startingRoutes: [], disruptions: [] });
+    game.beginTurn();
+    expect(lookAt(game).places[0]).toMatchObject({
+      needMet: [0.25, 0.5, 0.75],
+      levels: [1, 2, 3],
+      holdsBack: [0],
+    });
+  });
+
   it("marks a struck place, and its routes as out of use, for two turns after the warning", () => {
     const game = new Game(small, 1, { ...start, disruptions: [[], [1]] });
     game.beginTurn();

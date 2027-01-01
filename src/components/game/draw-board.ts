@@ -18,6 +18,10 @@ const HATCH_GAP_PX = 6;
 /** A mark's radius in CSS px, at every zoom. */
 const MARK = 7.5;
 const MARK_EDGE = 1.5;
+/** A route's ink line, the cream case round it, and the dashes of one out of use, in CSS px. */
+export const ROUTE_WIDTH = 2.2;
+export const ROUTE_CASE = 2.4;
+export const ROUTE_DASH = [5, 4.5];
 
 type Ctx = CanvasRenderingContext2D;
 export type Frame = { view: View; size: Size; margin: Margin; dpr: number };
@@ -74,18 +78,15 @@ export function drawGround(ctx: Ctx, map: BoardMap, look: Look, frame: Frame) {
     }
   };
   // In use: an ink line in a cream case. Out of use: ink dashes on the same case.
-  for (const [inUse, width] of [
-    [false, 2.2],
-    [true, 2.2],
-  ] as const) {
+  for (const inUse of [false, true]) {
     lines(inUse);
     ctx.strokeStyle = MAP.select;
-    ctx.lineWidth = width + 2.4;
+    ctx.lineWidth = ROUTE_WIDTH + ROUTE_CASE;
     ctx.stroke();
     ctx.strokeStyle = UI.ink;
-    ctx.lineWidth = width;
+    ctx.lineWidth = ROUTE_WIDTH;
     ctx.lineCap = inUse ? "round" : "butt";
-    ctx.setLineDash(inUse ? [] : [5, 4.5]);
+    ctx.setLineDash(inUse ? [] : ROUTE_DASH);
     ctx.stroke();
     ctx.setLineDash([]);
   }

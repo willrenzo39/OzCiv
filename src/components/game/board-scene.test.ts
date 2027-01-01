@@ -11,6 +11,7 @@ import {
   boardMap,
   boardNames,
   boardScene,
+  namePlate,
   placeAt,
   placePlates,
   readHexFile,
@@ -140,6 +141,54 @@ describe("the names on the board", () => {
         .sort(),
     );
     expect(banners).toEqual([]);
+  });
+
+  it.each([
+    [680, 668],
+    [840, 848],
+    [1320, 1028],
+  ])(
+    "put the name of a place pointed at clear of the capitals' labels at %i x %i",
+    (width, height) => {
+      const size = { width, height };
+      const view = nationalView({
+        ...size,
+        bands: { top: 0, right: 0, bottom: 0 },
+        windowWidth: width + 600,
+      });
+      const names = boardNames(map, look);
+      const { capitals } = placePlates(names, view, size, measure);
+      const hidden = board.places.flatMap((place, i) => {
+        if (place.capital) return [];
+        const plate = namePlate(
+          map,
+          { place: i, pointedAt: false },
+          view,
+          size,
+          measure,
+          capitals,
+        )!;
+        expect(plate.text).toBe(place.name.toUpperCase());
+        const [x0, y0, x1, y1] = plate.box;
+        expect(Math.min(x0, y0, width - x1, height - y1)).toBeGreaterThan(0);
+        return capitals.some((c) => near(plate.box, c.box, 0))
+          ? [place.name]
+          : [];
+      });
+      expect(hidden).toEqual([]);
+    },
+  );
+
+  it("name a place off the map only while it is pointed at", () => {
+    const size = { width: 840, height: 848 };
+    const i = index("Kimberley");
+    const { x, y } = map.centres[i];
+    // Its hex is 75 px past the left edge.
+    const view = { cx: x + (420 + 75) / 9, cy: y, s: 9 };
+    const named = (pointedAt: boolean) =>
+      namePlate(map, { place: i, pointedAt }, view, size, measure, []);
+    expect(named(false)).toBeNull();
+    expect(named(true)!.box[0]).toBeGreaterThan(0);
   });
 
   it("keep a capital's level close in, after its name", () => {

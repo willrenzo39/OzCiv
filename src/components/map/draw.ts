@@ -422,7 +422,7 @@ export type OverlayFrame = {
   compare: number;
 };
 
-export function boundaryPath(
+function boundaryPath(
   ctx: CanvasRenderingContext2D,
   scene: BaseScene,
   topo: Topology,

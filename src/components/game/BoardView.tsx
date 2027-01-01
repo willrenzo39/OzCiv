@@ -4,9 +4,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Look } from "../../game/look";
+import { MAP, UI } from "../../lib/tokens";
 import { ZoomButtons } from "../map/ZoomButtons";
 import { BoardController } from "./BoardController";
 import type { BoardMap } from "./board-scene";
+import { ROUTE_CASE, ROUTE_DASH, ROUTE_WIDTH } from "./draw-board";
 import { FULL, SHORT, STRUCK } from "./tokens";
 
 export function BoardView({
@@ -99,10 +101,10 @@ function Legend() {
       <span className={row}>
         <svg viewBox="0 0 26 14" className={key} aria-hidden="true">
           <rect width="26" height="14" fill={STRUCK} />
-          <circle cx="13" cy="7" r="6" fill="#1c1a17" stroke="#fffaf0" />
+          <circle cx="13" cy="7" r="6" fill={UI.ink} stroke={MAP.select} />
           <path
             d="M10.5 4.5l5 5M15.5 4.5l-5 5"
-            stroke="#fffaf0"
+            stroke={MAP.select}
             strokeWidth="1.6"
           />
         </svg>
@@ -112,27 +114,31 @@ function Legend() {
         <svg viewBox="0 0 26 14" className={key} aria-hidden="true">
           <path
             d="M13 1l7 12H6z"
-            fill="#fffaf0"
-            stroke="#1c1a17"
+            fill={MAP.select}
+            stroke={UI.ink}
             strokeWidth="1.5"
             strokeLinejoin="round"
           />
-          <path d="M13 5.5v3.5M13 10.6v.6" stroke="#1c1a17" strokeWidth="1.5" />
+          <path d="M13 5.5v3.5M13 10.6v.6" stroke={UI.ink} strokeWidth="1.5" />
         </svg>
         Warned: struck next turn
       </span>
       {[
-        { name: "Route", dash: undefined, width: 2.2 },
-        { name: "Route out of use", dash: "5 4.5", width: 2.2 },
-      ].map(({ name, dash, width }) => (
+        { name: "Route", dash: undefined },
+        { name: "Route out of use", dash: ROUTE_DASH.join(" ") },
+      ].map(({ name, dash }) => (
         <span key={name} className={row}>
           <svg viewBox="0 0 26 14" className={key} aria-hidden="true">
             <rect width="26" height="14" fill={FULL} />
-            <path d="M0 7h26" stroke="#fffaf0" strokeWidth={width + 2.4} />
             <path
               d="M0 7h26"
-              stroke="#1c1a17"
-              strokeWidth={width}
+              stroke={MAP.select}
+              strokeWidth={ROUTE_WIDTH + ROUTE_CASE}
+            />
+            <path
+              d="M0 7h26"
+              stroke={UI.ink}
+              strokeWidth={ROUTE_WIDTH}
               strokeDasharray={dash}
             />
           </svg>

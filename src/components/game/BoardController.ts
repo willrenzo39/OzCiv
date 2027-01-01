@@ -3,7 +3,6 @@
 // (src/components/map/controller.ts): the base and the names move as bitmaps while a gesture lasts and
 // are redrawn when it settles; the overlay, with the outlines, is redrawn every frame.
 import type { Look } from "../../game/look";
-import { bannerStyle, makePlate, movedInside } from "../../lib/names";
 import { MOTION } from "../../lib/tokens";
 import {
   clampView,
@@ -34,6 +33,8 @@ import { drawPlate } from "../map/plate";
 import {
   boardNames,
   boardScene,
+  isOnMap,
+  namePlate,
   placeAt,
   placePlates,
   type BoardMap,
@@ -136,16 +137,20 @@ export class BoardController {
     this.request();
   }
 
-  /** The place picked, or -1. One that is off the edge is brought to the middle. */
+  /**
+   * The place picked, or -1. One that is off the edge is brought to the middle, unless it was picked
+   * on the map (`onUp`), which leaves the view where it is.
+   */
   pick(place: number) {
     if (place === this.picked) return;
     this.picked = place;
     if (place >= 0 && this.size.width > 0) {
       const { x, y } = this.map.centres[place];
-      const at = mapToScreen(this.view, this.size, x, y);
-      const { width, height } = this.size;
-      if (at.x < 0 || at.y < 0 || at.x > width || at.y > height)
-        this.setView(clampView({ ...this.view, cx: x, cy: y }, this.vp()));
+      if (!isOnMap(mapToScreen(this.view, this.size, x, y), this.size)) {
+        const { s } = this.zoom?.to ?? this.view;
+        this.zoom = null;
+        this.setView(clampView({ cx: x, cy: y, s }, this.vp()));
+      }
     }
     this.request();
   }
@@ -259,7 +264,9 @@ export class BoardController {
       this.stale = false;
       this.move(`translate(${-margin.x}px, ${-margin.y}px)`);
       const data = this.root.dataset;
-      data.s = view.s.toFixed(2);
+      data.s = String(view.s);
+      data.cx = String(view.cx);
+      data.cy = String(view.cy);
       data.ready = "true";
     } else this.move(`translate(${t.tx}px, ${t.ty}px) scale(${t.k})`);
 
@@ -272,7 +279,7 @@ export class BoardController {
       selected: this.picked,
       compare: -1,
     });
-    this.nameOne(this.hover >= 0 ? this.hover : this.picked);
+    this.nameOne();
     if (this.rings) {
       const k = Math.min(1, (now - this.rings.start) / RING_MS);
       drawRings(overlay, map, this.rings.places, k, frame);
@@ -281,28 +288,28 @@ export class BoardController {
     if (this.zoom || this.rings) this.request();
   }
 
-  /** Far out only the capitals are named, so the place pointed at or picked is named here. */
-  private nameOne(place: number) {
-    const { view, size, dpr, map } = this;
-    const tier = zoomTier(view.s);
-    if (place < 0 || tier !== "national") return;
-    const { name, capital } = map.board.places[place];
-    if (capital) return;
-    const { x, y } = map.centres[place];
-    const at = mapToScreen(view, size, x, y);
-    const plate = makePlate(
-      "banner",
-      place,
-      name.toUpperCase(),
-      bannerStyle("state"),
-      null,
-      at.x,
-      at.y - 12,
+  /** Names the place pointed at, or else the one picked, far out (`namePlate`). */
+  private nameOne() {
+    const { view, size, dpr, map, hover } = this;
+    const place = hover >= 0 ? hover : this.picked;
+    if (
+      place < 0 ||
+      map.board.places[place].capital ||
+      zoomTier(view.s) !== "national"
+    )
+      return;
+    const plate = namePlate(
+      map,
+      { place, pointedAt: place === hover },
+      view,
+      size,
       this.measureText,
+      placePlates(this.names, view, size, this.measureText).capitals,
     );
+    if (!plate) return;
     const { overlay } = this.ctx;
     overlay.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawPlate(overlay, movedInside(plate, size), false);
+    drawPlate(overlay, plate, false);
     overlay.letterSpacing = "0em";
   }
 
@@ -353,7 +360,10 @@ export class BoardController {
     const { press } = this;
     if (!e.isPrimary || !press) return;
     this.press = null;
-    if (!press.dragging) this.onPick(this.under(press));
+    if (press.dragging) return;
+    this.picked = this.under(press);
+    this.request();
+    this.onPick(this.picked);
   }
 
   private onWheel(e: WheelEvent) {

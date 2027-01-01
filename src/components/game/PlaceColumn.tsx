@@ -57,6 +57,7 @@ function List({
   last,
 }: Props & { query: string; onQuery: (query: string) => void; last: number }) {
   const list = useRef<HTMLUListElement>(null);
+  const search = useRef<HTMLInputElement>(null);
   const [at, setAt] = useState(last);
   const wanted = normalise(query);
   const shown = [...places.keys()]
@@ -66,11 +67,13 @@ function List({
 
   const rowOf = (place: number) =>
     list.current?.querySelector<HTMLElement>(`[data-place="${place}"]`);
+  // Back from a place: to its row, or to the search when that leaves the place out.
   useEffect(() => {
-    if (last >= 0)
-      list.current
-        ?.querySelector<HTMLElement>(`[data-place="${last}"]`)
-        ?.focus();
+    if (last < 0) return;
+    const row = list.current?.querySelector<HTMLElement>(
+      `[data-place="${last}"]`,
+    );
+    (row ?? search.current)?.focus();
   }, [last]);
 
   const go = (place: number | undefined) => {
@@ -98,6 +101,7 @@ function List({
       <div className="flex-none border-b-2 border-ink px-4 pt-3.5 pb-3">
         <h2 className={HEAD}>{places.length} places</h2>
         <input
+          ref={search}
           type="text"
           aria-label="Search places"
           placeholder="Search places"

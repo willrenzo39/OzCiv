@@ -129,14 +129,18 @@ describe("the board file", () => {
     const written = () => JSON.parse(JSON.stringify(file));
     expect(readBoardFile(written())).toEqual(file);
     const [place] = file.places;
+    expect(
+      readBoardFile({ version: 1, placeOf: [0], places: [place] }).places,
+    ).toEqual([place]);
     for (const bad of [
       null,
       "<!doctype html>",
       { version: 1 },
       { ...written(), version: 2 },
       { ...written(), places: [] },
-      { ...written(), places: [{ ...place, people: null }] },
-      { ...written(), places: [{ ...place, yields: [1, 2] }] },
+      { version: 1, placeOf: [0], places: [{ ...place, people: null }] },
+      { version: 1, placeOf: [0], places: [{ ...place, yields: [1, 2] }] },
+      { version: 1, placeOf: [0], places: [{ ...place, landmass: undefined }] },
       { ...written(), placeOf: undefined },
       { ...written(), placeOf: [157] },
     ])

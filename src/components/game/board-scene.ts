@@ -5,6 +5,8 @@ import { levelText, type Look } from "../../game/look";
 import { KIND_COAST_RING, KIND_INSET, type HexFile } from "../../lib/data";
 import { hexCentre, type Point } from "../../lib/hex";
 import {
+  bannerStyle,
+  makePlate,
   movedInside,
   near,
   placeNames,
@@ -15,8 +17,9 @@ import {
   type RegionName,
 } from "../../lib/names";
 import { MAP } from "../../lib/tokens";
-import { zoomTier, type View } from "../../lib/view";
+import { mapToScreen, zoomTier, type View } from "../../lib/view";
 import { buildTopology, hexAtPoint, type Topology } from "../../lib/topology";
+import type { Size } from "../map/camera";
 import { emptyGlyphs, layOut, type BaseScene } from "../map/scene";
 import { servedColour } from "./tokens";
 
@@ -172,7 +175,7 @@ export function boardNames(map: BoardMap, look: Look): BoardNames {
 export function placePlates(
   names: BoardNames,
   view: View,
-  size: { width: number; height: number },
+  size: Size,
   measure: Measure,
 ): { capitals: Plate[]; banners: Plate[] } {
   if (zoomTier(view.s) !== "national") {
@@ -190,21 +193,83 @@ export function placePlates(
     for (const plate of alone.cityLabels) {
       const aside = plate.w / 2 + 2 * view.s + 6;
       const down = plate.h + 2 * view.s + 10;
-      const spots = [
-        plate,
-        ...[
+      const boxes = capitals.map((other) => other.box);
+      capitals.push(
+        clearOf(boxes, plate, size, [
           [-aside, down / 2],
           [aside, down / 2],
           [0, down],
           [-aside, down],
           [aside, down],
-        ].map(([dx, dy]) => movedInside(shift(plate, dx, dy), size)),
-      ];
-      const free = spots.find((p) =>
-        capitals.every((other) => !near(p.box, other.box, 0)),
+        ]),
       );
-      capitals.push(free ?? plate);
     }
   }
   return { capitals, banners: [] };
+}
+
+/** A plate where it is, or moved by the first of `moves` that clears the boxes, or where it is if none does. */
+function clearOf(
+  boxes: readonly Plate["box"][],
+  plate: Plate,
+  size: Size,
+  moves: readonly (readonly [number, number])[],
+): Plate {
+  const clear = (p: Plate) => boxes.every((box) => !near(p.box, box, 0));
+  if (clear(plate)) return plate;
+  for (const [dx, dy] of moves) {
+    const moved = movedInside(shift(plate, dx, dy), size);
+    if (clear(moved)) return moved;
+  }
+  return plate;
+}
+
+/** Whether a point of the map element, in CSS px, is on it. */
+export const isOnMap = ({ x, y }: Point, { width, height }: Size) =>
+  x >= 0 && y >= 0 && x <= width && y <= height;
+
+/** Px from the hex a place is measured from to its name, which a mark's radius fits in. */
+const NAME_OFF = 12;
+/** Where a name may move to, the nearest first. */
+const NAME_MOVES = Array.from({ length: 41 * 31 }, (_, i) => [
+  ((i % 41) - 20) * 10,
+  (Math.floor(i / 41) - 15) * 8,
+]).sort((a, b) => Math.hypot(...a) - Math.hypot(...b)) as [number, number][];
+
+/**
+ * Far out only the capitals are named, so the place pointed at or picked gets its name here: over its
+ * hex, or at the nearest spot where no capital's label hides it. A place that is only picked has no
+ * name while its hex is off the map.
+ */
+export function namePlate(
+  map: BoardMap,
+  { place, pointedAt }: { place: number; pointedAt: boolean },
+  view: View,
+  size: Size,
+  measure: Measure,
+  capitals: readonly Plate[],
+): Plate | null {
+  const { x, y } = map.centres[place];
+  const at = mapToScreen(view, size, x, y);
+  if (!pointedAt && !isOnMap(at, size)) return null;
+  const plate = makePlate(
+    "banner",
+    place,
+    map.board.places[place].name.toUpperCase(),
+    bannerStyle("state"),
+    null,
+    at.x,
+    at.y - NAME_OFF,
+    measure,
+  );
+  const mark = NAME_OFF - 3;
+  return clearOf(
+    [
+      ...capitals.map((capital) => capital.box),
+      [at.x - mark, at.y - mark, at.x + mark, at.y + mark],
+    ],
+    movedInside(plate, size),
+    size,
+    NAME_MOVES,
+  );
 }

@@ -178,6 +178,7 @@ export function readBoardFile(raw: unknown): BoardFile {
   const isPlace = (p: Partial<Place> | null) =>
     typeof p?.code === "string" &&
     typeof p.name === "string" &&
+    typeof p.landmass === "string" &&
     numbers(p.yields, 3) &&
     numbers([p.people, p.gold, p.hazard, p.q, p.r], 5);
   const { places, placeOf } = file ?? {};

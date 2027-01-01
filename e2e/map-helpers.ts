@@ -118,7 +118,7 @@ export async function pixelAt(page: Page, x: number, y: number): Promise<Rgba> {
 
 export function expectColour(
   actual: Rgba,
-  expected: [number, number, number],
+  expected: readonly [number, number, number],
   within = 3,
 ) {
   for (let i = 0; i < 3; i++) {
