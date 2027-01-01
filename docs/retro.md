@@ -664,3 +664,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the choice lists stop at the money in hand, so the Tasmania link (38, about +5 points) appeared on turn 13 with no warning a turn earlier that it was worth saving for.
 - **Worked:** the save's line count was checked before each purchase and the log after it, before `end`; all four turns matched the choice and every share came out as priced.
 - **Rule change to propose:** a list limited by what can be paid for also names the next thing just out of reach, with its price.
+
+## 2027-01-01 — turns 14 to 16 of the chat game (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** the turn 15 list priced the five Adelaide routes to turn 18 before turn 18's disruptions were known; on turn 16 Caloundra cut that figure, and the plan needed a detour it had not named.
+- **Worked:** pricing plans over several turns with the real money rule. It showed that the later Adelaide routes could wait two turns at no loss.
+- **Rule change to propose:** a plan over several turns is shown with its money left each turn and the first turn each purchase has any effect.

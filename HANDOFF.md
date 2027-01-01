@@ -1,4 +1,4 @@
-# HANDOFF — 2027-01-01 — Renzo is playing seed 22 in chat, now at turn 14; par is still undecided
+# HANDOFF — 2027-01-01 — Renzo is playing seed 22 in chat, now at turn 17; par is still undecided
 
 ## Goal
 
@@ -30,42 +30,42 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
   | 11 | Four detours (Moira, Upper Murray, Southern Highlands, Cairns) | 13 | 76.2% | 73.5% |
   | 12 | Albury detour, East Gippsland, Mildura | 11 | 77.7% | 74.3% |
   | 13 | Both detours (Armidale, Swan Hill) | 8 | 78.2% | 74.8% |
-  | Average | | | 71.4% | 71.0% |
+  | 14 | Both detours (Noosa, Geelong) and the Tasmania link: four routes | 42 | 82.1% | 71.2% |
+  | 15 | Surf Coast detour, two science investments | 6 | 83.4% | 72.1% |
+  | 16 | Adelaide join (Mildura to Murray and Mallee), Noosa detour, Perth science | 15 | 73.4% | 71.7% |
+  | Average | | | 72.9% | 71.1% |
 
 - **Read a win or a loss with care.** I made every set he chose from. On turns 4 to 6 he took the first button shown, so from turn 7 the choices are numbered, cheapest first, with no buttons. He has given no reason for any choice, though asked more than once. He has beaten par's share on every turn since turn 5, and his average passed par's on turn 12.
-- **How his choices arrive:** on turns 7 to 13 he typed them in the session that started the playing session ("OzCiv chat game seed 22"), which passed on his exact words and did not touch the save.
-- **Now: turn 14 of 20, 42.65 money, nothing bought this turn, 77.6% served, his average 71.4%, par 72.0% (its 20-turn result).** The save's last line (123) is a `quit` on turn 14. Disrupted now and back on turn 15: South East Coast, Albury, Heathcote - Castlemaine - Kyneton. Disrupted on turns 14 and 15: Wellington, Loddon - Elmore, Armidale. Warned, disrupted on turns 15 and 16: Geelong, East Pilbara, Noosa.
-- **Largest places short:** Sydney 73% (production), Melbourne 67% (production), Perth 34% (science), Adelaide 37% (science), Murray and Mallee 64% (science), Grampians 81% (science).
-- **If he buys nothing,** turn 15 is 62.4%: Sydney falls from 73% to 39%, Melbourne from 67% to 46%, Brisbane from 100% to 67%. Noosa causes most of it: without that one disruption it would be 76.1%.
-- **Turn 14 choices, priced** (share on turns 14, 15 and 17 if nothing else is bought; buying nothing gives 77.6, 62.4, 81.4). He was shown this list at the end of the session that wrote this note:
-  1. Noosa detour, 1 (Nambour to Gympie - Cooloola): 77.6, 75.9, 81.4.
-  2. Geelong detour, 3 (Ballarat to Colac - Corangamite): 77.6, 63.1, 81.4. With choice 1, turn 15 is 78.2.
-  3. South Coast, 4 (Queanbeyan to South Coast): 77.7, 63.1, 81.6.
-  4. Two science investments, 4 (Wheat Belt - South, Murray and Mallee): 78.0, 62.8, 81.7.
-  5. Second East Gippsland route, 5 (Gippsland - East to Latrobe Valley): 78.0, 62.6, 81.4. Melbourne 67% to 69% now.
-  6. Gold Coast production, 6 (invest in Mudgeeraba, Robina, Surfers Paradise): 77.9, 62.7, 81.7. Sydney 73% to 74%.
-  7. Snowy link, 7 (Snowy Mountains to Gippsland - East): 78.0, 63.1, 81.4. Sydney 73% to 75%.
-  8. Perth link, 15 (Albany to Esperance): 78.4, 63.3, 82.2. Perth 34% to 44%.
-  9. Broken Hill link, 15 (Broken Hill and Far West to Mid North): 78.4, 62.5, 82.2. Melbourne 67% to 71%.
-  10. Perth link plus four science investments, 26 (two in Wheat Belt - South, one each in Wheat Belt - North and Esperance): 79.1, 63.9, 82.9. Perth 34% to 51%.
-  11. Adelaide, 32 (five routes): 78.4, 62.8, 82.1. Adelaide 37% to 48%.
-  12. Arnhem link, 32 (Far North to East Arnhem): 79.6, 62.4, 83.4. Sydney 73% to 82%.
-  13. Gascoyne link, 33 (Wheat Belt - North to Gascoyne): 79.5, 64.0, 83.3. Perth 34% to 56%, 52% while East Pilbara is out.
-  14. Tasmania link, 38 (Gippsland - South West to Devonport, 37, then Burnie - Ulverstone to Devonport, 1): 82.1, 65.9, 86.2. Melbourne 67% to 89%.
-  - Mixes: A = 1+2 (cost 4): 77.6, 78.2, 81.4. B = A+5 (9): 78.0, 78.7, 81.4. C = A+3+4+6 (18): 78.4, 79.0, 82.2. D = C+8 (33): 79.2, 79.8, 83.0. E = C+9 (33): 79.2, 79.8, 83.0. F = A+12 (36): 79.6, 80.0, 83.4. G = A+13 (37): 79.5, 79.8, 83.3. H = A+3+6+10 (40): 79.6, 80.2, 83.4. I = A+3+4+8+9 (42): 79.7, 80.3, 83.5. J = A+14 (42): 82.1, 83.0, 86.2, leaving 0.65.
-- **NEXT: get Renzo's turn 14 choice** (show the turn as above unless he has already given it), buy exactly that, check it in the log, end the turn and show turn 15 in the same form. After the game, what happens to par. No screen before that. `docs/GAME.md` is unchanged; REPORT.md lists the edits to propose.
+- **How his choices arrive:** on turns 7 to 16 he typed them in the session that started the playing session ("OzCiv chat game seed 22"), which passed on his exact words and did not touch the save. Its messages also carry its own arithmetic to check; say if it is wrong.
+- **Now: turn 17 of 20, 18.35 money, nothing bought this turn, 73.8% served, his average 72.9%, par 72.0% (its 20-turn result).** The save's last line (149) is a `quit` on turn 17. He finishes above par if his last four turns average more than 68.3%. Back this turn: Geelong, East Pilbara, Noosa. Out, back on turn 18: Greater Melbourne, Gippsland - South West, Darling Downs (West). Out on turns 17 and 18: Alice Springs, Caloundra, Kempsey. Warned, out on turns 18 and 19: Gascoyne, Burnett, Shepparton.
+- **Only Perth is short** (40%, science). Sydney falls from 100% to 68% on turn 18, mainly because Melbourne comes back; the priced choices and plans lift it to 72% at most.
+- **If he buys nothing:** 84.1% on turn 18, 85.7% on turn 19, 87.8% on turn 20; final average 74.9. Only Perth purchases raise turn 17; everything else works from turn 18 and costs the same then.
+- **Turn 17 choices, priced** (turns 17, 18, 20, then the final average, if nothing else is bought and no new warning comes). He was shown this list at the end of the session that wrote this note:
+  1. Shepparton detour, 3 (Heathcote - Castlemaine - Kyneton to Upper Goulburn Valley): 73.8, 84.6, 87.8, 74.94.
+  2. South Coast, 4 (Queanbeyan to South Coast): 73.8, 84.6, 87.9, 74.94.
+  3. Lower North to Mid North, 4: 73.8, 84.4, 88.5, 74.96.
+  4. Perth science, 4 (Wheat Belt - South, one step; a second adds nothing): 74.0, 84.2, 87.9, 74.93.
+  5. Gold Coast production, 6 (Mudgeeraba, Robina, Surfers Paradise): 73.8, 84.4, 88.1, 74.94.
+  6. Choice 3 plus Mid North to Eyre Peninsula and South West, 11: 73.8, 85.1, 89.2, 75.07.
+  7. Choice 3 plus Mid North to Outback - North and East, 13: 73.8, 85.4, 89.5, 75.11.
+  8. Perth link, 15 (Albany to Esperance): 74.6, 84.9, 88.6, 75.06. Perth 40% to 49%.
+  9. Perth link plus science in Esperance, 18: 74.8, 85.1, 88.8, 75.10. Perth 51%.
+  - Mixes: A = 1+2 (7): 73.8, 85.2, 87.9, 74.98. B = 1+2+3 (11): 73.8, 85.5, 88.7, 75.08. C = 1+2+3+4 (15): 74.0, 85.6, 88.9, 75.11. D = 1+7 (16): 73.8, 85.9, 89.5, 75.17. E = 1+2+6 (18): 73.8, 86.2, 89.3, 75.17. F = 1+8 (18): 74.6, 85.5, 88.6, 75.11.
+  - Plans over several turns: P1, the other four Adelaide routes (24) on turn 18, money 31.7, 7.7 spare: 73.8, 86.3, 90.3, 75.25. P2, P1 plus choices 1 and 2 on turn 18 (31, 0.7 spare): 73.8, 87.4, 90.4, 75.35. P3, P1 plus choice 1, then the Perth link on turn 19: 73.8, 86.9, 91.1, 75.39. P4, Perth link now, choices 1 and 7 on turn 18, the last two Adelaide routes on turn 19: 74.6, 86.8, 91.1, 75.42. P5, P1, then the Arnhem link (32) on turn 20: 73.8, 86.3, 92.2, 75.35. The Arnhem link on turn 18 is 0.3 short.
+- **NEXT: get Renzo's turn 17 choice** (show the turn as above unless he has already given it), buy exactly that, check it in the log, end the turn and show turn 18 in the same form. After turn 20, what happens to par. No screen before that. `docs/GAME.md` is unchanged; REPORT.md lists the edits to propose.
 
-### What the chat game has shown so far (13 turns, one seed)
+### What the chat game has shown so far (16 turns, one seed)
 
-- Turn 1 was close to mechanical: "most unused supply for the least money" led to the same first routes par bought. Later turns have real trade-offs, because a disruption can cut a network and the ways round it cost money.
-- A disruption warned one turn ahead hit the city he had just paid to finish (Brisbane, turns 3 and 4). The long Queensland link was then cut by the warnings of turns 6 and 7, one after the other; each way round was cheap (1 to 9).
+- Turn 1 was close to mechanical: "most unused supply for the least money" led to par's own first routes. Later turns have real trade-offs, because a disruption can cut a network and the ways round it cost money.
+- Disruptions hit the city he had just paid to finish (Brisbane, turns 3 and 4) and cut the long Queensland link twice (turns 6 and 7); each way round was cheap (1 to 9).
 - Several networks join more cheaply through a neighbour than straight to a city (North Queensland by Mackay). A screen must make that visible; a list of direct routes hides it.
-- **"The effect before paying" (GAME.md section 8) shows this End turn only.** The Queensland routes and both turn 6 detours showed +0.00 when bought, and paid off a turn later. A screen that shows only that figure makes good purchases look useless.
+- **"The effect before paying" (GAME.md section 8) shows this End turn only.** Detours and first legs show +0.00 when bought and pay off a turn or two later, so that figure alone makes good purchases look useless.
 - **Pairs matter.** On turn 7 one detour alone lowers the share and the pair raises it by 6.8 points on turn 8. Pricing one route at a time hides that.
-- **Joining networks moves need as well as supply.** The south-east join took Melbourne from 40% to 71% and Sydney from 89% to 69% in one purchase. It also closes off the big Adelaide route set (24 for 100% before the join). A screen must show who loses.
-- Every share shown on turns 7 to 13 came out as priced, this turn and the next.
-- **The ways round have become upkeep (my reading).** They show +0.00 when bought. From turn 10 a warned disruption threatened a long link to Sydney, Melbourne or Brisbane every turn, and the way round cost 1 to 6. On turn 14, 1 money is worth 13.5 points next turn. That is hardly a choice.
-- **Saving for a big link is the other real choice,** and a list cut off at the money in hand hides it: the Tasmania link (38) appeared only on turn 13, when he could first pay for it.
+- **Joining networks moves need as well as supply.** The south-east join took Melbourne from 40% to 71% and Sydney from 89% to 69% in one purchase. A screen must show who loses.
+- Every share shown on turns 7 to 16 came out as priced, this turn and the next. Further out, new warnings change it: turn 18 was priced at 86.6 on turn 16 and at 84.1 on turn 17.
+- **The ways round have become upkeep (my reading).** From turn 10 a warned disruption threatened a long link to a big city almost every turn, and the way round cost 1 to 6. On turn 14, 1 money was worth 13.5 points next turn. That is hardly a choice.
+- **Nothing has to be bought before the turn it works on.** Purchases count at End turn, so a way round can wait until the disruption is on, at the same price. Waiting also shows the next warnings first.
+- **Saving for a big link is the other real choice,** and a list cut off at the money in hand hides it: the Tasmania link (38) appeared only on turn 13, when he could first pay for it. From turn 15 the list also names links above the money in hand.
 
 ## Key files and commands
 
@@ -76,15 +76,16 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 - **Playing in chat**, all in `C:\Users\RenzoWill\Documents\spikes\ozciv-game-sim\`:
   - To buy and end a turn, pipe the moves into the real program from that folder in Git Bash: `printf 'r\nroute A to B\ny\nend\nquit\n' | OZCIV_GAMES="$(cygpath -w "$PWD/games-chat")" node play.cjs 22`. `r` resumes; each `route` asks y/n. `end` cannot be undone.
   - `bash chat-turn.sh`: every search for the current turn at once, trimmed, about 10 seconds: single routes, pairs, ways round the warned disruptions, directions, and who loses next turn if nothing is bought. It names only routes he can pay for.
-  - `source ./chat-names.sh`, then `node chat-sets.cjs "J::$DET1;$DET2;$TASMANIA"`: prices named sets, investing included, over four turns. The file holds the standing choices; change its two detours each turn and drop what has been bought.
+  - `source ./chat-names.sh`, then `node chat-sets.cjs "B::$DET1; $SOUTHCOAST; $LN"`: prices named sets, investing included, over four turns. The file holds the standing choices; change its detour each turn and drop what has been bought.
+  - `node chat-path.cjs "P2::/$ADELAIDE4; $DET1; $SOUTHCOAST"`: a plan over turns (`/` separates them) with the real money rule and the final average. `node chat-big.cjs 50`: links above the money in hand. `node chat-round.cjs 1 6 "A > B"`: cheap routes that raise the share that many turns ahead, on top of a set.
   - `node chat-cut.cjs "Geelong" "Noosa"`: next turn's share without each named disruption. `node chat-par.cjs`: par against him, finished turns only.
-  - `node chat-check.cjs 13 8 "A > B; C > D"`: does the log hold exactly these routes on that turn, at that cost? Run it after buying and before `end`. The other `chat-*.cjs` files say on their first line how to call them.
+  - `node chat-log.cjs 17`: what the log holds as bought on that turn, with the total. Run it after buying and before `end`. (`chat-check.cjs` compares routes only.) The other `chat-*.cjs` files say on their first line how to call them. Run separate pricing calls at the same time with `&` and `wait`.
   - All of these work on copies, buy nothing and use only disruptions already warned. Buy first, check the log's cost, then `end`.
 - The answers to Q1 to Q31 are the table in GAME.md section 13.
-- The hand-off before this one is `docs/handoff-archive/HANDOFF-2027-01-01-1449.md`. The one with the L9 session's test record and the full wording of each answer: `docs/handoff-archive/HANDOFF-2026-12-27-1034.md`.
+- The hand-off before this one is `docs/handoff-archive/HANDOFF-2027-01-01-1513.md`. The one with the L9 session's test record and the full wording of each answer: `docs/handoff-archive/HANDOFF-2026-12-27-1034.md`.
 - L9's spec is outside the repo: `C:\Users\RenzoWill\Documents\spikes\OzCiv-L9-spec.md`.
 
-- Context at this hand-off: 50% (199K of 400K), from the app's `get_usage` and its context gauge, 2027-01-01. One turn of the game costs about 5 to 6 points, and this app's fixed load about 20.
+- Context at this hand-off: 51% (203K of 400K), from the app's `get_usage`, 2027-01-01. One turn of the game costs about 7 points, and this app's fixed load about 20.
 
 ## Decisions and constraints
 
@@ -102,7 +103,7 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
   1. Finish the chat game, or stop it when he has seen enough. Then par at 5 hexes: accept it, or change par or a rule.
   2. Whether to push this branch and open a pull request.
   3. Whether the data-centre research becomes a post. Nothing was drafted or posted.
-  4. Carried and not re-checked: whether a folder at the grid metrics path is "missing" or "malformed"; the 4.1 GB raw copy in an old scratchpad; AUDIT C3's two old commits; the `/handoff` hook's 1M countdown; the retro entries still "proposed" (twenty-three with L9's, then two more on 2026-12-27, one each on 2026-12-30 and 2026-12-31, and two on 2027-01-01); `tavrell-review`'s two uncut tickets; repository monitoring past the trigger in `docs/MAINTAINING.md`.
+  4. Carried and not re-checked: whether a folder at the grid metrics path is "missing" or "malformed"; the 4.1 GB raw copy in an old scratchpad; AUDIT C3's two old commits; the `/handoff` hook's 1M countdown; the retro entries still "proposed" (twenty-three with L9's, then two more on 2026-12-27, one each on 2026-12-30 and 2026-12-31, and three on 2027-01-01); `tavrell-review`'s two uncut tickets; repository monitoring past the trigger in `docs/MAINTAINING.md`.
 - **After that decision:** the game's look, in its own design session.
 - **L9, not run:** `npm run perf`, `npm run lighthouse`, `npm run shots` and the Python tests; nothing they measure was meant to change.
 
@@ -119,4 +120,4 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 
 ## Resume prompt
 
-> Carry on my OzCiv chat game, seed 22, at turn 14. Read HANDOFF.md first. Show me turn 14's priced choices and ask me what to buy, then buy it, end the turn and show me turn 15 the same way. No push.
+> Carry on my OzCiv chat game, seed 22, at turn 17. Read HANDOFF.md first. Show me turn 17's priced choices and ask me what to buy, then buy it, end the turn and show me turn 18 the same way. No push.
