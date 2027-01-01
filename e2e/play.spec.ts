@@ -90,6 +90,7 @@ test.describe("in a window wide enough", () => {
         `Final par ${average(file.parShares, 20)}`,
         { timeout: 10_000 },
       );
+      let before = openGame(board, seed).startingShare.toFixed(1);
       for (let turn = 1; turn <= 20; turn++) {
         await expect(page.getByTestId("turn")).toHaveText(`Turn ${turn} of 20`);
         const map = page.getByTestId("board");
@@ -142,9 +143,16 @@ test.describe("in a window wide enough", () => {
           ).toEqual(names([...codes]));
         }
         await endTurnButton(page).click();
-        await expect(page.getByTestId("last-share")).toContainText(
-          `Turn ${turn}: ${file.idleShares[turn - 1].toFixed(1)}% of people served`,
+        const shown = file.idleShares[turn - 1].toFixed(1);
+        const moved = (Number(shown) - Number(before)).toFixed(1);
+        await expect(page.getByTestId("last-share")).toHaveText(
+          `Turn ${turn}: ${shown}% of people served, ${
+            Number(moved) === 0
+              ? "no change"
+              : `${Number(moved) > 0 ? "up" : "down"} ${moved.replace("-", "")}`
+          }.`,
         );
+        before = shown;
         await expect(page.getByTestId("averages")).toHaveText(
           `You ${average(file.idleShares, turn)} · Par ${average(file.parShares, turn)} after ${turn} ${turn === 1 ? "turn" : "turns"}`,
         );

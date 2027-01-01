@@ -146,18 +146,39 @@ describe("a turn's money and share", () => {
   });
 
   it("gives the last share with its change, the first against the starting share", () => {
-    const { idleShares } = results.seeds.find((s) => s.seed === 22)!;
     const game = openGame(board, 22);
     endTurn(game);
-    expect(lookAt(game).last).toEqual({
-      share: game.shares[0],
-      change: game.shares[0] - game.startingShare,
-    });
-    endTurn(game);
-    expect(lookAt(game).last!.change).toBeCloseTo(
-      idleShares[1] - idleShares[0],
+    const { share, change } = lookAt(game).last!;
+    expect(share).toBe(game.shares[0]);
+    expect(change).toBeCloseTo(
+      Number(shareText(share)) - Number(shareText(game.startingShare)),
       9,
     );
+  });
+
+  // Rounded from the exact shares, turn 13 read "no change" after 44.7 and 44.8, and turn 6 0.2.
+  it("counts the change between the shares as they are shown (R9)", () => {
+    const game = openGame(board, 22);
+    const shown: string[] = [];
+    const changes: string[] = [];
+    while (!lookAt(game).over) {
+      endTurn(game);
+      const { share, change } = lookAt(game).last!;
+      shown.push(shareText(share));
+      changes.push(shareText(change));
+    }
+    expect([shown[4], shown[5], changes[5]]).toEqual(["45.4", "45.7", "0.3"]);
+    expect([shown[11], shown[12], changes[12]]).toEqual([
+      "44.7",
+      "44.8",
+      "0.1",
+    ]);
+    changes.slice(1).forEach((change, i) => {
+      expect(Number(change)).toBeCloseTo(
+        Number(shown[i + 1]) - Number(shown[i]),
+        9,
+      );
+    });
   });
 });
 

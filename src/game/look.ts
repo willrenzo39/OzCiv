@@ -31,7 +31,7 @@ export type Look = {
   /** What this turn brought. */
   moneyIn: number;
   startingShare: number;
-  /** The last End turn's share and how far it moved, in percent; null before the first. */
+  /** The last End turn's share, and how far the share shown moved, in percent; null before the first. */
   last: { share: number; change: number } | null;
   /** The player's average so far; null before the first End turn. */
   average: number | null;
@@ -80,7 +80,10 @@ export function lookAt(game: Game): Look {
     last:
       share === undefined
         ? null
-        : { share, change: share - (shares.at(-2) ?? startingShare) },
+        : {
+            share,
+            change: shownChange(shares.at(-2) ?? startingShare, share),
+          },
     average: averageAfter(shares, shares.length),
     turnsEnded: shares.length,
     newlyStruck: disruptions[turn - 1] ?? [],
@@ -116,6 +119,11 @@ export function averageAfter(
 /** A share or a score, to one decimal place. */
 export function shareText(share: number): string {
   return share.toFixed(1);
+}
+
+/** R9: a change is the difference of the two shares as they are shown, so the three always agree. */
+function shownChange(from: number, to: number): number {
+  return Number(shareText(Number(shareText(to)) - Number(shareText(from))));
 }
 
 /** Money counts in twentieths; what is under one is rounding error. */
