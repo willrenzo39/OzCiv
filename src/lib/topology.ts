@@ -5,7 +5,8 @@ import {
   KIND_INSET,
   KIND_LAND,
   KIND_SEA_WONDER,
-  type FirstStage,
+  type HexFile,
+  type Region,
 } from "./data";
 import { HEX_DIRECTIONS, pointToHex } from "./hex";
 
@@ -42,7 +43,13 @@ const OFFSET = 1 << 15;
 const cellKey = (q: number, r: number) =>
   (q + OFFSET) * (1 << 16) + (r + OFFSET);
 
-export function buildTopology(data: FirstStage): Topology {
+/** What the topology is worked out from: the map's own data, or the game's places in the regions' stead. */
+export type Ground = {
+  hexes: Pick<HexFile, "count" | "q" | "r" | "kind" | "landmass" | "region">;
+  regions: { regions: readonly Pick<Region, "code" | "state">[] };
+};
+
+export function buildTopology(data: Ground): Topology {
   const { q, r, kind, landmass, region, count } = data.hexes;
   const regions = data.regions.regions;
 
@@ -111,7 +118,7 @@ export function buildTopology(data: FirstStage): Topology {
  * (a land hex or an inset hex; PLAN §7 gives coast-ring cells and sea wonders region −1).
  * The one place a region's territory is worked out (ticket L3).
  */
-export function regionHexes(data: FirstStage): number[][] {
+export function regionHexes(data: Ground): number[][] {
   const { region, count } = data.hexes;
   const lists: number[][] = data.regions.regions.map(() => []);
   for (let id = 0; id < count; id++)

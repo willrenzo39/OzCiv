@@ -14,6 +14,7 @@ import {
   KIND_LAND,
   KIND_SEA_WONDER,
   type FirstStage,
+  type HexFile,
 } from "../../lib/data";
 import { coreDrawn, coreOpacity, hexFill } from "../../lib/fills";
 import type { LayerChoice } from "../../lib/layers";
@@ -32,8 +33,8 @@ export type Glyphs = {
 
 export type InsetHex = { id: number; fill: string; core: number };
 
-export type Scene = {
-  choice: LayerChoice;
+/** What the base canvas needs, whatever the colours stand for: the game draws its board with it too. */
+export type BaseScene = {
   /** Centres in map units, by hex id. */
   x: Float64Array;
   y: Float64Array;
@@ -59,7 +60,43 @@ export type Scene = {
   };
 };
 
-const emptyGlyphs = (): Glyphs => ({
+export type Scene = BaseScene & { choice: LayerChoice };
+
+/** Each hex's centre, and the lattice table. */
+export function layOut({
+  count,
+  q,
+  r,
+  kind,
+}: Pick<HexFile, "count" | "q" | "r" | "kind">): Pick<
+  BaseScene,
+  "x" | "y" | "lattice"
+> {
+  const x = new Float64Array(count);
+  const y = new Float64Array(count);
+  let qMin = Infinity;
+  let qMax = -Infinity;
+  let rMin = Infinity;
+  let rMax = -Infinity;
+  for (let id = 0; id < count; id++) {
+    x[id] = q[id] + r[id] / 2;
+    y[id] = (r[id] * Math.sqrt(3)) / 2;
+    qMin = Math.min(qMin, q[id]);
+    qMax = Math.max(qMax, q[id]);
+    rMin = Math.min(rMin, r[id]);
+    rMax = Math.max(rMax, r[id]);
+  }
+  const cols = qMax - qMin + 1;
+  const rows = rMax - rMin + 1;
+  const land = new Uint8Array(cols * rows);
+  for (let id = 0; id < count; id++) {
+    if (kind[id] === KIND_LAND || kind[id] === KIND_INSET)
+      land[(r[id] - rMin) * cols + (q[id] - qMin)] = 1;
+  }
+  return { x, y, lattice: { q0: qMin, r0: rMin, cols, rows, land } };
+}
+
+export const emptyGlyphs = (): Glyphs => ({
   mountains: [],
   alpineCaps: [],
   hills: [],
@@ -80,10 +117,9 @@ function addGlyph(glyphs: Glyphs, data: FirstStage, id: number) {
 }
 
 export function buildScene(data: FirstStage, choice: LayerChoice): Scene {
-  const { count, q, r, kind, pop } = data.hexes;
+  const { count, kind, pop } = data.hexes;
   const terrainView = choice.layer === "terrain";
-  const x = new Float64Array(count);
-  const y = new Float64Array(count);
+  const { x, y, lattice } = layOut(data.hexes);
   const shallow: FillGroup = { style: "", ids: [] };
   const fills = new Map<string, number[]>();
   const cores = new Map<number, number[]>();
@@ -91,18 +127,7 @@ export function buildScene(data: FirstStage, choice: LayerChoice): Scene {
   const insetGlyphs = emptyGlyphs();
   const insets: InsetHex[] = [];
 
-  let qMin = Infinity;
-  let qMax = -Infinity;
-  let rMin = Infinity;
-  let rMax = -Infinity;
-
   for (let id = 0; id < count; id++) {
-    x[id] = q[id] + r[id] / 2;
-    y[id] = (r[id] * Math.sqrt(3)) / 2;
-    qMin = Math.min(qMin, q[id]);
-    qMax = Math.max(qMax, q[id]);
-    rMin = Math.min(rMin, r[id]);
-    rMax = Math.max(rMax, r[id]);
     const k = kind[id];
     if (k === KIND_COAST_RING || k === KIND_SEA_WONDER) {
       shallow.ids.push(id);
@@ -130,14 +155,6 @@ export function buildScene(data: FirstStage, choice: LayerChoice): Scene {
     if (glyphed) addGlyph(glyphs, data, id);
   }
 
-  const cols = qMax - qMin + 1;
-  const rows = rMax - rMin + 1;
-  const land = new Uint8Array(cols * rows);
-  for (let id = 0; id < count; id++) {
-    if (kind[id] === KIND_LAND || kind[id] === KIND_INSET)
-      land[(r[id] - rMin) * cols + (q[id] - qMin)] = 1;
-  }
-
   return {
     choice,
     x,
@@ -148,12 +165,12 @@ export function buildScene(data: FirstStage, choice: LayerChoice): Scene {
     glyphs,
     insets,
     insetGlyphs,
-    lattice: { q0: qMin, r0: rMin, cols, rows, land },
+    lattice,
   };
 }
 
 /** Whether lattice position (q, r) is a land or inset hex. */
-export function isLandAt(scene: Scene, q: number, r: number): boolean {
+export function isLandAt(scene: BaseScene, q: number, r: number): boolean {
   const { q0, r0, cols, rows, land } = scene.lattice;
   const c = q - q0;
   const w = r - r0;

@@ -16,7 +16,7 @@ import {
 import type { View } from "../../lib/view";
 import { zoomTier } from "../../lib/view";
 import type { Margin, Size } from "./camera";
-import { isLandAt, type Glyphs, type Scene } from "./scene";
+import { isLandAt, type BaseScene, type Glyphs } from "./scene";
 import { KIND_INSET } from "../../lib/data";
 
 /**
@@ -45,7 +45,7 @@ function boxOf(view: View, width: number, height: number, pad: number): Box {
 }
 
 /** Adds a hexagon of corner radius `k` × the true one (plus `extra` map units) at (x, y). */
-function hexPath(
+export function hexPath(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -65,7 +65,7 @@ function hexPath(
  */
 function fillHexes(
   ctx: CanvasRenderingContext2D,
-  scene: Scene,
+  scene: BaseScene,
   ids: readonly number[],
   inView: (id: number) => boolean,
   k: number,
@@ -99,7 +99,7 @@ function sidePath(
 
 function strokeEdges(
   ctx: CanvasRenderingContext2D,
-  scene: Scene,
+  scene: BaseScene,
   edges: readonly Edge[],
   box: Box,
   kind: readonly number[],
@@ -125,7 +125,7 @@ function strokeEdges(
 
 function drawGlyphs(
   ctx: CanvasRenderingContext2D,
-  scene: Scene,
+  scene: BaseScene,
   glyphs: Glyphs,
   box: Box,
   s: number,
@@ -225,7 +225,7 @@ export type BaseFrame = {
  */
 export function drawBase(
   ctx: CanvasRenderingContext2D,
-  scene: Scene,
+  scene: BaseScene,
   topo: Topology,
   kind: readonly number[],
   frame: BaseFrame,
@@ -422,9 +422,9 @@ export type OverlayFrame = {
   compare: number;
 };
 
-function boundaryPath(
+export function boundaryPath(
   ctx: CanvasRenderingContext2D,
-  scene: Scene,
+  scene: BaseScene,
   topo: Topology,
   region: number,
 ) {
@@ -436,7 +436,7 @@ function boundaryPath(
 /** Draws the hover and selection outlines round their regions' boundaries (DESIGN.md §3.4). */
 export function drawOverlay(
   ctx: CanvasRenderingContext2D,
-  scene: Scene,
+  scene: BaseScene,
   topo: Topology,
   frame: OverlayFrame,
 ) {

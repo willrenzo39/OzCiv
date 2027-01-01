@@ -1,28 +1,78 @@
-// The game's page, so far without a board (GAME-TICKETS.md, G1): the seed from the address, the share
-// served at the start, and par, which a worker works out.
+// The game's page (GAME.md §8): the seed from the address, the board, and twenty turns in which so far
+// nothing can be bought (GAME-TICKETS.md, G2). Par is worked out in a worker. The game itself is kept
+// out of the page's state, which holds only what `lookAt` reads off it.
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { gameAddress, randomSeed, readAddress } from "../../game/address";
-import { makeBoard, type BoardFile } from "../../game/board";
-import { Game } from "../../game/engine";
+import { makeBoard, readBoardFile, type Place } from "../../game/board";
+import type { Game } from "../../game/engine";
+import {
+  averageAfter,
+  endTurn,
+  lookAt,
+  openGame,
+  type Look,
+} from "../../game/look";
 import type { ParAnswer, ParRequest } from "../../game/par.worker";
-import { BODY, H1 } from "../site/type";
+import { boardMap, readHexFile, type BoardMap } from "./board-scene";
+import { BoardView } from "./BoardView";
+import { GameBar } from "./GameBar";
+import { PlaceColumn } from "./PlaceColumn";
+import { TurnColumn } from "./TurnColumn";
 
-async function loadBoard(): Promise<BoardFile> {
-  const response = await fetch("/data/game.v1.json");
-  if (!response.ok) throw new Error(`game.v1.json: HTTP ${response.status}`);
-  const file = (await response.json()) as BoardFile;
-  if (file.version !== 1) throw new Error("game.v1.json: not version 1");
-  return file;
+/** GAME.md §8 (Q24). The CSS below switches at the same width (`min-[1280px]:`). */
+const WIDE = "(min-width: 1280px)";
+
+export type Par =
+  | { state: "working" | "failed" }
+  | { state: "ready"; shares: readonly number[]; score: number };
+type Opened = { seed: number; map: BoardMap };
+
+async function getJson(name: string): Promise<unknown> {
+  const response = await fetch(`/data/${name}`);
+  if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
+  return response.json();
 }
 
-type Opened = { seed: number; startingShare: number };
-type Par = { state: "working" | "failed" } | { state: "ready"; score: number };
+/** Starts par's worker; `say` hears once. A browser that refuses the worker is a failure like any other. */
+function startPar(
+  places: readonly Place[],
+  seed: number,
+  say: (par: Par) => void,
+): Worker | undefined {
+  const failed = (why: unknown) => {
+    console.error(why);
+    say({ state: "failed" });
+  };
+  try {
+    const worker = new Worker(
+      new URL("../../game/par.worker.ts", import.meta.url),
+    );
+    worker.onmessage = ({ data }: MessageEvent<ParAnswer>) => {
+      const { shares } = data;
+      say({
+        state: "ready",
+        shares,
+        score: averageAfter(shares, shares.length)!,
+      });
+      worker.terminate();
+    };
+    worker.onerror = (event) => failed(event.message);
+    const request: ParRequest = { places, seed };
+    worker.postMessage(request);
+    return worker;
+  } catch (error) {
+    failed(error);
+  }
+}
 
 export function PlayPage() {
   const [opened, setOpened] = useState<Opened | "failed" | null>(null);
+  const [look, setLook] = useState<Look | null>(null);
   const [par, setPar] = useState<Par>({ state: "working" });
+  const [picked, setPicked] = useState(-1);
+  const game = useRef<Game>(null);
 
   useEffect(() => {
     let left = false;
@@ -32,63 +82,88 @@ export function PlayPage() {
     // An address from another game version opens the same seed under this one; saying so is G6's.
     window.history.replaceState(null, "", gameAddress(seed));
 
-    const open = (places: BoardFile["places"]) => {
-      if (left) return;
-      const { startingShare } = new Game(makeBoard(places), seed);
-      setOpened({ seed, startingShare });
-      worker = new Worker(new URL("../../game/par.worker.ts", import.meta.url));
-      worker.onmessage = (event: MessageEvent<ParAnswer>) => {
-        setPar({ state: "ready", score: event.data.score });
-        worker?.terminate();
-      };
-      worker.onerror = (event) => {
-        console.error(event.message);
-        setPar({ state: "failed" });
-      };
-      const request: ParRequest = { places, seed };
-      worker.postMessage(request);
-    };
-    loadBoard().then(
-      (file) => open(file.places),
-      (error: unknown) => {
+    const open = async () => {
+      try {
+        const [boardJson, hexJson] = await Promise.all([
+          getJson("game.v1.json"),
+          getJson("hexes.v1.json"),
+        ]);
+        if (left) return;
+        const { places, placeOf } = readBoardFile(boardJson);
+        const board = makeBoard(places);
+        const map = boardMap(board, placeOf, readHexFile(hexJson, placeOf));
+        game.current = openGame(board, seed);
+        setLook(lookAt(game.current));
+        setOpened({ seed, map });
+        worker = startPar(places, seed, setPar);
+      } catch (error) {
         console.error(error);
         if (!left) setOpened("failed");
-      },
-    );
+      }
+    };
+    // Nothing is loaded until the window is wide enough to play in.
+    const wide = window.matchMedia(WIDE);
+    const whenWide = () => {
+      if (!wide.matches) return;
+      wide.removeEventListener("change", whenWide);
+      void open();
+    };
+    wide.addEventListener("change", whenWide);
+    whenWide();
     return () => {
       left = true;
+      wide.removeEventListener("change", whenWide);
       worker?.terminate();
     };
   }, []);
 
+  const onEndTurn = useCallback(() => {
+    if (!game.current) return;
+    endTurn(game.current);
+    setLook(lookAt(game.current));
+  }, []);
+
+  const ready = opened !== null && opened !== "failed" && look !== null;
   return (
-    <div className={`mx-auto max-w-[680px] ${BODY}`}>
-      <h1 className={H1}>Game</h1>
-      {opened === null && <p className="mt-3">Loading the board.</p>}
-      {opened === "failed" && (
-        <p className="mt-3" role="alert">
-          The board could not be loaded. Reload the page to try again.
-        </p>
-      )}
-      {opened !== null && opened !== "failed" && (
-        <>
-          <p className="mt-3">Seed {opened.seed}</p>
-          <p className="mt-3">
-            Share served at the start: {opened.startingShare.toFixed(1)}%
+    <div className="flex h-dvh flex-col overflow-hidden bg-sea text-panel">
+      <GameBar seed={ready ? opened.seed : null} look={look} par={par} />
+      <p
+        data-testid="too-small"
+        className="m-auto max-w-[34ch] px-5 text-center text-[16px] leading-[1.45] min-[1280px]:hidden"
+      >
+        The game needs a bigger screen: a window at least 1,280 pixels wide.
+      </p>
+      <main className="hidden min-h-0 flex-1 min-[1280px]:flex">
+        {opened === null && <p className="m-auto">Loading the board.</p>}
+        {opened === "failed" && (
+          <p className="m-auto" role="alert">
+            The board could not be loaded. Reload the page to try again.
           </p>
-          <p
-            className="mt-3"
-            role="status"
-            data-testid="par"
-            data-state={par.state}
-          >
-            {par.state === "working" && "Par is being worked out."}
-            {par.state === "failed" &&
-              "Par could not be worked out. Reload the page to try again."}
-            {par.state === "ready" && `Par: ${par.score.toFixed(1)}`}
-          </p>
-        </>
-      )}
+        )}
+        {ready && (
+          <div className="grid min-h-0 flex-1 grid-cols-[288px_minmax(0,1fr)_312px]">
+            <PlaceColumn
+              places={opened.map.board.places}
+              looks={look.places}
+              picked={picked}
+              onPick={setPicked}
+            />
+            <BoardView
+              map={opened.map}
+              look={look}
+              picked={picked}
+              onPick={setPicked}
+            />
+            <TurnColumn
+              places={opened.map.board.places}
+              look={look}
+              par={par}
+              onPick={setPicked}
+              onEndTurn={onEndTurn}
+            />
+          </div>
+        )}
+      </main>
     </div>
   );
 }
