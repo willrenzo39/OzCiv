@@ -628,3 +628,69 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the first review brief went out before the documents were written, so the reviewers saw the code only; the audit, hand-off and retro text had no second reader.
 - **Worked:** one sha256 over the markup of all 9,860 rows and 340 compare bodies, taken before the first edit, proved "no visible change" in four seconds a run; the fault script restored each file byte for byte and compared the set of red tests with the expected set.
 - **Rule change to propose:** a ticket that says "visitors see no change" gives the before-and-after render hash as its check, taken before the first edit.
+
+## 2026-12-27 — Fable review of the game design (session 8.0) — status: proposed
+
+- **Went wrong:** the design's board figures were measured from a stand-in hex for each capital, so two of them moved (717 to 722 hexes, Melbourne's suppliers from 2 hexes to 3) once the centre hexes were chosen; and the grill settled "par is a score at turn 20" without asking what then rewards an early move.
+- **Worked:** measuring the start before arguing about the rules: 117 of 157 places are fully served before any move, which showed that income is nearly fixed and that turn order hardly matters under a last-turn score.
+- **Rule change to propose:** a game or scoring design names, for each rule, what the player loses by doing the same thing one turn later; a rule with no answer goes back to the grill.
+
+## 2026-12-27 — second review of the game design (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** the grill settled "income from served places" before anyone measured who is served at the start, so income was nearly fixed (398 of 587 Gold levels paid before the first move) through two write-ups.
+- **Worked:** a small script that runs the sharing rule on the real board. In under a second it found three of the eight gaps: Science as the only shortage, routes that lower the score, and planners too slow to run.
+- **Rule change to propose:** a design that names a search or a planner gives its number of candidates and the time for one evaluation before it is confirmed.
+
+## 2026-12-30 — playing the game in chat (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** the text version went to Renzo tested by scripts only, and he stopped on turn 1; then I recommended two routes that a disruption I had just listed cut off the next turn.
+- **Worked:** showing each turn as a few priced choices. He made two choices in two turns, after none on his own.
+- **Rule change to propose:** advice in a game or a plan is priced through every event already announced, not only on today's figures.
+
+## 2026-12-31 — turns 3 to 6 of the chat game (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** the resume prompt had a blank to fill in and came back blank, so turn 3 needed an extra question; and on turns 4 to 6 the choice taken was the first button each time, so the order I listed them in may have steered the game.
+- **Worked:** pricing each choice on this turn, the next and three turns on; every result matched its price. It showed purchases that gain nothing today and pay next turn.
+- **Rule change to propose:** a resume prompt never has a blank; it tells the next session to ask.
+
+## 2027-01-01 — turns 7 to 9 of the chat game (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** the route search stopped at 10 money, so it missed the 14-money way round Rockhampton that was worth 5.8 points; a second search without the limit found it.
+- **Worked:** numbered choices, cheapest first, with no buttons. His three picks were no longer the first one listed, and a script compared the log with the choice before each turn was ended.
+- **Rule change to propose:** a search with a cost limit prints the limit beside its results.
+
+## 2027-01-01 — turns 10 to 13 of the chat game (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** the choice lists stop at the money in hand, so the Tasmania link (38, about +5 points) appeared on turn 13 with no warning a turn earlier that it was worth saving for.
+- **Worked:** the save's line count was checked before each purchase and the log after it, before `end`; all four turns matched the choice and every share came out as priced.
+- **Rule change to propose:** a list limited by what can be paid for also names the next thing just out of reach, with its price.
+
+## 2027-01-01 — turns 14 to 16 of the chat game (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** the turn 15 list priced the five Adelaide routes to turn 18 before turn 18's disruptions were known; on turn 16 Caloundra cut that figure, and the plan needed a detour it had not named.
+- **Worked:** pricing plans over several turns with the real money rule. It showed that the later Adelaide routes could wait two turns at no loss.
+- **Rule change to propose:** a plan over several turns is shown with its money left each turn and the first turn each purchase has any effect.
+
+## 2027-01-01 — turns 17 to 20 of the chat game, to the end (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** a stray `node play.cjs 22 --help` ran without `OZCIV_GAMES`, so it pointed at Renzo's own save in `games/`. Nothing was written. A new plan search also overstated one plan (75.11, really 74.97) because it counted a later purchase from the first turn.
+- **Worked:** every plan from the new search was priced again with the older script before it was shown, which caught that. Each turn was bought, checked in the log, then ended.
+- **Rule change to propose:** a tool that can write to more than one save takes the save's folder as a required argument, with no default.
+
+## 2027-01-01 — the two questions and the par decision (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** a check that played 100 games one after another hit its time limit and gave nothing; split by seed across eight processes it took 30 seconds.
+- **Worked:** the answers were typed into a copy of the save first, and the spec edits were made by a script on a copy, shown to Renzo, then applied and compared with the copy shown.
+- **Rule change to propose:** a check over many seeds is split by seed from the start, and each part writes its own results.
+
+## 2027-01-01 — the game's look (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** shading every place by how well it is served was recommended without counting first; the sketch showed a map almost all green, and a count then gave 12 of 157 places short on turn 1 and about 5 later.
+- **Worked:** one question at a time, each with a figure measured from the simulation; one still sketch on real numbers; the spec edits as a script that shows them first and applies the same text after the yes.
+- **Rule change to propose:** before recommending what a screen colours or sorts by, count how the real values spread.
+
+## 2027-01-01 — three rules settled and the build cut into tickets (session 8.0, Fable) — status: proposed
+
+- **Went wrong:** the hand-off named the wrong tie as the open rule (a step against a route, which never happens); the one that moves par, two routes tied, was found only by counting. The first ticket list also put seeds 23 and 50, which Renzo is to play unseen, into a committed results file.
+- **Worked:** each rule question came with a count from a copy of par's planner that was first shown to match the simulation on all 100 seeds, so "keep the simulation's reading" was a measured answer.
+- **Rule change to propose:** a hand-off that lists an open rule says how often the case happens, or says that nobody has counted.

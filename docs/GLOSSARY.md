@@ -401,6 +401,63 @@ _Avoid_: welcome, onboarding, banner (a banner is a region's name on the map)
 The control over the map that clears the selection and flies to the national view. The wordmark does the same.
 _Avoid_: home button, reset
 
+## Game
+
+The words for the playable game ([GAME.md](GAME.md)). They are not used for the map.
+
+**Place**:
+One of the 157 units on the game's board: a region outside the capital cities, or a whole capital city. A region is measured from its seat hex and a capital city from the seat hex of its city-centre region.
+_Avoid_: region (for a unit of the game), city, node
+
+**Route**:
+What the player builds between two places so that they can share supply. It is paid for once and cannot be removed.
+_Avoid_: link (a web or source link), road, connection
+
+**Network**:
+Places joined by routes, directly or through other places. Supply flows anywhere in a network.
+
+**Sea crossing**:
+A route between the mainland and a Tasmanian place. It costs extra. Fleurieu - Kangaroo Island counts as mainland.
+
+**Supply**:
+The limited amount of Food, Production or Science that a place gives each turn, set by its game yield alone and not by its population. It is shared out afresh each turn.
+
+**Need**:
+The amount of Food, Production or Science that a place uses each turn: its population times that supply's need per person.
+_Avoid_: demand
+
+**Served**:
+Having needs met. A place meets its own need first and is served to the level of its scarcest supply; at 100% it is fully served. A **newly served** place is fully served now and was not at the start; only these pay income. The score is the share of the board's people who are served, averaged over the 20 turns.
+
+**Game yield**:
+The game's own copy of a Food, Production or Science yield. It starts from the real one and changes as the player invests. Always labelled as the game's.
+_Avoid_: yield (alone, that is always the sourced figure)
+
+**Seed**:
+The value that sets a game's starting routes and its disruptions. The same seed and game version give the same game.
+
+**Game version**:
+The mark in a game's address and saved game that changes whenever the rules, the numbers or the figures the game reads change.
+
+**Disruption**:
+An event from the seed, warned one turn ahead. For two turns the place supplies nothing, its routes carry nothing and supply cannot pass through it. It has no type and is never presented as a real event.
+_Avoid_: disaster, flood, fire, cyclone
+
+**Par**:
+The score of the built-in planner on the same seed. The player wins with a shown score above it; an equal score is not a win.
+_Avoid_: opponent, target
+
+**Plan**:
+What the player has picked this turn and not yet paid for. End turn builds and pays for all of it; until then anything can be taken out.
+_Avoid_: cart, basket, queue
+
+**Goal**:
+One route or investing step the player has pinned to save for.
+
+**Way round**:
+The cheapest route that joins a part of a network back to the rest when a struck place would cut it off.
+_Avoid_: detour, bypass
+
 ## Relationships
 
 - A **Region** has exactly one **Territory**; a **Territory** has one or more **Hexes** and exactly one **Seat hex**.
@@ -413,6 +470,8 @@ _Avoid_: home button, reset
 - Every **Region** is a **Seated region** or an **Inset region**, never both.
 - A **Lattice cell** that passes the **Land rule** is a **Land hex**; each **Land hex** belongs to one **Landmass**.
 - Every **Source** has one **Source tier** and one **Ruling**. Every raw file of a **Source** has one **Manifest** entry, and **Receipts** are generated from the **Manifest**.
+- A **Place** is one **Region** outside the capital cities or one whole **Capital city**; a **Route** joins two **Places**.
+- A **Game yield** starts from a **Yield** and never changes it.
 - A **Session** ends at its **Finish line**; a phase ends at its **Phase gate**.
 
 ## Example dialogue
