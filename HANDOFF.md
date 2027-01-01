@@ -1,4 +1,4 @@
-# HANDOFF — 2027-01-01 — Par stays at 5 hexes and the game's numbers are in GAME.md. The game's look is next
+# HANDOFF — 2027-01-01 (evening) — The game's look is settled and written into GAME.md. Cutting the build into tickets is next
 
 ## Goal
 
@@ -7,44 +7,38 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 ## Status
 
 - **`main` holds ticket L9** (pull request 104). Tickets L1 to L9 are merged; no ticket is open.
-- **The current branch is `p8/8.0-game-grill`,** with `main` at `2ec0fa2` merged in. Documents only. `db58009` is the last pushed commit; everything after it is local. No pull request.
-- **Done, 2026-12-27:** Renzo answered Q1 to Q31 and confirmed `docs/GAME.md`; two reviews followed (sections 11 and 12). The throwaway simulation then passed all eight checks on 100 seeds not used for tuning.
-- **Done, 2027-01-01: Renzo finished one full game, seed 22, in chat:** 74.9 against par's 72.0, a win by 2.9. A session showed each turn as a table of priced choices, Renzo picked, and the session typed it into the real program. The save is `games-chat/seed-22-1.jsonl` in the simulation's folder.
-- **Done, 2027-01-01: the game's two questions are answered and saved word for word.** Did the result feel earned? "Yes it did". Was choosing where to invest interesting? "choosing where to invest was interesting". The score in the save is unchanged.
-- **Decided by Renzo, 2027-01-01: par stays at 5 hexes.** The reason, as recommended and accepted: the report says to change par or a rule only if winning feels automatic, and the win felt earned. Turned down: a par that sees 15 hexes; a new rule that rewards planning ahead. It is R3 in GAME.md section 10, with a note to look again once Renzo has played a few games without help.
-- **Done, 2027-01-01: twelve edits to `docs/GAME.md`,** shown to Renzo first and approved: the numbers (section 5), par's 5 hexes and its time limit (section 6), the stronger search and the simulation's result (section 9), R3 (sections 10 and 13), and what the simulation measured (sections 11 and 12).
-- **NEXT: the game's look, in its own design session** (GAME.md section 10, "Later"). The simulation has passed, so nothing blocks it. No screen is built before it.
+- **The current branch is `p8/8.0-game-grill`,** with `main` at `2ec0fa2` merged in. Documents only. `db58009` is the last pushed commit; everything after it is local. No pull request. Renzo has said no push.
+- **Done earlier:** the rules (Q1 to Q31, R1 to R3), two reviews, the simulation (all eight checks pass), one full chat game on seed 22 (74.9 against par's 72.0), par kept at 5 hexes.
+- **Done, 2027-01-01, the design session for the look:** Renzo answered 18 questions, one at a time. Seventeen are S1 to S17 in GAME.md section 13, with what was turned down; the reasons are in section 8 (S8's in section 6). The eighteenth approved the sketch's arrangement. Renzo was shown the exact edits and said yes before they were made: GAME.md's status line and sections 6, 8, 10, 11 and 13, and three glossary words (plan, goal, way round). No rule, number or par changed.
+- **NEXT: turn GAME.md into tickets for the build.** The three still-needs-Fable rules below come first, because the engine needs them. No game code exists in the repo. Renzo has not yet asked for the build to start.
 
-## What the par decision rests on
+## The look in short (GAME.md section 8 is the spec)
 
-- Over the 100 seeds, the stronger search beats par by a point or more on 84. The same planner seeing 15 hexes beats par on 96, by 4.2 at the median. Both were played or recounted again on 2027-01-01 and match REPORT.md.
-- On seed 22 par scores 72.0 at 5 hexes, 72.5 at 6, 72.6 at 8 and 73.0 at 15. Renzo's 74.9 beats all four.
-- 11 of Renzo's 60 routes were longer than 5 hexes, for 118 of 254 route money. Investing took 27, in 11 steps.
-- **Do not read the win as unaided play.** It is one seed, and the sessions priced every choice and searched for the ways round. Why Renzo won has not been tested.
+- The page prices whatever the player points at and never advises. Left column: places and details. Middle: map. Right column: the plan, its effect, losses first, End turn.
+- Purchases sit in a plan that End turn builds and pays for. The effect is shown for this End turn and the next; both are exact.
+- The main view colours only what needs the player. **This replaced shading every place by its served level,** which the sketch showed to be almost one colour: on 21 seeds a median of 12 of 157 places were short on turn 1, and 5 or 6 by turns 5 and 10.
+- **Six details the session filled in, listed to Renzo with the edits and approved with them:** the 1,280 pixel minimum width; one saved game per seed; the rules panel opening by itself in a browser's first game; the plan never costing more than the money in hand; each way round worked out as if that place alone were struck; "Canberra" in place of the data's "Australian Capital Territory".
+- **The sketch is rough and partly out of date:** it has the dropped all-green colouring, and no goal and no "who takes it first" line.
+- **Not proven:** how the game plays without help, and every screen decision here. They rest on one chat game, measurements and one still picture; nobody has used a screen.
 
-## What the chat game showed, for the design session (20 turns, one seed)
+## Measured in this session, from the simulation's engine
 
-- Turn 1 was close to mechanical: "most unused supply for the least money" led to par's own first routes. Later turns have real trade-offs, because a disruption can cut a network and the ways round it cost money.
-- Several networks join more cheaply through a neighbour than straight to a city (North Queensland by Mackay). A screen must make that visible; a list of direct routes hides it.
-- **"The effect before paying" (GAME.md section 8) shows this End turn only.** Detours and first legs show +0.00 when bought and pay off a turn or two later, so that figure alone makes good purchases look useless.
-- **Pairs matter.** On turn 7 one detour alone lowers the share and the pair raises it by 6.8 points on turn 8.
-- **Joining networks moves need as well as supply.** The south-east join took Melbourne from 40% to 71% and Sydney from 89% to 69% in one purchase. A screen must show who loses.
-- Shares priced for the current turn came out as priced. Further out, new warnings change them: turn 20 was priced at 87.0 on turn 18 and at 77.6 on turn 19 for the same purchases.
-- **The ways round have become upkeep (a session's reading).** From turn 10 a warned disruption threatened a long link to a big city almost every turn, and the way round cost 1 to 6. That is hardly a choice.
-- **Nothing has to be bought before the turn it works on.** A way round can wait until the disruption is on, at the same price, and waiting shows the next warnings first.
-- **Saving for a big link is the other real choice,** and a list cut off at the money in hand hides it: the Tasmania link (38) appeared only on turn 13, when it could first be paid for.
-- **The last turns were nearly flat.** On turn 20 every use of the last 15 money was within 0.06 of a point on the final score.
+- Seeds 101 to 121, opening boards, the five largest capitals and the eight networks cheapest to join from each: going through a neighbour was cheaper in 528 of 840, by 6 at the median.
+- Same seeds, par's games: doing nothing would have cost a point or more next turn on 257 of 399 turns (64%). That includes the struck places' own people.
+- Same seeds: par's running average first reached its own final score only on turn 20 in 14 of 21. In Renzo's seed 22 game the running average passed par's final on turn 14 and par's average at the same turn on turn 12.
+- The measuring scripts were throwaway and are not kept.
 
 ## Key files and commands
 
 - `docs/GAME.md`: the spec for the game. Read it whole. `docs/PLAN.md` stays the spec for the map.
 - `docs/decisions/0016-playable-game.md`: why, and what was turned down. `docs/GLOSSARY.md`, "Game": the words.
 - `C:\Users\RenzoWill\Documents\spikes\ozciv-game-sim\REPORT.md`: outside the repo. The simulation's result, the twelve readings chosen, what was not tested and how to run it again. Its "Changes to propose" are now made. The tested engine is `engine.cjs` there.
+- `C:\Users\RenzoWill\Documents\spikes\ozciv-game-look\`: outside the repo. `sketch.png` is the sketch Renzo saw (seed 7, turn 8, real numbers); `node sketch.cjs` writes `sketch.html` again.
 - To play as text, in PowerShell: `node C:\Users\RenzoWill\Documents\spikes\ozciv-game-sim\play.cjs 23` (any whole number is a seed; 23 and 50 were suggested). Renzo's own unfinished seed 22 game is in `games/`; leave it alone.
 - **The chat game's scripts** are the `chat-*.cjs` files in that folder; each says on its first line how to call it. A new chat game needs another seed and the save's name changed in `chat-lib.cjs`, `chat-par.cjs`, `chat-log.cjs` and `chat-check.cjs`. **Always set `OZCIV_GAMES` when running `play.cjs` for a chat game,** or it uses `games/`.
-- Hand-off before this one, with the turn-by-turn shares and the last purchases: `docs/handoff-archive/HANDOFF-2027-01-01-2136.md`. Purchases for turns 1 to 16: `HANDOFF-2027-01-01-1947.md` there. The L9 session's test record: `HANDOFF-2026-12-27-1034.md` there.
+- Hand-off before this one, with what the chat game showed and what the par decision rests on: `docs/handoff-archive/HANDOFF-2027-01-01-2155.md`. Older ones are beside it.
 - L9's spec is outside the repo: `C:\Users\RenzoWill\Documents\spikes\OzCiv-L9-spec.md`.
-- Context at this hand-off: 41% (162K of 400K), from the app's usage tool, 2027-01-01.
+- Context at this hand-off: 50% (198K of 400K), from the session's context gauge, 2027-01-01.
 
 ## Decisions and constraints
 
@@ -61,7 +55,6 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
   2. The cheapest network (reading 5): the simulation counts the sea charge in it, and its ties go to the lower place codes. This decides the starting routes.
   3. Rounding (reading 11): par treats a gain under a thousandth of a person as none.
 - **Still-needs-Fable, later:** the 2027 Census refresh (PLAN §14) gets its own planning session; it must also change the game version (GAME.md section 7).
-- **For the design session to ask Renzo:** whether the page tells the player that par cannot see routes longer than 5 hexes. GAME.md now says it in the spec; section 8's list for the rules panel does not include it.
 - **Opus-ready:** compare Renzo's seed 22 game with par's in more depth, if Renzo wants it. The last line of ADR-0016 ("The numbers are for the simulation to set") is out of date. Also the "Opus-ready, later" list in `docs/AUDIT.md` §10, now without E1 and E2.
 - **Renzo-only:**
   1. Whether to push this branch and open a pull request.
@@ -85,4 +78,4 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 
 ## Resume prompt
 
-> OzCiv's game rules and numbers are settled and par stays at 5 hexes. Read HANDOFF.md first, then docs/GAME.md whole. Start the design session for the game's look: interview me before drawing anything. No push.
+> OzCiv's game rules, numbers and look are settled in docs/GAME.md. Read HANDOFF.md first, then docs/GAME.md whole. Settle the three still-needs-Fable rules with me, then propose how to cut the build into tickets. Build nothing until I approve the tickets. No push.

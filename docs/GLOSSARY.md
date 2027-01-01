@@ -447,6 +447,17 @@ _Avoid_: disaster, flood, fire, cyclone
 The score of the built-in planner on the same seed. The player wins with a shown score above it; an equal score is not a win.
 _Avoid_: opponent, target
 
+**Plan**:
+What the player has picked this turn and not yet paid for. End turn builds and pays for all of it; until then anything can be taken out.
+_Avoid_: cart, basket, queue
+
+**Goal**:
+One route or investing step the player has pinned to save for.
+
+**Way round**:
+The cheapest route that joins a part of a network back to the rest when a struck place would cut it off.
+_Avoid_: detour, bypass
+
 ## Relationships
 
 - A **Region** has exactly one **Territory**; a **Territory** has one or more **Hexes** and exactly one **Seat hex**.

@@ -1,6 +1,6 @@
 # OzCiv: the playable game
 
-**Status: confirmed by Renzo, 2026-12-27; reviewed by Fable the same day, and the review's two questions answered by Renzo (section 10). Eight more fixes, from a second review on Opus, were approved by Renzo the same day (section 12).** Written from session 8.0's grill (Q1 to Q31, all answered by Renzo). [PLAN.md](PLAN.md) §2.2 asked for the Fable review because the grill ran on Opus. Both reviews argued from the rules and measured the board; neither ran a simulation. The simulation has run since and its checks pass (section 9), and Renzo kept par at 5 hexes on 2027-01-01 (section 10, R3).
+**Status: confirmed by Renzo, 2026-12-27; reviewed by Fable the same day, and the review's two questions answered by Renzo (section 10). Eight more fixes, from a second review on Opus, were approved by Renzo the same day (section 12).** Written from session 8.0's grill (Q1 to Q31, all answered by Renzo). [PLAN.md](PLAN.md) §2.2 asked for the Fable review because the grill ran on Opus. Both reviews argued from the rules and measured the board; neither ran a simulation. The simulation has run since and its checks pass (section 9), and Renzo kept par at 5 hexes on 2027-01-01 (section 10, R3). The game's look was settled with Renzo the same day (section 8).
 
 PLAN.md is still the spec for the map. This file is the spec for the game. The words are in [GLOSSARY.md](GLOSSARY.md), under "Game". Numbers in brackets, such as (Q13), point to the answer a rule came from; section 13 lists them. "(review)" marks a rule the Fable review added or made exact; section 11 says why. "(second review)" marks one of the eight later fixes; section 12 says why.
 
@@ -97,7 +97,7 @@ A simple built-in planner plays the same seed under the same rules in the player
 
 **Time limit** (second review). Par is ready within 10 seconds on Renzo's desktop, and is worked out without freezing the page. In the simulation it took under 1 second a game in Node on that computer; the browser is not tested. If the planner cannot meet the limit, that goes back to Renzo. Its shortlist is not shortened to save time, because at 4 hexes check 3 fails.
 
-**When par is shown** (second review). From turn 1, beside the player's running average. Until it is ready the page says that it is being worked out; the player can start without it.
+**When par is shown** (second review). From turn 1. The player's average so far stands beside par's average after the same number of turns, and par's final score is shown with them (S8). Averages usually climb, so the final score alone makes most games look lost until late: on 14 of 21 seeds par itself reached its own final score only on turn 20. Par's later turns stay hidden until the game ends, because a dip there would give away a disruption. Until par is ready the page says that it is being worked out; the player can start without it.
 
 **Beating par** (review). Scores are shown to one decimal place. The player wins with a shown score above par's. An equal score matches par and is not a win.
 
@@ -111,13 +111,67 @@ A seed sets the starting position and the disruptions (Q7, Q17). The same seed a
 
 ## 8. The page
 
+Settled with Renzo in the design session of 2027-01-01. S1 to S17 point to the answers in section 13, which lists what was turned down. The rough sketch is outside the repository, in `spikes/ozciv-game-look/`.
+
+**Where it lives**
+
 - The game is in this repository, on its own page such as `/play` (Q12). Its code stays out of the map's first load, and the map gets no game mechanics.
-- Desktop first (Q24). On a phone the page says the game needs a bigger screen.
-- The game saves itself in the browser, and the seed and the game version are in the address, so a link gives someone else the same game (Q25; section 7). The About page must then mention the saved game.
-- A short rules panel explains the game. A list of places beside the map lets every action be done by keyboard and screen reader (Q29).
-- **The effect before paying** (second review). Before the player buys a route or an investing step, the page shows how the share of people served at this End turn would change, up or down, and which places gain and lose. It is worked out by the same rules as the planner's choice, so the player sees what the planner sees.
+- At first the About page is the only way in from the map (S16), because how the game plays without help is not proven. A link in the map's top bar can come later.
+- Desktop first (Q24). The layout needs a window at least 1,280 pixels wide; below that, phones included, the page says the game needs a bigger screen.
+- The game saves itself in the browser, one saved game per seed, and the seed and the game version are in the address, so a link gives someone else the same game (Q25; section 7). Opening another seed's link leaves the first game saved. The About page must then mention the saved games.
+
+**How much it helps** (S1). The page prices whatever the player points at and never advises. It does not rank purchases, sort them by value or name a best one. Finding the move is the player's part, and it is what makes a win earned.
+
+**Layout: look on the left, decide on the right** (S11)
+
+- **Top bar:** the name with a "Game" tag, the turn, the money, the player's average and par (section 6), the seed, the rules and Copy link.
+- **Left column:** the list of all places, with search. Picking a place, here or on the map, turns the column into that place's details.
+- **Middle:** the map.
+- **Right column:** the turn's report, the plan, its effect, who loses, who gains, and End turn. Nothing the player decides with is ever covered.
+
+**The plan** (S2)
+
+- Everything picked in a turn goes into the **plan**: drawn on the map as not yet built, and listed with its cost and the total. Anything can be taken out again. End turn builds and pays for the whole plan, and from then on a route cannot be removed (section 5).
+- This changes no rule. Nothing new is revealed in the middle of a turn, so paying at End turn gives the same result. It lets a pair be judged as a pair: on turn 7 of Renzo's seed 22 game one detour alone lowered the share and the two together raised it by 6.8 points.
+- The plan cannot cost more than the money in hand.
+
+**The effect before paying** (second review; S3)
+
+- The page shows the share served at **this End turn** and at **the next one if nothing more is bought**, each before and after the plan. Both are worked out by the rules and are exact, because a place is always warned a turn before it is struck. Par weighs this End turn only.
+- The next turn is there because a way round or a first leg reads +0.0 on the turn it is bought. Nothing further out is shown: new warnings make it a guess.
+
+**Who loses** (S5). Joining networks moves need as well as supply, so a good purchase can take from a city. Every place the plan changes gets an up or down mark on the map. Beside it are two lists, losses first, with before and after ("Sydney 89% to 69%"), the biggest change in people at the top. If anyone loses, that list is always open.
+
+**Joining two places** (S4). With one place picked, pointing at another shows the direct route and its price. If the two are in different networks and a cheaper route would join those networks, that one is drawn too, with its price and the two places it joins; ties go to the lower place codes. Each shows its own effect, and the player picks. On the opening boards of 21 seeds, going through a neighbour was cheaper in 63% of the joins checked from the five largest capitals, by 6 at the median.
+
+**Saving** (S6). Anything can be priced, whatever the money in hand. What costs too much shows what is missing and how many turns of fixed money that is ("14 short: 2 turns"). One route or investing step can be pinned as the **goal**: it stays drawn on the map and the money line counts towards it, until it is built or unpinned.
+
+**Warnings** (S7)
+
+- Picking a warned place shows what its strike would cost next turn, in two parts: its own people, whom nothing can save, and the places cut off behind it. For each part cut off, the cheapest route that joins it back to the largest part is drawn with its price, ready to add to the plan. This is the **way round**.
+- It is worked out as if that place alone were struck. The next-turn figure counts every strike together.
+- The page says that a way round can also be built next turn, at the same price.
+- The reason: ways round are upkeep. In par's games on 21 seeds, doing nothing would have cost a point or more on 64% of turns. The rules are settled, so the page makes the chore quick and leaves the choice, which is whether it is worth the money.
+
+**Place details** (S12). The level served, and the supply that holds it back ("Sydney is 47% served. Food holds it back."). For each supply: how much of the need is met, the game yield, the cost of raising it, and where it comes from. Where it is short, the nearer places that take the supply first are named. This is how the player sees Food going to one city and Science to another, and steers it (section 11). A link leads to the place's real figures on the map.
+
+**The map's colours** (S10, S17)
+
+- **The main view colours only what needs the player.** Fully served places are pale and quiet. Places that are short are shaded by how short they are. The eight capitals always carry their served level. Shading every place by its served level was tried in the sketch and dropped: on 21 seeds only 12 of the 157 places were short on turn 1 at the median, and 5 or 6 by turns 5 and 10, so the map was one colour.
+- **Three more views, Food, Production and Science,** show who has spare supply and who is short. Keys 1 to 4 switch between the four.
+- Struck and warned places, routes out of use, the plan and the goal each differ by shape or line as well as by colour.
+
+**End turn** (S13). No pop-up and nothing to dismiss. Planned routes turn solid, new strikes and warnings are marked once, and the right column opens with a short report: last turn's share and the change, the money that came in, who is struck and who is warned.
+
+**The end** (S14). After turn 20 the right column becomes the result: the player's score, par, and whether the player won. Under it a chart shows the share served on each of the 20 turns for the player and for par, with the turns on which places were struck marked. The finished map stays open. The buttons are new game, same seed again and copy link. Par's moves stay hidden.
+
+**The look** (S15). The game uses the map's design ([DESIGN.md](DESIGN.md), "Screenprint"): the same inks, type, panels and hexes, so the drawing code is reused. What keeps game figures apart from real ones is the "Game" tag, the words "game yield" on every level, and a colour scale for served that no map layer uses. Each capital is drawn as one place, under the name in section 3's table (Canberra, not Australian Capital Territory).
+
+**Words and access**
+
+- A list of places beside the map lets every action be done by keyboard and screen reader (Q29).
 - **Disruption wording** (Q28). A disruption has no type: never a flood, a fire or a cyclone. The page says that it comes from the seed and is not a real event. PLAN §2.3's "Nothing invented" is the reason.
-- **The rules panel says four things plainly** (review, second review): that a new route can lower the share served; that a struck place's own people go unserved whatever the player does; that a yield level supplies the same amount in a small place as in a large one, which is the game's rule and not a real figure; and which regions are left off the board.
+- **The rules panel** opens by itself in a browser's first game, and from the top bar after that. It explains the game briefly and says five things plainly (review, second review, S9): that a new route can lower the share served; that a struck place's own people go unserved whatever the player does; that a yield level supplies the same amount in a small place as in a large one, which is the game's rule and not a real figure; which regions are left off the board; and how par plays: it buys the best single action, never looks ahead and never builds a route longer than 5 hexes.
 
 **Not in the first version** (Q26): sound, a tutorial, named projects, longer games, a learning mode and share cards.
 
@@ -165,7 +219,7 @@ If a check fails, change the numbers first. If that does not fix it, the rule go
 
 **Set by the simulation:** the numbers in section 5, the shortlist's 5 hexes (section 6) and the stronger search's 60 candidates (section 9). Supply per yield level is no longer a number to set: need is worked out from the board's total supply, so the amount cancels out.
 
-**Later:** the game's look, in its own design session after the simulation passes.
+**The game's look:** settled with Renzo in its own design session, 2027-01-01 (section 8; S1 to S17 in section 13). It changes no rule and no number.
 
 ## 11. The Fable review, 2026-12-27
 
@@ -190,7 +244,7 @@ If a check fails, change the numbers first. If that does not fix it, the rule go
 
 - Where to invest may be a dull choice. A step adds the same supply anywhere, so the cheapest step in the right network is always best. Check 6 shows whether investing is used at all; if it is used but never chosen with thought, that goes back to Renzo. Answered since, by one game: check 6 passes, and after seed 22 Renzo said that choosing where to invest was interesting. That game had 11 investing steps, each priced by a Claude session.
 - Whether income is nearly a second fixed amount. Answered since: section 12, fix 2.
-- Sharing by nearest first, one supply at a time, can send Food to one city and Science to another so that neither is served. Whether the player can see and steer that is a question for the design session.
+- Sharing by nearest first, one supply at a time, can send Food to one city and Science to another so that neither is served. Answered since: the place details name the supply that holds a place back and who takes it first (section 8, S12).
 
 **Would Renzo's four checks catch a bad game?** Not alone. They pass a game where par is so weak that any thought wins, where doing nothing nearly matches par, where one of the two kinds of action is never worth buying, where a game takes five minutes or two hours, or where disruptions change nothing. Checks 5 to 8 and the lead limit in check 1 cover those. Hoarding is a named tactic in check 3; with the score averaged over the turns (R1) it should lose, and the check shows whether it does.
 
@@ -249,5 +303,27 @@ The figures in fixes 2 and 4 assume a scarcity figure of 1 and leave out the sta
 | R1 | When the score is measured | The average of the 20 turns |
 | R2 | The start | Some routes already built; no home place |
 | R3 | What par can see | Routes up to 5 hexes |
+
+**The design session, 2027-01-01.** The reasons are in section 8; S8's is in section 6.
+
+| S | Subject | Answer | Turned down |
+| --- | --- | --- | --- |
+| 1 | Help | Prices, no advice | A shortlist of the best purchases; the cost and effect only |
+| 2 | Paying | A plan, built and paid for at End turn | Each purchase final at once, with or without a way to try several |
+| 3 | Effect | This End turn and the next | This one only; a forecast as well |
+| 4 | Through a neighbour | The direct route and the cheapest join, both priced | Every network shaded by price; networks outlined only |
+| 5 | Who loses | Marks on the map and two lists | Lists only; a fixed strip of the eight capitals |
+| 6 | Saving | Price everything; pin one goal | No goal; a standing list of big links |
+| 7 | Warned places | The damage and the way round | The damage only; a mark only |
+| 8 | Par on screen | Par at the same turn, and final | Final only; hidden until the end |
+| 9 | Par's blind spot | Told in the rules panel | Told on the end screen only; not told |
+| 10 | Map colours | Served, with three supply views; main view changed by S17 | Terrain with badges; served only |
+| 11 | Layout | Look left, decide right | One panel on the right; the plan along the bottom |
+| 12 | Place details | What holds it back, and who takes the supply first | Bars and suppliers; bars only |
+| 13 | End turn | A short report, no pop-up | A report to dismiss; moving flows |
+| 14 | The end | Result, chart, and the map stays | Result only; par's routes shown |
+| 15 | Look | The map's style, tagged as the game | A different sea colour; its own look |
+| 16 | Way in | The About page only, at first | The map's top bar; no link |
+| 17 | Main view | Colour only what needs the player | Every place shaded by served; shaded by spare supply |
 
 The recommendations and the options turned down are in [ADR-0016](decisions/0016-playable-game.md).

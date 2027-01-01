@@ -682,3 +682,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** a check that played 100 games one after another hit its time limit and gave nothing; split by seed across eight processes it took 30 seconds.
 - **Worked:** the answers were typed into a copy of the save first, and the spec edits were made by a script on a copy, shown to Renzo, then applied and compared with the copy shown.
 - **Rule change to propose:** a check over many seeds is split by seed from the start, and each part writes its own results.
+
+## 2027-01-01 — the game's look (session 8.0, Opus) — status: proposed
+
+- **Went wrong:** shading every place by how well it is served was recommended without counting first; the sketch showed a map almost all green, and a count then gave 12 of 157 places short on turn 1 and about 5 later.
+- **Worked:** one question at a time, each with a figure measured from the simulation; one still sketch on real numbers; the spec edits as a script that shows them first and applies the same text after the yes.
+- **Rule change to propose:** before recommending what a screen colours or sorts by, count how the real values spread.
