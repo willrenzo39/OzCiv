@@ -1,4 +1,4 @@
-# HANDOFF — 2027-01-01 (end of day) — Ticket G1 is built. G2, the board on screen, is next
+# HANDOFF — 2027-01-02 — Ticket G1 is built and in its pull request. G2, the board on screen, is next
 
 ## Goal
 
@@ -6,11 +6,11 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 
 ## Status
 
-- **`main` holds ticket L9** (pull request 104). The game's documents and G1 are not on `main` yet.
-- **The current branch is `p8/g1-engine-and-par`**, cut from `p8/8.0-game-grill`. It is local only. `p8/8.0-game-grill` (documents) is pushed and is [pull request 106](https://github.com/willrenzo39/OzCiv/pull/106); Renzo chose to merge it first, and G1 waits for that.
+- **`main` holds the game's documents** (pull request 106) and a lint-tool update (105), both merged on 2027-01-02.
+- **The current branch is `p8/g1-engine-and-par`**, on top of that `main`, pushed, with its own pull request. All checks were run again after the move.
 - **G1 is built and meets its six "Done when" rows** (below). `/play?seed=22&v=1` shows the seed, the starting share (46.7%) and par (72.0). There is no board on the page yet, and nothing links to it.
-- **NEXT:** Renzo merges pull request 106. Then G1's commits move onto `main` (`git rebase --onto origin/main p8/8.0-game-grill p8/g1-engine-and-par`, because a squash merge leaves the old commits outside `main`), the checks run again, and G1 gets its own pull request. Then G2 in a fresh session on Opus; the "G2 brief" below is what it needs beyond the ticket.
-- Context at this hand-off: 78% (310K of 400K), from the session's usage figure.
+- **NEXT:** Fable reviews G1's pull request, then Renzo merges it. Then G2 in a fresh session on Opus; the "G2 brief" below is what it needs beyond the ticket.
+- Context at this hand-off: about 90% of 400K. Start the next work in a fresh session.
 
 ## G1's finish line, as measured on 2027-01-01
 
@@ -64,10 +64,10 @@ Read G2 in `docs/GAME-TICKETS.md` and GAME.md section 8.
 - **For G6:** an address from another game version opens the same seed and is rewritten to `v=1` without a word. There is no older version yet; saying that the game has changed is G6's row 3.
 - **Opus-ready:** G2. Also: the last line of ADR-0016 ("The numbers are for the simulation to set") is out of date; the "Opus-ready, later" list in `docs/AUDIT.md` §10, without E1 and E2.
 - **Renzo-only:**
-  1. Merge pull request 106, then G1's.
+  1. Merge G1's pull request, after Fable's review.
   2. Screenshots when G2 ends; every sentence the player sees, in G7; seeds 23 and 50, in G8.
   3. Whether the data-centre research becomes a post. Nothing was drafted or posted.
-  4. One new pull request on GitHub since the last `/triage`; not looked at.
+  4. `/triage` has not been run since pull request 105 was opened; 105 itself is merged.
   5. Carried and not re-checked: whether a folder at the grid metrics path is "missing" or "malformed"; the 4.1 GB raw copy in an old scratchpad; AUDIT C3's two old commits; the `/handoff` hook's 1M countdown; the retro entries still "proposed"; `tavrell-review`'s two uncut tickets; repository monitoring past the trigger in `docs/MAINTAINING.md`.
 - **Not run for G1:** `npm run perf`, `npm run lighthouse`, `npm run shots` and the Python tests; nothing they measure was meant to change.
 
@@ -84,4 +84,4 @@ Read G2 in `docs/GAME-TICKETS.md` and GAME.md section 8.
 
 ## Resume prompt
 
-> Build ticket G2 of OzCiv's game. Read HANDOFF.md first (its "G2 brief"), then G2 in docs/GAME-TICKETS.md and GAME.md section 8. Cut the branch p8/g2-board-on-screen from p8/g1-engine-and-par, or from main if G1 is merged. Stop at G2's finish line; no push.
+> Build ticket G2 of OzCiv's game. Read HANDOFF.md first (its "G2 brief"), then G2 in docs/GAME-TICKETS.md and GAME.md section 8. Cut the branch p8/g2-board-on-screen from main once G1's pull request is merged. Stop at G2's finish line; no push.
