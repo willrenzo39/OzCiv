@@ -1,15 +1,16 @@
 # OzCiv game: the build, cut into tickets
 
-**Status: approved by Renzo, 2027-01-01, all eight tickets as written. G1 is next; no ticket has been started.**
+**Status: approved by Renzo, 2027-01-01, all eight tickets as written. G1 is built on `p8/g1-engine-and-par` and waits for its pull request; G2 is next. On 2027-01-02 Renzo added the money change that comes before G3.**
 
 [GAME.md](GAME.md) is the spec; this file only says in what order it gets built and how each piece is proved. Each ticket is sized for one build session on Opus, on its own branch (`p8/g1-...`), and ends in a pull request that Renzo merges. A ticket that finds the spec wrong or silent stops and writes the question into `HANDOFF.md`.
 
 ## The order
 
 ```
-G1 engine and par  ->  G2 the board on screen  ->  G3 the plan  ->  G4 finding routes
-                                                                ->  G5 reading the board
-                                                                ->  G6 saving and the end
+G1 engine and par  ->  G2 the board on screen  ->  money in twentieths  ->  G3 the plan
+                                     G3 the plan  ->  G4 finding routes
+                                                  ->  G5 reading the board
+                                                  ->  G6 saving and the end
                                                     then G7 words, access, way in  ->  G8 Renzo plays
 ```
 
@@ -45,9 +46,22 @@ G4, G5 and G6 each need only G3, but they change the same files, so they are bui
   6. Renzo has seen screenshots of turns 1, 5 and 20 and said the look is right, or said what to change.
 - **Not in it:** buying anything, the three supply views, saving.
 
+## Before G3. Money in whole twentieths
+
+- **Type:** build alone. **Needs:** G1. It changes no screen, so it may also come before G2.
+- **Covers:** R8; rule 5.
+- **What it does:** the simulation and `src/game/` both count money in whole twentieths. The simulation's eight checks run again, and the results files are made again.
+- **Done when:**
+  1. The eight checks in GAME.md section 9 pass on the same 100 seeds. Check 1 had only 4 seeds of room. If a check fails, the ticket stops and goes back to Renzo.
+  2. The results files are made again from the changed simulation, and the repo's engine agrees with them as in G1's row 1.
+  3. A test on a hand-made board has par buy something that costs exactly the money it holds, after income that decimals would leave a hair short. The test fails on the old money.
+  4. Renzo's seed 22 game still replays to 74.9, and par for seed 22 is shown to him again if it is no longer 72.0.
+  5. The figures in GAME.md that come from the simulation (section 9, R3 to R6) are measured again or marked as from the old money.
+- **The game stays version 1,** because nobody can play for a score before G3. After G3 the same change would need version 2.
+
 ## G3. The plan: buy routes and investing steps, and see the effect first
 
-- **Type:** build alone. **Needs:** G2.
+- **Type:** build alone. **Needs:** G2, and the money change above.
 - **Covers:** S2, S3, S5; rules 2 and 6; R6's line for a changed place.
 - **What it does:** with one place picked, picking another prices the direct route; an investing step is priced from a place's details. Both go into the plan: drawn as not yet built, listed with costs and the total, removable, never above the money in hand. The effect shows the share at this End turn and at the next if nothing more is bought, each before and after. Places the plan changes get an up or down mark, with two lists, losses first. End turn builds and pays.
 - **Done when:**
