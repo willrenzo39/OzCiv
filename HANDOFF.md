@@ -9,7 +9,7 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 - **`main` holds the game's documents** (pull request 106) and a lint-tool update (105), both merged on 2027-01-02.
 - **The current branch is `p8/g1-engine-and-par`**, on top of that `main`, pushed, with its own pull request. All checks were run again after the move.
 - **G1 is built and meets its six "Done when" rows** (below). `/play?seed=22&v=1` shows the seed, the starting share (46.7%) and par (72.0). There is no board on the page yet, and nothing links to it.
-- **NEXT:** Fable reviews G1's pull request, then Renzo merges it. Then G2 in a fresh session on Opus; the "G2 brief" below is what it needs beyond the ticket.
+- **NEXT:** Renzo merges G1's pull request (Fable has reviewed it: ready, with one rule question, below). Then G2 in a fresh session on Opus; the "G2 brief" is what it needs beyond the ticket.
 - Context at this hand-off: about 90% of 400K. Start the next work in a fresh session.
 
 ## G1's finish line, as measured on 2027-01-01
@@ -23,7 +23,7 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 | 5. Par in the built site | On this desktop, in headless Chromium: par shown 0.6 to 0.7 s after the page opens (three runs), longest pause of the page 76 ms, clicks answered within 2 ms. With par moved onto the page's own thread the test fails, as it should |
 | 6. Size, dependencies, network | The map's first load is identical to before (179.7 KB); no dependency changed; no new code makes a network call at build time (by reading) |
 
-Reviews: a quality review, a security pass and an audit against the spec. No rule differs from GAME.md. The quality review also played 40 more seeds at random beside the simulation (18,493 gains, 5,414 purchases) and found no difference.
+Reviews: a quality review, a security pass, an audit against the spec, and Fable's review of the pull request. The quality review played 40 more seeds at random beside the simulation (18,493 gains, 5,414 purchases) and found no difference. Fable wrote the rules again from GAME.md and compared them with the engine in 1,838 positions: no place differed. **One thing does differ from GAME.md, in the simulation too: rounding in par's money, the rule question below.**
 
 ## Key files and commands
 
@@ -45,7 +45,19 @@ Read G2 in `docs/GAME-TICKETS.md` and GAME.md section 8.
 - **`Game` does not guard the order of a turn:** `score()` is NaN before the first End turn, `buy` works before turn 1, and `beginTurn` goes past turn 20. The screen must keep to rule 7's order.
 - **G3 will need a copy of a game to try things on.** The simulation's `clone`, `save` and `restore` were left out because G1 had no use for them.
 - **Par's worker answers with the final score only.** G2 needs par's average at the same turn, so it must also send par's 20 shares. Par's moves are never sent.
+- **Do not print `money` as it is:** it can be 2.9999999999999964 (the rule question below).
+- **Two failures leave the page waiting with no message:** in `PlayPage.tsx`, a board file that loads but is malformed, and a browser that refuses to make the worker. Neither was seen; give both a message.
+- **Later tickets also need:** for G4, networks that ignore strikes (the simulation's `net`, not ported); for G5, sharing that records who took what.
 - The page's words are placeholders until G7.
+
+## Rule question for Renzo, before G3: money that is a hair short
+
+Income is a count of Gold levels times 0.05, and adding such amounts leaves rounding error. On seed 8, turn 18, par holds 2.9999999999999964 where the rules say 3, and skips a 3-cost step that would serve 27,887 more people. The simulation does the same, so the results files agree with it. `Game.buy` allows a billionth, so from G3 the player could buy what par could not, and GAME.md section 6 says "the same rules". R6 does not cover it.
+
+Fable's count, on seeds 101 to 300: 47 seeds have such a skip, par's purchases differ on 29, and par's shown score moves by 0.1 on 6. On the 30 recorded seeds no shown par moves.
+
+- **Recommended (Fable, and Opus agrees):** count money in whole twentieths in both engines, run the simulation's checks again and make the results files again. Do it before anyone plays for a score: afterwards it needs a new game version.
+- **Or:** keep it, and write it into R6 as one of the simulation's allowances.
 
 ## Decisions and constraints
 
@@ -59,12 +71,12 @@ Read G2 in `docs/GAME-TICKETS.md` and GAME.md section 8.
 
 ## Open threads
 
-- **Still-needs-Fable:** the review of G1's pull request before it is called ready; the 2027 Census refresh (PLAN §14), which must also change the game version.
+- **Still-needs-Fable:** the review of each later ticket's pull request; the 2027 Census refresh (PLAN §14), which must also change the game version.
 - **The spec is silent, and G1 took the plain reading:** an address whose seed is not a whole number from 1 to 9,999 is treated as having no seed, so a random one is picked. R7 gives that range only for a bare `/play`.
 - **For G6:** an address from another game version opens the same seed and is rewritten to `v=1` without a word. There is no older version yet; saying that the game has changed is G6's row 3.
 - **Opus-ready:** G2. Also: the last line of ADR-0016 ("The numbers are for the simulation to set") is out of date; the "Opus-ready, later" list in `docs/AUDIT.md` §10, without E1 and E2.
 - **Renzo-only:**
-  1. Merge G1's pull request, after Fable's review.
+  1. Merge G1's pull request; then the rule question above, before G3.
   2. Screenshots when G2 ends; every sentence the player sees, in G7; seeds 23 and 50, in G8.
   3. Whether the data-centre research becomes a post. Nothing was drafted or posted.
   4. `/triage` has not been run since pull request 105 was opened; 105 itself is merged.
