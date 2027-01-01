@@ -60,7 +60,7 @@ You are a national planner with 20 turns. Each place in Australia supplies some 
    - Ties go to the shortfall place with more people, then to the lower place code, then to the surplus place with the lower code.
    - The player steers this by choosing where routes go, not by setting priorities.
 4. **Served** (Q19). A place is served to the level of its scarcest supply. With 60% of its Food and all of the rest, 60% of its people count. It is fully served at 100%.
-5. **Money** (Q15). Each turn brings a fixed amount, plus income from every **newly served** place: one that was fully served at the last End turn and was not fully served in the starting position (second review). It pays an amount per level of its real Gold yield (review). The fixed part is the larger share for most of the game. Before turn 1 the starting position is worked out once, starting routes included, to find which places can ever pay. Turn 1 has no income.
+5. **Money** (Q15). Each turn brings a fixed amount, plus income from every **newly served** place: one that was fully served at the last End turn and was not fully served in the starting position (second review). It pays an amount per level of its real Gold yield (review). The fixed part is the larger share for most of the game. Before turn 1 the starting position is worked out once, starting routes included, to find which places can ever pay. Turn 1 has no income. Money is counted in whole twentieths, so that no amount is ever a hair short of a price (R8).
 6. **Investing** (Q16). Money raises one game yield at one place by 1, up to 10. Only Food, Production and Science can be raised; Gold and Hazard cannot (review). The cost of a step depends on the level it starts from, and each step costs more than the last. Each place and each supply is counted separately (review).
 7. **A turn** (Q21), in this order (review):
    1. Disruptions warned last turn strike. Disruptions that have run two turns end. New warnings are shown.
@@ -226,6 +226,10 @@ If a check fails, change the numbers first. If that does not fix it, the rule go
 - **R6. Rounding: one person.** Sharing leaves rounding error: 36,097 gains of at most 0.0000000075 of a person. A par that counts them buys actions that serve nobody, and its shown score moves on 21 of the 100 seeds. The smallest gain par bought was 145.5 people, so any line between the two gives the same par; on seeds 22, 1 to 150 and 5001 to 5100, one person and the simulation's thousandth of a person give the same score every time. One person is what "serves anyone more" says, and the page uses the same line for the places a plan changes (section 8). The engine's other allowances stay the simulation's: a place is fully served within a billionth of its need, and two ratios within a billionth of each other are a tie. *Turned down:* a thousandth of a person, with the page's line set separately.
 - **R7. The address: `/play?seed=22&v=1`, and a bare `/play` picks a random seed from 1 to 9,999** (section 8). Answered with the tickets ([GAME-TICKETS.md](GAME-TICKETS.md)). *Turned down:* the seed and version after a hash; a bare `/play` that always opens seed 1, or that asks for a seed.
 
+**Answered by Renzo after G1's review, 2027-01-02.**
+
+- **R8. Money is counted in whole twentieths** (section 5). Income is a count of Gold levels times 0.05, and adding such amounts as decimals leaves rounding error. The simulation and G1's engine both do that, so par can hold 2.9999999999999964 where the rules say 3, and skip a step it can exactly afford (seed 8, turn 18). `Game.buy` allows a billionth, so the player could buy what par could not, and section 6 says "the same rules". Fable counted it on seeds 101 to 300: 47 seeds have such a skip, par's purchases differ on 29, and its shown score moves by 0.1 on 6. Both engines change, and the simulation runs again, before ticket G3; until then the results in section 9 and the counts in R3 to R6 are from the old money. *Turned down:* keeping the rounding as one more of the simulation's allowances in R6.
+
 **Set by the simulation:** the numbers in section 5, the shortlist's 5 hexes (section 6) and the stronger search's 60 candidates (section 9). Supply per yield level is no longer a number to set: need is worked out from the board's total supply, so the amount cancels out.
 
 **The game's look:** settled with Renzo in its own design session, 2027-01-01 (section 8; S1 to S17 in section 13). It changes no rule and no number.
@@ -316,6 +320,7 @@ The figures in fixes 2 and 4 assume a scarcity figure of 1 and leave out the sta
 | R5 | The cheapest network | Sea charge counted; ties to the lower codes; the crossing can start built |
 | R6 | Rounding | A gain under one person is none; the same line for a changed place |
 | R7 | The address | `/play?seed=22&v=1`; a bare `/play` picks a random seed |
+| R8 | Money | Counted in whole twentieths; changed in both engines before G3 |
 
 **The design session, 2027-01-01.** The reasons are in section 8; S8's is in section 6.
 
