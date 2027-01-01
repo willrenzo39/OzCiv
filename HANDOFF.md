@@ -7,9 +7,9 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 ## Status
 
 - **`main` holds ticket L9** (pull request 104). The game's documents and G1 are not on `main` yet.
-- **The current branch is `p8/g1-engine-and-par`**, cut from `p8/8.0-game-grill`. Everything on it is local, and so is everything after `db58009` on `p8/8.0-game-grill`. No pull request. Renzo has said no push.
+- **The current branch is `p8/g1-engine-and-par`**, cut from `p8/8.0-game-grill`. It is local only. `p8/8.0-game-grill` (documents) is pushed and is [pull request 106](https://github.com/willrenzo39/OzCiv/pull/106); Renzo chose to merge it first, and G1 waits for that.
 - **G1 is built and meets its six "Done when" rows** (below). `/play?seed=22&v=1` shows the seed, the starting share (46.7%) and par (72.0). There is no board on the page yet, and nothing links to it.
-- **NEXT:** Renzo decides on pushing (Renzo-only, item 1). Then G2 in a fresh session on Opus; the "G2 brief" below is what it needs beyond the ticket.
+- **NEXT:** Renzo merges pull request 106. Then G1's commits move onto `main` (`git rebase --onto origin/main p8/8.0-game-grill p8/g1-engine-and-par`, because a squash merge leaves the old commits outside `main`), the checks run again, and G1 gets its own pull request. Then G2 in a fresh session on Opus; the "G2 brief" below is what it needs beyond the ticket.
 - Context at this hand-off: 78% (310K of 400K), from the session's usage figure.
 
 ## G1's finish line, as measured on 2027-01-01
@@ -64,7 +64,7 @@ Read G2 in `docs/GAME-TICKETS.md` and GAME.md section 8.
 - **For G6:** an address from another game version opens the same seed and is rewritten to `v=1` without a word. There is no older version yet; saying that the game has changed is G6's row 3.
 - **Opus-ready:** G2. Also: the last line of ADR-0016 ("The numbers are for the simulation to set") is out of date; the "Opus-ready, later" list in `docs/AUDIT.md` §10, without E1 and E2.
 - **Renzo-only:**
-  1. Push and merge `p8/8.0-game-grill` first, then G1? If not, G1's pull request carries the documents too.
+  1. Merge pull request 106, then G1's.
   2. Screenshots when G2 ends; every sentence the player sees, in G7; seeds 23 and 50, in G8.
   3. Whether the data-centre research becomes a post. Nothing was drafted or posted.
   4. One new pull request on GitHub since the last `/triage`; not looked at.
