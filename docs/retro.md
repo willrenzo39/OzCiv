@@ -706,3 +706,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the built ticket's tests read what the page said it drew, so four faults in pointing, picking and naming on the map went unseen. Two cases of a "refuses a bad file" test were refused for another reason than the one they name.
 - **Worked:** a reviewer drove the real map controller with stand-in canvases, and comparing canvases by pixel settled "the map did not change" in two minutes.
 - **Rule change to propose:** a ticket that adds something to point at gets a test that clicks a known point and checks what was hit, and one that checks the view afterwards.
+
+## 2027-01-02 — money in whole twentieths (Opus) — status: proposed
+
+- **Went wrong:** a test written to prove that money no longer drifts passed on the old money too, because 19 decimal sums of 0.35 happen to land on the right total. It failed first time for its other assertion, so it looked proved. A reviewer undid the change in parts and found it.
+- **Worked:** running the old simulation again first, and a new counting script on the old money first, so that every later difference could only be the money.
+- **Rule change to propose:** see each assertion of a new test fail, not only the test.

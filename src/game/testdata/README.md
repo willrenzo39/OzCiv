@@ -5,7 +5,7 @@ The tie between the repo's engine and the simulation it was ported from ([GAME.m
 - `results.json`: 30 seeds (22, 1 to 9, 5001 to 5020) played by the simulation's `engine.cjs`. For each: the starting routes, the places warned in turns 1 to 19, par's purchases and 20 shares, and the 20 shares of doing nothing.
 - `seed-22-game.json`: Renzo's finished seed 22 game (71 purchases, score 74.9), from the simulation's log.
 
-Places are written by their codes and shares are in percent. Made on 2027-01-01 with game version 1, from the simulation's folder:
+Places are written by their codes and shares are in percent. Made on 2027-01-02 with game version 1 and money in whole twentieths (GAME.md, R8), from the simulation's folder:
 
 ```
 node make-results.cjs <this folder>

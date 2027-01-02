@@ -20,6 +20,9 @@ type Start = { startingRoutes?: Pair[]; disruptions?: number[][] };
 
 /** An amount at or under this is rounding error: a place this near its need is fully served. */
 const EPSILON = 1e-9;
+/** Money is kept as a whole number of twentieths (R8), so no sum of it is a hair short of a price. */
+const TWENTIETHS = 20;
+const inTwentieths = (money: number) => Math.round(money * TWENTIETHS);
 /** The distance between places that no route joins. */
 const APART = 1e6;
 /** One more than the longest distance along routes that sharing can take. */
@@ -68,13 +71,13 @@ export class Game {
 
   /** 1 to 20 once the first turn has begun. */
   turn = 0;
-  money: number = NUMBERS.startingMoney;
-  /** What the next turn will bring on top of the fixed money. */
-  income = 0;
   /** The share served at each End turn so far, in percent. */
   readonly shares: number[] = [];
   readonly purchases: Purchase[] = [];
 
+  /** The money in hand and the next turn's income, in twentieths. */
+  private held = inTwentieths(NUMBERS.startingMoney);
+  private incoming = 0;
   /** Each place's game yields, at place × 3 + supply. */
   private readonly levels: Int32Array;
   private readonly neighbours: number[][];
@@ -121,6 +124,16 @@ export class Game {
     this.workOutAll();
     this.fullAtStart = places.map((_, i) => this.isFullyServed(i));
     this.startingShare = this.share();
+  }
+
+  /** What is in hand. */
+  get money(): number {
+    return this.held / TWENTIETHS;
+  }
+
+  /** What the next turn will bring on top of the fixed money. */
+  get income(): number {
+    return this.incoming / TWENTIETHS;
   }
 
   /** The part of a place's people who are served, 0 to 1: its scarcest supply's (rule 4). */
@@ -207,10 +220,10 @@ export class Game {
   buy(action: Action): void {
     const cost = this.cost(action);
     if (cost === Infinity) throw new Error("the game yield is already at 10");
-    if (cost > this.money + EPSILON) throw new Error("not enough money");
+    if (cost > this.money) throw new Error("not enough money");
     if (action.kind === "route") this.build(action.from, action.to);
     else this.raise(action.place, action.supply);
-    this.money -= cost;
+    this.held -= inTwentieths(cost);
     this.purchases.push({ turn: this.turn, action });
   }
 
@@ -224,7 +237,7 @@ export class Game {
       this.struck.set(struck);
       this.workOutAll();
     }
-    this.money += NUMBERS.fixedMoney + this.income;
+    this.held += inTwentieths(NUMBERS.fixedMoney) + this.incoming;
   }
 
   /** Rule 7, step 4: the share is recorded, and with it what the newly served places will pay. */
@@ -234,7 +247,7 @@ export class Game {
     this.board.places.forEach((place, i) => {
       if (!this.fullAtStart[i] && this.isFullyServed(i)) gold += place.gold;
     });
-    this.income = gold * NUMBERS.incomePerGold;
+    this.incoming = gold * inTwentieths(NUMBERS.incomePerGold);
   }
 
   /** Plays the turns that are left, with `player` spending each turn's money. */

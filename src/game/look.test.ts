@@ -77,7 +77,7 @@ describe("a place as the screen shows it", () => {
   const small = madeUpBoard([
     { code: "1", at: 0, people: 4, yields: [2, 4, 2] },
     { code: "2", at: 2, people: 1, yields: [1, 1, 1] },
-    { code: "9", at: 500, people: 5, yields: [7, 5, 7] },
+    { code: "9", at: 30, people: 5, yields: [7, 5, 7] },
   ]);
   const start = { startingRoutes: [[0, 1]] as [number, number][] };
 
@@ -128,7 +128,6 @@ describe("a place as the screen shows it", () => {
 
   it("lists a route once it is bought", () => {
     const game = new Game(small, 1, { ...start, disruptions: [] });
-    game.money = 1000;
     game.beginTurn();
     game.buy({ kind: "route", from: 2, to: 0 });
     expect(lookAt(game).routes).toEqual([

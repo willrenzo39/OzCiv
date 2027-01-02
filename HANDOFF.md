@@ -1,4 +1,4 @@
-# HANDOFF — 2027-01-02 — Ticket G2, the board on screen, is built, reviewed and in pull request 110. It waits for Renzo to merge it
+# HANDOFF — 2027-01-02 — Money is counted in whole twentieths, in pull request 111. It waits for Renzo to merge it; then G3, the plan
 
 ## Goal
 
@@ -6,46 +6,30 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 
 ## Status
 
-- **`main` holds G1** (pull request 109, `273b823`).
-- **The current branch is `p8/g2-board-on-screen`**, cut from that `main`. G2, its review and the fixes (`b62061a`) are committed on it and pushed: pull request 110, opened on Renzo's word.
-- **`/play?seed=22&v=1` is a game you can play through by pressing End turn.** Nothing can be bought yet (G3).
-- **NEXT:** Renzo merges pull request 110. Then the money change ("Before G3" below), in a fresh session.
+- **`main` holds G1 and G2** (pull requests 109 and 110).
+- **`p8/money-twentieths` holds the ticket "Before G3"**, cut from that `main` and pushed: pull request 111, opened on Renzo's word.
+- **`/play?seed=22&v=1` is a game you can play through by pressing End turn.** Nothing can be bought yet.
+- **NEXT:** Renzo merges pull request 111. Then G3 in `docs/GAME-TICKETS.md`, in a fresh session.
 
-## G2's review, 2027-01-02
+## The money change, row by row
 
-Three independent reviewers (standards, security, spec) read the diff against `main`. Rows 1 to 6 of the ticket hold.
+1. **The eight checks pass on seeds 5001 to 5100, with the same figures as before.** Check 1 is still 84 of 100 (the limit is 80), median lead 2.7. The old engine was run again first and gave its old results exactly. Par's purchases changed on 17 seeds and its shown score on 1, by 0.1. The stronger search's games did not change: it already allowed for a hair.
+2. **`results.json` is made again.** Five of its 30 seeds changed (8, 5008, 5012, 5014, 5016). The repo's engine fails on exactly those five with the old file and agrees on all 30 with the new one. `seed-22-game.json` came out the same, byte for byte.
+3. **`par.test.ts`, "R8":** by turn 6 par holds exactly 7 and buys a step that costs 7. On the old money it held 6.9999999999999964 and stopped.
+4. **Renzo's seed 22 game replays to 74.9, and par for seed 22 is still 72.0.**
+5. **GAME.md's figures are measured again:** section 6 (how often par reaches its final score only on turn 20), section 9, R3, R4 and R6. R5 does not depend on money. R4's ties went from 402 to 401 and its seeds from 32 to 33; R6's seeds from 21 to 22; R3's did not move.
 
-**Fixed, each now with a test.** The tests for the view jump, the lost focus and the landmass were seen to fail on the old code:
+**Nothing on the page looks different.** Over 70 seeds and 2,800 turns, the same purchases gave the same text for money and the same board on both engines. Par's own final score moves by 0.1 on a few seeds.
 
-- Picking a place on the map threw the view to the hex the place is measured from, when that was off the map. Now only a pick from the list or the report moves the view.
-- A pick in the middle of a zoom step was lost.
-- A picked place's name stuck to the map's edge after the place had left it. The name of a place pointed at or picked hid under the capitals' labels for about four places in ten (estimated text widths); it now takes the nearest clear spot, at most about 65 px away.
-- Going back to a search that leaves the place out lost the keyboard focus.
-- Row 2's test could pass with the marks missing or the report's groups swapped. It now checks names under each heading, tags by row, routes out of use by number, and the marks' pixels.
-- The board file is refused if a place has no landmass. Two older cases of that test were refused for the wrong reason.
+**Reviewed:** a standards and a spec reviewer, each on its own, found the rows met. They found one new test that passed on the old money too, no test near the edge of what `buy` allows, and two loose sentences in GAME.md; all are fixed, and each new test was seen to fail. The security reviewer could not run (a permission prompt went unanswered), so the building session checked the diff for that itself: no input, dependency, secret or private path.
 
-**The approved look did not change:** turns 1, 5 and 20 were pixel for pixel the screenshots Renzo approved after these fixes. R9, added later, can move the report's change by 0.1. **The map did not change:** all its canvases are the same as `main`'s, pixel for pixel, in 57 views (nine layers, six zoom steps, a pick and two regions; two desktop densities and a phone).
+**Checks:** lint, typecheck, format, 638 unit tests, build, size and the whole browser suite (471 passed, 381 skipped, none failed). Not run: `perf`, `lighthouse`, `shots`, the Python tests. This session ended at about 65% of its context.
 
-**Security:** nothing exploitable. No dependency, header or policy changed.
+## How money works now
 
-**The map's first load, 179.7 to 182.0 KB, is explained and left alone.** On `main` the build merges all of the map's own code into one module. The game now uses 14 of those files too (camera, drawing, colours, hexes, names, tokens and so on), so the build puts them in a file both pages load. Split modules need joining code (5.7 KB more before compression, about 1.8 KB after), and two files compress a little worse than one (about 0.5 KB). None of it is game code. There is no simple fix short of copying the files, and 18 KB of room is left.
-
-**Checks on the fixed branch:** lint, typecheck, format, 636 unit tests, build, size, the whole browser suite (471 passed, 381 skipped, none failed) and `npm run perf` (12 passed, 2 skipped). Not run: `lighthouse`, `shots`, the Python tests.
-
-## Decided by Renzo after the review, 2027-01-02
-
-1. **How a route out of use is drawn is settled in G5** (row 3). At the opening zoom a route of one or two hexes looks solid, because the struck mark covers its end.
-2. **The report's change is the difference of the two shares as shown** (R9 in `docs/GAME.md`). Done on this branch.
-3. **The link from a place to its real figures on the map is G5's** (row 4).
-
-**Listed, not fixed:**
-
-- The report says "for this turn and the next" on turn 20 too (words are G7's).
-- The wordmark leaves the page, and the game with it, until G6 saves games.
-- A capital cut by the window's edge can lose its label when the map is moved or zoomed.
-- The outline under the pointer waits for the mouse to move after a wheel zoom or a drag.
-- Moving the window to a screen of another density leaves the board blurred until it is resized; the map does the same.
-- `measureOn`, the canvas sizing and `reducedMotion` repeat small pieces of the map's code.
+- `Game` keeps `held` and `incoming`, whole numbers of twentieths, private. `money` and `income` are read from them, in money, and cannot be set from outside.
+- `cost > game.money` is exact: costs are whole numbers, and a whole number over 20 is never rounded past one. `buy` has no allowance any more, so the player and par are held to the same line. **G3's plan needs none either.**
+- The simulation does the same in `engine.cjs`. Its old self is in `old-money/` beside it, with the old results. `REPORT.md` there opens with this run.
 
 ## How much of the map's drawing was reused
 
@@ -72,25 +56,28 @@ Three independent reviewers (standards, security, spec) read the diff against `m
 
 ## For G3
 
-- The page keeps the `Game` in a ref and draws from `lookAt`. Trying a plan needs a copy of a game: the simulation's `clone`, `save` and `restore` were not ported.
+- The page keeps the `Game` in a ref and draws from `lookAt`. Trying a plan needs a copy of a game: the simulation's `clone`, `save` and `restore` were not ported. A copy must carry `held` and `incoming`.
 - `TurnColumn` has room under the report for the plan, its effect and the two lists.
 - For G4, networks that ignore strikes (the simulation's `net`) are not ported; for G5, sharing does not record who took what.
 - The page's words are placeholders until G7.
+- From G3 on, a change to a rule, a number or a figure the game reads needs game version 2.
 
-## Decided by Renzo, 2027-01-02: money in whole twentieths, before G3
+## Listed after G2's review, not fixed
 
-Par sometimes holds a hair less than a price it can exactly afford, because income in twentieths is added up as decimals, and skips it. The simulation does the same. Renzo's answer: fix it before G3. The rule and the counts are R8 in `docs/GAME.md`; the work and its finish line are "Before G3" in `docs/GAME-TICKETS.md`.
-
-- **Nothing is changed yet:** `src/game/`, the simulation and the results files still use the old money, and agree with each other.
-- **The risk is check 1** (the stronger search beats par on at least 80 of 100 seeds): it passed with 84, and par's purchases will change on some seeds.
-- Fable's trial copy of the planner with the new money is in a temporary folder and may be gone; it is quick to write again.
+- The report says "for this turn and the next" on turn 20 too (words are G7's).
+- The wordmark leaves the page, and the game with it, until G6 saves games.
+- A capital cut by the window's edge can lose its label when the map is moved or zoomed.
+- The outline under the pointer waits for the mouse to move after a wheel zoom or a drag.
+- Moving the window to a screen of another density leaves the board blurred until it is resized; the map does the same.
+- `measureOn`, the canvas sizing and `reducedMotion` repeat small pieces of the map's code.
 
 ## Decisions and constraints
 
-- **Run the simulation again if a rule, a number or a figure the game reads changes,** make the test files again, and raise `GAME_VERSION`.
+- **Run the simulation again if a rule, a number or a figure the game reads changes,** make the test files again, and raise `GAME_VERSION`. In its folder: `node sim.cjs config.json 5001 5100 <file>` (about 3 minutes on 2027-01-02), `rules-measure.cjs`, `sight.cjs`, `shortlists.cjs`, `make-results.cjs`.
 - **Seeds 23 and 50 are played unseen by Renzo in G8:** nothing about them in the repo, a test or the chat. Tests over many seeds start at 101.
 - **The page prices and never advises** (S1).
 - **The simulation stays outside the repo.** Tickets live in `docs/GAME-TICKETS.md`: the repository is public.
+- **G5 settles** how a route out of use is drawn (row 3) and the link from a place to its real figures (row 4).
 - G4, G5 and G6 each need only G3, but they change the same files: one at a time, in that order.
 - Not proven: how the game plays without help, and every screen decision. G8 tests that.
 - Pushing, a pull request, merging and any new dependency wait for Renzo.
@@ -100,12 +87,12 @@ Par sometimes holds a hair less than a price it can exactly afford, because inco
 - **Still-needs-Fable:** the review of each later ticket's pull request; the 2027 Census refresh (PLAN §14), which must also change the game version.
 - **The spec is silent, and G1 took the plain reading:** an address whose seed is not a whole number from 1 to 9,999 is treated as having no seed.
 - **For G6:** an address from another game version opens the same seed and is rewritten to `v=1` without a word.
-- **Opus-ready:** the money change before G3; the last line of ADR-0016, which is out of date; the "Opus-ready, later" list in `docs/AUDIT.md` §10, without E1 and E2.
-- **Renzo-only:** merging pull request 110; every sentence the player sees, in G7; seeds 23 and 50, in G8; `/triage` (107 js-yaml and 108 ws are open); whether the data-centre research becomes a post. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
+- **Opus-ready:** the last line of ADR-0016, which is out of date; the "Opus-ready, later" list in `docs/AUDIT.md` §10, without E1 and E2.
+- **Renzo-only:** merging pull request 111; every sentence the player sees, in G7; seeds 23 and 50, in G8; `/triage` (107 js-yaml and 108 ws are open); whether the data-centre research becomes a post. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
 
 ## Gotchas
 
-- Run the browser suite in halves: start `node e2e/serve-out.mjs 4173` yourself, then `npx playwright test --shard=1/2` and `--shard=2/2` with different `--output` folders. Each half takes under 2 minutes. Stop that server afterwards.
+- Run the browser suite in halves, with nothing heavy beside it (a map test timed out once while other work ran, and passed alone): start `node e2e/serve-out.mjs 4173` yourself, then `npx playwright test --shard=1/2` and `--shard=2/2` with different `--output` folders. Each half takes under 2 minutes. Stop that server afterwards.
 - Do not read `controller.ts`, `tokens.ts`, `view.ts` or DESIGN.md whole again; this file says what was reused.
 - `npm run perf` needs port 4174 free.
 - In the page, `data-struck` and `data-warned` come from the game, not from what was drawn. `data-s`, `data-cx` and `data-cy` are the view last drawn.
@@ -116,4 +103,4 @@ Par sometimes holds a hair less than a price it can exactly afford, because inco
 
 ## Resume prompt
 
-> Read HANDOFF.md first. If G2 is merged, sync main and do "Before G3. Money in whole twentieths" from docs/GAME-TICKETS.md on its own branch: the rule and the counts are R8 in docs/GAME.md. Run the simulation again and make the test files again as the ticket says. Nothing for seeds 23 and 50. No push without Renzo's word. If pull request 110 is not merged, ask Renzo about it.
+> Read HANDOFF.md first. If pull request 111 (the money change) is merged, sync main and do G3 from docs/GAME-TICKETS.md on its own branch: S2, S3, S5, rules 2 and 6 and R6's line for a changed place, in docs/GAME.md. Nothing for seeds 23 and 50. No push without Renzo's word. If it is not merged, ask Renzo about it.
