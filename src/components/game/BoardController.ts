@@ -3,6 +3,7 @@
 // (src/components/map/controller.ts): the base and the names move as bitmaps while a gesture lasts and
 // are redrawn when it settles; the overlay, with the outlines, is redrawn every frame.
 import type { Look } from "../../game/look";
+import type { PlanMarks } from "../../game/plan";
 import { MOTION } from "../../lib/tokens";
 import {
   clampView,
@@ -62,7 +63,12 @@ export class BoardController {
   private stale = true;
   private scene;
   private names: BoardNames;
+  private plan: PlanMarks = { routes: [], steps: [], down: [], up: [] };
   private picked = -1;
+  /** The place a route from the picked one is priced to, or -1. */
+  private other = -1;
+  /** The place last clicked on the map, until `pick` hears what came of it. */
+  private clicked = -1;
   private hover = -1;
   private press: { x: number; y: number; dragging: boolean } | null = null;
   private zoom: Zoom | null = null;
@@ -121,12 +127,15 @@ export class BoardController {
     cancelAnimationFrame(this.frameId);
   }
 
-  /** The game moved on. What is newly struck or warned is ringed once. */
-  show(look: Look) {
+  /** The game moved on, or only the plan changed. What is newly struck or warned is ringed once. */
+  show(look: Look, plan: PlanMarks) {
     const turned = look.turn !== this.look.turn;
-    this.look = look;
-    this.scene = boardScene(this.map, look);
-    this.names = boardNames(this.map, look);
+    if (look !== this.look) {
+      this.look = look;
+      this.scene = boardScene(this.map, look);
+      this.names = boardNames(this.map, look);
+    }
+    this.plan = plan;
     this.describe();
     if (turned && !reducedMotion())
       this.rings = {
@@ -138,14 +147,18 @@ export class BoardController {
   }
 
   /**
-   * The place picked, or -1. One that is off the edge is brought to the middle, unless it was picked
-   * on the map (`onUp`), which leaves the view where it is.
+   * The place picked and the one a route is priced to, or -1. One that is off the edge is brought to
+   * the middle, unless it was picked on the map (`onUp`), which leaves the view where it is.
    */
-  pick(place: number) {
-    if (place === this.picked) return;
+  pick(place: number, other: number) {
+    const second = other >= 0 && other !== this.other;
+    const fresh = second ? other : place === this.picked ? -1 : place;
+    const { clicked } = this;
     this.picked = place;
-    if (place >= 0 && this.size.width > 0) {
-      const { x, y } = this.map.centres[place];
+    this.other = other;
+    this.clicked = -1;
+    if (fresh >= 0 && fresh !== clicked && this.size.width > 0) {
+      const { x, y } = this.map.centres[fresh];
       if (!isOnMap(mapToScreen(this.view, this.size, x, y), this.size)) {
         const { s } = this.zoom?.to ?? this.view;
         this.zoom = null;
@@ -177,6 +190,15 @@ export class BoardController {
     data.struck = codes((p) => p.struck);
     data.warned = codes((p) => p.warned && !p.struck);
     data.outOfUse = String(this.look.routes.filter((r) => !r.inUse).length);
+    const { plan } = this;
+    const named = (places: readonly number[]) =>
+      places.map((i) => this.map.board.places[i].code);
+    data.planned = plan.routes
+      .map(({ from, to }) => named([from, to]).join("-"))
+      .join(" ");
+    data.steps = named(plan.steps).join(" ");
+    data.down = named(plan.down).join(" ");
+    data.up = named(plan.up).join(" ");
   }
 
   private vp(size = this.size): Viewport {
@@ -248,7 +270,7 @@ export class BoardController {
       this.setView({ ...to, s: from.s * (to.s / from.s) ** k });
     }
 
-    const { view, size, margin, dpr, map, look } = this;
+    const { view, size, margin, dpr, map, look, plan } = this;
     const frame = { view, size, margin, dpr };
     const t = this.drawn && baseTransform(this.drawn, margin, view, size);
     if (
@@ -257,9 +279,9 @@ export class BoardController {
       forcedRedraw(this.drawn!.s, view.s, t, margin, size)
     ) {
       drawBase(this.ctx.base, this.scene, map.topo, map.kind, frame);
-      drawGround(this.ctx.base, map, look, frame);
+      drawGround(this.ctx.base, map, look, plan, frame);
       const plates = placePlates(this.names, view, size, this.measureText);
-      drawAbove(this.ctx.names, map, look, plates, frame);
+      drawAbove(this.ctx.names, map, look, plan, plates, frame);
       this.drawn = { ...view };
       this.stale = false;
       this.move(`translate(${-margin.x}px, ${-margin.y}px)`);
@@ -277,7 +299,7 @@ export class BoardController {
       dpr,
       hover: this.hover,
       selected: this.picked,
-      compare: -1,
+      compare: this.other,
     });
     this.nameOne();
     if (this.rings) {
@@ -361,9 +383,8 @@ export class BoardController {
     if (!e.isPrimary || !press) return;
     this.press = null;
     if (press.dragging) return;
-    this.picked = this.under(press);
-    this.request();
-    this.onPick(this.picked);
+    this.clicked = this.under(press);
+    this.onPick(this.clicked);
   }
 
   private onWheel(e: WheelEvent) {

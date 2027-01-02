@@ -712,3 +712,21 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** a test written to prove that money no longer drifts passed on the old money too, because 19 decimal sums of 0.35 happen to land on the right total. It failed first time for its other assertion, so it looked proved. A reviewer undid the change in parts and found it.
 - **Worked:** running the old simulation again first, and a new counting script on the old money first, so that every later difference could only be the money.
 - **Rule change to propose:** see each assertion of a new test fail, not only the test.
+
+## 2027-01-02 — ticket G3, part 1 (Opus) — status: proposed
+
+- **Went wrong:** reading the spec, the engine, the page and its tests whole took the context to 52% before the first line of code, so the ticket needs a second session.
+- **Worked:** breaking the new code in 13 places, one at a time. Two breaks went unseen by any test, and both tests are stronger now.
+- **Rule change to propose:** a handoff names the files and parts of files the next ticket needs, and a session reads those only.
+
+## 2027-01-02 — ticket G3, part 2 (Opus) — status: proposed
+
+- **Went wrong:** the session opened at 40% after reading only what the hand-off named, so the page and its tests took it to 57% and the review went to another session.
+- **Worked:** entering whole games through the page's own controls. The keyboard test found a route bought by the same Enter that priced it, which no unit test could see.
+- **Rule change to propose:** a ticket with a page and a review is two sessions, planned as two: build and check, then review and fix.
+
+## 2027-01-02 — ticket G3, the review (Opus) — status: proposed
+
+- **Went wrong:** no test did anything after the end of a game, so a press that took the page down passed every check. The whole-game tests use games that end with too little money to show it.
+- **Worked:** scanning all 81 routes in a browser before believing a finding. A double click looked harmless on the first seven pairs tried and lost the route on 23.
+- **Rule change to propose:** a ticket that adds a button also tests it in the state where the button should do nothing.

@@ -1,19 +1,20 @@
-// The game's page (GAME.md §8): the seed from the address, the board, and twenty turns in which so far
-// nothing can be bought (GAME-TICKETS.md, G2). Par is worked out in a worker. The game itself is kept
-// out of the page's state, which holds only what `lookAt` reads off it.
+// The game's page (GAME.md §8): the seed from the address, the board, and twenty turns, each with a
+// plan that End turn builds and pays for. Par is worked out in a worker. The game itself and the plan
+// are kept out of the page's state, which holds only what `lookAt` and `lookAtPlan` read off them.
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { gameAddress, randomSeed, readAddress } from "../../game/address";
 import { makeBoard, readBoardFile, type Place } from "../../game/board";
-import type { Game } from "../../game/engine";
+import type { Action, Game } from "../../game/engine";
+import { averageAfter, lookAt, openGame, type Look } from "../../game/look";
 import {
-  averageAfter,
-  endTurn,
-  lookAt,
-  openGame,
-  type Look,
-} from "../../game/look";
+  endTurnWith,
+  lookAtPlan,
+  offerOf,
+  type Plan,
+  type PlanLook,
+} from "../../game/plan";
 import type { ParAnswer, ParRequest } from "../../game/par.worker";
 import { boardMap, readHexFile, type BoardMap } from "./board-scene";
 import { BoardView } from "./BoardView";
@@ -28,6 +29,9 @@ export type Par =
   | { state: "working" | "failed" }
   | { state: "ready"; shares: readonly number[]; score: number };
 type Opened = { seed: number; map: BoardMap };
+/** The place picked, and the one a route from it is priced to; -1 for none. */
+export type Picked = { place: number; other: number };
+const NONE: Picked = { place: -1, other: -1 };
 
 async function getJson(name: string): Promise<unknown> {
   const response = await fetch(`/data/${name}`);
@@ -71,8 +75,10 @@ export function PlayPage() {
   const [opened, setOpened] = useState<Opened | "failed" | null>(null);
   const [look, setLook] = useState<Look | null>(null);
   const [par, setPar] = useState<Par>({ state: "working" });
-  const [picked, setPicked] = useState(-1);
+  const [planLook, setPlanLook] = useState<PlanLook | null>(null);
+  const [picked, setPicked] = useState(NONE);
   const game = useRef<Game>(null);
+  const plan = useRef<Plan>([]);
 
   useEffect(() => {
     let left = false;
@@ -94,6 +100,7 @@ export function PlayPage() {
         const map = boardMap(board, placeOf, readHexFile(hexJson, placeOf));
         game.current = openGame(board, seed);
         setLook(lookAt(game.current));
+        setPlanLook(lookAtPlan(game.current, []));
         setOpened({ seed, map });
         worker = startPar(places, seed, setPar);
       } catch (error) {
@@ -119,11 +126,48 @@ export function PlayPage() {
 
   const onEndTurn = useCallback(() => {
     if (!game.current) return;
-    endTurn(game.current);
+    endTurnWith(game.current, plan.current);
+    plan.current = [];
     setLook(lookAt(game.current));
+    setPlanLook(lookAtPlan(game.current, []));
   }, []);
+  const replan = (next: Plan) => {
+    plan.current = next;
+    setPlanLook(lookAtPlan(game.current!, next));
+  };
+  const onAdd = (action: Action) => {
+    // A button that can do nothing stays focusable, so a press on it comes here and is refused.
+    const now = game.current!;
+    const planned = lookAtPlan(now, plan.current);
+    if (offerOf(now.board, lookAt(now), planned, action).state === "open")
+      replan([...plan.current, action]);
+  };
+  const onTakeOut = (at: number) => replan(plan.current.toSpliced(at, 1));
 
-  const ready = opened !== null && opened !== "failed" && look !== null;
+  const onPick = useCallback(
+    (place: number) => setPicked({ place, other: -1 }),
+    [],
+  );
+  const onJoin = useCallback(
+    (other: number) => setPicked(({ place }) => ({ place, other })),
+    [],
+  );
+  /** On the map, a second place prices the route to it; the first again, or the sea, puts that away. */
+  const onPickOnMap = useCallback(
+    (at: number) =>
+      setPicked(({ place }) =>
+        at < 0 || place < 0 || at === place
+          ? { place: at, other: -1 }
+          : { place, other: at },
+      ),
+    [],
+  );
+
+  const ready =
+    opened !== null &&
+    opened !== "failed" &&
+    look !== null &&
+    planLook !== null;
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-sea text-panel">
       <GameBar seed={ready ? opened.seed : null} look={look} par={par} />
@@ -143,22 +187,29 @@ export function PlayPage() {
         {ready && (
           <div className="grid min-h-0 flex-1 grid-cols-[288px_minmax(0,1fr)_312px]">
             <PlaceColumn
-              places={opened.map.board.places}
-              looks={look.places}
+              board={opened.map.board}
+              look={look}
+              plan={planLook}
               picked={picked}
-              onPick={setPicked}
+              onPick={onPick}
+              onJoin={onJoin}
+              onAdd={onAdd}
+              onTakeOut={onTakeOut}
             />
             <BoardView
               map={opened.map}
               look={look}
+              plan={planLook}
               picked={picked}
-              onPick={setPicked}
+              onPick={onPickOnMap}
             />
             <TurnColumn
               places={opened.map.board.places}
               look={look}
+              plan={planLook}
               par={par}
-              onPick={setPicked}
+              onPick={onPick}
+              onTakeOut={onTakeOut}
               onEndTurn={onEndTurn}
             />
           </div>

@@ -1,29 +1,54 @@
-// The right column (GAME.md §8, S11, S13 and S14): the short report that opens a turn, End turn, and
-// after turn 20 the result. Nothing pops up and there is nothing to dismiss.
+// The right column (GAME.md §8, S11, S13 and S14): the short report that opens a turn, the plan and
+// what it would change (PlanPart.tsx), End turn, and after turn 20 the result. Nothing pops up and
+// there is nothing to dismiss.
 "use client";
 
 import { useEffect, useRef } from "react";
 import type { Place } from "../../game/board";
-import { moneyText, outcome, shareText, type Look } from "../../game/look";
+import {
+  changeText,
+  moneyText,
+  outcome,
+  shareText,
+  type Look,
+} from "../../game/look";
 import { NUMBERS } from "../../game/numbers";
+import type { PlanLook } from "../../game/plan";
+import { isSecondClick } from "./clicks";
+import { PlanPart } from "./PlanPart";
 import type { Par } from "./PlayPage";
-import { BUTTON, HEAD, NAME } from "./type";
+import { BUTTON, HEAD, LINK, NAME } from "./type";
 
 export function TurnColumn({
   places,
   look,
+  plan,
   par,
   onPick,
+  onTakeOut,
   onEndTurn,
 }: {
   places: readonly Place[];
   look: Look;
+  plan: PlanLook;
   par: Par;
   onPick: (place: number) => void;
+  onTakeOut: (at: number) => void;
   onEndTurn: () => void;
 }) {
   const { turn, over, last, startingShare, moneyIn } = look;
-  const change = last && shareText(Math.abs(last.change));
+  const box = useRef<HTMLDivElement>(null);
+  const planTop = useRef<HTMLElement>(null);
+  const planned = plan.items.length;
+  // In a low window the report fills the column. A turn opens with it; what goes into the plan
+  // brings the plan to the top, with its effect under it.
+  useEffect(() => {
+    if (planned === 0 || !planTop.current) return;
+    box.current!.scrollTop +=
+      planTop.current.getBoundingClientRect().top -
+      box.current!.getBoundingClientRect().top;
+  }, [planned]);
+  useEffect(() => void (box.current!.scrollTop = 0), [turn, over]);
   const group = (title: string, struck: readonly number[], none?: string) =>
     (struck.length > 0 || none) && (
       <div className="mt-3">
@@ -32,11 +57,7 @@ export function TurnColumn({
         <ul>
           {struck.map((i) => (
             <li key={i}>
-              <button
-                type="button"
-                onClick={() => onPick(i)}
-                className="cursor-pointer py-0.5 text-left text-accent-ink underline underline-offset-2"
-              >
+              <button type="button" onClick={() => onPick(i)} className={LINK}>
                 {places[i].name}
               </button>
             </li>
@@ -49,17 +70,16 @@ export function TurnColumn({
       aria-label="This turn"
       className="flex min-h-0 flex-col border-l-2 border-ink bg-panel text-ink"
     >
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3.5 pb-5 text-[14px] leading-[1.4]">
+      <div
+        ref={box}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-3.5 pb-5 text-[14px] leading-[1.4]"
+      >
         {over && <Result look={look} par={par} />}
         <div role="status" data-testid="report">
           <h2 className={HEAD}>{over ? "The last turn" : `Turn ${turn}`}</h2>
           <p className="mt-1" data-testid="last-share">
             {last
-              ? `Turn ${look.turnsEnded}: ${shareText(last.share)}% of people served, ${
-                  change === "0.0"
-                    ? "no change"
-                    : `${last.change > 0 ? "up" : "down"} ${change}`
-                }.`
+              ? `Turn ${look.turnsEnded}: ${shareText(last.share)}% of people served, ${changeText(last.change)}.`
               : `${shareText(startingShare)}% of people are served at the start.`}
           </p>
           {!over && (
@@ -87,12 +107,24 @@ export function TurnColumn({
             </>
           )}
         </div>
+        {!over && (
+          <PlanPart
+            top={planTop}
+            places={places}
+            look={look}
+            plan={plan}
+            onPick={onPick}
+            onTakeOut={onTakeOut}
+          />
+        )}
       </div>
       {!over && (
         <div className="flex-none border-t-2 border-ink px-4 py-3">
           <button
             type="button"
-            onClick={onEndTurn}
+            onClick={(e) => {
+              if (!isSecondClick(e)) onEndTurn();
+            }}
             className={`${BUTTON} h-[42px]`}
           >
             End turn

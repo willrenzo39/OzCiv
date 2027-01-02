@@ -227,6 +227,25 @@ export class Game {
     this.purchases.push({ turn: this.turn, action });
   }
 
+  /** A copy to try things on. What is done to it leaves this game as it is. */
+  copy(): Game {
+    // The money and the other plain values come with `this`; each list the game changes is its own.
+    return Object.assign(Object.create(Game.prototype) as Game, this, {
+      shares: [...this.shares],
+      purchases: [...this.purchases],
+      levels: this.levels.slice(),
+      neighbours: this.neighbours.map((ends) => [...ends]),
+      struck: this.struck.slice(),
+      along: this.along.slice(),
+      network: this.network.slice(),
+      met: this.met.slice(),
+      trial: this.trial.slice(),
+      servedIn: this.servedIn.slice(),
+      version: this.version.slice(),
+      sidesOf: [...this.sidesOf],
+    }) as Game;
+  }
+
   /** Rule 7, steps 1 and 2: disruptions end and strike, and money arrives. */
   beginTurn(): void {
     const turn = ++this.turn;

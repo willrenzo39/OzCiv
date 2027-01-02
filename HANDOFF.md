@@ -1,4 +1,4 @@
-# HANDOFF — 2027-01-02 — Money is counted in whole twentieths, and it is merged. G3, the plan, is next
+# HANDOFF — 2027-01-02 — G3 is built, reviewed and in pull request 114; Renzo merges it
 
 ## Goal
 
@@ -6,30 +6,58 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 
 ## Status
 
-- **`main` holds G1, G2 and the ticket "Before G3"** (pull requests 109, 110 and 111), and the js-yaml and ws security updates (107 and 108).
-- **The start-of-session reminder names each open pull request** (112, merged).
-- **`p8/early-click-test` mends one browser test.** "The page answers a click while par is being worked out" could click the logo before the stylesheet arrived, and leave `/play`. A late stylesheet gives the same error as `main`'s failed check on 112's merge, so that is its likely cause. The page itself is unchanged, and G3 does not wait for it.
-- **`/play?seed=22&v=1` is a game you can play through by pressing End turn.** Nothing can be bought yet.
-- **NEXT:** G3 in `docs/GAME-TICKETS.md`, in a fresh session.
+- **`main` is `6c09e5f`** and holds G1, G2 and the money change (pull requests 109 to 111), and 112 and 113. Pull request 114 (G3) is open.
+- **Branch `p8/g3-the-plan-page`, in the worktree `.claude/worktrees/g3-the-plan-page-876160`, is pull request 114.** It carries the whole of G3: part 1 (the plan's logic) and part 2 (the page). `p8/g3-the-plan` holds part 1 only and is not needed any more.
+- **All five "Done when" rows are met through the page**, in `e2e/play-plan.spec.ts`. The review checked each against the ticket.
+- **Reviewed 2027-01-02 on both axes, with a security pass** (clean). What it found is fixed, or listed under "Listed after G3's review".
+- **Checks after the fixes:** typecheck, lint, format, build, size, 668 unit tests, and the whole browser suite in halves (483 passed). After that only the keyboard test in `e2e/play-plan.spec.ts` changed, and that file was run again (12 passed).
+- **NEXT:** Renzo goes through "G3: for Renzo to judge" and merges 114. Then G4, on a new branch from `main`; split `PlaceColumn.tsx` first.
 
-## The money change, row by row
+## What the review fixed
 
-1. **The eight checks pass on seeds 5001 to 5100, with the same figures as before.** Check 1 is still 84 of 100 (the limit is 80), median lead 2.7. The old engine was run again first and gave its old results exactly. Par's purchases changed on 17 seeds and its shown score on 1, by 0.1. The stronger search's games did not change: it already allowed for a hair.
-2. **`results.json` is made again.** Five of its 30 seeds changed (8, 5008, 5012, 5014, 5016). The repo's engine fails on exactly those five with the old file and agrees on all 30 with the new one. `seed-22-game.json` came out the same, byte for byte.
-3. **`par.test.ts`, "R8":** by turn 6 par holds exactly 7 and buys a step that costs 7. On the old money it held 6.9999999999999964 and stopped.
-4. **Renzo's seed 22 game replays to 74.9, and par for seed 22 is still 72.0.**
-5. **GAME.md's figures are measured again:** section 6 (how often par reaches its final score only on turn 20), section 9, R3, R4 and R6. R5 does not depend on money. R4's ties went from 402 to 401 and its seeds from 32 to 33; R6's seeds from 21 to 22; R3's did not move.
+- **After turn 20, "Add to plan" took the whole page down,** and the result with it, if money was left. `offerOf` now says `over`, and the buttons can do nothing. Par's and Renzo's seed 22 games end with too little money to show it.
+- **A double click** took two things out of the plan, ended two turns (since G2), or put a route in and took it out again (23 of the 81 routes on offer from one place). `isSecondClick` in `clicks.ts` stops all three. Steps do not use it: two quick clicks there are two steps.
+- **The "Add to plan" buttons** now carry their price for a screen reader, and their names begin with the words shown.
+- **Three checks that could not fail,** or passed for another reason, were made real: the money after taking something out, the routes out of use after a route to a struck place, and a title that claimed more than its test.
 
-**Nothing on the page looks different.** Over 70 seeds and 2,800 turns, the same purchases gave the same text for money and the same board on both engines. Par's own final score moves by 0.1 on a few seeds.
+## The board that drew nothing: no cause found
 
-**Reviewed:** a standards and a spec reviewer, each on its own, found the rows met. They found one new test that passed on the old money too, no test near the edge of what `buy` allows, and two loose sentences in GAME.md; all are fixed, and each new test was seen to fail. The security reviewer could not run (a permission prompt went unanswered), so the building session checked the diff for that itself: no input, dependency, secret or private path.
+In 2 of about 65 page loads during the build, the board was on the page but `data-ready` was not set in 5 seconds. The review found no race. `show` and the resize observer each ask for a frame, and the pending frame is cleared before anything else runs.
 
-**Checks:** lint, typecheck, format, 638 unit tests, build, size and the whole browser suite (471 passed, 381 skipped, none failed). Not run: `perf`, `lighthouse`, `shots`, the Python tests. This session ended at about 65% of its context.
+- 100 loads with frames and resize callbacks held back at random, the window narrow at first, or resized during the load: every one drew.
+- 248 loads beside 1,410 full-screen screenshots: every one drew, by the fourth frame, in 661 ms at most.
+
+So it is not explained, and nothing was changed for it. If a test fails on `data-ready`, first see what else is using the processor, then read the page's errors and its count of frames.
+
+## G3: what is there
+
+- `plan.ts`: a `Plan` is a list of actions kept beside the game. `lookAtPlan(game, plan)` gives `items` with costs, `total`, `left`, `now` and `next`. Each of the two is the share before and after, with `losses` and `gains`; `next` is null on turn 20. It takes 1.5 ms at the median and 6.5 ms at most, so it runs on every click. It throws if the plan costs more than the money in hand.
+- `marksOf(planLook)` is what the map draws: planned routes, places with a step, places down and up.
+- `offerOf(board, look, planLook, action)`: what one more action would cost, and `open`, `built`, `planned`, `top`, `too dear` or `over`. A second step on one game yield is priced on top of the first.
+- `PlayPage` keeps the game and the plan in refs, and what was read off them in state. `onAdd` asks `offerOf` again, because a button that can do nothing can still be pressed.
+- `PlaceColumn`: "Join to another place" (a search, or a click on the map) and "Add to plan" under each supply. A click on a second place prices the route; the first again, or the sea, puts it away. Names in the report and the lists open details.
+- `PlanPart.tsx`: the plan, the two shares, then the two pairs of lists.
+- `TurnColumn`: what goes into the plan scrolls the plan to the top; a new turn scrolls back to the report. Without it the effect is below the edge at 720 pixels high.
+- The map: a planned route is hollow; a step is a square with a plus; down is a dark arrow, up a pale one. Marks at one place stand side by side. `data-planned`, `data-steps`, `data-down` and `data-up` say what is drawn.
+
+## G3: for Renzo to judge
+
+- On turn 7 the page says one detour alone is "67.1% to 66.5%, down 0.6". Unrounded it is 0.5. R9 says a change is the difference of the two shares shown. The pair reads "up 6.8", as GAME.md has it. Bundaberg to Maryborough alone reads "up 3.0" (3.1 unrounded).
+- Screenshots of turn 7 and of the plan that makes the most places lose, at three window sizes, are outside the repo; the session that built G3 has them. They are from before the review, which changed no drawing.
+- The legend has ten rows now, so it lies in two columns along the bottom.
+- At 1,280 by 720 a short plan, the effect and all four lists fit. With a long plan (turn 8 of his game, six routes) the next End turn's lists need a scroll; the effect and End turn do not.
+- The gaining lists can be closed and the losing ones cannot.
+- A mark can cover part of a capital's label at 1,280 pixels (Brisbane, Canberra on turn 7). G2's marks did this too; the plan adds more of them.
+- After turn 20 the buttons stay, greyed, with "The game is over." They could go instead.
+- The right column scrolls itself: to the plan when something goes in or out, to the report on a new turn. The map moves to a second place picked from the search if it is off the edge.
+- After the first step on a game yield the line above the button grows and can push the button down, so a quick second click misses.
+- A place can read "47% to 47%" in a list: one person or more moved, and levels are whole percents.
 
 ## How money works now
 
 - `Game` keeps `held` and `incoming`, whole numbers of twentieths, private. `money` and `income` are read from them, in money, and cannot be set from outside.
-- `cost > game.money` is exact: costs are whole numbers, and a whole number over 20 is never rounded past one. `buy` has no allowance any more, so the player and par are held to the same line. **G3's plan needs none either.**
+- `Game.copy()` carries both.
+- `cost > game.money` is exact: costs are whole numbers, and a whole number over 20 is never rounded past one. `buy` has no allowance any more, so the player and par are held to the same line. The plan needs none either.
 - The simulation does the same in `engine.cjs`. Its old self is in `old-money/` beside it, with the old results. `REPORT.md` there opens with this run.
 
 ## How much of the map's drawing was reused
@@ -41,9 +69,10 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 ## Key files
 
 - `src/game/look.ts`: `openGame`, `endTurn` (they keep rule 7's order), `lookAt` (everything the screen shows), and how money, shares and levels are written. `engine.ts` gained `isStruck`, `needMet`, `level`, `holdsBack`, `routes`.
+- `src/game/plan.ts`: see "G3: what is there". `LEAST_PEOPLE` (R6) is in `numbers.ts`, for par and the plan.
 - `src/game/board.ts`: the board file now also has each place's state and `placeOf` (the place of each region), and `readBoardFile` refuses a malformed one.
 - `src/components/game/`: `PlayPage` (loading, par's worker), `GameBar`, `PlaceColumn`, `BoardView`, `TurnColumn`, `BoardController`, `board-scene.ts` (pure; also where names go), `draw-board.ts`, `tokens.ts` (the served colours).
-- `e2e/play.spec.ts`: rows 1 to 5. `src/game/look.test.ts` and `src/components/game/board-scene.test.ts`: the rest.
+- `e2e/play.spec.ts`: G2's rows 1 to 5. `e2e/play-plan.spec.ts`: G3's, with `enter`, which puts a turn's purchases in through the page. `e2e/play-helpers.ts` is shared by both. `src/game/look.test.ts` and `src/components/game/board-scene.test.ts`: the rest.
 - `docs/GAME.md` is the spec, `docs/GAME-TICKETS.md` the order, `docs/GLOSSARY.md` "Game" the words.
 
 ## Choices made where the spec is silent, listed for Renzo with the screenshots he approved
@@ -55,13 +84,18 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 - Far out only the capitals are named, plus the place pointed at or picked, clear of their labels; closer in, the others appear.
 - A place short by a hair reads 99%, never 100%.
 
-## For G3
+## For later tickets
 
-- The page keeps the `Game` in a ref and draws from `lookAt`. Trying a plan needs a copy of a game: the simulation's `clone`, `save` and `restore` were not ported. A copy must carry `held` and `incoming`.
-- `TurnColumn` has room under the report for the plan, its effect and the two lists.
 - For G4, networks that ignore strikes (the simulation's `net`) are not ported; for G5, sharing does not record who took what.
 - The page's words are placeholders until G7.
 - From G3 on, a change to a rule, a number or a figure the game reads needs game version 2.
+
+## Listed after G3's review, not fixed
+
+- `PlaceColumn.tsx` is about 440 lines; the standard is 300. Move `List` and `matching` to their own file before G4 adds to it. It is a plain move, left out to keep the fixes easy to read.
+- A screen reader is not told the new total or share when something goes into the plan. What to say, and when, is G7's (Q29).
+- `GAME.md` S2 and the ticket say "detour", which the glossary avoids. The tests no longer do; the spec is Renzo's to change.
+- `play-plan.spec.ts` repeats a few lines of `src/test/game-results.ts`, which imports Vitest and so cannot be used in the browser tests.
 
 ## Listed after G2's review, not fixed
 
@@ -89,10 +123,11 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 - **The spec is silent, and G1 took the plain reading:** an address whose seed is not a whole number from 1 to 9,999 is treated as having no seed.
 - **For G6:** an address from another game version opens the same seed and is rewritten to `v=1` without a word.
 - **Opus-ready:** the last line of ADR-0016, which is out of date; the "Opus-ready, later" list in `docs/AUDIT.md` §10, without E1 and E2.
-- **Renzo-only:** merging `p8/early-click-test`; every sentence the player sees, in G7; seeds 23 and 50, in G8; whether the data-centre research becomes a post. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
+- **Renzo-only:** "G3: for Renzo to judge"; every sentence the player sees, in G7; seeds 23 and 50, in G8; whether the data-centre research becomes a post. The money change row by row is in `docs/handoff-archive/HANDOFF-2027-01-02-2112.md`. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
 
 ## Gotchas
 
+- Unit tests that play whole games take under a second alone but time out at 5 seconds when the machine is busy (a Blender render on 13 cores did it). Run `npx vitest run --maxWorkers=3` instead of raising the limit.
 - Run the browser suite in halves, with nothing heavy beside it (a map test timed out once while other work ran, and passed alone): start `node e2e/serve-out.mjs 4173` yourself, then `npx playwright test --shard=1/2` and `--shard=2/2` with different `--output` folders. Each half takes under 2 minutes. Stop that server afterwards.
 - Do not read `controller.ts`, `tokens.ts`, `view.ts` or DESIGN.md whole again; this file says what was reused.
 - `npm run perf` needs port 4174 free.
@@ -104,4 +139,4 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 
 ## Resume prompt
 
-> Read HANDOFF.md first. Sync main, then do G3 from docs/GAME-TICKETS.md on its own branch: S2, S3, S5, rules 2 and 6 and R6's line for a changed place, in docs/GAME.md. Nothing for seeds 23 and 50. No push without Renzo's word.
+> Read HANDOFF.md first. Work in the worktree `.claude/worktrees/g3-the-plan-page-876160` on branch `p8/g3-the-plan-page`. G3 is in pull request 114. If it is merged, start G4 on a new branch from `main`; if not, go through "G3: for Renzo to judge" with me. Nothing for seeds 23 and 50. Ask me before any push or pull request.

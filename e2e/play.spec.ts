@@ -1,9 +1,8 @@
 // The game's page on the built site (GAME-TICKETS.md, G2 rows 1 to 5, and G1 row 5), under the host's
 // headers. What the page should show is worked out here by the engine, which results.test.ts holds to
 // the simulation's results file; the struck and warned places and the shares are that file's own.
-import { readFileSync } from "node:fs";
-import { expect, test, type Page } from "@playwright/test";
-import { boardFile, makeBoard, SUPPLIES, type Supply } from "../src/game/board";
+import { expect, test } from "@playwright/test";
+import { SUPPLIES, type Supply } from "../src/game/board";
 import { endTurn, lookAt, openGame } from "../src/game/look";
 import { parseHex } from "../src/lib/colour";
 import { hexCentre } from "../src/lib/hex";
@@ -11,54 +10,20 @@ import { MAP, UI } from "../src/lib/tokens";
 import { mapToScreen } from "../src/lib/view";
 import { siteData } from "../src/test/site-files";
 import { expectColour, pixelAt } from "./map-helpers";
+import {
+  average,
+  board,
+  endTurnButton,
+  onPage,
+  open,
+  par,
+  percent,
+  placeNamed,
+  resultsOf,
+  viewOf,
+  WINDOW,
+} from "./play-helpers";
 
-type SeedResults = {
-  seed: number;
-  startingRoutes: [string, string][];
-  disruptions: string[][];
-  parShares: number[];
-  idleShares: number[];
-};
-const { seeds } = JSON.parse(
-  readFileSync("src/game/testdata/results.json", "utf8"),
-) as { seeds: SeedResults[] };
-const resultsOf = (seed: number) => seeds.find((s) => s.seed === seed)!;
-const board = makeBoard(boardFile(siteData()).places);
-
-const WINDOW = { width: 1440, height: 900 };
-const par = (page: Page) => page.getByTestId("par");
-const endTurnButton = (page: Page) =>
-  page.getByRole("button", { name: "End turn", exact: true });
-const average = (shares: number[], turns: number) =>
-  (shares.slice(0, turns).reduce((a, b) => a + b, 0) / turns).toFixed(1);
-const percent = (part: number) =>
-  part >= 1 - 1e-9
-    ? "100%"
-    : part === 0
-      ? "0%"
-      : `${Math.min(99, Math.max(1, Math.round(part * 100)))}%`;
-
-async function open(page: Page, seed = 22) {
-  await page.goto(`/play?seed=${seed}&v=1`);
-  await expect(page.getByTestId("board")).toHaveAttribute("data-ready", "true");
-}
-
-const placeNamed = (name: string) => board.places.find((p) => p.name === name)!;
-/** The view the board was last drawn at. */
-const viewOf = async (page: Page) => {
-  const data = await page
-    .getByTestId("board")
-    .evaluate((root) => ({ ...(root as HTMLElement).dataset }));
-  return { cx: Number(data.cx), cy: Number(data.cy), s: Number(data.s) };
-};
-/** Where the hex a place is measured from is on the page. */
-async function onPage(page: Page, name: string) {
-  const box = (await page.getByTestId("board").boundingBox())!;
-  const { q, r } = placeNamed(name);
-  const { x, y } = hexCentre(q, r);
-  const at = mapToScreen(await viewOf(page), box, x, y);
-  return { x: box.x + at.x, y: box.y + at.y };
-}
 /** The centre of the hex of a place that is furthest from the one it is measured from. */
 function cornerOf(name: string) {
   const { hexes, regions } = siteData();

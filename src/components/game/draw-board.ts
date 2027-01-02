@@ -1,8 +1,10 @@
 // What the game draws on top of the map's own base canvas (GAME.md §8, S10): hatching on struck
 // places, routes, the marks of struck and warned places, and plates. Each differs by shape or line as
 // well as by colour: struck is a round mark with a cross on hatched ground, warned a triangle, a
-// route out of use a broken line.
+// route out of use a broken line. Of the plan: a route is a hollow line, an investing step a square
+// with a plus, and a place that loses or gains has an arrow with a stem, down or up.
 import type { Look } from "../../game/look";
+import type { PlanMarks } from "../../game/plan";
 import { textColourOn, parseHex } from "../../lib/colour";
 import type { Measure, Plate } from "../../lib/names";
 import { MAP, UI } from "../../lib/tokens";
@@ -22,6 +24,20 @@ const MARK_EDGE = 1.5;
 export const ROUTE_WIDTH = 2.2;
 export const ROUTE_CASE = 2.4;
 export const ROUTE_DASH = [5, 4.5];
+/** The cream core of a planned route, whose edges are ink. */
+export const PLANNED_CORE = 1.8;
+/** An arrow up, round its middle, in CSS px. */
+export const ARROW = [
+  [0, -9],
+  [7, -1],
+  [2.8, -1],
+  [2.8, 8],
+  [-2.8, 8],
+  [-2.8, -1],
+  [-7, -1],
+] as const;
+/** From one mark to the next, at a place with more than one. */
+const MARK_STEP = 19;
 
 type Ctx = CanvasRenderingContext2D;
 export type Frame = { view: View; size: Size; margin: Margin; dpr: number };
@@ -34,8 +50,14 @@ function inPixels(ctx: Ctx, { margin, dpr }: Frame) {
   ctx.setLineDash([]);
 }
 
-/** Over the base canvas's fills and borders: hatched struck places, then the routes. */
-export function drawGround(ctx: Ctx, map: BoardMap, look: Look, frame: Frame) {
+/** Over the base canvas's fills and borders: hatched struck places, then the routes, the plan's last. */
+export function drawGround(
+  ctx: Ctx,
+  map: BoardMap,
+  look: Look,
+  plan: PlanMarks,
+  frame: Frame,
+) {
   const { view, size } = frame;
   const at = (x: number, y: number) => mapToScreen(view, size, x, y);
   inPixels(ctx, frame);
@@ -66,10 +88,9 @@ export function drawGround(ctx: Ctx, map: BoardMap, look: Look, frame: Frame) {
     ctx.restore();
   });
 
-  const lines = (inUse: boolean) => {
+  const lines = (routes: PlanMarks["routes"]) => {
     ctx.beginPath();
-    for (const route of look.routes) {
-      if (route.inUse !== inUse) continue;
+    for (const route of routes) {
       const [a, b] = [route.from, route.to].map((i) =>
         at(map.centres[i].x, map.centres[i].y),
       );
@@ -79,7 +100,7 @@ export function drawGround(ctx: Ctx, map: BoardMap, look: Look, frame: Frame) {
   };
   // In use: an ink line in a cream case. Out of use: ink dashes on the same case.
   for (const inUse of [false, true]) {
-    lines(inUse);
+    lines(look.routes.filter((route) => route.inUse === inUse));
     ctx.strokeStyle = MAP.select;
     ctx.lineWidth = ROUTE_WIDTH + ROUTE_CASE;
     ctx.stroke();
@@ -90,6 +111,15 @@ export function drawGround(ctx: Ctx, map: BoardMap, look: Look, frame: Frame) {
     ctx.stroke();
     ctx.setLineDash([]);
   }
+  // In the plan: hollow, ink outside and cream inside, until End turn makes it solid.
+  ctx.lineCap = "round";
+  lines(plan.routes);
+  ctx.strokeStyle = UI.ink;
+  ctx.lineWidth = ROUTE_WIDTH + ROUTE_CASE;
+  ctx.stroke();
+  ctx.strokeStyle = MAP.select;
+  ctx.lineWidth = PLANNED_CORE;
+  ctx.stroke();
 }
 
 function struckMark(ctx: Ctx, x: number, y: number) {
@@ -129,11 +159,44 @@ function warnedMark(ctx: Ctx, x: number, y: number) {
   ctx.stroke();
 }
 
+function stepMark(ctx: Ctx, x: number, y: number) {
+  const half = MARK - 1;
+  ctx.beginPath();
+  ctx.rect(x - half, y - half, 2 * half, 2 * half);
+  ctx.fillStyle = MAP.select;
+  ctx.fill();
+  ctx.strokeStyle = UI.ink;
+  ctx.lineWidth = MARK_EDGE + 0.3;
+  ctx.stroke();
+  const arm = MARK * 0.45;
+  ctx.beginPath();
+  ctx.moveTo(x - arm, y);
+  ctx.lineTo(x + arm, y);
+  ctx.moveTo(x, y - arm);
+  ctx.lineTo(x, y + arm);
+  ctx.stroke();
+}
+
+/** Up is cream edged with ink, down ink edged with cream. */
+const arrowMark = (up: boolean) => (ctx: Ctx, x: number, y: number) => {
+  ctx.beginPath();
+  for (const [dx, dy] of ARROW) ctx.lineTo(x + dx, y + (up ? dy : -dy));
+  ctx.closePath();
+  ctx.fillStyle = up ? MAP.select : UI.ink;
+  ctx.fill();
+  ctx.strokeStyle = up ? UI.ink : MAP.select;
+  ctx.lineWidth = MARK_EDGE;
+  ctx.stroke();
+};
+const upMark = arrowMark(true);
+const downMark = arrowMark(false);
+
 /** The canvas above the outlines: the plates, then the marks, which nothing may cover. */
 export function drawAbove(
   ctx: Ctx,
   map: BoardMap,
   look: Look,
+  plan: PlanMarks,
   plates: { capitals: Plate[]; banners: Plate[] },
   frame: Frame,
 ) {
@@ -150,10 +213,17 @@ export function drawAbove(
   }
   ctx.letterSpacing = "0em";
   look.places.forEach((place, i) => {
-    if (!place.struck && !place.warned) return;
+    const marks = [
+      place.struck ? struckMark : place.warned && warnedMark,
+      plan.steps.includes(i) && stepMark,
+      plan.down.includes(i) ? downMark : plan.up.includes(i) && upMark,
+    ].filter((mark) => mark !== false);
     const { x, y } = map.centres[i];
     const p = mapToScreen(frame.view, frame.size, x, y);
-    (place.struck ? struckMark : warnedMark)(ctx, p.x, p.y);
+    // Side by side, with the place's centre in the middle.
+    marks.forEach((mark, at) =>
+      mark(ctx, p.x + MARK_STEP * (at - (marks.length - 1) / 2), p.y),
+    );
   });
 }
 

@@ -3,11 +3,9 @@
 // looks more than one action or one turn ahead.
 import { SUPPLIES, type Board, type Supply } from "./board";
 import { Game, type Action } from "./engine";
-import { NUMBERS } from "./numbers";
+import { LEAST_PEOPLE, NUMBERS } from "./numbers";
 import { routeCost } from "./seed";
 
-/** R6: a gain of less than one person counts as none. */
-const LEAST_GAIN = 1;
 /** Two ratios this near each other, as a part of the larger, are a tie. */
 const SAME_RATIO = 1e-9;
 
@@ -79,7 +77,7 @@ export function planTurn(game: Game): void {
       const cost = game.cost(candidate.action);
       if (cost > game.money) continue;
       const gain = gainOf(i);
-      if (gain < LEAST_GAIN) continue;
+      if (gain < LEAST_PEOPLE) continue;
       const priced = { candidate, cost, ratio: gain / cost };
       if (better(priced, best)) best = priced;
     }
