@@ -1,4 +1,4 @@
-# HANDOFF — 2027-01-02 — G3 is built and reviewed on its branch; Renzo's word on a pull request is next
+# HANDOFF — 2027-01-02 — G3 is built, reviewed and in pull request 114; Renzo merges it
 
 ## Goal
 
@@ -6,12 +6,12 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 
 ## Status
 
-- **`main` is `6c09e5f`** and holds G1, G2 and the money change (pull requests 109 to 111), and 112 and 113. No pull request is open.
-- **Branch `p8/g3-the-plan-page`, in the worktree `.claude/worktrees/g3-the-plan-page-876160`, not pushed.** It carries the whole of G3: part 1 (the plan's logic) and part 2 (the page). `p8/g3-the-plan` holds part 1 only and is not needed any more.
+- **`main` is `6c09e5f`** and holds G1, G2 and the money change (pull requests 109 to 111), and 112 and 113. Pull request 114 (G3) is open.
+- **Branch `p8/g3-the-plan-page`, in the worktree `.claude/worktrees/g3-the-plan-page-876160`, is pull request 114.** It carries the whole of G3: part 1 (the plan's logic) and part 2 (the page). `p8/g3-the-plan` holds part 1 only and is not needed any more.
 - **All five "Done when" rows are met through the page**, in `e2e/play-plan.spec.ts`. The review checked each against the ticket.
 - **Reviewed 2027-01-02 on both axes, with a security pass** (clean). What it found is fixed, or listed under "Listed after G3's review".
 - **Checks after the fixes:** typecheck, lint, format, build, size, 668 unit tests, and the whole browser suite in halves (483 passed). After that only the keyboard test in `e2e/play-plan.spec.ts` changed, and that file was run again (12 passed).
-- **NEXT:** show Renzo "G3: for Renzo to judge". Then ask him before any push or pull request. After G3 is merged, G4.
+- **NEXT:** Renzo goes through "G3: for Renzo to judge" and merges 114. Then G4, on a new branch from `main`; split `PlaceColumn.tsx` first.
 
 ## What the review fixed
 
@@ -139,4 +139,4 @@ So it is not explained, and nothing was changed for it. If a test fails on `data
 
 ## Resume prompt
 
-> Read HANDOFF.md first. Work in the worktree `.claude/worktrees/g3-the-plan-page-876160` on branch `p8/g3-the-plan-page`. G3 is built, reviewed and fixed, and its checks pass. Go through "G3: for Renzo to judge" with me. Nothing for seeds 23 and 50. Ask me before any push or pull request.
+> Read HANDOFF.md first. Work in the worktree `.claude/worktrees/g3-the-plan-page-876160` on branch `p8/g3-the-plan-page`. G3 is in pull request 114. If it is merged, start G4 on a new branch from `main`; if not, go through "G3: for Renzo to judge" with me. Nothing for seeds 23 and 50. Ask me before any push or pull request.
