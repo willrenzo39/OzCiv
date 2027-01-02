@@ -1,8 +1,10 @@
-// SessionStart hook: if GitHub has issues or PRs opened since the last /triage, say so.
-// Silent (exit 0, no output) when gh is missing, the repo has no GitHub remote, or nothing is new.
+// SessionStart hook: names the pull requests open on GitHub, and counts the issues opened since the
+// last /triage. What it says is in triage-reminder-lib.mjs.
+// Silent (exit 0, no output) when gh is missing, the repo has no GitHub remote, or there is nothing to say.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { reminder, securityPulls } from "./triage-reminder-lib.mjs";
 
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 const stateFile = fileURLToPath(
@@ -19,18 +21,28 @@ function lastRun() {
   }
 }
 
-function newSince(kind, since) {
+// gh fills in {owner} and {repo} from the folder's remote. One question, as three asked at once
+// sometimes took five seconds longer.
+const QUESTION = `query($owner: String!, $repo: String!) {
+  repository(owner: $owner, name: $repo) {
+    issues(states: OPEN, first: 100, orderBy: { field: CREATED_AT, direction: DESC }) {
+      nodes { createdAt }
+    }
+    pullRequests(states: OPEN, first: 100, orderBy: { field: CREATED_AT, direction: DESC }) {
+      nodes { number title }
+    }
+    vulnerabilityAlerts(states: OPEN, first: 100) {
+      nodes { dependabotUpdate { pullRequest { number } } }
+    }
+  }
+}`;
+
+function askGitHub() {
   const out = execFileSync(
     "gh",
     [
-      kind,
-      "list",
-      "--state",
-      "open",
-      "--json",
-      "number,createdAt",
-      "--limit",
-      "100",
+      ...["api", "graphql", "-f", `query=${QUESTION}`],
+      ...["-F", "owner={owner}", "-F", "repo={repo}"],
     ],
     {
       cwd: repoRoot,
@@ -39,32 +51,26 @@ function newSince(kind, since) {
       stdio: ["ignore", "pipe", "ignore"],
     },
   );
-  return JSON.parse(out).filter((item) => Date.parse(item.createdAt) > since)
-    .length;
+  return JSON.parse(out).data.repository;
 }
 
 try {
   const since = lastRun();
-  const issues = newSince("issue", since);
-  const prs = newSince("pr", since);
-  if (issues + prs > 0) {
-    const what = [
-      issues
-        ? `${issues >= 100 ? "100+" : issues} new issue${issues === 1 ? "" : "s"}`
-        : "",
-      prs
-        ? `${prs >= 100 ? "100+" : prs} new pull request${prs === 1 ? "" : "s"}`
-        : "",
-    ]
-      .filter(Boolean)
-      .join(" and ");
-    const message = `OzCiv on GitHub: ${what} since the last /triage. Run /triage to go through them.`;
+  const { issues, pullRequests, vulnerabilityAlerts } = askGitHub();
+  const said = reminder({
+    newIssues: issues.nodes.filter(
+      (issue) => Date.parse(issue.createdAt) > since,
+    ).length,
+    pulls: pullRequests.nodes,
+    security: securityPulls(vulnerabilityAlerts.nodes),
+  });
+  if (said) {
     console.log(
       JSON.stringify({
-        systemMessage: message,
+        systemMessage: said.message,
         hookSpecificOutput: {
           hookEventName: "SessionStart",
-          additionalContext: `${message} Mention this to Renzo once at the start of your first reply.`,
+          additionalContext: said.context,
         },
       }),
     );

@@ -1,4 +1,4 @@
-# HANDOFF — 2027-01-02 — Money is counted in whole twentieths, in pull request 111. It waits for Renzo to merge it; then G3, the plan
+# HANDOFF — 2027-01-02 — Money is counted in whole twentieths, and it is merged. G3, the plan, is next
 
 ## Goal
 
@@ -6,10 +6,10 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 
 ## Status
 
-- **`main` holds G1 and G2** (pull requests 109 and 110).
-- **`p8/money-twentieths` holds the ticket "Before G3"**, cut from that `main` and pushed: pull request 111, opened on Renzo's word.
+- **`main` holds G1, G2 and the ticket "Before G3"** (pull requests 109, 110 and 111), and the js-yaml and ws security updates (107 and 108).
+- **`p8/reminder-names-prs` makes the start-of-session reminder name each open pull request.** It is apart from the game, and G3 does not wait for it.
 - **`/play?seed=22&v=1` is a game you can play through by pressing End turn.** Nothing can be bought yet.
-- **NEXT:** Renzo merges pull request 111. Then G3 in `docs/GAME-TICKETS.md`, in a fresh session.
+- **NEXT:** G3 in `docs/GAME-TICKETS.md`, in a fresh session.
 
 ## The money change, row by row
 
@@ -88,7 +88,7 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 - **The spec is silent, and G1 took the plain reading:** an address whose seed is not a whole number from 1 to 9,999 is treated as having no seed.
 - **For G6:** an address from another game version opens the same seed and is rewritten to `v=1` without a word.
 - **Opus-ready:** the last line of ADR-0016, which is out of date; the "Opus-ready, later" list in `docs/AUDIT.md` §10, without E1 and E2.
-- **Renzo-only:** merging pull request 111; every sentence the player sees, in G7; seeds 23 and 50, in G8; `/triage` (107 js-yaml and 108 ws are open); whether the data-centre research becomes a post. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
+- **Renzo-only:** merging `p8/reminder-names-prs`; every sentence the player sees, in G7; seeds 23 and 50, in G8; whether the data-centre research becomes a post. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
 
 ## Gotchas
 
@@ -103,4 +103,4 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 
 ## Resume prompt
 
-> Read HANDOFF.md first. If pull request 111 (the money change) is merged, sync main and do G3 from docs/GAME-TICKETS.md on its own branch: S2, S3, S5, rules 2 and 6 and R6's line for a changed place, in docs/GAME.md. Nothing for seeds 23 and 50. No push without Renzo's word. If it is not merged, ask Renzo about it.
+> Read HANDOFF.md first. Sync main, then do G3 from docs/GAME-TICKETS.md on its own branch: S2, S3, S5, rules 2 and 6 and R6's line for a changed place, in docs/GAME.md. Nothing for seeds 23 and 50. No push without Renzo's word.
