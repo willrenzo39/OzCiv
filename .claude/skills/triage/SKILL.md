@@ -41,4 +41,4 @@ Then ask which drafts to post. On his yes, post exactly the approved text with `
 
 ## 4. Finish
 
-Write the current UTC time to `.claude/triage-state.json` as `{"lastRun": "<ISO 8601>"}`. That resets the start-of-session reminder. In argument mode, leave the file alone.
+Write the current UTC time to `.claude/triage-state.json` as `{"lastRun": "<ISO 8601>"}`. That resets the start-of-session reminder's count of new issues. It goes on naming open PRs. In argument mode, leave the file alone.
