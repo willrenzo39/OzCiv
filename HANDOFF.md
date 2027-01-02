@@ -10,7 +10,7 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 - **Branch `p8/g3-the-plan-page`, in the worktree `.claude/worktrees/g3-the-plan-page-876160`, not pushed.** It carries the whole of G3: part 1 (the plan's logic) and part 2 (the page). `p8/g3-the-plan` holds part 1 only and is not needed any more.
 - **All five "Done when" rows are met through the page**, in `e2e/play-plan.spec.ts`. Each test there was seen to fail when a line it guards was broken on purpose.
 - **Checks, 2027-01-02:** typecheck, lint, format, build, size (67.5 KB first load), 667 unit tests, and the whole browser suite in halves (481 passed).
-- **One thing not explained.** Twice in about 15 early runs of the plan tests, the board was on the page but drew nothing for 5 seconds (`data-ready` never set), and the test failed on opening `/play`. Both times temporary screenshot tests ran beside it. It did not happen in 176 more loads with a recorder on, nor in the whole suite. It may be load on the machine or a fault in `BoardController`'s first frame; if a test fails on `data-ready`, read the page's errors and its count of animation frames before anything else.
+- **One thing not explained.** In 2 of about 65 page loads while the plan tests were being written, the board was on the page but drew nothing for 5 seconds (`data-ready` never set), and the test failed on opening `/play`. Both times temporary screenshot tests ran beside it. It did not happen in 176 more loads with a recorder on, nor in the whole suite. It may be load on the machine or a fault in `BoardController`'s first frame; if a test fails on `data-ready`, read the page's errors and its count of animation frames before anything else.
 - **Why it stopped:** the context was at 57% (`get_usage`); Renzo's line is 50%.
 - **NEXT, in this order:**
   1. Run `two-axis-review` with a security pass over `main...HEAD` and fix what it finds. It has not been run.
@@ -33,6 +33,7 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 - On turn 7 the page says one detour alone is "67.1% to 66.5%, down 0.6". Unrounded it is 0.5. R9 says a change is the difference of the two shares shown. The pair reads "up 6.8", as GAME.md has it. Bundaberg to Maryborough alone reads "up 3.0" (3.1 unrounded).
 - Screenshots of turn 7 and of the plan that makes the most places lose, at three window sizes, are outside the repo in the notes folder `side-session-notes/local_088cb4ef-1d53-42de-b89b-e85917cf2438/g3-screens/`.
 - The legend has ten rows now, so it lies in two columns along the bottom.
+- At 1,280 by 720 a short plan, the effect and all four lists fit. With a long plan (turn 8 of his game, six routes) the next End turn's lists need a scroll; the effect and End turn do not.
 - The gaining lists can be closed and the losing ones cannot.
 - A mark can cover part of a capital's label at 1,280 pixels (Brisbane, Canberra on turn 7). G2's marks did this too; the plan adds more of them.
 - A place can read "47% to 47%" in a list: one person or more moved, and levels are whole percents.
