@@ -724,3 +724,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** the session opened at 40% after reading only what the hand-off named, so the page and its tests took it to 57% and the review went to another session.
 - **Worked:** entering whole games through the page's own controls. The keyboard test found a route bought by the same Enter that priced it, which no unit test could see.
 - **Rule change to propose:** a ticket with a page and a review is two sessions, planned as two: build and check, then review and fix.
+
+## 2027-01-02 — ticket G3, the review (Opus) — status: proposed
+
+- **Went wrong:** no test did anything after the end of a game, so a press that took the page down passed every check. The whole-game tests use games that end with too little money to show it.
+- **Worked:** scanning all 81 routes in a browser before believing a finding. A double click looked harmless on the first seven pairs tried and lost the route on 23.
+- **Rule change to propose:** a ticket that adds a button also tests it in the state where the button should do nothing.
