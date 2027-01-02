@@ -122,8 +122,14 @@ export function shareText(share: number): string {
 }
 
 /** R9: a change is the difference of the two shares as they are shown, so the three always agree. */
-function shownChange(from: number, to: number): number {
+export function shownChange(from: number, to: number): number {
   return Number(shareText(Number(shareText(to)) - Number(shareText(from))));
+}
+
+/** A change in a share: "up 6.8", "down 0.5" or "no change". */
+export function changeText(change: number): string {
+  const by = shareText(Math.abs(change));
+  return by === "0.0" ? "no change" : `${change > 0 ? "up" : "down"} ${by}`;
 }
 
 /** Money counts in twentieths; what is under one is rounding error. */

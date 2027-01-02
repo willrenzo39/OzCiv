@@ -10,7 +10,14 @@ import {
 import { madeUpBoard, warnings } from "../test/made-up-board";
 import { Game, type Action } from "./engine";
 import { lookAt, openGame } from "./look";
-import { endTurnWith, lookAtPlan, offerOf, type Plan } from "./plan";
+import {
+  endTurnWith,
+  lookAtPlan,
+  marksOf,
+  offerOf,
+  type Change,
+  type Plan,
+} from "./plan";
 
 const route = (from: number, to: number): Action => ({
   kind: "route",
@@ -121,11 +128,51 @@ describe("what a plan changes", () => {
   it("lists who loses and who gains, even when the share stays the same", () => {
     const game = opened(RIVALS, { startingRoutes: [[SPARE, FAR]] });
     const seen = lookAtPlan(game, [route(NEAR, SPARE)]);
-    expect(seen.losses).toEqual([
+    expect(seen.now.losses).toEqual([
       { place: FAR, before: 1, after: expect.closeTo(0.2, 9) },
     ]);
-    expect(seen.gains).toEqual([{ place: NEAR, before: 0, after: 1 }]);
+    expect(seen.now.gains).toEqual([{ place: NEAR, before: 0, after: 1 }]);
     expect(seen.now.after).toBeCloseTo(seen.now.before, 9);
+  });
+
+  it("lists the next End turn's losses and gains on their own, and marks a place by both", () => {
+    // The place with supply to spare is struck next turn. Until then its route feeds the near one.
+    const game = opened(RIVALS, {
+      startingRoutes: [[SPARE, FAR]],
+      disruptions: warnings({ 1: [SPARE] }),
+    });
+    const now = lookAtPlan(game, [route(NEAR, SPARE)]);
+    expect(now.now.losses.map((c) => c.place)).toEqual([FAR]);
+    expect(now.now.gains.map((c) => c.place)).toEqual([NEAR]);
+    expect(now.next).toMatchObject({ losses: [], gains: [] });
+    expect(marksOf(now)).toMatchObject({ down: [FAR], up: [NEAR] });
+
+    // And the other way: nothing at this End turn, a gain at the next, when the disruption ends.
+    for (let turn = 1; turn < 3; turn++) endTurnWith(game, []);
+    const next = lookAtPlan(game, [route(NEAR, SPARE)]);
+    expect(next.now).toMatchObject({ losses: [], gains: [] });
+    expect(next.next!.losses).toEqual([
+      { place: FAR, before: 1, after: expect.closeTo(0.2, 9) },
+    ]);
+    expect(next.next!.gains).toEqual([{ place: NEAR, before: 0, after: 1 }]);
+    expect(marksOf(next)).toMatchObject({ down: [FAR], up: [NEAR] });
+  });
+
+  it("marks a place that loses at one End turn and gains at the other as losing", () => {
+    const change = (place: number): Change => ({ place, before: 0, after: 1 });
+    const none = { before: 0, after: 0, losses: [], gains: [] };
+    const empty = { items: [], total: 0, left: 0 };
+    const [a, b, c] = [change(4), change(2), change(7)];
+    expect(
+      marksOf({
+        ...empty,
+        now: { ...none, losses: [a], gains: [b] },
+        next: { ...none, losses: [b], gains: [a, c] },
+      }),
+    ).toMatchObject({ down: [4, 2], up: [7] });
+    expect(
+      marksOf({ ...empty, now: { ...none, gains: [a] }, next: null }),
+    ).toMatchObject({ down: [], up: [4] });
   });
 
   it("counts a place as changed from one person, and not under it (R6)", () => {
@@ -136,34 +183,55 @@ describe("what a plan changes", () => {
     ]);
     const one = lookAtPlan(game, [step(0, 0)]);
     expect(one.now.after).toBeGreaterThan(one.now.before);
-    expect(one.gains).toEqual([]);
-    expect(lookAtPlan(game, [step(0, 0), step(0, 0)]).gains).toEqual([
+    expect(one.now.gains).toEqual([]);
+    expect(lookAtPlan(game, [step(0, 0), step(0, 0)]).now.gains).toEqual([
       { place: 0, before: 0, after: 0.25 },
     ]);
   });
 
-  it("puts the biggest change in people first, over a whole game", () => {
+  it("puts the biggest change in people first at both End turns, over a whole game", () => {
     const game = openGame(board, 22);
-    let lost = 0;
+    const lost = [0, 0];
     for (let turn = 1; turn <= 20; turn++) {
       const plan = planOf(seed22.purchases, turn);
-      const { losses, gains } = lookAtPlan(game, plan);
-      const before = board.places.map((_, i) => game.served(i));
+      const seen = lookAtPlan(game, plan);
+      const without = game.copy();
       const bought = game.copy();
       for (const a of plan) bought.buy(a);
-      const people = board.places.map(
-        (p, i) => p.people * (bought.served(i) - before[i]),
-      );
-      const sorted = (sign: number) =>
-        [...people.keys()]
-          .filter((i) => sign * people[i] >= 1)
-          .sort((a, b) => sign * (people[b] - people[a]));
-      expect(losses.map((c) => c.place)).toEqual(sorted(-1));
-      expect(gains.map((c) => c.place)).toEqual(sorted(1));
-      lost += losses.length;
+      [seen.now, seen.next].forEach((shown, later) => {
+        if (!shown) return;
+        if (later)
+          for (const played of [without, bought]) {
+            played.endTurn();
+            played.beginTurn();
+          }
+        const people = board.places.map(
+          (p, i) => p.people * (bought.served(i) - without.served(i)),
+        );
+        const sorted = (sign: number) =>
+          [...people.keys()]
+            .filter((i) => sign * people[i] >= 1)
+            .sort((a, b) => sign * (people[b] - people[a]))
+            .map((place) => ({
+              place,
+              before: without.served(place),
+              after: bought.served(place),
+            }));
+        expect(shown.losses).toEqual(sorted(-1));
+        expect(shown.gains).toEqual(sorted(1));
+        lost[later] += shown.losses.length;
+      });
       endTurnWith(game, plan);
     }
-    expect(lost).toBeGreaterThan(0);
+    expect(Math.min(...lost)).toBeGreaterThan(0);
+  });
+
+  it("gives the map its routes, and each place with steps once", () => {
+    const game = opened(RIVALS);
+    const plan = [step(FAR, 1), route(SPARE, NEAR), step(FAR, 0)];
+    const { routes, steps } = marksOf(lookAtPlan(game, plan));
+    expect(routes).toEqual([plan[1]]);
+    expect(steps).toEqual([FAR]);
   });
 
   it("is tried on a copy that has the game's money, income and everything the screen shows", () => {
@@ -228,7 +296,8 @@ describe("what a plan costs", () => {
     });
     const none = lookAtPlan(game, []);
     expect(none).toMatchObject({ items: [], total: 0, left: game.money });
-    expect([none.losses, none.gains]).toEqual([[], []]);
+    for (const shown of [none.now, none.next!])
+      expect([shown.losses, shown.gains]).toEqual([[], []]);
     expect(none.now.after).toBe(none.now.before);
     expect(none.next!.after).toBe(none.next!.before);
   });
@@ -256,7 +325,11 @@ describe("a route to a struck place", () => {
     endTurnWith(game, []);
     const plan = [route(NEAR, SPARE)];
     const seen = lookAtPlan(game, plan);
-    expect(seen).toMatchObject({ total: 2, gains: [], losses: [] });
+    expect(seen).toMatchObject({
+      total: 2,
+      now: { gains: [], losses: [] },
+      next: { gains: [], losses: [] },
+    });
     expect(seen.now.after).toBe(seen.now.before);
     expect(seen.next!.after).toBe(seen.next!.before);
     endTurnWith(game, plan);

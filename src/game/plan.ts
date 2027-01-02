@@ -12,42 +12,32 @@ export type Plan = readonly Action[];
 /** A share or a place's served level, without the plan and with it. */
 export type Effect = { before: number; after: number };
 
+/** A place the plan changes, with the part of its people served, 0 to 1. */
+export type Change = Effect & { place: number };
+
+/** What the plan changes at one End turn: the share, in percent, and the places. */
+export type EndTurnEffect = Effect & {
+  /** The places with fewer people served, and with more; the most people first. */
+  losses: readonly Change[];
+  gains: readonly Change[];
+};
+
 export type PlanLook = {
   /** In the order picked. A second step on one game yield costs more than the first. */
   items: readonly { action: Action; cost: number }[];
   total: number;
   /** The money in hand that the plan leaves. */
   left: number;
-  /** The share served at this End turn, in percent. */
-  now: Effect;
-  /** And at the next one if nothing more is bought; null on turn 20, which has none. */
-  next: Effect | null;
-  /** The places with fewer people served at this End turn, and with more; the most people first. */
-  losses: readonly Change[];
-  gains: readonly Change[];
+  /** This End turn. */
+  now: EndTurnEffect;
+  /** And the next one if nothing more is bought; null on turn 20, which has none. */
+  next: EndTurnEffect | null;
 };
 
-/** A place the plan changes, with the part of its people served, 0 to 1. */
-export type Change = Effect & { place: number };
-
-/** The share at the next End turn if nothing more is bought. `game` is played on. */
-function shareNext(game: Game): number {
-  game.endTurn();
-  game.beginTurn();
-  return game.share();
-}
-
-/** What the plan costs and changes. Throws if it costs more than the money in hand. */
-export function lookAtPlan(game: Game, plan: Plan): PlanLook {
-  const without = game.copy();
-  const withIt = game.copy();
-  const items = plan.map((action) => {
-    const cost = withIt.cost(action);
-    withIt.buy(action);
-    return { action, cost };
-  });
+/** How two games on one board differ at the End turn both have reached. */
+function compare(without: Game, withIt: Game): EndTurnEffect {
   const changes: (Change & { people: number })[] = [];
-  game.board.places.forEach(({ people }, place) => {
+  without.board.places.forEach(({ people }, place) => {
     const [before, after] = [without.served(place), withIt.served(place)];
     const moved = people * (after - before);
     if (Math.abs(moved) >= LEAST_PEOPLE)
@@ -59,17 +49,61 @@ export function lookAtPlan(game: Game, plan: Plan): PlanLook {
       .sort((a, b) => sign * (b.people - a.people) || a.place - b.place)
       .map(({ place, before, after }) => ({ place, before, after }));
   return {
-    items,
-    total: items.reduce((sum, { cost }) => sum + cost, 0),
-    left: withIt.money,
-    now: { before: without.share(), after: withIt.share() },
+    before: without.share(),
+    after: withIt.share(),
     losses: listed(-1),
     gains: listed(1),
-    // Last, because it plays both copies on.
-    next:
-      game.turn >= TURNS
-        ? null
-        : { before: shareNext(without), after: shareNext(withIt) },
+  };
+}
+
+/** What the plan costs and changes. Throws if it costs more than the money in hand. */
+export function lookAtPlan(game: Game, plan: Plan): PlanLook {
+  const without = game.copy();
+  const withIt = game.copy();
+  const items = plan.map((action) => {
+    const cost = withIt.cost(action);
+    withIt.buy(action);
+    return { action, cost };
+  });
+  const left = withIt.money;
+  const now = compare(without, withIt);
+  let next: EndTurnEffect | null = null;
+  if (game.turn < TURNS) {
+    for (const copy of [without, withIt]) {
+      copy.endTurn();
+      copy.beginTurn();
+    }
+    next = compare(without, withIt);
+  }
+  const total = items.reduce((sum, { cost }) => sum + cost, 0);
+  return { items, total, left, now, next };
+}
+
+/** What the map draws of a plan. */
+export type PlanMarks = {
+  routes: readonly Ends[];
+  /** The places with an investing step planned. */
+  steps: readonly number[];
+  /** Down for a place that loses at either End turn, and otherwise up if it gains at either. */
+  down: readonly number[];
+  up: readonly number[];
+};
+
+export function marksOf({ items, now, next }: PlanLook): PlanMarks {
+  const actions = items.map(({ action }) => action);
+  const places = (which: "losses" | "gains") => [
+    ...new Set(
+      [now, next].flatMap((e) => e?.[which] ?? []).map((c) => c.place),
+    ),
+  ];
+  const down = places("losses");
+  return {
+    routes: actions.filter((a) => a.kind === "route"),
+    steps: [
+      ...new Set(actions.flatMap((a) => (a.kind === "step" ? [a.place] : []))),
+    ],
+    down,
+    up: places("gains").filter((i) => !down.includes(i)),
   };
 }
 
@@ -87,7 +121,7 @@ export type Offer = {
 };
 
 /** Two actions that build one route, or raise one game yield. */
-function sameAction(a: Action, b: Action): boolean {
+export function sameAction(a: Action, b: Action): boolean {
   if (a.kind === "step")
     return b.kind === "step" && a.place === b.place && a.supply === b.supply;
   return b.kind === "route" && sameEnds(a, b);
