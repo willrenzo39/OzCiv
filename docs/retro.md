@@ -712,3 +712,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** a test written to prove that money no longer drifts passed on the old money too, because 19 decimal sums of 0.35 happen to land on the right total. It failed first time for its other assertion, so it looked proved. A reviewer undid the change in parts and found it.
 - **Worked:** running the old simulation again first, and a new counting script on the old money first, so that every later difference could only be the money.
 - **Rule change to propose:** see each assertion of a new test fail, not only the test.
+
+## 2027-01-02 — ticket G3, part 1 (Opus) — status: proposed
+
+- **Went wrong:** reading the spec, the engine, the page and its tests whole took the context to 52% before the first line of code, so the ticket needs a second session.
+- **Worked:** breaking the new code in 13 places, one at a time. Two breaks went unseen by any test, and both tests are stronger now.
+- **Rule change to propose:** a handoff names the files and parts of files the next ticket needs, and a session reads those only.

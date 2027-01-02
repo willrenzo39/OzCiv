@@ -1,6 +1,6 @@
 # OzCiv game: the build, cut into tickets
 
-**Status: approved by Renzo, 2027-01-01, all eight tickets as written. G1 is merged (pull request 109); G2 is merged (pull request 110); Renzo approved its look on 2027-01-02. The money change that Renzo added before G3 is built, 2027-01-02.**
+**Status: approved by Renzo, 2027-01-01, all eight tickets as written. G1 is merged (pull request 109); G2 is merged (pull request 110); Renzo approved its look on 2027-01-02. The money change that Renzo added before G3 is merged (pull request 111). G3 is part built, 2027-01-02: the plan's logic is on `p8/g3-the-plan`, the page is not started.**
 
 [GAME.md](GAME.md) is the spec; this file only says in what order it gets built and how each piece is proved. Each ticket is sized for one build session on Opus, on its own branch (`p8/g1-...`), and ends in a pull request that Renzo merges. A ticket that finds the spec wrong or silent stops and writes the question into `HANDOFF.md`.
 
