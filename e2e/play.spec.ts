@@ -452,6 +452,9 @@ test.describe("in a window wide enough", () => {
       setInterval(look, 10);
       addEventListener("click", (event) => {
         const answered = performance.now();
+        // Until the stylesheet arrives the logo fills the window, and a click on it would leave
+        // for the map.
+        event.preventDefault();
         const during =
           seen.from > 0 &&
           event.timeStamp >= seen.from &&

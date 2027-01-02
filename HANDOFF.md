@@ -7,7 +7,8 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 ## Status
 
 - **`main` holds G1, G2 and the ticket "Before G3"** (pull requests 109, 110 and 111), and the js-yaml and ws security updates (107 and 108).
-- **`p8/reminder-names-prs` makes the start-of-session reminder name each open pull request.** It is apart from the game, and G3 does not wait for it.
+- **The start-of-session reminder names each open pull request** (112, merged).
+- **`p8/early-click-test` mends one browser test.** "The page answers a click while par is being worked out" could click the logo before the stylesheet arrived, and leave `/play`. A late stylesheet gives the same error as `main`'s failed check on 112's merge, so that is its likely cause. The page itself is unchanged, and G3 does not wait for it.
 - **`/play?seed=22&v=1` is a game you can play through by pressing End turn.** Nothing can be bought yet.
 - **NEXT:** G3 in `docs/GAME-TICKETS.md`, in a fresh session.
 
@@ -88,7 +89,7 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 - **The spec is silent, and G1 took the plain reading:** an address whose seed is not a whole number from 1 to 9,999 is treated as having no seed.
 - **For G6:** an address from another game version opens the same seed and is rewritten to `v=1` without a word.
 - **Opus-ready:** the last line of ADR-0016, which is out of date; the "Opus-ready, later" list in `docs/AUDIT.md` §10, without E1 and E2.
-- **Renzo-only:** merging `p8/reminder-names-prs`; every sentence the player sees, in G7; seeds 23 and 50, in G8; whether the data-centre research becomes a post. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
+- **Renzo-only:** merging `p8/early-click-test`; every sentence the player sees, in G7; seeds 23 and 50, in G8; whether the data-centre research becomes a post. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
 
 ## Gotchas
 
