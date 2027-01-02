@@ -28,6 +28,9 @@ export const NUMBERS = {
   parRouteLength: 5,
 } as const;
 
+/** R6: fewer people than this, more or fewer served, count as none. */
+export const LEAST_PEOPLE = 1;
+
 /** What raising a game yield from `level` costs: the level plus 1. */
 export function stepCost(level: number): number {
   return level >= TOP_LEVEL ? Infinity : level + 1;
