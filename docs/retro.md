@@ -718,3 +718,9 @@ Run by Fable on 2026-11-28, after session 1.2. The short entries above are each 
 - **Went wrong:** reading the spec, the engine, the page and its tests whole took the context to 52% before the first line of code, so the ticket needs a second session.
 - **Worked:** breaking the new code in 13 places, one at a time. Two breaks went unseen by any test, and both tests are stronger now.
 - **Rule change to propose:** a handoff names the files and parts of files the next ticket needs, and a session reads those only.
+
+## 2027-01-02 — ticket G3, part 2 (Opus) — status: proposed
+
+- **Went wrong:** the session opened at 40% after reading only what the hand-off named, so the page and its tests took it to 57% and the review went to another session.
+- **Worked:** entering whole games through the page's own controls. The keyboard test found a route bought by the same Enter that priced it, which no unit test could see.
+- **Rule change to propose:** a ticket with a page and a review is two sessions, planned as two: build and check, then review and fix.

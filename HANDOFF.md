@@ -1,4 +1,4 @@
-# HANDOFF — 2027-01-02 — G3, part 1 is committed: the plan's logic. Part 2, the page, is next
+# HANDOFF — 2027-01-02 — G3 is built on its branch; its review is next, then Renzo's word on a pull request
 
 ## Goal
 
@@ -7,35 +7,35 @@ OzCiv is a static hex-grid map of Australia with sourced public statistics for e
 ## Status
 
 - **`main` is `6c09e5f`** and holds G1, G2 and the money change (pull requests 109 to 111), and 112 and 113. No pull request is open.
-- **Branch `p8/g3-the-plan`, in the worktree `.claude/worktrees/g3-the-plan-cde91f`, one code commit, not pushed.** It holds `src/game/plan.ts`, `Game.copy()` and their tests. Nothing on `/play` uses them yet, so the page is unchanged.
-- **Checks on that commit:** typecheck, lint, format, 664 unit tests. Each new test was seen to fail when the line it guards was broken. Not run, because the page did not change: build, size, the browser suite.
-- **Why it stopped:** the context was at 60% (`get_usage`), nearly all of it reading. Renzo's line is 50%.
-- **NEXT:** G3 part 2, the page, on the same branch, as set out under "G3, part 2". All five "Done when" rows ask for the page, so none is met yet; their rules are tested underneath.
+- **Branch `p8/g3-the-plan-page`, in the worktree `.claude/worktrees/g3-the-plan-page-876160`, not pushed.** It carries the whole of G3: part 1 (the plan's logic) and part 2 (the page). `p8/g3-the-plan` holds part 1 only and is not needed any more.
+- **All five "Done when" rows are met through the page**, in `e2e/play-plan.spec.ts`. Each test there was seen to fail when a line it guards was broken on purpose.
+- **Checks, 2027-01-02:** typecheck, lint, format, build, size (67.5 KB first load), 667 unit tests, and the whole browser suite in halves (481 passed).
+- **One thing not explained.** Twice in about 15 early runs of the plan tests, the board was on the page but drew nothing for 5 seconds (`data-ready` never set), and the test failed on opening `/play`. Both times temporary screenshot tests ran beside it. It did not happen in 176 more loads with a recorder on, nor in the whole suite. It may be load on the machine or a fault in `BoardController`'s first frame; if a test fails on `data-ready`, read the page's errors and its count of animation frames before anything else.
+- **Why it stopped:** the context was at 57% (`get_usage`); Renzo's line is 50%.
+- **NEXT, in this order:**
+  1. Run `two-axis-review` with a security pass over `main...HEAD` and fix what it finds. It has not been run.
+  2. Run the checks again if anything changed, and update this file and the ticket's status line.
+  3. Show Renzo the list under "G3: for Renzo to judge". Then ask him before any push or pull request.
 
-## G3, part 1: what is there
+## G3: what is there
 
-- `plan.ts`: a `Plan` is a list of actions kept beside the game. `lookAtPlan(game, plan)` gives `items` with costs, `total`, `left`, `now` and `next` (share before and after; `next` is null on turn 20), `losses` and `gains`. It takes at most 4 ms, so it can run on every click. It throws if the plan costs more than the money in hand.
-- `offerOf(board, look, planLook, action)`: what one more action would cost, and `open`, `built`, `planned`, `top` or `too dear`. It needs no game, so it can be called while rendering. A second step on one game yield is priced on top of the first.
-- `endTurnWith(game, plan)` builds, pays and begins the next turn. With an empty plan it is `endTurn`.
-- **Row 4's figures are the next End turn's.** On turn 7 both routes read +0.0 at this End turn. At the next: Bundaberg to Maryborough alone +3.1, Clarence Valley to Inverell - Tenterfield alone -0.5, the two +6.8.
+- `plan.ts`: a `Plan` is a list of actions kept beside the game. `lookAtPlan(game, plan)` gives `items` with costs, `total`, `left`, `now` and `next`. Each of the two is the share before and after, with `losses` and `gains`; `next` is null on turn 20. It takes 1.5 ms at the median and 6.5 ms at most, so it runs on every click. It throws if the plan costs more than the money in hand.
+- `marksOf(planLook)` is what the map draws: planned routes, places with a step, places down and up.
+- `offerOf(board, look, planLook, action)`: what one more action would cost, and `open`, `built`, `planned`, `top` or `too dear`. A second step on one game yield is priced on top of the first.
+- `PlayPage` keeps the game and the plan in refs, and what was read off them in state. `onAdd` asks `offerOf` again, because two clicks can come before a render.
+- `PlaceColumn`: "Join to another place" (a search, or a click on the map) and "Add to plan" under each supply. A click on a second place prices the route; the first again, or the sea, puts it away. Names in the report and the lists open details.
+- `PlanPart.tsx`: the plan, the two shares, then the two pairs of lists.
+- `TurnColumn`: what goes into the plan scrolls the plan to the top; a new turn scrolls back to the report. Without it the effect is below the edge at 720 pixels high.
+- The map: a planned route is hollow; a step is a square with a plus; down is a dark arrow, up a pale one. Marks at one place stand side by side. `data-planned`, `data-steps`, `data-down` and `data-up` say what is drawn.
 
-## Question for Renzo
+## G3: for Renzo to judge
 
-**Which End turn do the two lists (S5) and the map's up and down marks measure?** GAME.md does not say. The approved sketch measures this End turn, so `lookAtPlan` does too. But then the detour on turn 7 lowers the next share by 0.5 and nobody is listed as losing. The choices: this End turn (as built); the next; or both, each under its own heading. Build the page on his answer.
-
-## G3, part 2: the page
-
-Read only: this file; the G3 ticket; S2, S3, S5 and S11 in GAME.md section 8; `src/game/plan.ts`; in `src/components/game/`, `PlayPage`, `TurnColumn`, `PlaceColumn`, `draw-board.ts`, the class in `BoardController.ts` down to `describe`, and `BoardView`'s `Legend`; and in `e2e/play.spec.ts` the helpers at the top, the 157 places test and the keyboard test.
-
-These are this session's suggestions, not rulings:
-
-- **State:** `PlayPage` keeps the plan beside `look` and works out `planLook` in the handlers, because the game is in a ref. End turn calls `endTurnWith` and empties the plan.
-- **Pricing a route:** with a place picked, a click on another place on the map, or a pick from a "Join to another place" search in the details, shows the direct route, its price and "Add to plan". The names in the report and in the two lists keep opening details. There must be a way from the second place to its own details.
-- **Investing:** an "Add" button by each supply. The 157 places test reads the text of each `[data-supply]`, and takes the first button in the details as the way back, so keep the new button outside that element.
-- **Right column, in this order (S11):** report, plan (cost of each, total of the money in hand, a way to take each out), effect, who loses, who gains, End turn. The losing list is always open if anyone loses. The existing tests find the button by the exact name "End turn".
-- **Map:** a planned route needs its own line, told from a built one and one out of use without colour. The up and down marks must not look like the warned triangle: arrows with a stem, say. Both go in the legend. `describe()` writes what is drawn to data attributes, for the tests.
-- **Tests:** rows 1 and 2 through the page (par on seed 22 and Renzo's game), with the purchases entered in one `page.evaluate` as the 157 places test does, and at least one route by real clicks on the map and one turn by keyboard. Row 3 reads the "next" figure on every turn of both. Wait for `data-ready` before any click.
-- **Then:** every check in the ticket's brief (format, lint, typecheck, unit, build, `npm run size`, browser suite in halves), a look at 1,280 pixels and wider, screenshots to Renzo, `two-axis-review` with a security pass, this file and the ticket's status line, a commit, and ask Renzo before any push.
+- On turn 7 the page says one detour alone is "67.1% to 66.5%, down 0.6". Unrounded it is 0.5. R9 says a change is the difference of the two shares shown. The pair reads "up 6.8", as GAME.md has it. Bundaberg to Maryborough alone reads "up 3.0" (3.1 unrounded).
+- Screenshots of turn 7 and of the plan that makes the most places lose, at three window sizes, are outside the repo in the notes folder `side-session-notes/local_088cb4ef-1d53-42de-b89b-e85917cf2438/g3-screens/`.
+- The legend has ten rows now, so it lies in two columns along the bottom.
+- The gaining lists can be closed and the losing ones cannot.
+- A mark can cover part of a capital's label at 1,280 pixels (Brisbane, Canberra on turn 7). G2's marks did this too; the plan adds more of them.
+- A place can read "47% to 47%" in a list: one person or more moved, and levels are whole percents.
 
 ## How money works now
 
@@ -53,10 +53,10 @@ These are this session's suggestions, not rulings:
 ## Key files
 
 - `src/game/look.ts`: `openGame`, `endTurn` (they keep rule 7's order), `lookAt` (everything the screen shows), and how money, shares and levels are written. `engine.ts` gained `isStruck`, `needMet`, `level`, `holdsBack`, `routes`.
-- `src/game/plan.ts`: see "G3, part 1". `LEAST_PEOPLE` (R6) moved from `par.ts` to `numbers.ts`, for both.
+- `src/game/plan.ts`: see "G3: what is there". `LEAST_PEOPLE` (R6) is in `numbers.ts`, for par and the plan.
 - `src/game/board.ts`: the board file now also has each place's state and `placeOf` (the place of each region), and `readBoardFile` refuses a malformed one.
 - `src/components/game/`: `PlayPage` (loading, par's worker), `GameBar`, `PlaceColumn`, `BoardView`, `TurnColumn`, `BoardController`, `board-scene.ts` (pure; also where names go), `draw-board.ts`, `tokens.ts` (the served colours).
-- `e2e/play.spec.ts`: rows 1 to 5. `src/game/look.test.ts` and `src/components/game/board-scene.test.ts`: the rest.
+- `e2e/play.spec.ts`: G2's rows 1 to 5. `e2e/play-plan.spec.ts`: G3's, with `enter`, which puts a turn's purchases in through the page. `e2e/play-helpers.ts` is shared by both. `src/game/look.test.ts` and `src/components/game/board-scene.test.ts`: the rest.
 - `docs/GAME.md` is the spec, `docs/GAME-TICKETS.md` the order, `docs/GLOSSARY.md` "Game" the words.
 
 ## Choices made where the spec is silent, listed for Renzo with the screenshots he approved
@@ -100,7 +100,7 @@ These are this session's suggestions, not rulings:
 - **The spec is silent, and G1 took the plain reading:** an address whose seed is not a whole number from 1 to 9,999 is treated as having no seed.
 - **For G6:** an address from another game version opens the same seed and is rewritten to `v=1` without a word.
 - **Opus-ready:** the last line of ADR-0016, which is out of date; the "Opus-ready, later" list in `docs/AUDIT.md` §10, without E1 and E2.
-- **Renzo-only:** the question above; every sentence the player sees, in G7; seeds 23 and 50, in G8; whether the data-centre research becomes a post. The money change row by row is in `docs/handoff-archive/HANDOFF-2027-01-02-2112.md`. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
+- **Renzo-only:** "G3: for Renzo to judge"; every sentence the player sees, in G7; seeds 23 and 50, in G8; whether the data-centre research becomes a post. The money change row by row is in `docs/handoff-archive/HANDOFF-2027-01-02-2112.md`. Older carried items are in `docs/handoff-archive/HANDOFF-2027-01-02-g1-merged.md`.
 
 ## Gotchas
 
@@ -115,4 +115,4 @@ These are this session's suggestions, not rulings:
 
 ## Resume prompt
 
-> Read HANDOFF.md first. Work in the worktree `.claude/worktrees/g3-the-plan-cde91f` on branch `p8/g3-the-plan`. Build G3 part 2, the page, as HANDOFF.md sets it out, reading only the files it names. Ask me its one question if I have not answered it. Nothing for seeds 23 and 50. No push without my word.
+> Read HANDOFF.md first. Work in the worktree `.claude/worktrees/g3-the-plan-page-876160` on branch `p8/g3-the-plan-page`. G3 is built and its checks pass. Run `two-axis-review` with a security pass over `main...HEAD`, fix what it finds, run the checks again, and update HANDOFF.md and the ticket's status line. Nothing for seeds 23 and 50. Then stop and ask me before any push or pull request.
