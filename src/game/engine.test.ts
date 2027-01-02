@@ -24,9 +24,9 @@ const game = (
 ) => new Game(board, 1, { startingRoutes, disruptions: warnings(byTurn) });
 
 /** Two places: the first is short of Production, which the second has to spare. */
-const pair = () =>
+const pair = (gold = 7) =>
   madeUpBoard([
-    { code: "10001", at: 0, people: 6, yields: [6, 3, 6], gold: 7 },
+    { code: "10001", at: 0, people: 6, yields: [6, 3, 6], gold },
     { code: "10002", at: 4, people: 4, yields: [4, 7, 4], gold: 5 },
   ]);
 
@@ -167,18 +167,27 @@ describe("rules 2, 5 and 6: what things cost and what comes in", () => {
     g.endTurn();
     g.beginTurn();
     // 10001 is newly served and has Gold 7. 10002 was fully served at the start and never pays.
-    expect(g.money).toBeCloseTo(38 + 12 + 7 * 0.05, 9);
+    expect(g.money).toBe(50.35);
+  });
+
+  it("counts money in whole twentieths, so 19 incomes of 0.2 add up to exactly 3.8 (R8)", () => {
+    // As decimals the total comes to 269.7999999999999.
+    const g = game(pair(4)).play((g) => {
+      if (g.turn === 1) g.buy(route(0, 1));
+    });
+    expect(g.income).toBe(0.2);
+    expect(g.money).toBe(269.8);
   });
 
   it("refuses what cannot be paid for, and a second route between two places", () => {
     const board = madeUpBoard([
       { code: "10001", at: 0, people: 1, yields: 1 },
       { code: "10002", at: 5, people: 1, yields: 1 },
-      { code: "10003", at: 60, people: 1, yields: 1 },
+      { code: "10003", at: 43, people: 1, yields: 1 },
     ]);
     const g = game(board, [[0, 1]]);
     g.beginTurn();
-    expect(() => g.buy(route(0, 2))).toThrow();
+    expect(() => g.buy(route(0, 2))).toThrow("not enough money");
     expect(() => g.buy(route(1, 0))).toThrow();
     expect(() => g.buy(route(1, 1))).toThrow();
     expect(g.money).toBe(42);

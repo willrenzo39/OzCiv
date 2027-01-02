@@ -147,6 +147,40 @@ describe("R6: a gain of less than one person counts as none", () => {
   });
 });
 
+describe("R8: money in whole twentieths", () => {
+  it("buys a step that costs exactly the money it holds, after five incomes of 0.2", () => {
+    // 10001's one step makes it newly served, and its Gold 4 pays 0.2 from turn 2. The other four want
+    // Food more than par can pay for, so it spends all it can each turn. By turn 6 it has had 42, five
+    // times 12 and five times 0.2. Added up as decimals, 6.9999999999999964 is left for a step that costs 7.
+    const hungry = {
+      people: 10_000,
+      yields: [1, 10, 10] as [number, number, number],
+    };
+    const board = madeUpBoard([
+      { code: "10001", at: 0, people: 2000, yields: [1, 2, 2], gold: 4 },
+      { code: "10002", at: 20, ...hungry },
+      { code: "10003", at: 40, ...hungry },
+      { code: "10004", at: 60, ...hungry },
+      { code: "10005", at: 80, ...hungry },
+      { ...FAR, people: 1000, yields: [38, 1, 1] },
+    ]);
+    const game = new Game(board, 1, {
+      startingRoutes: [],
+      disruptions: warnings(),
+    });
+    while (game.turn < 6) {
+      game.beginTurn();
+      planTurn(game);
+      if (game.turn < 6) game.endTurn();
+    }
+    // The last step takes 10004 from level 6 to 7.
+    expect([1, 2, 3, 4].map((place) => game.level(place, 0))).toEqual([
+      7, 7, 7, 6,
+    ]);
+    expect(game.money).toBe(0);
+  });
+});
+
 describe("par's shortlist", () => {
   it("holds routes of 5 hexes and none of 6", () => {
     const board = (at: number) =>
