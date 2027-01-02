@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { SUPPLIES } from "../src/game/board";
 import { Game, type Action } from "../src/game/engine";
-import { openGame } from "../src/game/look";
+import { lookAt, openGame } from "../src/game/look";
 import { endTurnWith, lookAtPlan, marksOf } from "../src/game/plan";
 import { parseHex } from "../src/lib/colour";
 import { MAP, UI } from "../src/lib/tokens";
@@ -134,7 +134,7 @@ test.describe("the plan", () => {
     }),
   ];
   for (const { name, seed, purchases, shares, score } of games)
-    test(`${name}, entered through the page, end on ${score}, and every figure shown is what then happens`, async ({
+    test(`${name}, entered through the page, end on ${score}, and both shares shown each turn are what then happens`, async ({
       page,
     }) => {
       test.setTimeout(90_000);
@@ -163,6 +163,7 @@ test.describe("the plan", () => {
             effectText(idle[turn], bought[turn], empty),
           );
 
+        // The page shows the lists and marks that plan.ts works out; plan.test.ts checks those.
         const look = lookAtPlan(game, plan);
         for (const [id, effect] of [
           ["now", look.now],
@@ -198,7 +199,7 @@ test.describe("the plan", () => {
       );
     });
 
-  test("on turn 7 of the seed 22 game one detour alone lowers the share, and the pair raises it by 6.8; priced on the map", async ({
+  test("on turn 7 of the seed 22 game one route alone lowers the share, and the pair raises it by 6.8; priced on the map", async ({
     page,
   }) => {
     await open(page);
@@ -244,7 +245,7 @@ test.describe("the plan", () => {
     await expect(effectNext(page)).toContainText("up 3.0");
   });
 
-  test("a plan can take all the money in hand and no more, and anything can be taken out", async ({
+  test("a plan cannot pass the money in hand, and anything can be taken out", async ({
     page,
   }) => {
     await open(page);
@@ -255,11 +256,11 @@ test.describe("the plan", () => {
     await page.getByRole("button", { name: /^Sydney/ }).click();
     // 42 in hand on turn 1. Steps cost more each time, so some amount is always too much.
     const game = openGame(board, 22);
-    const levels = lookAtPlan(game, []);
-    expect(levels.left).toBe(42);
+    expect(lookAtPlan(game, []).left).toBe(42);
     const sydney = board.places.findIndex((p) => p.name === "Sydney");
     let left = 42;
-    const added: number[] = [];
+    /** The game yield each step in the plan starts from with nothing else planned. */
+    const added: { supply: string; from: number }[] = [];
     for (const [k, id] of SUPPLIES.entries())
       for (
         let level = game.level(sydney, k as 0 | 1 | 2);
@@ -274,7 +275,7 @@ test.describe("the plan", () => {
           break;
         }
         left -= cost;
-        added.push(cost);
+        added.push({ supply: id, from: game.level(sydney, k as 0 | 1 | 2) });
         await expect(total).toHaveText(
           `Total ${42 - left} of 42, which leaves ${left}.`,
         );
@@ -290,14 +291,24 @@ test.describe("the plan", () => {
       .getByRole("button", { name: "Add to plan" })
       .click({ force: true });
     await expect(planLines(page)).toHaveCount(added.length);
-    // The first line, until none is left.
-    for (let lines = added.length; lines > 0; lines--) {
-      await expect(planLines(page)).toHaveCount(lines);
+    // The first line, until none is left. What stays is priced afresh, and the rest of the 42 is back.
+    while (added.length > 0) {
       await planLines(page).first().getByRole("button").click();
+      added.shift();
+      await expect(planLines(page)).toHaveCount(added.length);
+      if (added.length === 0) break;
+      const costs = added.map(
+        ({ supply, from }, at) =>
+          from +
+          1 +
+          added.slice(0, at).filter((s) => s.supply === supply).length,
+      );
+      const sum = costs.reduce((a, b) => a + b, 0);
+      await expect(total).toHaveText(
+        `Total ${sum} of 42, which leaves ${42 - sum}.`,
+      );
     }
-    await expect(planLines(page)).toHaveCount(0);
     await expect(page.getByTestId("plan")).toContainText("Nothing is in it.");
-    await expect(page.getByTestId("money")).toHaveText("Money 42");
   });
 
   test("a route to a struck place can be bought, and carries nothing until the disruption ends", async ({
@@ -337,17 +348,70 @@ test.describe("the plan", () => {
     );
     await expect(effectNow(page)).toContainText("no change");
     await expect(effectNext(page)).toContainText("no change");
-    const outOfUse = Number(await map.getAttribute("data-out-of-use"));
     await endTurnButton(page).click();
     await expect(page.getByTestId("route")).toContainText("It is built.");
-    await expect(map).not.toHaveAttribute("data-out-of-use", String(outOfUse));
+    // Turn 3 has strikes of its own, so the route is one more than those alone put out of use.
+    const without = game.copy();
+    endTurnWith(without, []);
     endTurnWith(game, [best.action]);
+    const outOfUse = (g: Game) =>
+      lookAt(g).routes.filter((r) => !r.inUse).length;
+    expect(outOfUse(game)).toBe(outOfUse(without) + 1);
+    await expect(map).toHaveAttribute("data-out-of-use", `${outOfUse(game)}`);
     const before = game.share();
     await expect(effectNow(page)).toHaveText(`${before.toFixed(1)}%`);
     await endTurnButton(page).click();
     endTurnWith(game, []);
     await expect(effectNow(page)).toHaveText(`${game.share().toFixed(1)}%`);
-    expect(game.routes().length).toBe(openGame(board, 22).routes().length + 1);
+  });
+
+  test("a double click adds a route, takes one thing out and ends one turn, as one click does", async ({
+    page,
+  }) => {
+    await open(page);
+    const details = page.getByTestId("details");
+    await page.getByRole("button", { name: /^Clarence Valley/ }).click();
+    for (const supply of [/Food/, /Science/])
+      await details.getByRole("button", { name: supply }).click();
+    // With this name the words above the button take as many lines after as before, so it stays put.
+    await page.getByLabel("Search for a place to join to").fill("tamworth");
+    await page.keyboard.press("Enter");
+    const route = page.getByTestId("route");
+    await route.getByRole("button", { name: "Add to plan" }).dblclick();
+    await expect(route).toContainText("is in the plan");
+    await expect(planLines(page)).toHaveCount(3);
+    await route.getByRole("button", { name: "Take out of the plan" }).click();
+    await expect(planLines(page)).toHaveCount(2);
+    await route.getByRole("button", { name: "Add to plan" }).click();
+    await expect(planLines(page)).toHaveCount(3);
+    await planLines(page).first().getByRole("button").dblclick();
+    await expect(planLines(page)).toHaveCount(2);
+    await endTurnButton(page).dblclick();
+    await expect(page.getByTestId("turn")).toHaveText("Turn 2 of 20");
+  });
+
+  test("after turn 20 nothing more can be planned, and the result and the map stay", async ({
+    page,
+  }) => {
+    await open(page, 101);
+    for (let turn = 1; turn <= 20; turn++) await endTurnButton(page).click();
+    const result = page.getByTestId("result");
+    await expect(result).toBeVisible();
+    // Nothing was bought, so there is money for either.
+    await page.getByRole("button", { name: /^Sydney/ }).click();
+    const details = page.getByTestId("details");
+    const step = details.getByRole("button", { name: /^Add to plan: Food/ });
+    await expect(step).toHaveAttribute("aria-disabled", "true");
+    await step.click({ force: true });
+    await page.getByLabel("Search for a place to join to").fill("alice");
+    await page.keyboard.press("Enter");
+    const add = page.getByTestId("route").getByRole("button").first();
+    await expect(add).toHaveAttribute("aria-disabled", "true");
+    await add.click({ force: true });
+    await expect(result).toBeVisible();
+    const map = page.getByTestId("board");
+    await expect(map).toHaveAttribute("data-steps", "");
+    await expect(map).toHaveAttribute("data-planned", "");
   });
 
   test("in the lowest window the plan and its effect come into view as they change, a turn opens with its report, and End turn stays", async ({
@@ -437,11 +501,11 @@ test.describe("the plan", () => {
       const plan = planOf(renzos.purchases, turn);
       const marks = marksOf(lookAtPlan(game, plan));
       await enter(page, plan);
-      const look = game.disruptions;
+      const warnedIn = game.disruptions;
       const marked = [
-        ...(look[turn] ?? []),
-        ...(look[turn - 1] ?? []),
-        ...(look[turn - 2] ?? []),
+        ...(warnedIn[turn] ?? []),
+        ...(warnedIn[turn - 1] ?? []),
+        ...(warnedIn[turn - 2] ?? []),
         ...marks.steps,
       ];
       const all = [...new Set([...marked, ...marks.down, ...marks.up])];
@@ -490,9 +554,13 @@ test.describe("the plan", () => {
     await page.keyboard.type("maryb");
     await page.keyboard.press("Enter");
     await expect(focused).toHaveText("Add to plan");
+    await expect(focused).toHaveAccessibleDescription(
+      /^Route to Maryborough\. It costs \d+\.$/,
+    );
     await page.keyboard.press("Enter");
     await expect(focused).toHaveText("Take out of the plan");
-    await tabTo("Add 1 to Science to the plan");
+    await tabTo("Add to plan: Science by 1");
+    await expect(focused).toHaveAccessibleDescription(/Raising it by 1 costs/);
     await page.keyboard.press("Enter");
     await page.keyboard.press("Enter");
     await expect(planLines(page)).toHaveCount(3);

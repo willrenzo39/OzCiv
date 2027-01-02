@@ -136,7 +136,7 @@ export function PlayPage() {
     setPlanLook(lookAtPlan(game.current!, next));
   };
   const onAdd = (action: Action) => {
-    // Read afresh, not from the last render: two clicks can come before it.
+    // A button that can do nothing stays focusable, so a press on it comes here and is refused.
     const now = game.current!;
     const planned = lookAtPlan(now, plan.current);
     if (offerOf(now.board, lookAt(now), planned, action).state === "open")

@@ -81,7 +81,7 @@ describe("whole games entered as a plan a turn", () => {
     },
   );
 
-  it("on turn 7 of the seed 22 game one detour alone lowers the share, and the two raise it by 6.8", () => {
+  it("on turn 7 of the seed 22 game one route alone lowers the share, and the two raise it by 6.8", () => {
     const game = openGame(board, 22);
     for (let turn = 1; turn < 7; turn++)
       endTurnWith(game, planOf(seed22.purchases, turn));
@@ -300,6 +300,22 @@ describe("what a plan costs", () => {
       expect([shown.losses, shown.gains]).toEqual([[], []]);
     expect(none.now.after).toBe(none.now.before);
     expect(none.next!.after).toBe(none.next!.before);
+  });
+
+  it("offers nothing once the game is over, whatever money is left", () => {
+    const game = openGame(board, 101);
+    for (let turn = 1; turn < 20; turn++) endTurnWith(game, []);
+    const to = board.places.findIndex(
+      (_, i) =>
+        i > 0 && !game.routes().some((r) => r.includes(0) && r.includes(i)),
+    );
+    const actions = [step(0, 0), route(0, to)];
+    const stateOf = (action: Action) =>
+      offerOf(board, lookAt(game), lookAtPlan(game, []), action).state;
+    expect(actions.map(stateOf)).toEqual(["open", "open"]);
+    endTurnWith(game, []);
+    expect(lookAt(game).over).toBe(true);
+    expect(actions.map(stateOf)).toEqual(["over", "over"]);
   });
 
   it("offers no route twice, from either end, and no step past 10", () => {

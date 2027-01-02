@@ -14,6 +14,7 @@ import {
 } from "../../game/look";
 import { NUMBERS } from "../../game/numbers";
 import type { PlanLook } from "../../game/plan";
+import { isSecondClick } from "./clicks";
 import { PlanPart } from "./PlanPart";
 import type { Par } from "./PlayPage";
 import { BUTTON, HEAD, LINK, NAME } from "./type";
@@ -37,14 +38,14 @@ export function TurnColumn({
 }) {
   const { turn, over, last, startingShare, moneyIn } = look;
   const box = useRef<HTMLDivElement>(null);
+  const planTop = useRef<HTMLElement>(null);
   const planned = plan.items.length;
   // In a low window the report fills the column. A turn opens with it; what goes into the plan
   // brings the plan to the top, with its effect under it.
   useEffect(() => {
-    if (planned === 0) return;
-    const part = box.current!.querySelector('[data-testid="plan"]')!;
+    if (planned === 0 || !planTop.current) return;
     box.current!.scrollTop +=
-      part.getBoundingClientRect().top -
+      planTop.current.getBoundingClientRect().top -
       box.current!.getBoundingClientRect().top;
   }, [planned]);
   useEffect(() => void (box.current!.scrollTop = 0), [turn, over]);
@@ -108,6 +109,7 @@ export function TurnColumn({
         </div>
         {!over && (
           <PlanPart
+            top={planTop}
             places={places}
             look={look}
             plan={plan}
@@ -120,7 +122,9 @@ export function TurnColumn({
         <div className="flex-none border-t-2 border-ink px-4 py-3">
           <button
             type="button"
-            onClick={onEndTurn}
+            onClick={(e) => {
+              if (!isSecondClick(e)) onEndTurn();
+            }}
             className={`${BUTTON} h-[42px]`}
           >
             End turn

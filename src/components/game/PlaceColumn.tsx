@@ -20,6 +20,7 @@ import {
 } from "../../game/look";
 import { offerOf, sameAction, type PlanLook } from "../../game/plan";
 import { normalise } from "../../lib/search";
+import { isSecondClick } from "./clicks";
 import type { Picked } from "./PlayPage";
 import { ACTION, HEAD, LINK, NAME, SMALL } from "./type";
 import { servedColour } from "./tokens";
@@ -248,6 +249,7 @@ function Details(props: Props) {
 }
 
 const MOST_FOUND = 6;
+const OVER = "The game is over.";
 
 /** A search for the place to join to, or the direct route to the one picked, with its price. */
 function Join(props: Props) {
@@ -256,6 +258,7 @@ function Join(props: Props) {
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
   const add = useRef<HTMLButtonElement>(null);
+  const priceId = useId();
   // What was focused goes when one of the two takes the other's place.
   const before = useRef(-1);
   useEffect(() => {
@@ -322,11 +325,12 @@ function Join(props: Props) {
     "too dear": `It costs ${moneyText(cost)}. The plan leaves ${moneyText(plan.left)}.`,
     planned: `It costs ${moneyText(cost)} and is in the plan.`,
     built: "It is built.",
+    over: `It costs ${moneyText(cost)}. ${OVER}`,
   }[state as Exclude<typeof state, "top">];
   const struck = [place, other].some((i) => look.places[i].struck);
   return (
     <div data-testid="route" className="mt-1.5 text-[14px] leading-[1.4]">
-      <p>
+      <p id={priceId}>
         Route to <b>{board.places[other].name}</b>. {said}
         {struck && " It carries nothing until the disruption ends."}
       </p>
@@ -334,16 +338,16 @@ function Join(props: Props) {
         <button
           ref={add}
           type="button"
-          aria-disabled={state === "built" || state === "too dear"}
-          onClick={() =>
-            state === "planned"
-              ? onTakeOut(
-                  plan.items.findIndex((item) =>
-                    sameAction(item.action, route),
-                  ),
-                )
-              : onAdd(route)
-          }
+          aria-disabled={state !== "open" && state !== "planned"}
+          aria-describedby={priceId}
+          onClick={(e) => {
+            if (isSecondClick(e)) return;
+            if (state !== "planned") onAdd(route);
+            else
+              onTakeOut(
+                plan.items.findIndex((item) => sameAction(item.action, route)),
+              );
+          }}
           className={ACTION}
         >
           {state === "planned" ? "Take out of the plan" : "Add to plan"}
@@ -380,6 +384,7 @@ function SupplyRow(props: Props & { supply: Supply }) {
   const { place } = props.picked;
   const look = props.look.places[place];
   const id = useId();
+  const priceId = useId();
   const met = look.needMet[supply];
   const level = look.levels[supply];
   const step: Action = { kind: "step", place, supply };
@@ -408,7 +413,7 @@ function SupplyRow(props: Props & { supply: Supply }) {
             }}
           />
         </div>
-        <p className={SMALL}>
+        <p id={priceId} className={SMALL}>
           Game yield {level}
           {planned > 0 && `, and ${level + planned} with the plan`}.{" "}
           {cost === Infinity
@@ -419,7 +424,8 @@ function SupplyRow(props: Props & { supply: Supply }) {
       <div className="mt-1.5 flex items-center gap-3">
         <button
           type="button"
-          aria-label={`Add 1 to ${SUPPLY_NAMES[supply]} to the plan`}
+          aria-label={`Add to plan: ${SUPPLY_NAMES[supply]} by 1`}
+          aria-describedby={priceId}
           aria-disabled={state !== "open"}
           onClick={() => onAdd(step)}
           className={ACTION}
@@ -429,6 +435,7 @@ function SupplyRow(props: Props & { supply: Supply }) {
         {state === "too dear" && (
           <span className={SMALL}>The plan leaves {moneyText(plan.left)}.</span>
         )}
+        {state === "over" && <span className={SMALL}>{OVER}</span>}
       </div>
     </div>
   );

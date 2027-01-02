@@ -116,8 +116,11 @@ export function endTurnWith(game: Game, plan: Plan): void {
 /** What an action would cost on top of the plan, and whether it can join it. */
 export type Offer = {
   cost: number;
-  /** "built" and "planned" are a route there is already; "top" is a game yield at 10. */
-  state: "open" | "built" | "planned" | "top" | "too dear";
+  /**
+   * "built" and "planned" are a route there is already; "top" is a game yield at 10; "over" is a game
+   * with no End turn left to build it.
+   */
+  state: "open" | "built" | "planned" | "top" | "too dear" | "over";
 };
 
 /** Two actions that build one route, or raise one game yield. */
@@ -138,15 +141,19 @@ export function offerOf(
   action: Action,
 ): Offer {
   const planned = plan.items.filter((item) => sameAction(item.action, action));
+  const affordable = (cost: number) => {
+    if (look.over) return "over";
+    return cost > plan.left ? "too dear" : "open";
+  };
   if (action.kind === "route") {
     const cost = routeCost(board, action.from, action.to);
     if (look.routes.some((route) => sameEnds(route, action)))
       return { cost, state: "built" };
     if (planned.length > 0) return { cost, state: "planned" };
-    return { cost, state: cost > plan.left ? "too dear" : "open" };
+    return { cost, state: affordable(cost) };
   }
   const level = look.places[action.place].levels[action.supply];
   const cost = stepCost(level + planned.length);
   if (cost === Infinity) return { cost, state: "top" };
-  return { cost, state: cost > plan.left ? "too dear" : "open" };
+  return { cost, state: affordable(cost) };
 }

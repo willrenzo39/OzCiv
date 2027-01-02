@@ -1,6 +1,6 @@
 // The plan in the right column (GAME.md §8, S2, S3 and S5): what is in it and what each costs, the
 // share it would give at this End turn and the next, and who loses and who gains at each.
-import { useRef } from "react";
+import { useRef, type Ref } from "react";
 import type { Place } from "../../game/board";
 import {
   changeText,
@@ -17,18 +17,22 @@ import {
   type EndTurnEffect,
   type PlanLook,
 } from "../../game/plan";
+import { isSecondClick } from "./clicks";
 import { ACTION, HEAD, LINK } from "./type";
 
 const NOW = "This End turn";
 const NEXT = "Next End turn, if nothing more is bought";
 
 export function PlanPart({
+  top,
   places,
   look,
   plan,
   onPick,
   onTakeOut,
 }: {
+  /** The plan itself, which the column scrolls to. */
+  top: Ref<HTMLElement>;
   places: readonly Place[];
   look: Look;
   plan: PlanLook;
@@ -60,7 +64,12 @@ export function PlanPart({
   );
   return (
     <>
-      <section aria-label="The plan" data-testid="plan" className={PART}>
+      <section
+        ref={top}
+        aria-label="The plan"
+        data-testid="plan"
+        className={PART}
+      >
         <h2 ref={heading} tabIndex={-1} className={`${HEAD} outline-none`}>
           The plan
         </h2>
@@ -78,7 +87,8 @@ export function PlanPart({
               <button
                 type="button"
                 aria-label={`Take out ${nameOf(at)}`}
-                onClick={() => {
+                onClick={(e) => {
+                  if (isSecondClick(e)) return;
                   onTakeOut(at);
                   // The button goes with its line.
                   heading.current?.focus({ preventScroll: true });
